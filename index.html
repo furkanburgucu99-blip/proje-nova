@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proje Nova</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,sans-serif;background:#1d2a24;color:#f3ead8;display:flex;justify-content:center}
@@ -18,6 +20,18 @@ input{width:170px;text-transform:uppercase;text-align:center}
 svg{width:100%;height:auto;max-height:max(280px,calc(100vh - 250px));display:block;touch-action:manipulation;user-select:none}
 #status{min-height:24px;font-size:17px}
 [hidden]{display:none!important}
+/* yan ekran: tahta solda tam boy, düğmeler sağda */
+body{--w:100dvw;--h:100dvh}
+body.rot{--w:100dvh;--h:100dvw;overflow:hidden}
+body.wide main{display:grid;grid-template-columns:auto minmax(150px,1fr);align-content:center;column-gap:10px;max-width:none;width:var(--w);height:var(--h);padding:4px 8px}
+body.wide #game{display:contents}
+body.wide h1{display:none}
+body.wide main>p,body.wide #game>*{grid-column:2;margin:3px 0}
+body.wide #board{grid-column:1;grid-row:1/span 6;margin:0;height:calc(var(--h) - 8px);max-height:none;width:min(calc((var(--h) - 8px)*1.4815),calc(var(--w) - 180px))}
+body.wide button{padding:9px 12px}
+body.wide #status{font-size:15px}
+body.rot main{position:fixed;top:0;left:100dvw;transform-origin:0 0;transform:rotate(90deg)}
+#news header{cursor:pointer}
 #news{position:fixed;inset:0;overflow:auto;background:#fff;color:#222;font-family:Georgia,serif;z-index:9}
 #news div{max-width:760px;margin:0 auto;padding:16px}
 #news header{font-size:30px;font-weight:700;border-bottom:3px double #222;padding-bottom:8px}
@@ -45,10 +59,10 @@ svg{width:100%;height:auto;max-height:max(280px,calc(100vh - 250px));display:blo
 <section id="lobby">
   <div class="row"><button id="create">Yeni oturum</button></div>
   <div class="row"><input id="code" maxlength="6" placeholder="OTURUM KODU"><button id="join" class="alt">Oturuma katıl</button></div>
-  <p class="hint">Bir kişi oturum açar, diğeri kodla katılır. Esc: hızlı görünüm değiştirme.</p>
+  <p class="hint">Bir kişi oturum açar, diğeri kodla katılır. </p>
 </section>
 <section id="game" hidden>
-  <div class="row"><span>Oturum: <b id="room"></b></span><button id="copy" class="alt">Bağlantıyı kopyala</button></div>
+  <div class="row"><span>Oturum: <b id="room"></b></span><button id="copy" class="alt">Bağlantıyı kopyala</button><button id="turn" class="alt">Yan çevir</button><button id="hide" class="alt">Bülten</button></div>
   <div id="score"></div>
   <svg id="board" viewBox="0 0 800 540"></svg>
   <p id="status"></p>
@@ -8114,7 +8128,7 @@ function click(r) {
 }
 
 function show() {
-  $('lobby').hidden = true; $('game').hidden = false; $('room').textContent = room;
+  $('lobby').hidden = true; $('game').hidden = false; $('room').textContent = room; layout();
   try { history.replaceState(null, '', '#' + (isHost ? 'host-' : '') + room); } catch {}
 }
 const net = t => $('net').textContent = t;
@@ -8209,6 +8223,23 @@ function disguise() {
   document.title = on ? 'Günlük Bülten' : 'Proje Nova';
   if (on) { window.scrollTo(0, 0); document.activeElement.blur(); }
 }
+$('hide').onclick = disguise;
+document.querySelector('#news header').onclick = disguise;   // telefonda geri dönüş
+
+// Telefon yan tutulunca ya da "Yan çevir" ile (döndürme kilidi açıkken bile) geniş görünüm
+const landscape = matchMedia('(orientation: landscape) and (max-height: 600px)');
+const portrait = matchMedia('(orientation: portrait)');
+let turned = false;
+function layout() {
+  const playing = !$('game').hidden, rot = playing && turned && portrait.matches;
+  document.body.classList.toggle('rot', rot);
+  document.body.classList.toggle('wide', rot || (playing && landscape.matches));
+  $('turn').hidden = !portrait.matches;
+  $('turn').textContent = rot ? 'Dik çevir' : 'Yan çevir';
+}
+$('turn').onclick = () => { turned = !turned; layout(); window.scrollTo(0, 0); };
+landscape.addEventListener('change', layout); portrait.addEventListener('change', layout);
+
 addEventListener('keydown', e => { if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); disguise(); } });
 
 $('create').onclick = () => host();
