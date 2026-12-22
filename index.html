@@ -102,6 +102,31 @@ body.rot main{position:fixed;top:0;left:100dvw;transform-origin:0 0;transform:ro
 #news p{line-height:1.6;margin:0}
 #news small{color:#777}
 .hint{opacity:.7;font-size:14px}
+.who{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.who i{font-style:normal;width:1.6em;height:1.6em;border-radius:50%;display:inline-grid;place-items:center;font-size:.85em;box-shadow:inset 0 0 0 1px #fff4}
+#score .line{display:flex;gap:4px 9px;justify-content:center;align-items:center;flex-wrap:wrap}
+#score .disc{width:.8em;height:.8em;border-radius:50%;background:#f7efd9;box-shadow:0 0 0 1.5px #7b6436}#score .disc.b{background:#1d1917;box-shadow:0 0 0 1.5px #9a8f86}
+#score .nm{max-width:8.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#score .disc{flex:none}
+body.wide #score .line{gap:1px 8px;font-size:14px}body.wide #score small{font-size:11.5px}
+#me input,#panel input{text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:350px;margin:12px auto}
+.grid button{padding:5px 0;font-size:22px;background:#0004;box-shadow:none}
+[aria-pressed=true]{outline:2px solid #ffe9b3}
+button.dot{width:32px;height:32px;padding:0;border-radius:50%}
+#halves{display:flex;flex-direction:column;gap:7px;align-items:center;margin-top:10px}
+#panel{position:fixed;inset:0;z-index:5;overflow:auto;-webkit-overflow-scrolling:touch;background:#16201b;padding:14px max(14px,calc(50% - 330px)) 40px;text-align:left;margin:0!important}
+#panel .close{position:sticky;top:0;float:right;z-index:1}
+#panel h2{margin:4px 0 12px;font-size:21px}#panel h3{margin:20px 0 4px;font-size:16px;color:#e9c777}#panel p{margin:4px 0;line-height:1.45}
+#panel table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+#panel th{font-weight:400;opacity:.7;font-size:12px;padding:4px 2px}#panel td{padding:7px 2px;border-top:1px solid #ffffff1f;text-align:center}
+#panel td:nth-child(2),#panel th:nth-child(2){text-align:left}#panel tr.me td{background:#ffffff12}
+#panel .pair{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;padding:5px 0}#panel .pair .who:first-child{justify-self:end}
+#panel textarea{width:100%;height:64px;border-radius:8px;border:1px solid #6d8579;background:#0004;color:inherit;font:12px monospace;padding:8px}
+.miss{margin:10px 0 18px}.mini{display:block;width:min(100%,440px);border-radius:6px}.bad{color:#ff9a8f}.good{color:#7fe3a4}
+body.solo #emotes button:nth-child(-n+2){display:none}
+#panel .big{font-size:20px;font-weight:600}
+#fx q.crowd{left:50%;top:2%;translate:-50% 0;max-width:80%;background:#dcebe3;font-size:clamp(12px,3cqw,17px);font-weight:500}
 </style>
 </head>
 <body>
@@ -120,9 +145,14 @@ body.rot main{position:fixed;top:0;left:100dvw;transform-origin:0 0;transform:ro
 <main>
 <h1>Proje Nova</h1>
 <section id="lobby">
+  <div id="me"></div>
+  <div id="start">
   <div class="row"><button id="create">Yeni oturum</button></div>
-  <div class="row"><input id="code" maxlength="6" placeholder="OTURUM KODU"><button id="join" class="alt">Oturuma katıl</button></div>
-  <p class="hint">Bir kişi oturum açar, diğeri kodla katılır. </p>
+  <div class="row"><input id="code" maxlength="6" placeholder="OTURUM KODU"><button id="join" class="alt">Oturuma katıl</button><button id="watch" class="alt">İzle</button></div>
+  <p class="hint">Bir kişi oturum açar, diğeri kodla katılır. Sonra gelenler izleyici olur.</p>
+  <div class="row"><button id="table" class="alt">Skor tablosu</button><button id="lastReport" class="alt">Raporlarım</button><button id="train" class="alt" hidden>Antrenman</button></div>
+  <div id="halves"></div>
+  </div>
 </section>
 <section id="game" hidden>
   <div class="row"><span>Oturum: <b id="room"></b></span><button id="copy" class="alt">Bağlantıyı kopyala</button><button id="turn" class="alt">Yan çevir</button><button id="hide" class="alt">Bülten</button></div>
@@ -134,10 +164,13 @@ body.rot main{position:fixed;top:0;left:100dvw;transform-origin:0 0;transform:ro
     <button id="done" disabled hidden>Onayla</button>
     <button id="undo" class="alt" disabled>Geri al</button>
     <button id="next" hidden>Yeni el</button>
+    <button id="sit" class="alt" hidden>Oyuncu olarak gir</button>
+    <button id="report" class="alt" hidden>Maç raporum</button>
   </div>
 </section>
 <div id="extra" class="row" hidden><span id="emotes"></span><button id="tip" class="small" hidden></button></div>
 <p id="net" class="hint"></p>
+<div id="panel" hidden></div>
 </main>
 <script>/* nostr-tools (Unlicense) */
 "use strict";
@@ -8034,12 +8067,90 @@ const Engine = (() => {
   return { idx, count, initialBoard, singles, apply, legal, without, points };
 })();
 </script>
+<script id="brain">
+// Konum araçları. c[oyuncu][hane]: 1..24 tahta, 25 kırık, 0 toplanan; her oyuncu kendi evine uzaklığıyla sayılır.
+// Motorun biçimi (vec): oynayanın gözünden 26 sayı, rakip taşları eksi, 0 rakibin kırığı, 25 kendi kırığı.
+const Brain = (() => {
+  function step(c, p, from, d) {
+    const a = c[p]; let to = from - d;
+    if (!a[from] || (a[25] && from !== 25)) return null;
+    if (to >= 1) { if (c[1 - p][25 - to] >= 2) return null; }
+    else {
+      for (let r = 7; r <= 25; r++) if (a[r]) return null;
+      if (to < 0) for (let r = from + 1; r <= 6; r++) if (a[r]) return null;
+      to = 0;
+    }
+    const o = [c[0].slice(), c[1].slice()]; o[p][from]--; o[p][to]++;
+    if (to && o[1 - p][25 - to] === 1) { o[1 - p][25 - to] = 0; o[1 - p][25]++; }
+    return o;
+  }
+  // Bir zarla ulaşılabilecek bütün farklı son konumlar
+  function plays(c, p, x, y) {
+    let list = new Map(), max = 0, big = 0;
+    const gen = (b, dice, used, from, first) => {
+      let any = false;
+      if (dice.length) for (let r = from; r >= 1; r--) {
+        const o = step(b, p, r, dice[0]);
+        if (o) { any = true; gen(o, dice.slice(1), used + 1, dice[1] === dice[0] ? r : 25, first || dice[0]); }
+      }
+      if (any || used < max) return;
+      if (used > max) { max = used; list = new Map(); big = first; }
+      if (used === 1) { if (first < big) return; if (first > big) { big = first; list = new Map(); } }
+      list.set(b.join('|'), b);
+    };
+    if (x === y) gen(c, [x, x, x, x], 0, 25, 0); else { gen(c, [x, y], 0, 25, 0); gen(c, [y, x], 0, 25, 0); }
+    return [...list.values()];
+  }
+  const from = s => [0, 1].map(p => Array.from({ length: 26 }, (_, r) => r ? Engine.count(s, p, r) : s.off[p]));
+  const vec = (c, p) => Array.from({ length: 26 }, (_, r) => r === 25 ? c[p][25] : r === 0 ? 0 - c[1 - p][25] : c[p][r] - c[1 - p][25 - r]);
+  function unvec(q, p) {
+    const c = [Array(26).fill(0), Array(26).fill(0)];
+    q.forEach((n, r) => { if (n > 0) c[p][r] = n; else if (n < 0) c[1 - p][25 - r] = -n; });
+    for (const a of c) a[0] = 15 - a.reduce((x, y) => x + y, 0);
+    return c;
+  }
+  const far = a => { for (let r = 25; r; r--) if (a[r]) return r; return 0; };
+  const contact = c => far(c[0]) + far(c[1]) > 25;
+  // Rakibin bir sonraki zarda p'nin taşını kırabilme olasılığı
+  function risk(c, p) {
+    if (!contact(c)) return 0;
+    let hit = 0;
+    for (let x = 1; x <= 6; x++) for (let y = x; y <= 6; y++) if (plays(c, 1 - p, x, y).some(b => b[p][25] > c[p][25])) hit += (x === y ? 1 : 2) / 36;
+    return hit;
+  }
+  function moved(a, b, p) {               // net taş hareketleri: [nereden, nereye]
+    const out = [], into = [];
+    for (let r = 25; r >= 0; r--) for (let n = b[p][r] - a[p][r]; n; n -= Math.sign(n)) (n > 0 ? into : out).push(r);
+    return out.map((r, i) => [r, into[i]]);
+  }
+  return { plays, from, vec, unvec, contact, risk, moved };
+})();
+// 5 puanlık, katlamasız maçta skora göre puan değerleri. Marsların dörtte bir sıklıkta olduğu varsayılır.
+const MATCH = 5, chance = (() => { const t = {}; const f = (a, b) => a <= 0 ? 1 : b <= 0 ? 0 : t[a + ',' + b] ??= .5 * (.75 * f(a - 1, b) + .25 * f(a - 2, b)) + .5 * (.75 * f(a, b - 1) + .25 * f(a, b - 2)); return f; })();
+function worth(score, p) {
+  const a = Math.max(1, MATCH - score[p]), b = Math.max(1, MATCH - score[1 - p]), w1 = chance(a - 1, b), l1 = chance(a, b - 1), half = (w1 - l1) / 2, mid = (w1 + l1) / 2;
+  return { 0: (chance(a - 2, b) - mid) / half, 1: (mid - chance(a, b - 2)) / half, half };
+}
+// Motor: ilk gerektiğinde indirilir, telefonda çalışır
+const Motor = (() => {
+  let w = null, id = 0; const wait = new Map();
+  const call = m => new Promise((ok, no) => {
+    if (!w) {
+      w = new Worker('motor.js?v=1');
+      w.onmessage = ({ data }) => { const q = wait.get(data.id); wait.delete(data.id); if (q) data.error ? q[1](Error(data.error)) : q[0](data.out); if (data.error && w) { w.terminate(); w = null; for (const x of wait.values()) x[1](Error(data.error)); wait.clear(); } };
+      w.onerror = e => { w = null; for (const q of wait.values()) q[1](Error(e.message || 'motor')); wait.clear(); };
+    }
+    m.id = ++id; wait.set(id, [ok, no]); w.postMessage({ ...m, w: [m.w[0], m.w[1]] });
+  });
+  return { rank: (pos, d, depth, keep, w, played) => call({ op: 'rank', pos, d, depth, keep, w, played }), eval: (pos, depth, w) => call({ op: 'eval', pos, depth, w }) };
+})();
+</script>
 <script>
 const $ = id => document.getElementById(id);
 const PREFIX = 'nova-';
 const NAMES = ['Beyaz', 'Siyah'];
 const RELAYS = window.RELAYS || ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net'];
-let me = 0, isHost = false, room, state, selected = null, online = false, seen = 0, guest = null, token, pool;
+let solo = null, me = 0, isHost = false, watch = false, seats = true, crowd = [], room, state, selected = null, online = false, seen = 0, guest = null, token, pool;
 
 // Zarı iki telefon birlikte üretir. Oda sahibi her atıştan önce gizli bir sayının özetini (commit) yollar,
 // misafir kendi sayısını ekler, zar ikisinin karışımından çıkar. Misafir sonra gizli sayıyı özetle karşılaştırır:
@@ -8059,9 +8170,248 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 
+// ---- Kişiler, skor defteri, rapor ----
+const AVATARS = ['🦁', '🦅', '🦊', '🐺', '🐻', '🐯', '🐼', '🦉', '🐢', '🦈', '🐎', '🐝', '🐙', '🦂', '🐓', '🐱'];
+const COLORS = ['#c0553f', '#c78c2c', '#4f8a5b', '#3d7f9e', '#6d5fa8', '#a8547f'];
+const whole = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
+function clean(p) {
+  if (!p || typeof p.name !== 'string') return null;
+  const name = p.name.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+  return name ? { name, av: whole(p.av, AVATARS.length - 1) ? p.av : 0, col: whole(p.col, COLORS.length - 1) ? p.col : 0 } : null;
+}
+const nameKey = p => p.name.toLocaleLowerCase('tr');
+const same = (a, b) => !!a && !!b && nameKey(a) === nameKey(b);
+let profile = clean(store.get(PREFIX + 'profil'));
+const who = (s, p) => s.players && s.players[p] ? s.players[p].name : NAMES[p];
+const make = (tag, text, parent, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; };
+function face(p, parent, after = '') {
+  const e = make('span', undefined, parent, 'who'), a = make('i', AVATARS[p.av], e); a.style.background = COLORS[p.col];
+  make('span', p.name, e, 'nm'); if (after) make('span', after, e, 'own'); return e;
+}
+
+// Biten maçlar her telefonda saklanır, telefonlar buluşunca eksiklerini birbirinden tamamlar.
+const LOG = PREFIX + 'maclar';
+function cleanMatch(m) {
+  if (!m || !/^[0-9a-f]{32}$/.test(m.id) || !Number.isFinite(m.t) || m.t < 1.7e12 || m.t > Date.now() + 864e5 || !Array.isArray(m.p) || m.p.length !== 2) return null;
+  const p = m.p.map(clean), two = a => Array.isArray(a) && a.length === 2 && a.every(n => whole(n, 9));
+  if (!p[0] || !p[1] || same(...p) || !whole(m.w, 1) || !two(m.s) || !two(m.h) || !two(m.m) || m.s[m.w] < 5 || m.s[1 - m.w] >= 5) return null;
+  return { id: m.id, t: m.t, p, s: m.s.slice(), w: m.w, h: m.h.slice(), m: m.m.slice() };
+}
+const matches = () => { const v = store.get(LOG); return Array.isArray(v) ? v : []; };
+function addMatches(list) {
+  const all = matches(), ids = new Set(all.map(m => m.id)), n = all.length;
+  for (const x of Array.isArray(list) ? list.slice(0, 2000) : []) { const m = cleanMatch(x); if (m && !ids.has(m.id)) { ids.add(m.id); all.push(m); } }
+  if (all.length > n) { store.set(LOG, all.sort((a, b) => a.t - b.t).slice(-2000)); if (!$('panel').hidden && $('panel').dataset.page === 'board') openPanel('board'); }
+  return all.length - n;
+}
+const have = ask => send({ type: 'have', to: '*', token: myId(), seat: isHost ? 0 : 1, ask, ids: matches().map(m => m.id.slice(0, 8)) });
+function ledger(m) {                   // true: mesaj skor defteriyle ilgiliydi
+  if (m.type === 'log') { addMatches(m.list); return true; }
+  if (m.type !== 'have') return false;
+  if (!Array.isArray(m.ids) || (!isHost && m.seat !== 0)) return true;
+  const ids = new Set(m.ids), missing = matches().filter(x => !ids.has(x.id.slice(0, 8)));
+  for (let i = 0; i < missing.length; i += 40) send({ type: 'log', to: '*', token: myId(), list: missing.slice(i, i + 40) });
+  if (isHost && m.ask) have(false);
+  return true;
+}
+function standings(list) {
+  const t = new Map(), pairs = new Map();
+  for (const m of list) {
+    m.p.forEach((p, i) => {
+      const k = nameKey(p), r = t.get(k) || { won: 0, lost: 0, hands: 0, mars: 0 };
+      r.p = p; m.w === i ? r.won++ : r.lost++; r.hands += m.h[i]; r.mars += m.m[i]; t.set(k, r);
+    });
+    const flip = nameKey(m.p[0]) > nameKey(m.p[1]) ? 1 : 0, k = nameKey(m.p[flip]) + '\n' + nameKey(m.p[1 - flip]), r = pairs.get(k) || { n: [0, 0] };
+    r.p = [m.p[flip], m.p[1 - flip]]; r.n[m.w === flip ? 0 : 1]++; pairs.set(k, r);
+  }
+  const rate = r => r.won / (r.won + r.lost);
+  return { rows: [...t.values()].sort((a, b) => b.won - a.won || rate(b) - rate(a) || b.hands - a.hands), pairs: [...pairs.values()].sort((a, b) => b.n[0] + b.n[1] - a.n[0] - a.n[1]) };
+}
+
+// Yarım kalan maçlar ana sayfada durur
+const HALF = PREFIX + 'yarim';
+const halves = () => { const v = store.get(HALF); return (Array.isArray(v) ? v : []).filter(x => Date.now() - x.t < 60 * 864e5); };
+let halfKey = '';
+function remember(s) {
+  const key = room + s.v; if (watch || !online || !s.players || !s.players[1] || key === halfKey) return;
+  halfKey = key;
+  const rest = halves().filter(x => x.room !== room);
+  if (!s.ended && s.score[0] + s.score[1] + s.rolls > 1) rest.unshift({ room, host: isHost, rival: s.players[1 - me], score: [s.score[me], s.score[1 - me]], t: Date.now() });
+  store.set(HALF, rest.slice(0, 6));
+}
+
+// Hamle günlüğü yalnız bu cihazda kalır; rapor maç bitince ondan çıkarılır.
+const copyPos = s => ({ points: s.points.slice(), bar: s.bar.slice(), off: s.off.slice() });
+let journal = null;
+function openJournal(mid) {
+  if (journal && journal.mid === mid) return journal;
+  const v = store.get(PREFIX + 'hamle-' + mid);
+  if (!v) try {
+    const old = Object.keys(localStorage).filter(k => k.startsWith(PREFIX + 'hamle-')).map(k => [k, (store.get(k) || {}).t || 0]).sort((a, b) => b[1] - a[1]);
+    for (const [k] of old.slice(5)) localStorage.removeItem(k);
+  } catch {}
+  return journal = v && Array.isArray(v.list) ? v : { mid, t: Date.now(), list: [] };
+}
+function track(s, end) {
+  if (watch || !s.mid || (s.phase !== 'move' && !end)) return;
+  const j = openJournal(s.mid), k = s.gid.slice(0, 8) + s.rolls;
+  let e = j.list.find(x => x.k === k);
+  if (e && !end) return;
+  if (!e) j.list.push(e = { k, p: s.turn, d: s.rolled, sc: s.score.slice(), a: copyPos(s.history[0] || s) });
+  if (end && s.turn === me) e.b = copyPos(s);
+  store.set(PREFIX + 'hamle-' + s.mid, j);
+}
+
+const REPORTS = PREFIX + 'raporlar';
+const reports = () => { const v = store.get(REPORTS); return Array.isArray(v) ? v : []; };
+let working = '';
+async function analyse(s) {
+  if (watch || solo || !s.ended || working === s.mid || reports().some(r => r.mid === s.mid)) return;
+  const mid = working = s.mid, list = openJournal(mid).list.slice(), seat = me, page = () => !$('panel').hidden && $('panel').dataset.page === 'report' && $('panel').dataset.mid === mid;
+  const r = { mid, t: s.ended, rival: s.players[1 - me], score: [s.score[me], s.score[1 - me]], n: 0, loss: 0, small: 0, mid_: 0, big: 0, risk: 0, riskBest: 0, can: 0, hit: 0, hitBest: 0, luck: 0, rivalLuck: 0, top: [] };
+  try {
+    for (const [i, e] of list.entries()) {
+      if (page()) { const p = $('wait'); if (p) p.textContent = `Hamlelerin inceleniyor: %${Math.round(100 * i / list.length)}`; }
+      const a = Brain.from(e.a), w = worth(e.sc || [0, 0], e.p), v = Brain.vec(a, e.p);
+      const quick = await Motor.rank(v, e.d, 0, 5, w); r[e.p === seat ? 'luck' : 'rivalLuck'] += quick[0].v - await Motor.eval(v, 1, w);
+      if (e.p !== seat || !e.b || quick.length < 2) continue;
+      const b = Brain.from(e.b), key = Brain.vec(b, seat), l = await Motor.rank(v, e.d, 2, 5, w, key), mine = l.find(x => x.q.join() === key.join()); if (!mine) continue;
+      const best = Brain.unvec(l[0].q, seat), loss = Math.max(0, l[0].v - mine.v), hits = c => c[1 - seat][25] > a[1 - seat][25];
+      r.n++; r.loss += loss; r.risk += Brain.risk(b, seat); r.riskBest += Brain.risk(best, seat);
+      if (quick.some(x => hits(Brain.unvec(x.q, seat)))) { r.can++; r.hit += hits(b); r.hitBest += hits(best); }
+      if (loss >= .16) r.big++; else if (loss >= .08) r.mid_++; else if (loss >= .03) r.small++;
+      if (loss >= .08) r.top.push({ d: e.d, c: [a[seat], a[1 - seat]], seat, loss, mine: Brain.moved(a, b, seat), best: Brain.moved(a, best, seat) });
+    }
+  } catch (err) { console.warn(err); working = ''; if (page() && $('wait')) $('wait').textContent = 'İnceleme motoru yüklenemedi. Bağlantını kontrol edip bu sayfayı yeniden aç.'; return; }
+  r.top = r.top.sort((a, b) => b.loss - a.loss).slice(0, 3);
+  store.set(REPORTS, [r, ...reports().filter(x => x.mid !== mid)].slice(0, 20));
+  try { localStorage.removeItem(PREFIX + 'hamle-' + mid); } catch {}
+  if (page()) openPanel('report', mid);
+}
+
+// ---- Tam ekran sayfalar ----
+const num = (n, d = 2) => n.toFixed(d).replace('.', ',').replace('-', '−'), pct = x => '%' + Math.round(x * 100);
+const day = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+const STEP = ([a, b]) => `${a === 25 ? 'kırık' : a}→${b || 'dışarı'}`;
+function mini(q, parent) {             // hatalı konum: kesikli kırmızı senin hamlen, düz yeşil önerilen
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); g.setAttribute('viewBox', '0 0 800 540'); g.setAttribute('class', 'mini'); parent.appendChild(g);
+  el('rect', { width: 800, height: 540, rx: 10, fill: '#5a321a' }, g);
+  for (const x of [14, 390]) el('rect', { x, y: 14, width: 348, height: 512, fill: '#b98d56' }, g);
+  const at = (r, k) => r === 25 ? [376, 340 + k * 20] : r === 0 ? [769, 420] : [px(r) + 28, r > 12 ? 42 + Math.min(k, 4) * 44 : 498 - Math.min(k, 4) * 44];
+  for (let r = 1; r <= 24; r++) {
+    const x = px(r), top = r > 12; el('polygon', { points: `${x + 2},${top ? 14 : 526} ${x + 54},${top ? 14 : 526} ${x + 28},${top ? 232 : 308}`, fill: r % 2 ? '#7a2b1c' : '#ecd6a4' }, g);
+    label(g, x + 28, top ? 256 : 298, r, '#2a1206', 17);
+  }
+  q.c.forEach((c, i) => {
+    const dark = (i ? 1 - q.seat : q.seat) === 1;
+    for (let r = 1; r <= 24; r++) for (let k = 0; k < c[r]; k++) {
+      const [x, y] = at(i ? 25 - r : r, k);
+      if (k < 5) el('circle', { cx: x, cy: y, r: 22, fill: dark ? '#231e1b' : '#f7efd9', stroke: dark ? '#8d827a' : '#7b6436', 'stroke-width': 2 }, g);
+      if (k === c[r] - 1 && k > 4) label(g, x, y + 7, c[r], dark ? '#fff' : '#000', 20);
+    }
+    for (let k = 0; k < c[25]; k++) el('circle', { cx: 376, cy: i ? 200 - k * 20 : 340 + k * 20, r: 20, fill: dark ? '#231e1b' : '#f7efd9', stroke: '#8d827a', 'stroke-width': 2 }, g);
+  });
+  for (const [moves, color, dash, bend] of [[q.mine, '#ff3b2f', '12 9', 26], [q.best, '#18c964', '', -26]]) for (const [a, b] of moves) {
+    const [x, y] = at(a, Math.max(0, q.c[0][a] - 1)), [u, v] = at(b, b ? q.c[0][b] : 0), mx = (x + u) / 2 + bend, my = (y + v) / 2 + (y > 270 ? -50 : 50) + bend;
+    for (const [c, w] of [['#0009', 11], [color, 6]]) el('path', { d: `M${x} ${y}Q${mx} ${my} ${u} ${v}`, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', ...(dash && { 'stroke-dasharray': dash }) }, g);
+    el('circle', { cx: u, cy: v, r: 11, fill: color, stroke: '#000', 'stroke-width': 2 }, g);
+  }
+}
+function reportPage(box, mid) {
+  const all = reports(), r = mid ? all.find(x => x.mid === mid) : all[0];
+  make('h2', 'Maç raporum', box);
+  if (!r && mid && state && state.mid === mid) setTimeout(() => analyse(state), 0);
+  if (!r) return make('p', mid ? 'Hamlelerin inceleniyor…' : 'Henüz rapor yok. İlk maçın bitince burada görünecek.', box).id = 'wait';
+  const p = t => make('p', t, box), h = t => make('h3', t, box);
+  p(`${day(r.t)} · ${r.rival.name} ile ${r.score[0]}–${r.score[1]} · ${r.score[0] > r.score[1] ? 'kazandın' : 'kaybettin'}`);
+  if (r.n < 5) p('Değerlendirilecek kadar hamle seçimi olmadı, bu yüzden karar ve stil yorumu yapılmadı.');
+  else {
+    const avg = r.loss / r.n, older = all.filter(x => x.t < r.t && x.n >= 5), prev = older.reduce((a, x) => a + x.loss, 0) / older.reduce((a, x) => a + x.n, 0);
+    h('Karar kalitesi: ' + (avg < .02 ? 'çok iyi' : avg < .04 ? 'iyi' : avg < .07 ? 'orta' : 'geliştirilmeli'));
+    p(`Seçim yaptığın ${r.n} hamlede, programın en iyi bulduğu hamleye göre ortalama ${num(avg, 3)} puan kaybettin (1 puan = bir oyun).`);
+    p(`${r.big} ağır hata, ${r.mid_} hata, ${r.small} küçük hata.`);
+    if (older.length) p(`Önceki ${older.length} maçının ortalaması ${num(prev, 3)}: ${Math.abs(avg - prev) < .005 ? 'aynı düzeydesin' : avg < prev ? 'bu maçta daha iyi oynadın' : 'bu maçta daha çok hata yaptın'}.`);
+    const risk = (r.risk - r.riskBest) / r.n, hit = r.can ? (r.hit - r.hitBest) / r.can : 0;
+    h('Oyun stili: ' + (risk > .03 ? 'riskli' : risk < -.03 ? 'temkinli' : 'dengeli') + (r.can < 4 ? '' : hit > .1 ? ', kırmaya düşkün' : hit < -.1 ? ', kırmaktan kaçınan' : ''));
+    p(`Hamlenden sonra rakibin seni kırma olasılığı ortalama ${pct(r.risk / r.n)}. Program aynı konumlarda ${pct(r.riskBest / r.n)} bırakırdı.`);
+    if (r.can) p(`Taş kırabileceğin ${r.can} durumda ${r.hit} kez kırdın, program ${r.hitBest} kez kırardı.`);
+  }
+  const net = r.luck - r.rivalLuck;
+  h('Şans payı: ' + (Math.abs(net) < .5 ? 'dengeli' : net > 0 ? 'zar senden yanaydı' : 'zar rakibinden yanaydı'));
+  p(`Zarların, aynı konumlarda gelebilecek ortalama zara göre sana ${num(r.luck)}, rakibine ${num(r.rivalLuck)} puan getirdi.`);
+  if (r.top.length) {
+    h('Kaçan fırsatlar');
+    for (const q of r.top) {
+      const d = make('div', undefined, box, 'miss');
+      make('p', `Zar ${q.d.join('-')} · kayıp ${num(q.loss)} puan`, d); mini(q, d);
+      make('p', 'Sen (kesikli kırmızı): ' + q.mine.map(STEP).join(', '), d, 'bad'); make('p', 'Öneri (düz yeşil): ' + q.best.map(STEP).join(', '), d, 'good');
+    }
+  }
+  make('p', 'Bu rapor yalnız senin telefonunda durur. Değerlendirmeyi usta düzeyinde bir tavla motoru (wildbg ağları) telefonunda yapar. Tek maç az veridir, birkaç maçın ortalamasına bak.', box, 'hint');
+  if (all.length > 1) { h('Diğer raporlar'); const row = make('div', undefined, box, 'row'); for (const x of all.filter(x => x !== r).slice(0, 8)) button(`${day(x.t)} ${x.rival.name} ${x.score.join('–')}`, () => openPanel('report', x.mid), row, 'alt small'); }
+}
+function boardPage(box) {
+  const list = matches(), { rows, pairs } = standings(list);
+  make('h2', 'Skor tablosu', box);
+  if (!list.length) make('p', 'Henüz biten maç yok. 5 puana ulaşan maçı alır, burada bir galibiyet kazanır.', box);
+  else {
+    const table = make('table', undefined, box), head = table.insertRow();
+    for (const t of ['', 'Oyuncu', 'Galibiyet', 'Yenilgi', '%', 'El', 'Mars']) make('th', t, head);
+    rows.forEach((r, i) => {
+      const tr = table.insertRow(); if (same(r.p, profile)) tr.className = 'me';
+      make('td', i + 1, tr); face(r.p, make('td', undefined, tr));
+      for (const v of [r.won, r.lost, Math.round(100 * r.won / (r.won + r.lost)), r.hands, r.mars]) make('td', v, tr);
+    });
+    make('h3', 'İkili rekabet', box);
+    for (const r of pairs.slice(0, 10)) { const d = make('div', undefined, box, 'pair'); face(r.p[0], d); make('b', `${r.n[0]} – ${r.n[1]}`, d); face(r.p[1], d); }
+    make('h3', 'Son maçlar', box);
+    for (const m of list.slice(-8).reverse()) make('p', `${day(m.t)} · ${m.p[0].name} ${m.s[0]}–${m.s[1]} ${m.p[1].name}`, box);
+  }
+  make('h3', 'Yedek', box);
+  make('p', 'Tablo telefonlarda saklanır ve birlikte oynadıkça eşitlenir. Arada bir yedek alıp kendine gönder.', box, 'hint');
+  const area = make('textarea', undefined, box); area.id = 'backup'; area.placeholder = 'Yedeği buraya yapıştırıp Yükle’ye bas'; const row = make('div', undefined, box, 'row'), info = make('p', '', box, 'hint'); info.id = 'backupInfo';
+  button('Yedek al', () => { area.value = JSON.stringify(matches()); area.select(); (navigator.clipboard ? navigator.clipboard.writeText(area.value) : Promise.reject()).then(() => { info.textContent = 'Yedek kopyalandı, bir nota ya da mesaja yapıştır.'; }, () => { info.textContent = 'Yukarıdaki yazının tamamını kopyala.'; }); }, row);
+  button('Yükle', () => { let n; try { const v = JSON.parse(area.value); if (!Array.isArray(v)) throw 0; n = addMatches(v); } catch { info.textContent = 'Bu yazı geçerli bir yedek değil.'; return; } openPanel('board'); $('backupInfo').textContent = n ? `${n} maç eklendi.` : 'Yeni maç yok, tablo zaten güncel.'; }, row);
+}
+function openPanel(page, mid) {
+  const box = $('panel'); box.textContent = ''; box.dataset.page = page; box.dataset.mid = mid || ''; box.hidden = false; box.scrollTop = 0; $('talk').hidden = true;
+  button('Kapat', () => { box.hidden = true; }, box).classList.add('close');
+  page === 'board' ? boardPage(box) : reportPage(box, mid);
+}
+
+// Giriş: ad ve avatar bir kez seçilir
+let draft = null, afterProfile = null;
+function lobby(edit) {
+  const box = $('me'), ready = profile && !edit; box.textContent = ''; $('start').hidden = !ready;
+  if (ready) {
+    const row = make('div', undefined, box, 'row'); face(profile, row); button('Değiştir', () => lobby(true), row, 'alt small');
+    const old = $('halves'); old.textContent = '';
+    if (halves().length) make('p', 'Yarım kalanlar: ikiniz de aynı oturumu açın.', old, 'hint');
+    for (const x of halves()) { const rival = clean(x.rival); if (rival && /^[A-Z0-9]{6}$/.test(x.room)) button(`${rival.name} ile ${x.score.join('–')} · ${x.room}`, () => x.host && store.get(PREFIX + x.room) ? host(x.room) : join(x.room), old, 'alt small'); }
+    return;
+  }
+  draft = { ...(profile || { name: '', av: Math.floor(Math.random() * AVATARS.length), col: Math.floor(Math.random() * COLORS.length) }) };
+  make('p', profile ? 'Eski skorların eski adında kalır, ad değişince yeni satır açılır.' : 'Adını ve simgeni seç. Skorların bu ada yazılır.', box, 'hint');
+  const name = make('input', undefined, box); name.id = 'name'; name.maxLength = 12; name.placeholder = 'Adın'; name.value = draft.name; name.autocomplete = 'off';
+  const grid = make('div', undefined, box, 'grid'), dots = make('div', undefined, box, 'row');
+  const paint = () => { [...grid.children].forEach((b, i) => { b.style.background = i === draft.av ? COLORS[draft.col] : ''; b.setAttribute('aria-pressed', i === draft.av); }); [...dots.children].forEach((b, i) => b.setAttribute('aria-pressed', i === draft.col)); };
+  AVATARS.forEach((a, i) => button(a, () => { draft.av = i; paint(); }, grid));
+  COLORS.forEach((c, i) => { const b = button('', () => { draft.col = i; paint(); }, dots, 'dot'); b.style.background = c; b.setAttribute('aria-label', `Renk ${i + 1}`); });
+  paint();
+  const save = () => { const p = clean({ ...draft, name: name.value }); if (!p) { net('Önce adını yaz.'); return name.focus(); } profile = p; store.set(PREFIX + 'profil', p); net(''); lobby(); const go = afterProfile; afterProfile = null; if (go) go(); };
+  button('Kaydet', save, make('div', undefined, box, 'row'), '').id = 'save'; name.onkeydown = e => { if (e.key === 'Enter') save(); };
+}
+
 const noStats = () => [0, 1].map(() => ({ n: 0, sum: 0, dbl: 0 }));
-function newGame(score = [0, 0], starter = null, stats = noStats()) {
-  return { ...Engine.initialBoard(), score, stats, gid: random(), turn: starter, phase: starter === null ? 'start' : 'roll', dice: [], rolled: [], rolls: 0, history: [], trail: [], last: null, winner: null, note: '' };
+// keep: maç boyunca elden ele taşınan bilgiler (maç kimliği, oyuncular, kazanılan eller)
+const newMatch = players => ({ mid: random(), players, hands: [0, 0], marses: [0, 0], stats: noStats() });
+function newGame(score = [0, 0], starter = null, keep = newMatch([profile, null])) {
+  return { ...Engine.initialBoard(), score, ...keep, gid: random(), turn: starter, phase: starter === null ? 'start' : 'roll', dice: [], rolled: [], rolls: 0, history: [], trail: [], last: null, winner: null, note: '' };
+}
+function finish(s, p, n) {
+  s.score[p] += n; s.won = n; s.winner = p; s.offer = null; s.phase = 'over'; s.history = []; s.hands[p]++;
+  if (n === 2) s.marses[p]++;
+  if (s.score[p] >= 5) s.ended = Date.now();
 }
 
 // Oda sahibi: sıradaki atış için gizli sayı. Misafir: gördüğü özet ve kendi sayısı.
@@ -8120,15 +8470,15 @@ function dealFrom(p, m) {              // yalnız oda sahibinde
     dealsSeen.add(id);
     const o = s.offer; s.offer = null; s.answered = id;
     if (m.ok) {
-      s.score[o.w] += o.n; s.won = o.n; s.winner = o.w; s.phase = 'over'; s.byDeal = true; s.dice = []; s.history = []; s.commit = null;
-      s.note = `El sıkışıldı: ${NAMES[o.w]} ${o.n} puan aldı${o.n === 2 ? ' (mars)' : ''}.`;
+      finish(s, o.w, o.n); s.byDeal = true; s.dice = []; s.commit = null;
+      s.note = `El sıkışıldı: ${who(s, o.w)} ${o.n} puan aldı${o.n === 2 ? ' (mars)' : ''}.`;
       return sync();
     }
   }
   store.set(PREFIX + room, s); publishState(); selected = null; render();
 }
 function makeDeal(m) {
-  if (!online) return;
+  if (watch || !online) return;
   m = { ...m, id: random(), gid: state.gid };
   if (isHost) return dealFrom(0, m);
   deal = { m: { ...m, token }, at: Date.now() }; send(deal.m);
@@ -8144,11 +8494,11 @@ setInterval(() => {
 function handle(p, a) { if (perform(p, a)) sync(); }
 function perform(p, a) {
   const s = state;
-  if (a.type === 'next') { if (s.phase !== 'over') return false; const over = s.score.some(v => v >= 5); state = newGame(over ? [0, 0] : s.score, s.winner, over ? undefined : s.stats); state.v = s.v; state.hostId = s.hostId; }
+  if (a.type === 'next') { if (s.phase !== 'over') return false; const over = s.score.some(v => v >= 5); state = newGame(over ? [0, 0] : s.score, s.winner, over ? newMatch(s.players) : { mid: s.mid, players: s.players, hands: s.hands, marses: s.marses, stats: s.stats }); state.v = s.v; state.hostId = s.hostId; }
   else if (a.type === 'start') {
     if (s.phase !== 'start') return false;
     const [x, y] = a.pair; s.turn = x > y ? 0 : 1; s.phase = 'roll'; s.rolls++; s.proof = { ...a.proof, start: a.pair };
-    s.note = `Başlama zarı: Beyaz ${x}, Siyah ${y}. ${NAMES[s.turn]} başlıyor.`;
+    s.note = `Başlama zarı: ${who(s, 0)} ${x}, ${who(s, 1)} ${y}. ${who(s, s.turn)} başlıyor.`;
   }
   else if (p !== s.turn) return false;
   else if (a.type === 'roll' && s.phase === 'roll') {
@@ -8172,12 +8522,14 @@ function perform(p, a) {
     Object.assign(s, t);
     if (s.off[p] === 15) {
       const n = Engine.points(s, p);
-      s.score[p] += n; s.won = n; s.winner = p; s.offer = null; s.phase = 'over'; s.history = [];
-      s.note = `${NAMES[p]} eli kazandı${n === 2 ? ' (mars!)' : ''}.`;
+      if (p === me) track(s, true);
+      finish(s, p, n);
+      s.note = `${who(s, p)} eli kazandı${n === 2 ? ' (mars!)' : ''}.`;
     }
   } else if (a.type === 'undo' && s.phase === 'move' && s.history.length) {
     Object.assign(s, s.history.pop());
   } else if (a.type === 'done' && s.phase === 'move' && !Engine.legal(s, p, s.dice).length) {
+    if (p === me) track(s, true);
     s.last = { p, moves: s.trail };
     s.turn = 1 - p; s.phase = 'roll'; s.dice = []; s.history = []; s.trail = []; s.note = ''; s.commit = null;
   } else return false;
@@ -8190,13 +8542,14 @@ function sync() {
   publishState();
   if (!drag) selected = null;
   render();
+  if (solo) solo.tick();
 }
 // Misafirin hamleleri kendi ekranında hemen oynanır, sırayla oda sahibine gönderilir ve
 // onaylanana kadar yinelenir. Oda sahibi her sürümü yalnızca bir kez işler.
 let queue = [];
 const flush = () => { if (queue.length) send(queue[0].msg); };
 setInterval(() => {
-  if (queue.length && online && Date.now() - queue[0].at > 10000) { queue = []; state.v = -1; send({ type: 'ping', token, v: -1 }); }
+  if (queue.length && online && Date.now() - queue[0].at > 10000) { queue = []; state.v = -1; send({ type: 'ping', token, pf: profile, v: -1 }); }
   else if (online) flush();
   if (!isHost && online && state.turn !== 1 && state.commit && mine_ && mine_.sent && mine_.sent < 6 && !mine_.done) { mine_.sent++; giveSeed(); }
 }, 1200);
@@ -8206,7 +8559,8 @@ function acknowledge(v) {
   if (queue.length && queue.length < n) { queue[0].at = Date.now(); flush(); }
 }
 function act(a) {
-  if (!online || (state.offer && a.type !== 'next')) return;
+  if (watch || !online || (state.offer && a.type !== 'next')) return;
+  if (solo && solo.act(a)) return;
   if (isHost) {
     if (a.type !== 'roll') return handle(me, a);
     if (state.phase !== 'roll' || state.turn !== me) return;
@@ -8447,9 +8801,10 @@ function banner(text, delay = 0) {
   fx('b', text, {}, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.08)', offset: .18 }, { opacity: 1, transform: 'scale(1)', offset: .7 }, { opacity: 0, transform: 'scale(1)' }], 1200, delay);
 }
 const EMOTES = ['👏', '😂', '😭', '🔥', '🍀'];
-function emote(n, own) {
+function emote(n, side) {
+  const [left, top] = { own: ['66%', '58%'], their: ['18%', '20%'], crowd: ['44%', '4%'] }[side];
   if (!EMOTES[n]) return;
-  fx('i', EMOTES[n], { left: own ? '66%' : '18%', top: own ? '58%' : '20%' }, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.15)', offset: .2 }, { opacity: 1, transform: 'scale(1) translateY(-10%)', offset: .7 }, { opacity: 0, transform: 'translateY(-60%)' }], 1700);
+  fx('i', EMOTES[n], { left, top }, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.15)', offset: .2 }, { opacity: 1, transform: 'scale(1) translateY(-10%)', offset: .7 }, { opacity: 0, transform: 'translateY(-60%)' }], 1700);
 }
 const JOKES = ['Neyine yetmiyor', 'Oraya asker lazımdı zaten', 'Zor karar'];
 const own = () => { const v = store.get(PREFIX + 'sakalar'); return Array.isArray(v) ? v : []; };
@@ -8457,16 +8812,22 @@ const button = (text, fn, parent, cls = 'alt') => { const b = document.createEle
 // Hız sınırı iki uçta da var: gönderen beklemeye alınır, alan taraf fazlasını göstermez.
 let muted = pref('sessiz', false);
 const limiter = (gap, most) => { let log = []; return () => { const t = Date.now(); log = log.filter(x => t - x < 20000); if (log.length >= most || t - (log[log.length - 1] || 0) < gap) return false; log.push(t); return true; }; };
-const maySend = limiter(1800, 4), mayHear = limiter(1200, 5), hear = () => !muted && mayHear();
+const maySend = limiter(1800, 4), mayHear = [limiter(1200, 5), limiter(1200, 5)], crowdHear = limiter(2500, 4);
+let crowdMuted = pref('sessiz-izleyici', false);
+function heard(m, seat) {              // seat -1: izleyici
+  if (seat < 0 ? crowdMuted || !crowdHear() : muted || !mayHear[seat]()) return;
+  const side = seat < 0 ? 'crowd' : watch && seat === 0 ? 'own' : 'their', from = clean(m.pf);
+  if (m.type === 'emote') emote(m.n, side); else if (typeof m.text === 'string' && m.text.trim()) bubble((seat < 0 ? `👁 ${from ? from.name : 'İzleyici'}: ` : '') + m.text.slice(0, 80), side);
+}
+const mySide = () => watch ? 'crowd' : 'own';
 const calm = () => { if (!online) return false; if (maySend()) return true; banner('Biraz bekle'); return false; };
-const tell = m => send(isHost ? { ...m, to: guest } : { ...m, token });
-const react = n => { if (calm()) { emote(n, true); tell({ type: 'emote', n }); } };
-function say(text) { if (!calm()) return false; bubble(text, true); tell({ type: 'say', text }); return true; }
-function bubble(text, mine) {
+const tell = m => send({ ...m, to: '*', token: myId(), pf: profile, seat: watch ? -1 : me });
+const react = n => { if (calm()) { emote(n, mySide()); tell({ type: 'emote', n }); } };
+function say(text) { if (!calm()) return false; bubble(text, mySide()); tell({ type: 'say', text }); return true; }
+function bubble(text, side) {
   if (typeof text !== 'string' || !text.trim()) return;
-  const side = mine ? 'own' : 'their';
   $('fx').querySelectorAll('q.' + side).forEach(q => q.remove());
-  fx('q', text.slice(0, 80), {}, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.04)', offset: .07 }, { opacity: 1, transform: 'scale(1)', offset: .12 }, { opacity: 1, transform: 'scale(1)', offset: .9 }, { opacity: 0, transform: 'scale(1)' }], 2800).className = side;
+  fx('q', text.slice(0, 110), {}, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.04)', offset: .07 }, { opacity: 1, transform: 'scale(1)', offset: .12 }, { opacity: 1, transform: 'scale(1)', offset: .9 }, { opacity: 0, transform: 'scale(1)' }], 2800).className = side;
 }
 function openTalk(page) {
   const t = $('talk'), close = () => { t.hidden = true; }, title = x => { const e = document.createElement('h4'); e.textContent = x; t.appendChild(e); };
@@ -8492,12 +8853,19 @@ function openTalk(page) {
     title('Ayarlar');
     flip('Hızlı mod', fast, () => { fast = !fast; store.set(PREFIX + 'fast', fast); }).id = 'auto';
     flip('Ses', sound, () => { sound = !sound; store.set(PREFIX + 'sound', sound); wakeAudio(); noise(.05); }).id = 'sound';
+    if (solo) button('Antrenman sayfası', () => { close(); solo.open(); }, t).id = 'gym'; else {
     flip('Rakibi sustur', muted, () => { muted = !muted; store.set(PREFIX + 'sessiz', muted); $('fx').querySelectorAll('q.their').forEach(q => q.remove()); }).id = 'mute';
+    flip('İzleyicileri sustur', crowdMuted, () => { crowdMuted = !crowdMuted; store.set(PREFIX + 'sessiz-izleyici', crowdMuted); }).id = 'muteCrowd';
+    if (crowd.length) title('İzleyenler: ' + crowd.map(p => p.name).join(', '));
+    title('');
+    button('İzleyici çağır', () => { close(); share('izle-'); }, t); button('Skor tablosu', () => openPanel('board'), t); if (!watch) button('Raporlarım', () => openPanel('report'), t);
+    button('Ana sayfa', () => { if (watch || state.phase === 'over' || confirm('Ana sayfaya dönülsün mü? Maç yarım kalanlarda durur.')) { history.replaceState(null, '', location.pathname + location.search); location.reload(); } }, t).id = 'home';
+    }
     title('Hızlı mod: zar kendiliğinden atılır, tek seçenekli taş hemen oynanır.');
   } else {
     const s = state, go = (n, w) => () => { close(); makeDeal({ type: 'offer', n, w }); };
     if (s.phase !== 'roll' && s.phase !== 'move') return close();
-    const wait = dealWait(s, me);
+    const wait = watch ? 'İzleyici el uzatamaz.' : dealWait(s, me);
     if (wait) { title(wait); button('Kapat', close, t); return; }
     title('El uzat: ben kazandım');
     button('Oyun? (bana 1 puan)', go(1, me), t); button('Mars? (bana 2 puan)', go(2, me), t);
@@ -8513,6 +8881,7 @@ button('⚙️', () => openTalk('set'), $('emotes')).setAttribute('aria-label', 
 // Taşı kırılana tek dokunuşluk cevap önerisi
 let tipTimer;
 function tip(text) {
+  if (solo) return;
   const b = $('tip'); b.textContent = '💬 ' + text; b.hidden = false; clearTimeout(tipTimer);
   b.onclick = () => { if (say(text)) b.hidden = true; };
   tipTimer = setTimeout(() => { b.hidden = true; }, 7000);
@@ -8530,6 +8899,7 @@ function showDeal(s) {
   box.querySelector('b').textContent = o.w === o.p ? word + '?' : word + ', pes!';
   box.querySelector('p').textContent = own ? 'Elini uzattın, cevap bekleniyor… 20 saniyede kapanır.' : `Rakibin elini uzattı. Sıkarsan el biter, ${iWin ? 'sen' : 'rakibin'} ${o.n} puan ${iWin ? 'alırsın' : 'alır'}.`;
   const row = box.querySelector('.row'); row.textContent = '';
+  if (watch) { box.querySelector('p').textContent = `${who(s, o.p)} elini uzattı. Sıkılırsa ${who(s, o.w)} ${o.n} puan alır.`; return; }
   const answer = ok => () => makeDeal({ type: 'answer', ok, to_: o.id });
   if (own) button('Elini çek', answer(false), row);
   else { button('Elini sık', answer(true), row, ''); button('Devam', answer(false), row); }
@@ -8560,22 +8930,22 @@ function announce(s) {
   if (s.phase === 'over' && b.phase !== 'over') {
     const wait = s.byDeal ? 1900 : 0;
     if (s.byDeal) handshake();
-    banner(s.winner === me ? (s.won === 2 ? 'Mars! Kazandın' : 'Kazandın!') : 'Bu el rakibin', wait);
-    if (s.winner === me) setTimeout(confetti, wait);
+    banner(watch ? (s.won === 2 ? 'Mars! ' : '') + who(s, s.winner) : s.winner === me ? (s.won === 2 ? 'Mars! Kazandın' : 'Kazandın!') : 'Bu el rakibin', wait);
+    if (watch || s.winner === me) setTimeout(confetti, wait);
   }
   else if (s.phase === 'move' && b.phase !== 'move') {
-    if (!Engine.legal(s, s.turn, s.dice).length) banner(s.turn === me ? 'Gele!' : 'Rakip gele!');
+    if (!Engine.legal(s, s.turn, s.dice).length) banner(!watch && s.turn === me ? 'Gele!' : `${who(s, s.turn)} gele!`);
     else diceName(s);
-    if (s.turn === me && Engine.legal(s, me, s.dice).length <= 2) tip(JOKES[2]);
+    if (!watch && s.turn === me && Engine.legal(s, me, s.dice).length <= 2) tip(JOKES[2]);
   }
-  else if (s.phase === 'move' && s.bar[1 - s.turn] > b.bar[1 - s.turn]) { banner(s.turn === me ? 'Kırdın!' : 'Kırıldın!'); if (s.turn !== me) tip(JOKES[1]); }
-  else if (s.phase === 'roll' && s.turn === me && b.phase !== 'roll') banner('Sıra sende');
+  else if (s.phase === 'move' && s.bar[1 - s.turn] > b.bar[1 - s.turn]) { banner(watch ? 'Kırdı!' : s.turn === me ? 'Kırdın!' : 'Kırıldın!'); if (!watch && s.turn !== me) tip(JOKES[1]); }
+  else if (!watch && s.phase === 'roll' && s.turn === me && b.phase !== 'roll') banner('Sıra sende');
 }
 
 // Oynanacak hamle yoksa sıra kendiliğinden geçer. Oynanan hamleyi kendiliğinden onaylamak yalnız hızlı modda.
 let timer = null, timerKey = '';
 function schedule(s, mine, moves) {
-  const type = s.offer ? '' : mine && !moves.length && (fast || !s.history.length) ? 'done' : fast && online && s.turn === me && s.phase === 'roll' ? 'roll' : '';
+  const type = watch || s.offer ? '' : mine && !moves.length && (fast || !s.history.length) ? 'done' : fast && online && s.turn === me && s.phase === 'roll' ? 'roll' : '';
   const key = type && type + s.v;
   if (key === timerKey) return;
   timerKey = key; clearTimeout(timer); $('done').classList.remove('count');
@@ -8589,22 +8959,24 @@ let showSum = false;
 function summary(s) {
   const rival = isHost ? guest : s.hostId, k = PREFIX + 'rekor-' + rival, over = s.phase === 'over';
   let rec = store.get(k) || { won: 0, lost: 0, mars: 0, last: '' };
-  if (over && rival && rec.last !== s.gid) {
+  if (!watch && over && rival && rec.last !== s.gid) {
     const w = s.winner === me;
     rec = { won: rec.won + w, lost: rec.lost + !w, mars: rec.mars + (w && s.won === 2), last: s.gid }; store.set(k, rec);
   }
+  const pl = s.players || [], met = pl[0] && pl[1] && standings(matches()).pairs.find(r => r.p.some(p => same(p, pl[0])) && r.p.some(p => same(p, pl[1])));
+  const duel = met && (same(met.p[0], pl[me]) ? met.n : [met.n[1], met.n[0]]);
   const box = $('sum'), hide = !over && !showSum;
   box.classList.toggle('wait', over); box.classList.toggle('deal', over && !!s.byDeal);
   if (hide) { box.hidden = true; return; }
   const a = s.stats[me], b = s.stats[1 - me], avg = t => t.n ? (t.sum / t.n).toFixed(1).replace('.', ',') : '–';
   box.textContent = '';
   const table = document.createElement('table');
-  for (const [i, row] of [['Bu maç', 'Sen', 'Rakip'], ['Zar atışı', a.n, b.n], ['Ortalama toplam', avg(a), avg(b)], ['Çift (6 atışta 1 beklenir)', a.dbl, b.dbl], ['Aranızda kazanılan el', rec.won, rec.lost]].entries()) {
+  for (const [i, row] of [['Bu maç', watch ? who(s, 0) : 'Sen', who(s, 1 - me)], ['Zar atışı', a.n, b.n], ['Ortalama toplam', avg(a), avg(b)], ['Çift (6 atışta 1 beklenir)', a.dbl, b.dbl], ...(watch ? [] : [['Aranızda kazanılan el', rec.won, rec.lost]]), ...(duel ? [['Aranızda kazanılan maç', ...duel]] : [])].entries()) {
     const tr = table.insertRow();
     for (const v of row) { const c = document.createElement(i ? 'td' : 'th'); c.textContent = v; tr.appendChild(c); }
   }
   const p = document.createElement('p');
-  p.textContent = cheat ? '⚠️ Bir zar doğrulanamadı' : isHost ? 'Zarları iki telefon birlikte üretiyor' : `Zarları iki telefon birlikte üretiyor, ${checked} atış doğrulandı ✓`;
+  p.textContent = cheat ? '⚠️ Bir zar doğrulanamadı' : isHost || watch ? 'Zarları iki telefon birlikte üretiyor' : `Zarları iki telefon birlikte üretiyor, ${checked} atış doğrulandı ✓`;
   box.append(table, p); box.hidden = false;
 }
 $('score').onclick = () => { showSum = !showSum; render(); };
@@ -8614,7 +8986,7 @@ let drag = null, dragged = false;
 $('board').addEventListener('pointerdown', e => {
   dragged = false;
   const r = e.target.dataset.r, s = state;
-  if (r === undefined || drag || !online || s.offer || s.turn !== me || s.phase !== 'move' || !Engine.legal(s, me, s.dice).some(m => m.from === +r)) return;
+  if (watch || r === undefined || drag || !online || s.offer || s.turn !== me || s.phase !== 'move' || !Engine.legal(s, me, s.dice).some(m => m.from === +r)) return;
   drag = { r: +r, x: e.clientX, y: e.clientY, id: e.pointerId, piece: null };
 });
 addEventListener('pointermove', e => {
@@ -8648,7 +9020,10 @@ addEventListener('pointercancel', e => drop(e, true));
 function render() {
   const s = state; if (!s) return;
   if (!layers) setup();
-  const mine = online && s.turn === me && s.phase === 'move';
+  if (!solo) { track(s); remember(s); }
+  if (!solo && online && s.ended && s.players[1] && addMatches([{ id: s.mid, t: s.ended, p: s.players, s: s.score, w: s.winner, h: s.hands, m: s.marses }]) && isHost) setTimeout(() => have(false), 1500);
+  if (online) analyse(s);
+  const mine = !watch && online && s.turn === me && s.phase === 'move';
   const moves = mine ? Engine.legal(s, me, s.dice) : [];
   const froms = new Set(moves.map(m => m.from));
   const targets = new Set(mine && selected !== null ? routes(selected).keys() : []);
@@ -8682,24 +9057,30 @@ function render() {
   }
   hit.querySelector('[data-r="25"]').style.pointerEvents = s.bar[me] ? 'auto' : 'none';
 
-  $('score').textContent = `Beyaz${me ? '' : ' (sen)'} ${s.score[0]} : ${s.score[1]} Siyah${me ? ' (sen)' : ''}`;
+  $('score').textContent = '';
+  const line = make('div', undefined, $('score'), 'line'), name = p => { const q = s.players && s.players[p], own = !watch && p === me ? '(sen)' : ''; q ? face(q, line, own) : make('span', NAMES[p] + own, line, 'who'); };
+  name(0); make('b', `${s.score[0]} : ${s.score[1]}`, line); name(1);
+  line.firstChild.prepend(make('span', undefined, null, 'disc')); line.lastChild.append(make('span', undefined, null, 'disc b'));
   const far = p => { let n = s.bar[p] * 25; for (let r = 1; r <= 24; r++) n += r * Engine.count(s, p, r); return n; };
   const left = document.createElement('small'), d = far(1 - me) - far(me);
   left.textContent = `Kalan yol: sen ${far(me)}, rakip ${far(1 - me)}${d ? ` (${Math.abs(d)} ${d > 0 ? 'öndesin' : 'geridesin'})` : ''}`;
+  if (watch) left.textContent = `Kalan yol: ${far(0)} – ${far(1)}`;
+  if (crowd.length) left.textContent += ` · 👁 ${crowd.length}`;
   $('score').appendChild(left);
   summary(s);
   const match = s.score.findIndex(v => v >= 5);
   let text = cheat ? '⚠️ Bir zar doğrulanamadı! ' + s.note : s.note;
-  if (s.phase === 'over') { if (match >= 0) text += ` Maçı ${NAMES[match]} aldı!`; }
+  if (s.phase === 'over') { if (match >= 0) text += ` Maçı ${who(s, match)} aldı!`; }
   else if (!online) text = 'Arkadaşın bekleniyor…';
+  else if (watch) text = s.turn === null ? 'Oyuncu bekleniyor…' : `${s.note} Sıra: ${who(s, s.turn)}.`;
   else text = `${text} ${s.turn === me ? (s.phase === 'roll' ? (fast ? 'Zar atılıyor…' : 'Sıra sende: tahtaya dokun, zar at.') : moves.length ? 'Taşını seç.' : (fast || !s.history.length ? 'Sıra rakibe geçiyor…' : 'Onayla ya da geri al.')) : 'Sıra rakipte.'}`;
   $('status').textContent = text;
-  $('roll').disabled = !(online && s.turn === me && s.phase === 'roll');
+  $('roll').disabled = !(!watch && online && s.turn === me && s.phase === 'roll');
   $('undo').disabled = !(mine && s.history.length);
   $('done').disabled = !(mine && !moves.length);
-  $('done').hidden = !mine; $('roll').hidden = mine || s.phase === 'over'; $('undo').hidden = s.phase === 'over';
-  $('next').hidden = s.phase !== 'over'; $('extra').hidden = !online; $('copy').hidden = online;
-  document.title = !$('news').hidden ? 'Günlük Bülten' : online && s.turn === me && document.hidden ? '• Proje Nova' : 'Proje Nova';
+  $('done').hidden = !mine; $('roll').hidden = watch || mine || s.phase === 'over'; $('undo').hidden = watch || s.phase === 'over';
+  $('next').hidden = watch || s.phase !== 'over'; $('report').hidden = watch || !s.ended || !!solo; $('extra').hidden = !online; $('copy').hidden = online;
+  document.title = !$('news').hidden ? 'Günlük Bülten' : online && !watch && s.turn === me && document.hidden ? '• Proje Nova' : 'Proje Nova';
   if (!online || s.phase === 'over') $('talk').hidden = true;
   showDeal(s); announce(s); schedule(s, mine, moves);
   $('next').textContent = match >= 0 ? 'Yeni maç' : 'Yeni el';
@@ -8710,7 +9091,7 @@ function click(r) {
   if (dragged) { dragged = false; return; }
   if (state.offer) return;
   if (showSum) { showSum = false; return render(); }
-  if (!online || s.turn !== me) return;
+  if (watch || !online || s.turn !== me) return;
   if (s.phase === 'roll') return act({ type: 'roll' });      // tahtanın herhangi bir yeri
   if (s.phase !== 'move') return;
   if (selected !== null && selected !== r) {
@@ -8725,25 +9106,29 @@ function click(r) {
 
 function show() {
   $('lobby').hidden = true; $('game').hidden = false; $('room').textContent = room; layout();
-  try { history.replaceState(null, '', '#' + (isHost ? 'host-' : '') + room); } catch {}
+  try { history.replaceState(null, '', '#' + (isHost ? 'host-' : watch ? 'izle-' : '') + room); } catch {}
 }
 const net = t => $('net').textContent = t;
 
 // Mesajlar açık Nostr aktarma sunucularından (wss, 443) geçer; doğrudan bağlantı gerekmez.
 const key = NostrTools.generateSecretKey();
 function send(msg) {
+  if (solo) return;
   const ev = NostrTools.finalizeEvent({ kind: 25050, created_at: Math.floor(Date.now() / 1000), tags: [['t', 'nova-' + room]], content: JSON.stringify(msg) }, key);
   pool.publish(RELAYS, ev).forEach(p => p.catch(() => {}));
 }
 function listen(onMessage) {
   const own = NostrTools.getPublicKey(key);
-  let openedAt = 0;
+  let openedAt = 0; const heardIds = new Set();
   const open = () => {
     if (pool) try { pool.destroy(); } catch {}
     openedAt = Date.now();
     pool = new NostrTools.SimplePool({ enablePing: true });
     pool.subscribeMany(RELAYS, { kinds: [25050], '#t': ['nova-' + room] }, {
-    onevent: ev => { if (ev.pubkey === own) return; let m; try { m = JSON.parse(ev.content); } catch { return; } if (m) onMessage(m); }
+    onevent: ev => {
+      if (ev.pubkey === own || heardIds.has(ev.id)) return;       // yeniden bağlanınca sunucu eskileri tekrar yollayabilir
+      heardIds.add(ev.id); if (heardIds.size > 4000) heardIds.delete(heardIds.values().next().value);
+      let m; try { m = JSON.parse(ev.content); } catch { return; } if (m) onMessage(m); }
     });
   };
   open();
@@ -8756,7 +9141,8 @@ function listen(onMessage) {
 }
 const connected = () => [...pool.listConnectionStatus().values()].some(Boolean);
 let sentAt = 0;
-const publishState = () => { if (isHost && guest) { sentAt = Date.now(); send({ type: 'state', to: guest, state }); } };
+const watchers = new Map();            // oda sahibinde: izleyici -> { pf, seen }
+const publishState = () => { if (isHost && (guest || watchers.size)) { sentAt = Date.now(); send({ type: 'state', to: guest, state, on: online, w: crowd }); } };
 
 const myId = () => { let t = store.get(PREFIX + 'token'); if (!t) { t = random(); store.set(PREFIX + 'token', t); } return t; };
 function host(code) {
@@ -8764,20 +9150,41 @@ function host(code) {
   room = code || Array.from(crypto.getRandomValues(new Uint8Array(6)), v => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v % 32]).join('');
   state = store.get(PREFIX + room);
   if (!state || !state.gid) state = newGame(state ? state.score : undefined);
+  if (!state.mid) Object.assign(state, newMatch(null));            // eski sürümden kalan kayıt
+  state.players = [profile, (state.players || [])[1] || null];
   state.v = state.v || 0; state.hostId = myId(); commitRoll();
   store.set(PREFIX + room, state);
   guest = store.get(PREFIX + room + '-guest');
   show(); render(); net('Sunucuya bağlanılıyor…');
   listen(m => {
     if (m.type === 'state' || typeof m.token !== 'string') return;
+    if (ledger(m)) return;
+    const pf = clean(m.pf);
     if (m.token !== guest) {
-      if (m.type !== 'ping') return;
-      if (online && Date.now() - seen < 15000) return send({ type: 'full', to: m.token });
-      guest = m.token; online = false; store.set(PREFIX + room + '-guest', guest);
+      const w = watchers.get(m.token);
+      if (m.type === 'say' || m.type === 'emote') { if (w) heard(m, -1); return; }
+      if (m.type === 'watch' && pf) {
+        if (!w && watchers.size >= 8) return;
+        watchers.set(m.token, { pf, seen: Date.now() });
+        if (!w) { crowd = [...watchers.values()].map(x => x.pf); publishState(); render(); } else if (!(m.v >= state.v)) publishState();
+        return;
+      }
+      if (m.type !== 'ping' || !pf) return;
+      // Boş yer: henüz kimse yok ya da oyuncu kopmuş ve gelen aynı kişi, maç bitmiş veya hiç başlamamış
+      const away = !online || Date.now() - seen > 15000, back = same(pf, state.players[1]), idle = state.score[0] + state.score[1] === 0 && state.rolls <= 1;
+      if (guest && !(away && (back || idle || state.ended))) return send({ type: 'full', to: m.token });
+      if (same(pf, state.players[0])) return send({ type: 'clash', to: m.token });
+      if (guest && !back) { const v = state.v; state = newGame(undefined, null, newMatch([profile, pf])); state.v = v + 1; state.hostId = myId(); commitRoll(); }
+      guest = m.token; online = false; seed = null; store.set(PREFIX + room + '-guest', guest);
+      if (watchers.delete(guest)) crowd = [...watchers.values()].map(x => x.pf);
     }
     seen = Date.now();
+    if (pf && m.type === 'ping' && JSON.stringify(pf) !== JSON.stringify(state.players[1])) {
+      if (same(pf, state.players[0])) return send({ type: 'clash', to: m.token });
+      state.players[1] = pf; state.v++; store.set(PREFIX + room, state); publishState(); render();
+    }
     if (!online) { online = true; publishState(); render(); }
-    else if (m.type === 'emote' || m.type === 'say') { if (hear()) m.type === 'say' ? bubble(m.text, false) : emote(m.n, false); }
+    else if (m.type === 'emote' || m.type === 'say') heard(m, 1);
     else if (m.type === 'offer' || m.type === 'answer') dealFrom(1, m);
     else if (m.type === 'ping') { if (m.v < state.v) publishState(); }
     else if (m.type === 'seed') gotSeed(m);
@@ -8788,34 +9195,42 @@ function host(code) {
   setInterval(() => {
     if (online && Date.now() - seen > 15000) { online = false; render(); }
     if (state.offer && Date.now() - state.offer.at > DEAL_MS) { state.offer = null; store.set(PREFIX + room, state); publishState(); render(); }
-    if (online && Date.now() - sentAt > 5000) publishState();
-    net(!connected() ? 'Sunucuya ulaşılamıyor, tekrar deneniyor…' : online ? 'Arkadaşın bağlandı.' : guest && seen ? 'Arkadaşının bağlantısı koptu, bekleniyor…' : 'Oturum açık. Kodu arkadaşına gönder, bu sekmeyi kapatma.');
+    let gone = false; for (const [t, w] of watchers) if (Date.now() - w.seen > 15000) gone = watchers.delete(t);
+    if (gone) { crowd = [...watchers.values()].map(x => x.pf); publishState(); render(); }
+    if ((online || watchers.size) && Date.now() - sentAt > 5000) publishState();
+    net(!connected() ? 'Sunucuya ulaşılamıyor, tekrar deneniyor…' : online ? 'Bağlandı.' : guest && seen ? 'Arkadaşının bağlantısı koptu, bekleniyor…' : 'Oturum açık. Kodu arkadaşına gönder, bu sekmeyi kapatma.');
   }, 2000);
 }
 
-function join(code) {
-  isHost = false; me = 1; room = code; show(); net('Bağlanılıyor…');
+function join(code, asWatcher = false) {
+  isHost = false; watch = asWatcher; me = watch ? 0 : 1; room = code; show(); net('Bağlanılıyor…');
   token = myId();
-  let full = 0;
+  let clash = false;
   const started = Date.now();
   listen(m => {
-    if (m.to !== token) return;
-    if (m.type === 'emote' || m.type === 'say') { if (hear()) m.type === 'say' ? bubble(m.text, false) : emote(m.n, false); return; }
-    if (m.type === 'full') { full = Date.now(); return net('Bu oturumda başka biri var, bekleniyor…'); }
-    if (m.type !== 'state') return;
-    seen = Date.now(); full = 0; net('Bağlandı.'); acknowledge(m.state.v);
+    if (ledger(m)) return;
+    if (m.type === 'emote' || m.type === 'say') { if (m.to === '*') heard(m, m.seat === 0 ? 0 : watch && m.seat === 1 ? 1 : -1); return; }
+    if (m.type !== 'state' ? m.to !== token : !watch && m.to !== token) return;
+    if (m.type === 'clash') { net('Bu ad rakibinde var. Ana sayfada farklı bir ad seç.'); clash = true; return; }
+    if (m.type === 'full' && !watch) { watch = true; me = 0; state = undefined; online = false; queue = []; net('İki oyuncu da dolu, izleyici olarak bağlanılıyor…'); return ping(); }
+    if (m.type !== 'state' || !m.state) return;
+    seen = Date.now(); clash = false; net(watch ? 'İzliyorsun.' : 'Bağlandı.'); if (!watch) acknowledge(m.state.v);
+    const people = Array.isArray(m.w) ? m.w.slice(0, 8).map(clean).filter(Boolean) : [], changed = people.length !== crowd.length; crowd = people;
+    seats = !watch || !!m.on;
     if (state && m.state.v < state.v) return;
     const fresh = !state || m.state.v !== state.v || JSON.stringify(m.state.offer) !== JSON.stringify(state.offer), was = online;
-    state = m.state; online = true; audit();
+    state = m.state; state.players = [0, 1].map(p => clean((state.players || [])[p])); online = true; if (!watch) audit();
     if (fresh) selected = null;
-    if (fresh || !was) render();
+    if (fresh || changed || !was) render();
+    if (!was) have(true);
+    $('sit').hidden = seats;
   });
   const ping = () => {
-    send({ type: 'ping', token, v: state ? state.v : 0 });
+    send({ type: watch ? 'watch' : 'ping', token, pf: profile, v: state ? state.v : 0 });
     const now = Date.now();
     if (online && now - seen > 15000) { online = false; render(); }
     if (!connected()) net('Sunucuya ulaşılamıyor, tekrar deneniyor…');
-    else if (!online && now - full > 10000 && now - started > 8000) net('Oturum bulunamadı. Kodu ve arkadaşının sekmesinin açık olduğunu kontrol et.');
+    else if (!online && !clash && now - started > 8000) net('Oturum bulunamadı. Kodu ve arkadaşının sekmesinin açık olduğunu kontrol et.');
   };
   setTimeout(ping, 800); setInterval(ping, 4000);
 }
@@ -8847,18 +9262,34 @@ landscape.addEventListener('change', layout); portrait.addEventListener('change'
 addEventListener('keydown', e => { if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); disguise(); } });
 
 $('create').onclick = () => host();
-$('join').onclick = () => { const c = $('code').value.trim().toUpperCase(); if (/^[A-Z0-9]{6}$/.test(c)) join(c); else net('Oturum kodu 6 karakter olmalı.'); };
+$('table').onclick = () => openPanel('board');
+$('lastReport').onclick = () => openPanel('report');
+$('report').onclick = () => openPanel('report', state.mid);
+$('sit').onclick = () => { history.replaceState(null, '', '#' + room); location.reload(); };
+const enter = asWatcher => { const c = $('code').value.trim().toUpperCase(); if (/^[A-Z0-9]{6}$/.test(c)) join(c, asWatcher); else net('Oturum kodu 6 karakter olmalı.'); };
+$('join').onclick = () => enter(false);
+$('watch').onclick = () => enter(true);
 $('roll').onclick = () => act({ type: 'roll' });
 $('undo').onclick = () => act({ type: 'undo' });
 $('done').onclick = () => act({ type: 'done' });
 $('next').onclick = () => act({ type: 'next' });
-$('copy').onclick = () => {
-  const link = location.href.split('#')[0] + '#' + room;
+function share(role) {
+  const link = location.href.split('#')[0] + '#' + role + room;
   if (!location.protocol.startsWith('http')) return net(`Dosyayı arkadaşına gönder, "${room}" koduyla katılsın.`);
   (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => net('Link kopyalandı.'), () => prompt('Bağlantı:', link));
-};
-const m = location.hash.slice(1).match(/^(host-)?([A-Z0-9]{6})$/);
-if (m) m[1] && store.get(PREFIX + m[2]) ? host(m[2]) : join(m[2]);
+}
+$('copy').onclick = () => share('');
+// Antrenman yalnız özel bağlantıyı bir kez açan cihazda görünür
+function training() { const s = document.createElement('script'); s.src = 'antrenman.js?v=1'; s.onload = () => Gym.open(); s.onerror = () => net('Antrenman yüklenemedi, bağlantını kontrol et.'); document.body.appendChild(s); }
+$('train').onclick = training;
+if (location.hash === '#antrenman') { store.set(PREFIX + 'ozel', true); if (profile) training(); else afterProfile = training; }
+$('train').hidden = !store.get(PREFIX + 'ozel');
+lobby();
+const m = location.hash.slice(1).match(/^(host-|izle-)?([A-Z0-9]{6})$/);
+if (m) {
+  const go = () => m[1] === 'host-' && store.get(PREFIX + m[2]) ? host(m[2]) : join(m[2], m[1] === 'izle-');
+  if (profile) go(); else afterProfile = go;
+}
 </script>
 </body>
 </html>
