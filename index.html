@@ -37,7 +37,7 @@ body.wide #emotes button{font-size:21px;padding:2px 3px}
 #talk button{padding:8px 11px;font-size:14px}
 #talk h4{width:100%;margin:2px 0;font-size:13px;color:#e9c777;font-weight:600}
 #talk .mine{display:inline-flex}#talk .mine button+button{margin-left:-5px;padding:8px 9px;opacity:.7}
-#tip{position:absolute;left:50%;top:3%;transform:translateX(-50%);white-space:nowrap;font-size:14px;padding:9px 13px;animation:pulse 1s 3}
+#tip{animation:pulse 1s 2}
 #deal{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#0007}
 #deal .hand{position:absolute;top:50%;left:0;font-size:22cqw;line-height:1;transform:translate(6cqw,-50%);animation:reach .55s cubic-bezier(.2,.9,.3,1.2),sway 1.6s .55s ease-in-out infinite}
 #deal.own .hand{left:auto;right:0;transform:translate(-6cqw,-50%);animation-name:reachR,swayR}
@@ -127,7 +127,7 @@ body.rot main{position:fixed;top:0;left:100dvw;transform-origin:0 0;transform:ro
 <section id="game" hidden>
   <div class="row"><span>Oturum: <b id="room"></b></span><button id="copy" class="alt">Bağlantıyı kopyala</button><button id="turn" class="alt">Yan çevir</button><button id="hide" class="alt">Bülten</button></div>
   <div id="score"></div>
-  <div id="wrap"><canvas id="wood" width="1600" height="1080"></canvas><svg id="board" viewBox="0 0 800 540"></svg><div id="dice"></div><div id="sum" hidden></div><button id="tip" hidden></button><div id="deal" hidden><span class="hand"></span><div class="ask"><b></b><p></p><div class="row"></div></div></div><div id="talk" hidden></div><div id="fx"></div></div>
+  <div id="wrap"><canvas id="wood" width="1600" height="1080"></canvas><svg id="board" viewBox="0 0 800 540"></svg><div id="dice"></div><div id="sum" hidden></div><div id="deal" hidden><span class="hand"></span><div class="ask"><b></b><p></p><div class="row"></div></div></div><div id="talk" hidden></div><div id="fx"></div></div>
   <p id="status"></p>
   <div class="row">
     <button id="roll" disabled>Zar at</button>
@@ -136,7 +136,7 @@ body.rot main{position:fixed;top:0;left:100dvw;transform-origin:0 0;transform:ro
     <button id="next" hidden>Yeni el</button>
   </div>
 </section>
-<div id="extra" class="row" hidden><span id="emotes"></span><button id="auto" class="alt small"></button><button id="sound" class="alt small"></button></div>
+<div id="extra" class="row" hidden><span id="emotes"></span><button id="tip" class="small" hidden></button></div>
 <p id="net" class="hint"></p>
 </main>
 <script>/* nostr-tools (Unlicense) */
@@ -8100,14 +8100,21 @@ const giveSeed = () => send({ type: 'seed', token, c: mine_.c, g: mine_.g });
 
 // El uzatma: teklif sırayı ve sürümü değiştirmez; karşı taraf sıkarsa el biter.
 let deal = null;                       // misafirin yanıt bekleyen teklif/cevap mesajı
-const dealsSeen = new Set();
+const dealsSeen = new Set(), DEAL_MAX = 3, DEAL_GAP = 6, DEAL_MS = 20000;
+function dealWait(s, p) {              // '' ise el uzatabilir
+  const d = (s.deals || [])[p];
+  if (!d) return '';
+  if (d.n >= DEAL_MAX) return `Bu elde ${DEAL_MAX} kez el uzattın, hakkın bitti.`;
+  return s.rolls < d.next ? `Yeniden el uzatmak için ${d.next - s.rolls} zar daha atılmalı.` : '';
+}
 function dealFrom(p, m) {              // yalnız oda sahibinde
   const s = state, id = String(m.id).slice(0, 40);
   if (dealsSeen.has(id)) return publishState();
   if (m.gid !== s.gid || (s.phase !== 'roll' && s.phase !== 'move')) return;
   if (m.type === 'offer') {
-    if (s.offer || ![1, 2].includes(m.n) || ![0, 1].includes(m.w)) return;
-    dealsSeen.add(id); s.offer = { id, p, n: m.n, w: m.w };
+    if (s.offer || dealWait(s, p) || ![1, 2].includes(m.n) || ![0, 1].includes(m.w)) return;
+    dealsSeen.add(id); s.offer = { id, p, n: m.n, w: m.w, at: Date.now() };
+    s.deals = s.deals || [null, null]; s.deals[p] = { n: (s.deals[p] ? s.deals[p].n : 0) + 1, next: s.rolls + DEAL_GAP };
   } else {
     if (!s.offer || s.offer.id !== m.to_ || (m.ok && s.offer.p === p)) return;   // kendi elini sıkamazsın
     dealsSeen.add(id);
@@ -8440,23 +8447,26 @@ function banner(text, delay = 0) {
   fx('b', text, {}, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.08)', offset: .18 }, { opacity: 1, transform: 'scale(1)', offset: .7 }, { opacity: 0, transform: 'scale(1)' }], 1200, delay);
 }
 const EMOTES = ['👏', '😂', '😭', '🔥', '🍀'];
-let emotedAt = 0;
 function emote(n, own) {
   if (!EMOTES[n]) return;
   fx('i', EMOTES[n], { left: own ? '66%' : '18%', top: own ? '58%' : '20%' }, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.15)', offset: .2 }, { opacity: 1, transform: 'scale(1) translateY(-10%)', offset: .7 }, { opacity: 0, transform: 'translateY(-60%)' }], 1700);
 }
-const JOKES = ['Neyine yetmiyor', 'Oraya asker lazımdı zaten'];
+const JOKES = ['Neyine yetmiyor', 'Oraya asker lazımdı zaten', 'Zor karar'];
 const own = () => { const v = store.get(PREFIX + 'sakalar'); return Array.isArray(v) ? v : []; };
 const button = (text, fn, parent, cls = 'alt') => { const b = document.createElement('button'); b.textContent = text; b.className = cls; b.onclick = fn; parent.appendChild(b); return b; };
-const calm = () => { if (!online || Date.now() - emotedAt < 900) return false; emotedAt = Date.now(); return true; };
+// Hız sınırı iki uçta da var: gönderen beklemeye alınır, alan taraf fazlasını göstermez.
+let muted = pref('sessiz', false);
+const limiter = (gap, most) => { let log = []; return () => { const t = Date.now(); log = log.filter(x => t - x < 20000); if (log.length >= most || t - (log[log.length - 1] || 0) < gap) return false; log.push(t); return true; }; };
+const maySend = limiter(1800, 4), mayHear = limiter(1200, 5), hear = () => !muted && mayHear();
+const calm = () => { if (!online) return false; if (maySend()) return true; banner('Biraz bekle'); return false; };
 const tell = m => send(isHost ? { ...m, to: guest } : { ...m, token });
 const react = n => { if (calm()) { emote(n, true); tell({ type: 'emote', n }); } };
-function say(text) { if (calm()) { bubble(text, true); tell({ type: 'say', text }); } }
+function say(text) { if (!calm()) return false; bubble(text, true); tell({ type: 'say', text }); return true; }
 function bubble(text, mine) {
   if (typeof text !== 'string' || !text.trim()) return;
   const side = mine ? 'own' : 'their';
   $('fx').querySelectorAll('q.' + side).forEach(q => q.remove());
-  fx('q', text.slice(0, 80), {}, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.04)', offset: .07 }, { opacity: 1, transform: 'scale(1)', offset: .12 }, { opacity: 1, transform: 'scale(1)', offset: .9 }, { opacity: 0, transform: 'scale(1)' }], 3600).className = side;
+  fx('q', text.slice(0, 80), {}, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.04)', offset: .07 }, { opacity: 1, transform: 'scale(1)', offset: .12 }, { opacity: 1, transform: 'scale(1)', offset: .9 }, { opacity: 0, transform: 'scale(1)' }], 2800).className = side;
 }
 function openTalk(page) {
   const t = $('talk'), close = () => { t.hidden = true; }, title = x => { const e = document.createElement('h4'); e.textContent = x; t.appendChild(e); };
@@ -8477,9 +8487,18 @@ function openTalk(page) {
     }, t, '');
     title('');
     EMOTES.forEach((e, n) => button(e, () => { close(); react(n); }, t));
+  } else if (page === 'set') {
+    const flip = (name, on, fn) => button(`${name}: ${on ? 'açık' : 'kapalı'}`, () => { fn(); close(); openTalk('set'); render(); }, t);
+    title('Ayarlar');
+    flip('Hızlı mod', fast, () => { fast = !fast; store.set(PREFIX + 'fast', fast); }).id = 'auto';
+    flip('Ses', sound, () => { sound = !sound; store.set(PREFIX + 'sound', sound); wakeAudio(); noise(.05); }).id = 'sound';
+    flip('Rakibi sustur', muted, () => { muted = !muted; store.set(PREFIX + 'sessiz', muted); $('fx').querySelectorAll('q.their').forEach(q => q.remove()); }).id = 'mute';
+    title('Hızlı mod: zar kendiliğinden atılır, tek seçenekli taş hemen oynanır.');
   } else {
     const s = state, go = (n, w) => () => { close(); makeDeal({ type: 'offer', n, w }); };
     if (s.phase !== 'roll' && s.phase !== 'move') return close();
+    const wait = dealWait(s, me);
+    if (wait) { title(wait); button('Kapat', close, t); return; }
     title('El uzat: ben kazandım');
     button('Oyun? (bana 1 puan)', go(1, me), t); button('Mars? (bana 2 puan)', go(2, me), t);
     title('El uzat: pes ediyorum');
@@ -8489,13 +8508,13 @@ function openTalk(page) {
 }
 button('💬', () => openTalk('say'), $('emotes')).setAttribute('aria-label', 'Laf at');
 button('🤝', () => openTalk('deal'), $('emotes')).setAttribute('aria-label', 'El uzat');
-[0, 1, 2].forEach(n => button(EMOTES[n], () => react(n), $('emotes')));
+button('⚙️', () => openTalk('set'), $('emotes')).setAttribute('aria-label', 'Ayarlar');
 
 // Taşı kırılana tek dokunuşluk cevap önerisi
 let tipTimer;
 function tip(text) {
   const b = $('tip'); b.textContent = '💬 ' + text; b.hidden = false; clearTimeout(tipTimer);
-  b.onclick = () => { b.hidden = true; say(text); };
+  b.onclick = () => { if (say(text)) b.hidden = true; };
   tipTimer = setTimeout(() => { b.hidden = true; }, 7000);
 }
 let dealId = '';
@@ -8509,7 +8528,7 @@ function showDeal(s) {
   const own = o.p === me, iWin = o.w === me, word = o.n === 2 ? 'Mars' : 'Oyun';
   box.className = own ? 'own' : ''; box.querySelector('.hand').textContent = own ? '🫲' : '🫱';
   box.querySelector('b').textContent = o.w === o.p ? word + '?' : word + ', pes!';
-  box.querySelector('p').textContent = own ? 'Elini uzattın, rakibin cevabı bekleniyor…' : `Rakibin elini uzattı. Sıkarsan el biter, ${iWin ? 'sen' : 'rakibin'} ${o.n} puan ${iWin ? 'alırsın' : 'alır'}.`;
+  box.querySelector('p').textContent = own ? 'Elini uzattın, cevap bekleniyor… 20 saniyede kapanır.' : `Rakibin elini uzattı. Sıkarsan el biter, ${iWin ? 'sen' : 'rakibin'} ${o.n} puan ${iWin ? 'alırsın' : 'alır'}.`;
   const row = box.querySelector('.row'); row.textContent = '';
   const answer = ok => () => makeDeal({ type: 'answer', ok, to_: o.id });
   if (own) button('Elini çek', answer(false), row);
@@ -8547,6 +8566,7 @@ function announce(s) {
   else if (s.phase === 'move' && b.phase !== 'move') {
     if (!Engine.legal(s, s.turn, s.dice).length) banner(s.turn === me ? 'Gele!' : 'Rakip gele!');
     else diceName(s);
+    if (s.turn === me && Engine.legal(s, me, s.dice).length <= 2) tip(JOKES[2]);
   }
   else if (s.phase === 'move' && s.bar[1 - s.turn] > b.bar[1 - s.turn]) { banner(s.turn === me ? 'Kırdın!' : 'Kırıldın!'); if (s.turn !== me) tip(JOKES[1]); }
   else if (s.phase === 'roll' && s.turn === me && b.phase !== 'roll') banner('Sıra sende');
@@ -8624,13 +8644,6 @@ function drop(e, cancelled) {
 }
 addEventListener('pointerup', e => drop(e, false));
 addEventListener('pointercancel', e => drop(e, true));
-
-function toggles() {
-  $('auto').textContent = `Hızlı mod: ${fast ? 'açık' : 'kapalı'}`; $('sound').textContent = `Ses: ${sound ? 'açık' : 'kapalı'}`;
-}
-$('auto').onclick = () => { fast = !fast; store.set(PREFIX + 'fast', fast); toggles(); render(); };
-$('sound').onclick = () => { sound = !sound; store.set(PREFIX + 'sound', sound); toggles(); wakeAudio(); noise(.05); };
-toggles();
 
 function render() {
   const s = state; if (!s) return;
@@ -8764,8 +8777,7 @@ function host(code) {
     }
     seen = Date.now();
     if (!online) { online = true; publishState(); render(); }
-    else if (m.type === 'emote') emote(m.n, false);
-    else if (m.type === 'say') bubble(m.text, false);
+    else if (m.type === 'emote' || m.type === 'say') { if (hear()) m.type === 'say' ? bubble(m.text, false) : emote(m.n, false); }
     else if (m.type === 'offer' || m.type === 'answer') dealFrom(1, m);
     else if (m.type === 'ping') { if (m.v < state.v) publishState(); }
     else if (m.type === 'seed') gotSeed(m);
@@ -8775,6 +8787,7 @@ function host(code) {
   });
   setInterval(() => {
     if (online && Date.now() - seen > 15000) { online = false; render(); }
+    if (state.offer && Date.now() - state.offer.at > DEAL_MS) { state.offer = null; store.set(PREFIX + room, state); publishState(); render(); }
     if (online && Date.now() - sentAt > 5000) publishState();
     net(!connected() ? 'Sunucuya ulaşılamıyor, tekrar deneniyor…' : online ? 'Arkadaşın bağlandı.' : guest && seen ? 'Arkadaşının bağlantısı koptu, bekleniyor…' : 'Oturum açık. Kodu arkadaşına gönder, bu sekmeyi kapatma.');
   }, 2000);
@@ -8787,8 +8800,7 @@ function join(code) {
   const started = Date.now();
   listen(m => {
     if (m.to !== token) return;
-    if (m.type === 'emote') return emote(m.n, false);
-    if (m.type === 'say') return bubble(m.text, false);
+    if (m.type === 'emote' || m.type === 'say') { if (hear()) m.type === 'say' ? bubble(m.text, false) : emote(m.n, false); return; }
     if (m.type === 'full') { full = Date.now(); return net('Bu oturumda başka biri var, bekleniyor…'); }
     if (m.type !== 'state') return;
     seen = Date.now(); full = 0; net('Bağlandı.'); acknowledge(m.state.v);
