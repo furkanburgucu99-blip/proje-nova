@@ -20,13 +20,24 @@ input{width:170px;text-transform:uppercase;text-align:center}
 .row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
 #wrap{position:relative;container-type:inline-size;aspect-ratio:800/540;width:min(100%,calc(max(280px,100vh - 250px)*1.4815));margin:0 auto;border-radius:1.4%;box-shadow:0 14px 34px #000b,0 3px 8px #0009}
 #wood,#board{position:absolute;inset:0;width:100%;height:100%;display:block}
-#board{touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:visible}
+#board{touch-action:none;user-select:none;-webkit-user-select:none;overflow:visible}
 #board rect{-webkit-tap-highlight-color:transparent}
 .small{font-size:13px;padding:7px 10px}
 #emotes button{background:none;box-shadow:none;font-size:23px;padding:3px 5px}
 body.wide #emotes button{font-size:21px;padding:2px 3px}
 #done.count{background:linear-gradient(90deg,#fff3 0 0) no-repeat 0 0/0 100%,linear-gradient(#efc569,#c78c2c);animation:fill var(--t) linear}
 @keyframes fill{to{background-size:100% 100%,auto}}
+#score{cursor:pointer}
+#score small{opacity:.72;display:block;font-size:13px}
+#sum{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,430px);padding:3cqw;border-radius:12px;background:#17100bf0;border:1px solid #c7963f;box-shadow:0 10px 30px #000c;pointer-events:none;font-size:clamp(12px,3.1cqw,16px);animation:late .3s backwards}
+#sum.wait{animation-delay:1.3s}
+@keyframes late{from{opacity:0}}
+#sum table{width:100%;border-collapse:collapse}
+#sum td,#sum th{padding:.7cqw 4px;font-weight:400}
+#sum th{color:#e9c777;font-weight:700}
+#sum td:first-child{text-align:left;opacity:.8}
+#sum p{margin:1.2cqw 0 0}
+.drag{will-change:transform}
 #fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
 #fx b{position:absolute;left:50%;top:50%;translate:-50% -50%;white-space:nowrap;font-size:7cqw;color:#ffe9b3;text-shadow:0 .4cqw 1.6cqw #000,0 0 3cqw #000;opacity:0}
 #fx i{position:absolute;font-style:normal;font-size:12cqw;opacity:0}
@@ -96,7 +107,7 @@ body.rot main{position:fixed;top:0;left:100dvw;transform-origin:0 0;transform:ro
 <section id="game" hidden>
   <div class="row"><span>Oturum: <b id="room"></b></span><button id="copy" class="alt">Bağlantıyı kopyala</button><button id="turn" class="alt">Yan çevir</button><button id="hide" class="alt">Bülten</button></div>
   <div id="score"></div>
-  <div id="wrap"><canvas id="wood" width="1600" height="1080"></canvas><svg id="board" viewBox="0 0 800 540"></svg><div id="dice"></div><div id="fx"></div></div>
+  <div id="wrap"><canvas id="wood" width="1600" height="1080"></canvas><svg id="board" viewBox="0 0 800 540"></svg><div id="dice"></div><div id="sum" hidden></div><div id="fx"></div></div>
   <p id="status"></p>
   <div class="row">
     <button id="roll" disabled>Zar at</button>
@@ -8010,31 +8021,78 @@ const NAMES = ['Beyaz', 'Siyah'];
 const RELAYS = window.RELAYS || ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net'];
 let me = 0, isHost = false, room, state, selected = null, online = false, seen = 0, guest = null, token, pool;
 
-const die = () => { const a = new Uint32Array(1); do crypto.getRandomValues(a); while (a[0] >= 4294967292); return 1 + a[0] % 6; };
+// Zarı iki telefon birlikte üretir. Oda sahibi her atıştan önce gizli bir sayının özetini (commit) yollar,
+// misafir kendi sayısını ekler, zar ikisinin karışımından çıkar. Misafir sonra gizli sayıyı özetle karşılaştırır:
+// taraflardan hiçbiri sonucu tek başına belirleyemez ya da sonradan değiştiremez.
+const hash = text => NostrTools.getEventHash({ pubkey: '0'.repeat(64), created_at: 0, kind: 1, tags: [], content: text });
+const random = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+function pair(a, b, distinct) {
+  const out = [];
+  for (let k = 0; ; k++) for (const x of hash(`${a}|${b}|${k}`).match(/../g)) {
+    const n = parseInt(x, 16); if (n >= 252) continue;            // 252 = 6 x 42: her yüz eşit olasılıklı
+    out.push(1 + n % 6);
+    if (out.length === 2) { if (!distinct || out[0] !== out[1]) return out; out.length = 0; }
+  }
+}
 const store = {
   get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 
-function newGame(score = [0, 0], starter = null) {
-  const s = { ...Engine.initialBoard(), score, turn: starter, phase: 'roll', dice: [], rolled: [], history: [], winner: null, note: '' };
-  if (starter === null) {
-    let a, b; do { a = die(); b = die(); } while (a === b);
-    s.turn = a > b ? 0 : 1;
-    s.note = `Başlama zarı: Beyaz ${a}, Siyah ${b}. ${NAMES[s.turn]} başlıyor.`;
-  }
-  return s;
+const noStats = () => [0, 1].map(() => ({ n: 0, sum: 0, dbl: 0 }));
+function newGame(score = [0, 0], starter = null, stats = noStats()) {
+  return { ...Engine.initialBoard(), score, stats, gid: random(), turn: starter, phase: starter === null ? 'start' : 'roll', dice: [], rolled: [], rolls: 0, history: [], trail: [], last: null, winner: null, note: '' };
 }
+
+// Oda sahibi: sıradaki atış için gizli sayı. Misafir: gördüğü özet ve kendi sayısı.
+let secret = null, seed = null, wantRoll = false, mine_ = null, checked = 0, cheat = false;
+function commitRoll() {
+  if (state.phase !== 'roll' && state.phase !== 'start') return;
+  const n = state.rolls + 1;
+  if (!secret) secret = store.get(PREFIX + room + '-secret');
+  if (!secret || secret.n !== n || secret.gid !== state.gid) { secret = { n, gid: state.gid, h: random() }; seed = null; store.set(PREFIX + room + '-secret', secret); }
+  state.commit = { n, c: hash(secret.h) };
+}
+function hostRoll(p, g) {
+  wantRoll = false;
+  handle(p, { type: state.phase === 'start' ? 'start' : 'roll', pair: pair(secret.h, g, state.phase === 'start'), proof: { n: secret.n, h: secret.h, g } });
+}
+function gotSeed(m) {
+  if (!state.commit || m.c !== state.commit.c || typeof m.g !== 'string' || m.g.length !== 32 || seed) return;
+  seed = m.g;
+  if (state.phase === 'start' || (wantRoll && state.turn === 0)) hostRoll(0, seed);
+}
+// Misafir her yeni durumda: önceki atışı denetle, sıradaki için kendi sayısını hazırla.
+function audit() {
+  const s = state, id = n => s.gid + n;
+  if (s.proof && mine_ && mine_.id === id(s.proof.n) && !mine_.done) {
+    const { h: secretShown, g } = s.proof, start = s.proof.start;
+    const ok = hash(secretShown) === mine_.c && g === mine_.g && pair(secretShown, g, start).join() === (start || s.rolled).join();
+    mine_.done = true; ok ? checked++ : cheat = true;
+  }
+  if (!s.commit || (s.phase !== 'roll' && s.phase !== 'start')) return;
+  if (!mine_ || mine_.id !== id(s.commit.n)) mine_ = { id: id(s.commit.n), c: s.commit.c, g: random(), sent: 0 };
+  else if (mine_.c !== s.commit.c) cheat = true;                   // gizli sayı sonradan değiştirilmiş
+  if (s.turn !== 1 && !mine_.sent++) giveSeed();
+  if (wantRoll && s.turn === 1 && s.phase === 'roll') { wantRoll = false; act({ type: 'roll' }); }
+}
+const giveSeed = () => send({ type: 'seed', token, c: mine_.c, g: mine_.g });
 
 // Tüm hamleler oda sahibinde doğrulanır.
 function handle(p, a) { if (perform(p, a)) sync(); }
 function perform(p, a) {
   const s = state;
-  if (a.type === 'next') { if (s.phase !== 'over') return false; state = newGame(s.score.some(v => v >= 5) ? [0, 0] : s.score, s.winner); state.v = s.v; }
+  if (a.type === 'next') { if (s.phase !== 'over') return false; const over = s.score.some(v => v >= 5); state = newGame(over ? [0, 0] : s.score, s.winner, over ? undefined : s.stats); state.v = s.v; state.hostId = s.hostId; }
+  else if (a.type === 'start') {
+    if (s.phase !== 'start') return false;
+    const [x, y] = a.pair; s.turn = x > y ? 0 : 1; s.phase = 'roll'; s.rolls++; s.proof = { ...a.proof, start: a.pair };
+    s.note = `Başlama zarı: Beyaz ${x}, Siyah ${y}. ${NAMES[s.turn]} başlıyor.`;
+  }
   else if (p !== s.turn) return false;
   else if (a.type === 'roll' && s.phase === 'roll') {
-    const x = die(), y = die();
-    s.rolled = [x, y]; s.rolls = (s.rolls || 0) + 1;
+    const [x, y] = a.pair;
+    s.rolled = [x, y]; s.rolls++; s.proof = a.proof; s.commit = null; s.trail = []; s.last = null;
+    const t = s.stats[p]; t.n++; t.sum += x + y; t.dbl += x === y;
     s.dice = x === y ? [x, x, x, x] : [x, y];
     s.phase = 'move'; s.history = [];
     s.note = Engine.legal(s, p, s.dice).length ? '' : 'Oynanacak hamle yok.';
@@ -8047,7 +8105,8 @@ function perform(p, a) {
       if (!m) return false;
       t = { ...Engine.apply(t, p, m), dice: Engine.without(t.dice, m.die) };
     }
-    s.history.push({ points: s.points, bar: s.bar, off: s.off, dice: s.dice });
+    s.history.push({ points: s.points, bar: s.bar, off: s.off, dice: s.dice, trail: s.trail });
+    s.trail = [...s.trail, [a.steps[0].from, a.steps[a.steps.length - 1].to]];
     Object.assign(s, t);
     if (s.off[p] === 15) {
       const n = Engine.points(s, p);
@@ -8057,16 +8116,18 @@ function perform(p, a) {
   } else if (a.type === 'undo' && s.phase === 'move' && s.history.length) {
     Object.assign(s, s.history.pop());
   } else if (a.type === 'done' && s.phase === 'move' && !Engine.legal(s, p, s.dice).length) {
-    s.turn = 1 - p; s.phase = 'roll'; s.dice = []; s.history = []; s.note = '';
+    s.last = { p, moves: s.trail };
+    s.turn = 1 - p; s.phase = 'roll'; s.dice = []; s.history = []; s.trail = []; s.note = ''; s.commit = null;
   } else return false;
   return true;
 }
 
 function sync() {
-  state.v = (state.v || 0) + 1;
+  state.v = (state.v || 0) + 1; commitRoll();
   store.set(PREFIX + room, state);
   publishState();
-  selected = null; render();
+  if (!drag) selected = null;
+  render();
 }
 // Misafirin hamleleri kendi ekranında hemen oynanır, sırayla oda sahibine gönderilir ve
 // onaylanana kadar yinelenir. Oda sahibi her sürümü yalnızca bir kez işler.
@@ -8075,6 +8136,7 @@ const flush = () => { if (queue.length) send(queue[0].msg); };
 setInterval(() => {
   if (queue.length && online && Date.now() - queue[0].at > 10000) { queue = []; state.v = -1; send({ type: 'ping', token, v: -1 }); }
   else if (online) flush();
+  if (!isHost && online && state.turn !== 1 && state.commit && mine_ && mine_.sent && mine_.sent < 6 && !mine_.done) { mine_.sent++; giveSeed(); }
 }, 1200);
 function acknowledge(v) {
   const n = queue.length;
@@ -8083,14 +8145,24 @@ function acknowledge(v) {
 }
 function act(a) {
   if (!online) return;
-  if (isHost) return handle(me, a);
-  const random = a.type === 'roll' || a.type === 'next';           // sonucu oda sahibi belirler
-  if (queue.some(q => q.random)) return;
+  if (isHost) {
+    if (a.type !== 'roll') return handle(me, a);
+    if (state.phase !== 'roll' || state.turn !== me) return;
+    if (seed) hostRoll(me, seed); else wantRoll = true;          // misafirin sayısı yolda
+    return;
+  }
+  if (a.type === 'roll') {
+    if (state.phase !== 'roll' || state.turn !== me) return;
+    if (!state.commit) { wantRoll = true; return; }
+    a = { type: 'roll', c: mine_.c, g: mine_.g };
+  }
+  const byHost = a.type === 'roll' || a.type === 'next';           // sonucu oda sahibi belirler
+  if (queue.some(q => q.byHost)) return;
   const v = state.v;
-  if (!random && !perform(me, a)) return;
-  queue.push({ msg: { ...a, token, v }, at: Date.now(), random });
+  if (!byHost && !perform(me, a)) return;
+  queue.push({ msg: { ...a, token, v }, at: Date.now(), byHost });
   if (queue.length === 1) flush();
-  if (!random) { state.v = v + 1; selected = null; render(); }
+  if (!byHost) { state.v = v + 1; selected = null; render(); }
 }
 
 const el = (tag, attrs, parent) => {
@@ -8354,6 +8426,67 @@ function schedule(s, mine, moves) {
   if (type === 'done') { $('done').style.setProperty('--t', wait + 'ms'); $('done').classList.add('count'); }
   timer = setTimeout(() => { if (timerKey === key) { timerKey = ''; act({ type }); } }, wait);
 }
+// Aranızdaki kalıcı skor bu cihazda, rakibin kimliğine göre saklanır.
+let showSum = false;
+function summary(s) {
+  const rival = isHost ? guest : s.hostId, k = PREFIX + 'rekor-' + rival, over = s.phase === 'over';
+  let rec = store.get(k) || { won: 0, lost: 0, mars: 0, last: '' };
+  if (over && rival && rec.last !== s.gid) {
+    const w = s.winner === me;
+    rec = { won: rec.won + w, lost: rec.lost + !w, mars: rec.mars + (w && Engine.points(s, me) === 2), last: s.gid }; store.set(k, rec);
+  }
+  const box = $('sum'), hide = !over && !showSum;
+  box.classList.toggle('wait', over);
+  if (hide) { box.hidden = true; return; }
+  const a = s.stats[me], b = s.stats[1 - me], avg = t => t.n ? (t.sum / t.n).toFixed(1).replace('.', ',') : '–';
+  box.textContent = '';
+  const table = document.createElement('table');
+  for (const [i, row] of [['Bu maç', 'Sen', 'Rakip'], ['Zar atışı', a.n, b.n], ['Ortalama toplam', avg(a), avg(b)], ['Çift (6 atışta 1 beklenir)', a.dbl, b.dbl], ['Aranızda kazanılan el', rec.won, rec.lost]].entries()) {
+    const tr = table.insertRow();
+    for (const v of row) { const c = document.createElement(i ? 'td' : 'th'); c.textContent = v; tr.appendChild(c); }
+  }
+  const p = document.createElement('p');
+  p.textContent = cheat ? '⚠️ Bir zar doğrulanamadı' : isHost ? 'Zarları iki telefon birlikte üretiyor' : `Zarları iki telefon birlikte üretiyor, ${checked} atış doğrulandı ✓`;
+  box.append(table, p); box.hidden = false;
+}
+$('score').onclick = () => { showSum = !showSum; render(); };
+
+// Sürükle-bırak: dokunarak oynamanın yanında
+let drag = null, dragged = false;
+$('board').addEventListener('pointerdown', e => {
+  dragged = false;
+  const r = e.target.dataset.r, s = state;
+  if (r === undefined || drag || !online || s.turn !== me || s.phase !== 'move' || !Engine.legal(s, me, s.dice).some(m => m.from === +r)) return;
+  drag = { r: +r, x: e.clientX, y: e.clientY, id: e.pointerId, piece: null };
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.piece) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 9) return;
+    selected = drag.r; render();
+    drag.piece = pieces[me].find(q => q.g.classList.contains('sel'));
+    if (!drag.piece) { drag = null; return; }
+    dragged = true; layers.pul.appendChild(drag.piece.g); order = '';
+  }
+  const b = $('board').getBoundingClientRect(), rot = document.body.classList.contains('rot');
+  drag.at = rot ? { x: (e.clientY - b.top) / b.height * 800, y: (b.right - e.clientX) / b.width * 540 } : { x: (e.clientX - b.left) / b.width * 800, y: (e.clientY - b.top) / b.height * 540 };
+  drag.piece.g.getAnimations().forEach(a => a.cancel());
+  drag.piece.g.style.transform = `translate(${drag.at.x}px,${drag.at.y}px)`;
+});
+function drop(e, cancelled) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  if (!d.piece) return;
+  const hit = !cancelled && document.elementFromPoint(e.clientX, e.clientY), r = hit && hit.dataset ? hit.dataset.r : undefined;
+  const go = r !== undefined && selected === d.r && state.turn === me ? routes(d.r).get(+r) : null, home = d.piece.slot;
+  if (go) { d.piece.slot = { ...home, x: d.at.x, y: d.at.y }; act({ type: 'move', steps: go.steps }); return; }
+  d.piece.g.style.transform = `translate(${home.x}px,${home.y}px)`;
+  d.piece.g.animate([{ transform: `translate(${d.at.x}px,${d.at.y}px)` }, { transform: `translate(${home.x}px,${home.y}px)` }], { duration: still.matches ? 0 : 180, easing: 'ease-out' });
+  selected = null; render();
+}
+addEventListener('pointerup', e => drop(e, false));
+addEventListener('pointercancel', e => drop(e, true));
+
 function toggles() {
   $('auto').textContent = `Hızlı mod: ${fast ? 'açık' : 'kapalı'}`; $('sound').textContent = `Ses: ${sound ? 'açık' : 'kapalı'}`;
 }
@@ -8388,11 +8521,24 @@ function render() {
   for (let r = 1; r <= 24; r++) { const n = Math.abs(s.points[Engine.idx(me, r)]); if (n > 5) badge(px(r) + 28, r > 12 ? 11 : 529, n); }
   if (s.off[me]) badge(769, 292, s.off[me]);
   if (s.off[1 - me]) badge(769, 248, s.off[1 - me]);
+  // rakibin son hamlesi: sen zar atana kadar izi görünür
+  if (s.last && s.last.p !== me && s.phase === 'roll') for (const [from, to] of s.last.moves) {
+    const at = (r, end) => r === 25 ? barSpot(false, 0) : r === 0 ? offSpot(false, s.off[1 - me] - 1) : spot(25 - r, Math.max(0, Engine.count(s, 1 - me, r) - (end ? 1 : 0)));
+    const a = at(from, false), b = at(to, true), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + (a.y > 270 ? -46 : 46);
+    if (from !== 25) el('circle', { cx: a.x, cy: a.y, r: 21, fill: 'none', stroke: '#2f9be8', 'stroke-width': 2, 'stroke-dasharray': '5 5', opacity: .9 }, mark);
+    el('path', { d: `M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}`, fill: 'none', stroke: '#2f9be8', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': '1 8', opacity: .95 }, mark);
+    if (to) el('circle', { cx: b.x, cy: b.y, r: 26, fill: 'none', stroke: '#2f9be8', 'stroke-width': 2.5, opacity: .8 }, mark);
+  }
   hit.querySelector('[data-r="25"]').style.pointerEvents = s.bar[me] ? 'auto' : 'none';
 
   $('score').textContent = `Beyaz${me ? '' : ' (sen)'} ${s.score[0]} : ${s.score[1]} Siyah${me ? ' (sen)' : ''}`;
+  const far = p => { let n = s.bar[p] * 25; for (let r = 1; r <= 24; r++) n += r * Engine.count(s, p, r); return n; };
+  const left = document.createElement('small'), d = far(1 - me) - far(me);
+  left.textContent = `Kalan yol: sen ${far(me)}, rakip ${far(1 - me)}${d ? ` (${Math.abs(d)} ${d > 0 ? 'öndesin' : 'geridesin'})` : ''}`;
+  $('score').appendChild(left);
+  summary(s);
   const match = s.score.findIndex(v => v >= 5);
-  let text = s.note;
+  let text = cheat ? '⚠️ Bir zar doğrulanamadı! ' + s.note : s.note;
   if (s.phase === 'over') { if (match >= 0) text += ` Maçı ${NAMES[match]} aldı!`; }
   else if (!online) text = 'Arkadaşın bekleniyor…';
   else text = `${text} ${s.turn === me ? (s.phase === 'roll' ? (fast ? 'Zar atılıyor…' : 'Sıra sende: tahtaya dokun, zar at.') : moves.length ? 'Taşını seç.' : (fast || !s.history.length ? 'Sıra rakibe geçiyor…' : 'Onayla ya da geri al.')) : 'Sıra rakipte.'}`;
@@ -8409,6 +8555,8 @@ function render() {
 
 function click(r) {
   const s = state;
+  if (dragged) { dragged = false; return; }
+  if (showSum) { showSum = false; return render(); }
   if (!online || s.turn !== me) return;
   if (s.phase === 'roll') return act({ type: 'roll' });      // tahtanın herhangi bir yeri
   if (s.phase !== 'move') return;
@@ -8457,11 +8605,13 @@ const connected = () => [...pool.listConnectionStatus().values()].some(Boolean);
 let sentAt = 0;
 const publishState = () => { if (isHost && guest) { sentAt = Date.now(); send({ type: 'state', to: guest, state }); } };
 
+const myId = () => { let t = store.get(PREFIX + 'token'); if (!t) { t = random(); store.set(PREFIX + 'token', t); } return t; };
 function host(code) {
   isHost = true; me = 0;
   room = code || Array.from(crypto.getRandomValues(new Uint8Array(6)), v => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v % 32]).join('');
-  state = store.get(PREFIX + room) || newGame();
-  state.v = state.v || 0;
+  state = store.get(PREFIX + room);
+  if (!state || !state.gid) state = newGame(state ? state.score : undefined);
+  state.v = state.v || 0; state.hostId = myId(); commitRoll();
   store.set(PREFIX + room, state);
   guest = store.get(PREFIX + room + '-guest');
   show(); render(); net('Sunucuya bağlanılıyor…');
@@ -8476,7 +8626,9 @@ function host(code) {
     if (!online) { online = true; publishState(); render(); }
     else if (m.type === 'emote') emote(m.n, false);
     else if (m.type === 'ping') { if (m.v < state.v) publishState(); }
-    else if (m.v === state.v) handle(1, m);      // eski ekrandan gelen ya da yinelenen hamle yok sayılır
+    else if (m.type === 'seed') gotSeed(m);
+    else if (m.v === state.v && m.type === 'roll') { if (state.phase === 'roll' && state.turn === 1 && state.commit && m.c === state.commit.c && /^[0-9a-f]{32}$/.test(m.g)) hostRoll(1, m.g); }
+    else if (m.v === state.v && ['move', 'undo', 'done', 'next'].includes(m.type)) handle(1, m);      // eski ekrandan gelen ya da yinelenen hamle yok sayılır
     else publishState();
   });
   setInterval(() => {
@@ -8488,8 +8640,7 @@ function host(code) {
 
 function join(code) {
   isHost = false; me = 1; room = code; show(); net('Bağlanılıyor…');
-  token = store.get(PREFIX + 'token');
-  if (!token) { token = String(Math.random()).slice(2); store.set(PREFIX + 'token', token); }
+  token = myId();
   let full = 0;
   const started = Date.now();
   listen(m => {
@@ -8500,7 +8651,7 @@ function join(code) {
     seen = Date.now(); full = 0; net('Bağlandı.'); acknowledge(m.state.v);
     if (state && m.state.v < state.v) return;
     const fresh = !state || m.state.v !== state.v, was = online;
-    state = m.state; online = true;
+    state = m.state; online = true; audit();
     if (fresh) selected = null;
     if (fresh || !was) render();
   });
