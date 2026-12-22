@@ -8126,11 +8126,23 @@ function send(msg) {
   pool.publish(RELAYS, ev).forEach(p => p.catch(() => {}));
 }
 function listen(onMessage) {
-  pool = new NostrTools.SimplePool({ enablePing: true, enableReconnect: true });
   const own = NostrTools.getPublicKey(key);
-  pool.subscribeMany(RELAYS, { kinds: [25050], '#t': ['nova-' + room] }, {
+  let openedAt = 0;
+  const open = () => {
+    if (pool) try { pool.destroy(); } catch {}
+    openedAt = Date.now();
+    pool = new NostrTools.SimplePool({ enablePing: true });
+    pool.subscribeMany(RELAYS, { kinds: [25050], '#t': ['nova-' + room] }, {
     onevent: ev => { if (ev.pubkey === own) return; let m; try { m = JSON.parse(ev.content); } catch { return; } if (m) onMessage(m); }
-  });
+    });
+  };
+  open();
+  // Telefon, arka plandaki sayfanın bağlantısını sessizce kesebilir: dönünce ve sessizlikte baştan bağlan.
+  const wake = () => { if (!document.hidden && Date.now() - openedAt > 1500) open(); };
+  document.addEventListener('visibilitychange', wake);
+  addEventListener('pageshow', e => { if (e.persisted) wake(); });
+  addEventListener('online', wake);
+  setInterval(() => { if (Date.now() - Math.max(openedAt, seen) > 15000) wake(); }, 3000);
 }
 const connected = () => [...pool.listConnectionStatus().values()].some(Boolean);
 let sentAt = 0;
@@ -8211,7 +8223,7 @@ $('copy').onclick = () => {
   (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => net('Link kopyalandı.'), () => prompt('Bağlantı:', link));
 };
 const m = location.hash.slice(1).match(/^(host-)?([A-Z0-9]{6})$/);
-if (m) m[1] ? host(m[2]) : join(m[2]);
+if (m) m[1] && store.get(PREFIX + m[2]) ? host(m[2]) : join(m[2]);
 </script>
 </body>
 </html>
