@@ -4,10 +4,10 @@ const Gym = (() => {
   const COACH = { name: 'Usta', av: 7, col: 3 };
   const { TOPICS, IDEAS, LEVELS, level, grade, topic, reasons, say, ideas, shots, stat, missed } = Analiz;
   let db = load(), mode = '', tries = 0, drill = null, busy = false, ahead = null, judged = '', attempt = '';
-  function load() { const v = store.get(KEY) || {}; return { sessions: Array.isArray(v.sessions) ? v.sessions : [], cards: Array.isArray(v.cards) ? v.cards : [], exam: !!v.exam, solved: v.solved || 0, log: Array.isArray(v.log) ? v.log : [], plan: v.plan || null, plans: Array.isArray(v.plans) ? v.plans : [], seen: Array.isArray(v.seen) ? v.seen : [] }; }
+  function load() { const v = store.get(KEY) || {}; return { sessions: Array.isArray(v.sessions) ? v.sessions : [], cards: Array.isArray(v.cards) ? v.cards : [], exam: !!v.exam, solved: v.solved || 0, log: Array.isArray(v.log) ? v.log : [], plan: v.plan || null, plans: Array.isArray(v.plans) ? v.plans : [], seen: Array.isArray(v.seen) ? v.seen : [], cube: v.cube !== false }; }
   const save = () => store.set(KEY, db);
 
-  const worthNow = () => drill ? drill.w : worth(state.score, 0);
+  const worthOf = p => state.cube ? Kup.worth(Kup.context(state, p), state.cube.v) : worth(state.score, p), worthNow = () => drill ? drill.w : worthOf(0);
   const start = s => { const h = s.history[0] || s; return { points: h.points, bar: h.bar, off: h.off }; };
   const trivial = list => list.length < 2 || list[0].v - list[list.length - 1].v < .002;
 
@@ -124,18 +124,80 @@ const Gym = (() => {
     const s = state; if (!mode || drill) return;
     if (s.phase === 'start') { if (seed) return; seed = random(); setTimeout(() => state === s && s.phase === 'start' && hostRoll(0, seed), 500); return; }
     if (s.phase === 'over') { if (s.ended && judged !== s.mid) { judged = s.mid; session().end = Date.now(); save(); setTimeout(() => mode && state === s && open(true), s.winner === 0 ? 3200 : 1800); } return; }
+    if (s.phase === 'cube') { if (s.turn === 0) setTimeout(async () => { const q = await cubeNow().catch(() => null); if (state === s && s.phase === 'cube' && mode) { banner(q && q.dt >= 1 ? 'Usta pas geçti' : 'Usta kabul etti'); handle(1, { type: q && q.dt >= 1 ? 'drop' : 'take' }); } }, 900); else { cubeNow().catch(() => {}); } return; }
+    if (s.phase === 'roll' && cubeOpen(s, s.turn)) cubeNow().catch(() => {});
     if (s.turn === 0) {
       if (s.phase === 'move' && !s.history.length && (!ahead || ahead.k !== s.gid + s.rolls)) { const a = Brain.from(s); ahead = { k: s.gid + s.rolls, p: Motor.rank(Brain.vec(a, 0), s.rolled, 2, 5, worthNow()) }; ahead.p.catch(() => {}); lucky(a, s.rolled, 1); }
       return;
     }
     const v = s.v;
-    if (s.phase === 'roll') return void setTimeout(() => { if (state === s && s.v === v && mode) hostRoll(1, random()); }, 650);
+    if (s.phase === 'roll') return void setTimeout(async () => { const q = cubeOpen(s, 1) ? await cubeNow().catch(() => null) : null; if (state === s && s.v === v && mode) q && q.dbl ? handle(1, { type: 'double' }) : hostRoll(1, random()); }, 650);
     if (s.phase === 'move' && !s.history.length) reply(s, v);
   }
-  function lucky(a, d, sign) { const w = worth(state.score, sign > 0 ? 0 : 1), x = session(), p = sign > 0 ? 0 : 1, v = Brain.vec(a, p); Promise.all([Motor.rank(v, d, 0, 5, w), Motor.eval(v, 1, w)]).then(([l, e]) => { x.luck += sign * (l[0].v - e); save(); }).catch(() => {}); }
+  // ---- Katlama zarı ----
+  // Karar anı başına bir kez hesaplanır. Yakın kararlar arka planda oyun sonuna dek oynatılarak doğrulanır.
+  let cubeAhead = null;
+  function cubeNow() {
+    const s = state, k = s.gid + s.rolls + '/' + s.turn; if (cubeAhead && cubeAhead.k === k) return cubeAhead.p;
+    const p = s.turn, pos = Brain.vec(Brain.from(s), p), o = s.cube.o < 0 ? -1 : s.cube.o === p ? 0 : 1; if (!cubeOpen(s, p) && s.phase !== 'cube') return Promise.reject(Error('küp yok'));
+    const job = Kup.decide(pos, Kup.context(s, p), s.cube.v, o).then(q => Object.assign(q, { pos }));
+    cubeAhead = { k, p: job.then(q => (p === 0 && s.phase === 'roll' && (Math.abs(Math.min(q.dt, 1) - q.nd) < .12 || (q.dbl && Math.abs(q.dt - 1) < .25))) || (s.phase === 'cube' && Math.abs(q.dt - 1) < .5) ? Kup.verify(pos, q).then(x => Object.assign(x, { pos })) : q) }; return cubeAhead.p;
+  }
+  const cubeLoss = Kup.loss, cubeIdea = Kup.idea;
+  async function cubeAct(choice) {
+    const s = state, kind = choice === 'roll' || choice === 'double' ? 'katla' : 'kabul', k = s.gid + s.rolls + '/' + s.turn;
+    const go = () => { $('panel').hidden = true; choice === 'roll' ? hostRoll(0, random()) : handle(0, { type: choice }); };
+    busy = true; net('Küp kararın inceleniyor…'); let q = null; try { q = drill ? drill.q : await cubeNow(); } catch (e) { console.warn(e); } busy = false; if (state !== s || !mode) return; net('');
+    if (!q) return go();
+    const loss = cubeLoss(q, choice), good = loss < .02;
+    if (drill) return cubeAnswer(q, kind, choice, loss, good);
+    const first = attempt !== k, close = choice !== 'roll' || Math.abs(Math.min(q.dt, 1) - q.nd) < .2 || loss > 0;
+    if (first && close) { attempt = k; recordCube(q, kind, loss); }
+    if (db.exam || loss < .04) { if (!db.exam && choice !== 'roll') banner(good ? '✓ Doğru karar' : `Küçük hata −${num(loss)}`); return go(); }
+    cubePage(q, kind, choice, loss, go, () => { $('panel').hidden = true; });
+  }
+  const cubeCard = (q, kind) => ({ k: kind, pos: q.pos, v: q.v, o: q.o, sc: [5 - q.c.a, 5 - q.c.b], post: q.c.post, e: [q.nd, q.dt], r: q.r, topic: 'kup', idea: cubeIdea(q, kind === 'kabul' ? 'take' : 'roll') });
+  function addCubeCard(q, kind, loss, due) { const c = cubeCard(q, kind), id = 'kup/' + kind + c.pos.join() + '/' + c.sc.join() + c.v; if (!db.cards.some(x => x.id === id)) db.cards.push({ ...c, id, loss, box: 0, due }); }
+  function recordCube(q, kind, loss) {
+    const x = session(), t = x.topics.kup = x.topics.kup || [0, 0]; x.exam = !!(x.exam && db.exam); x.n++; t[0]++; t[1] += loss; x.loss += loss; x.sq = (x.sq || 0) + loss * loss; if (loss >= .08) x.bad++;
+    if (loss >= .04) { const o = x.ideas = x.ideas || {}, i = cubeIdea(q, kind === 'kabul' ? 'take' : 'roll'), y = o[i] = o[i] || [0, 0]; y[0]++; y[1] += loss; addCubeCard(q, kind, loss, Date.now()); } save();
+  }
+  function cubePage(q, kind, choice, loss, next, again, right) {
+    shown = null; const box = $('panel'), good = loss < .02, I = IDEAS[cubeIdea(q, kind === 'kabul' ? 'take' : 'roll')], NAME = { roll: 'katlamadan oynadın', double: 'katladın', take: 'kabul ettin', drop: 'pas geçtin' }, me_ = kind === 'katla', pt = x => '%' + num(100 * x, 1);
+    box.textContent = ''; box.dataset.page = 'coach'; box.hidden = false; box.scrollTop = 0;
+    make('h2', good ? (right ? 'Buldun!' : 'Doğru karar') : grade(loss)[0].toLocaleUpperCase('tr') + grade(loss).slice(1), box);
+    make('p', `Küp kararı: ${NAME[choice]} · ${good ? 'kayıp yok' : cost(loss, { half: q.half })}`, box); if (q.checked) make('p', `Konum ${q.checked} kez oyun sonuna dek oynatılarak doğrulandı.`, box, 'hint').id = 'deep';
+    const row = make('div', undefined, box, 'row'); button(drill ? 'Sıradaki soru' : 'Devam', next, row, '').id = 'go'; if (!good && again) button('Geri al, tekrar dene', again, row).id = 'again';
+    make('p', 'Doğrusu: ' + Kup.right(q, choice), box, 'big');
+    const A = Brain.unvec(q.pos, me_ ? 0 : 1), d = make('div', undefined, box, 'miss'); mini({ c: [A[0], A[1]], seat: 0, mine: [], best: [] }, d);
+    make('h3', 'Asıl fikir: ' + I[0], box).id = 'idea'; make('p', I[1], box);
+    make('h3', 'Sayılarla', box); const r = me_ ? q.r : [3, 4, 5, 0, 1, 2].map(i => q.r[i]), won = r[0] + r[1] + r[2];
+    make('p', `Skor ${me_ ? `${5 - q.c.a}–${5 - q.c.b}` : `${5 - q.c.b}–${5 - q.c.a}`}, küp ${q.v}. Kazanma şansın ${pt(won)}, mars yapma ${pt(r[1] + r[2])}, mars olma ${pt(r[4] + r[5])}.`, box);
+    make('p', me_ ? `Rakibin kazanma şansı ${pt(1 - won)}. Bu skorda kabaca ${pt(q.need)} ve üstüyle kabul edebilir.${q.c.b > 2 * q.v ? ' Küp ona geçeceği için gerçek sınır biraz daha düşüktür.' : ' Bu skorda küpü yeniden katlamak işine yaramaz.'}` : `Bu skorda kabaca ${pt(q.need)} kazanma şansı kabul için yeter.${q.c.b > 2 * q.v ? ' Küp sana geçeceği için gerçek sınır biraz daha düşüktür.' : ' Bu skorda küpü yeniden katlamak işine yaramaz.'}`, box);
+    const t = make('table', undefined, box), h = t.insertRow(); for (const x of ['', 'Seçenek', 'Sana değeri']) make('th', x, h);
+    const rows = me_ ? [['Katlamadan oyna', q.nd], ['Katla, rakip kabul eder', q.dt], ['Katla, rakip pas geçer', 1]] : [['Kabul et', -q.dt], ['Pas geç', -1]], best = me_ ? (q.dbl ? (q.take ? 1 : 2) : 0) : q.take ? 0 : 1;
+    rows.forEach(([n, v], i) => { const y = t.insertRow(); if (i === best) y.className = 'me'; make('td', i === best ? '✓' : '', y); make('td', n, y); make('td', num(v, 3), y); });
+  }
+  function poseCube(card) {
+    const mine = card.k === 'katla', p = mine ? 0 : 1, c = Brain.unvec(card.pos, p), points = Array(24).fill(0), sc = mine ? card.sc : [card.sc[1], card.sc[0]]; for (let r = 1; r <= 24; r++) points[r - 1] = c[0][r] - c[1][25 - r];
+    enter('soru'); drill = card; delete card.tried; ahead = null; cubeAhead = null; $('panel').hidden = true;
+    const ctx = { a: 5 - card.sc[0], b: 5 - card.sc[1], post: card.post, no: false }; card.q = { ...Kup.pack(ctx, card.v, card.o, card.r, card.e[0], card.e[1]), pos: card.pos };
+    state = { ...newGame(sc.slice(), p, newMatch([profile, COACH])), points, bar: [c[0][25], c[1][25]], off: [c[0][0], c[1][0]], phase: mine ? 'roll' : 'cube', rolls: 9, v: (state && state.v || 0) + 1, cube: { v: card.v, o: card.o < 0 ? -1 : card.o === 0 ? p : 1 - p }, post: card.post };
+    tries = 0; hints = 0; hintButton().hidden = false; state.note = mine ? 'Soru: Katlar mısın?' : `Soru: Usta küpü ${2 * card.v} yapmak istiyor. Kabul mü, pas mı?`; before = null; selected = null; render(); net('');
+  }
+  function cubeAnswer(q, kind, choice, loss, good) {
+    const c = drill, again = () => { $('panel').hidden = true; }, next = () => c.id ? review() : fresh(wish);
+    if (!c.tried) {
+      const ok = good && !hints; c.tried = true; db.log.push([Date.now(), 'kup', ok ? 1 : 0, c.id ? 1 : 0, c.idea]); db.log = db.log.slice(-1500); if (c.bank !== undefined) db.seen = [...db.seen.filter(x => x !== c.bank), c.bank].slice(-2000);
+      if (c.id) { if (ok) { c.box++; c.due = Date.now() + (GAPS[c.box] || 0) * DAY; if (c.box >= GAPS.length) { db.cards = db.cards.filter(x => x !== c); db.solved++; } } else if (good) c.due = Date.now() + DAY; else { c.box = 0; c.due = Date.now() + 6e5; } }
+      else if (loss >= .04) addCubeCard(q, kind, loss, Date.now() + 6e5);
+      save(); cubePage(q, kind, choice, loss, next, again);
+    } else cubePage(q, kind, choice, loss, next, again, good);
+  }
+  function lucky(a, d, sign) { const w = worthOf(sign > 0 ? 0 : 1), x = session(), p = sign > 0 ? 0 : 1, v = Brain.vec(a, p); Promise.all([Motor.rank(v, d, 0, 5, w), Motor.eval(v, 1, w)]).then(([l, e]) => { x.luck += sign * (l[0].v - e); save(); }).catch(() => {}); }
   async function reply(s, v) {
     const a = Brain.from(s), t = Date.now(); lucky(a, s.rolled, -1); let best;
-    try { best = (await Motor.rank(Brain.vec(a, 1), s.rolled, 2, 4, worth(s.score, 1)))[0]; } catch (e) { return net('Motor yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'); }
+    try { best = (await Motor.rank(Brain.vec(a, 1), s.rolled, 2, 4, worthOf(1)))[0]; } catch (e) { return net('Motor yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'); }
     const goal = Brain.unvec(best.q, 1).join('|'), path = route(s, goal), wait = ms => new Promise(f => setTimeout(f, ms));
     await wait(Math.max(0, 1000 - (Date.now() - t)));
     for (const m of path) { if (state !== s || !mode) return; handle(1, { type: 'move', steps: [m] }); if (s.phase === 'over') return; await wait(480); }
@@ -155,6 +217,7 @@ const Gym = (() => {
   // ---- Sorular ----
   const due = () => db.cards.filter(c => c.due <= Date.now()).sort((a, b) => a.due - b.due || b.loss - a.loss);
   function pose(card) {
+    if (card.k) return poseCube(card);
     const c = Brain.unvec(card.pos, 0), points = Array(24).fill(0);
     for (let r = 1; r <= 24; r++) points[r - 1] = c[0][r] - c[1][25 - r];
     enter('soru'); drill = card; delete card.tried; ahead = null; $('panel').hidden = true;
@@ -168,7 +231,8 @@ const Gym = (() => {
     b = make('button', 'İpucu', $('undo').parentNode, 'alt'); b.id = 'hint';
     b.onclick = async () => {
       const c = drill; if (!c || busy) return; hints++;
-      if (hints === 1) state.note = 'İpucu: ' + (IDEAS[c.idea] ? IDEAS[c.idea][2] : TOPICS[c.topic][1]);
+      if (c.k && hints > 1) { const r = c.k === 'katla' ? c.r : [3, 4, 5, 0, 1, 2].map(i => c.r[i]); state.note = `İpucu: kazanma şansın ${pct(r[0] + r[1] + r[2])}, mars yapma ${pct(r[1] + r[2])}, mars olma ${pct(r[4] + r[5])}. Kaba kabul sınırı ${pct(c.q.need)}.`; b.hidden = true; }
+      else if (hints === 1) state.note = 'İpucu: ' + (IDEAS[c.idea] ? IDEAS[c.idea][2] : TOPICS[c.topic][1]);
       else { const l = c.deep || (ahead && await ahead.p.catch(() => null)); if (!l || drill !== c) return; const f = Brain.moved(Brain.unvec(c.pos, 0), Brain.unvec(l[0].q, 0), 0)[0]; if (f) { state.note = `İpucu: ${f[0] === 25 ? 'kırık taşınla' : f[0] + ' hanesindeki taşla'} başla.`; state.hint = f[0]; } b.hidden = true; }
       render();
     };
@@ -191,21 +255,21 @@ const Gym = (() => {
   const totals = () => { const t = {}; for (const x of db.sessions.slice(-20)) for (const k in x.topics) if (TOPICS[k]) { const a = t[k] = t[k] || [0, 0]; a[0] += x.topics[k][0]; a[1] += x.topics[k][1]; } return t; };
   const weakest = () => Object.entries(totals()).filter(([, a]) => a[0] >= 5).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0]).map(x => x[0]);
   // Doğrulanmış soru bankası: cevapları uzun denemeyle ve ikinci bir motorla sınanmış konumlar
-  let bank = null, wish; const loadBank = () => bank ||= fetch('sorular.json?v=1').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { bank = null; return []; });
+  let bank = null, wish; const loadBank = () => bank ||= Promise.all(['sorular.json?v=1', 'kupsorular.json?v=1'].map(f => fetch(f).then(r => { if (!r.ok) throw 0; return r.json(); }))).then(x => x.flat()).catch(() => { bank = null; return []; });
   const skill = f => { const l = db.log.filter(f).slice(-10); if (l.length < 4) return 1; const r = l.reduce((a, x) => a + x[2], 0) / l.length; return r > .75 ? 3 : r > .45 ? 2 : 1; };
   async function fresh(want) {
     wish = want; const idea = want && IDEAS[want] ? want : '', l = await loadBank();
     if (l.length) {
       const t = idea ? '' : want || pickTopic(), lvl = idea ? skill(x => x[4] === idea) : skill(x => x[1] === t), age = new Map(db.seen.map((x, i) => [x, i + 1]));
       const c = l.filter(x => idea ? x.idea === idea : x.topic === t).map(x => [x, (age.get(x.n) || 0) * 10 + Math.abs(x.lvl - lvl) + Math.random()]).sort((a, b) => a[1] - b[1])[0];
-      if (c && (idea || !age.has(c[0].n))) { const x = c[0]; return pose({ bank: x.n, pos: x.pos, d: x.d, w: worth([0, 0], 0), topic: x.topic, idea: x.idea, deep: x.l.map(y => ({ q: y[0], v: y[1], se: y[2], r: y[3], depth: 9 })) }); }
+      if (c && (idea || t === 'kup' || !age.has(c[0].n))) { const x = c[0]; if (x.k) return pose({ ...x, n: undefined, bank: x.n }); return pose({ bank: x.n, pos: x.pos, d: x.d, w: worth([0, 0], 0), topic: x.topic, idea: x.idea, deep: x.l.map(y => ({ q: y[0], v: y[1], se: y[2], r: y[3], depth: 9 })) }); }
     }
     return make_(idea ? undefined : want);
   }
-  function pickTopic() { const weak = weakest(), any = Object.keys(TOPICS); return weak.length && Math.random() < .7 ? weak[Math.floor(Math.random() * Math.min(2, weak.length))] : any[Math.floor(Math.random() * any.length)]; }
+  function pickTopic() { const use = k => k !== 'kup' || db.cube, weak = weakest().filter(use), any = Object.keys(TOPICS).filter(use); return weak.length && Math.random() < .7 ? weak[Math.floor(Math.random() * Math.min(2, weak.length))] : any[Math.floor(Math.random() * any.length)]; }
   // Banka yüklenemezse ya da konunun soruları bitmişse yeni soru telefonda üretilir
   async function make_(want) {
-    const k = want || pickTopic();
+    let k = want; while (!k || k === 'kup') k = pickTopic();
     const box = $('panel'); box.textContent = ''; box.hidden = false; make('h2', 'Soru hazırlanıyor…', box); make('p', 'Konu: ' + TOPICS[k][0], box); button('Vazgeç', () => { mark = {}; open(); }, box); const mine = mark = {};
     const w = worth([0, 0], 0), die = () => 1 + crypto.getRandomValues(new Uint32Array(1))[0] % 6;
     try {
@@ -300,6 +364,7 @@ const Gym = (() => {
     button('Zayıf konularımdan sorular', () => fresh(), row).id = 'fresh';
     button('Gelişim raporu', report, row).id = 'progress';
     button(`Sınav modu: ${db.exam ? 'açık' : 'kapalı'}`, () => { db.exam = !db.exam; save(); open(); }, row).id = 'exam';
+    button(`Katlama zarı: ${db.cube ? 'açık' : 'kapalı'}`, () => { db.cube = !db.cube; save(); open(); }, row).id = 'cube';
     make('p', db.exam ? 'Sınav modunda maç sırasında uyarı yok, turnuvadaki gibi. Hataların yine soru olarak birikir.' : 'Hata yapınca oyun durur, nedenini anlatır ve geri alıp yeniden denemene izin verir.', box, 'hint');
     planCard(box);
   }
@@ -339,7 +404,7 @@ const Gym = (() => {
   function enter(m) { if ($('hint')) $('hint').hidden = true; mode = m; solo = api; isHost = true; watch = false; me = 0; online = true; guest = null; seed = null; secret = null; busy = false; room = m === 'soru' ? 'SORU' : 'USTA'; document.body.classList.add('solo'); $('lobby').hidden = true; $('game').hidden = false; $('room').textContent = m === 'soru' ? 'Soru' : 'Antrenman'; layout(); try { history.replaceState(null, '', '#antrenman'); } catch {} }
   function match() {
     enter('mac'); drill = null; ahead = null; judged = ''; $('panel').hidden = true;
-    const s = store.get(PREFIX + 'USTA'); state = s && s.gid && s.mid && !s.ended ? s : newGame([0, 0], null, newMatch([profile, COACH])); state.players = [profile, COACH]; state.v = (state.v || 0) + 1;
+    const s = store.get(PREFIX + 'USTA'); state = s && s.gid && s.mid && !s.ended ? s : { ...newGame([0, 0], null, newMatch([profile, COACH])), ...(db.cube && { cube: { v: 1, o: -1 } }) }; cubeAhead = null; state.players = [profile, COACH]; state.v = (state.v || 0) + 1;
     if (state.turn === 1 && state.phase === 'move' && state.history.length) while (state.history.length) Object.assign(state, state.history.pop());
     before = null; selected = null; net(''); sync();
   }
@@ -350,6 +415,7 @@ const Gym = (() => {
     act(a) {
       if (busy) return true;
       if (a.type === 'done') { done(); return true; }
+      if (['double', 'take', 'drop'].includes(a.type) || (a.type === 'roll' && (drill ? drill.k === 'katla' : state.phase === 'roll' && state.turn === 0 && cubeOpen(state, 0)))) { cubeAct(a.type); return true; }
       if (a.type === 'roll') { if (!drill && state.phase === 'roll' && state.turn === 0) hostRoll(0, random()); return true; }
       if (a.type === 'next' && state.ended) { store.set(PREFIX + 'USTA', null); match(); return true; }
       return false;

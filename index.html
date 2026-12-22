@@ -8143,13 +8143,13 @@ const engineWorker = () => {
   let w = null, id = 0; const wait = new Map();
   const call = m => new Promise((ok, no) => {
     if (!w) {
-      w = new Worker('motor.js?v=3');
+      w = new Worker('motor.js?v=4');
       w.onmessage = ({ data }) => { const q = wait.get(data.id); wait.delete(data.id); if (q) data.error ? q[1](Error(data.error)) : q[0](data.out); if (data.error && w) { w.terminate(); w = null; for (const x of wait.values()) x[1](Error(data.error)); wait.clear(); } };
       w.onerror = e => { w = null; for (const q of wait.values()) q[1](Error(e.message || 'motor')); wait.clear(); };
     }
     m.id = ++id; wait.set(id, [ok, no]); w.postMessage({ ...m, w: [m.w[0], m.w[1]] });
   });
-  return { rank: (pos, d, depth, keep, w, played) => call({ op: 'rank', pos, d, depth, keep, w, played }), eval: (pos, depth, w) => call({ op: 'eval', pos, depth, w }), trial: (pos, from, count, plies, w) => call({ op: 'dene', pos, from, count, seed: 7, plies, w }) };
+  return { end: () => { if (w && !wait.size) { w.terminate(); w = null; } }, rolls: (pos, w) => call({ op: 'zarlar', pos, w }), rank: (pos, d, depth, keep, w, played) => call({ op: 'rank', pos, d, depth, keep, w, played }), eval: (pos, depth, w) => call({ op: 'eval', pos, depth, w }), trial: (pos, from, count, plies, w) => call({ op: 'dene', pos, from, count, seed: 7, plies, w }) };
 };
 const Motor = engineWorker();
 // Derin kontrol: adayları aynı zarlarla yüzlerce kez oynatır, kendi işçisinde çalışır ki oyun beklemesin
@@ -8173,7 +8173,8 @@ const Deep = (() => {
   return { check };
 })();
 </script>
-<script src="analiz.js?v=1"></script>
+<script src="analiz.js?v=2"></script>
+<script src="kup.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 const PREFIX = 'nova-';
@@ -8223,7 +8224,7 @@ function face(p, parent, after = '') {
 const LOG = PREFIX + 'maclar';
 function cleanMatch(m) {
   if (!m || !/^[0-9a-f]{32}$/.test(m.id) || !Number.isFinite(m.t) || m.t < 1.7e12 || m.t > Date.now() + 864e5 || !Array.isArray(m.p) || m.p.length !== 2) return null;
-  const p = m.p.map(clean), two = a => Array.isArray(a) && a.length === 2 && a.every(n => whole(n, 9));
+  const p = m.p.map(clean), two = a => Array.isArray(a) && a.length === 2 && a.every(n => whole(n, 30));
   if (!p[0] || !p[1] || same(...p) || !whole(m.w, 1) || !two(m.s) || !two(m.h) || !two(m.m) || m.s[m.w] < 5 || m.s[1 - m.w] >= 5) return null;
   return { id: m.id, t: m.t, p, s: m.s.slice(), w: m.w, h: m.h.slice(), m: m.m.slice() };
 }
@@ -8287,9 +8288,26 @@ function track(s, end) {
   const j = openJournal(s.mid), k = s.gid.slice(0, 8) + s.rolls;
   let e = j.list.find(x => x.k === k);
   if (e && !end) return;
-  if (!e) j.list.push(e = { k, p: s.turn, d: s.rolled, sc: s.score.slice(), a: copyPos(s.history[0] || s) });
+  if (!e) j.list.push(e = { k, p: s.turn, d: s.rolled, sc: s.score.slice(), a: copyPos(s.history[0] || s), ...cubeOf(s) });
   if (end && s.turn === me) e.b = copyPos(s);
   store.set(PREFIX + 'hamle-' + s.mid, j);
+}
+
+const cubeOf = s => s.cube ? { c: { ...s.cube, craw: !!s.craw, post: !!s.post } } : {};
+const worthAt = e => e.c ? Kup.worth(Kup.context({ score: e.sc, craw: e.c.craw, post: e.c.post }, e.p), e.c.v) : worth(e.sc || [0, 0], e.p);
+// Kendi küp kararların: katlamadan zar atmak, katlamak, kabul, pas
+function trackCube(s, type) {
+  const mine = s.phase === 'roll' && s.turn === me && cubeOpen(s, me) && (type === 'roll' || type === 'double'), answer = s.phase === 'cube' && s.turn !== me && (type === 'take' || type === 'drop');
+  if (watch || solo || !s.mid || !(mine || answer)) return;
+  const j = openJournal(s.mid), k = s.gid.slice(0, 8) + s.rolls + 'k'; if (j.list.some(x => x.k === k)) return;
+  j.list.push({ k, cube: type, p: s.turn, sc: s.score.slice(), a: copyPos(s), ...cubeOf(s) }); store.set(PREFIX + 'hamle-' + s.mid, j);
+}
+async function inspectCube(e, r, seat) {
+  const v = Brain.vec(Brain.from(e.a), e.p), c = Kup.context({ score: e.sc, craw: e.c.craw, post: e.c.post }, e.p), o = e.c.o < 0 ? -1 : e.c.o === e.p ? 0 : 1;
+  let q = await Kup.decide(v, c, e.c.v, o); if (Kup.loss(q, e.cube) >= .03) q = await Kup.verify(v, q);
+  const loss = Kup.loss(q, e.cube), idea = loss >= .03 ? Kup.idea(q, e.cube) : ''; if (e.cube === 'roll' && !loss && Math.abs(Math.min(q.dt, 1) - q.nd) >= .2) return;
+  r.n++; tally(r, loss, 1, idea); const t = r.topics.kup = r.topics.kup || [0, 0]; t[0]++; t[1] += loss;
+  if (loss >= .04) r.top.push({ cube: e.cube, seat, v, t: 'kup', idea, loss, val: e.c.v, sc: [e.sc[seat], e.sc[1 - seat]], right: Kup.right(q, e.cube), win: e.p === seat ? q.win : 1 - q.win, deep: q.checked });
 }
 
 const REPORTS = PREFIX + 'raporlar', WAITING = PREFIX + 'bekleyen';
@@ -8324,7 +8342,8 @@ async function inspect(m, list) {
   const seat = m.seat, r = { mid: m.id, t: m.t, rival: m.p[1 - seat], score: [m.s[seat], m.s[1 - seat]], n: 0, loss: 0, sq: 0, small: 0, mid_: 0, big: 0, risk: 0, riskBest: 0, can: 0, hit: 0, hitBest: 0, luck: 0, rivalLuck: 0, topics: {}, ideas: {}, top: [] };
   for (const [i, e] of list.entries()) {
     const wait = onReport(m.id) && $('wait'); if (wait) wait.textContent = `Hamlelerin inceleniyor: ${pct(i / list.length)}`;
-    const a = Brain.from(e.a), w = worth(e.sc || [0, 0], e.p), v = Brain.vec(a, e.p);
+    if (e.cube) { await inspectCube(e, r, seat); continue; }
+    const a = Brain.from(e.a), w = worthAt(e), v = Brain.vec(a, e.p);
     const quick = await Motor.rank(v, e.d, 0, 5, w); r[e.p === seat ? 'luck' : 'rivalLuck'] += quick[0].v - await Motor.eval(v, 1, w);
     if (e.p !== seat || !e.b || quick.length < 2 || quick[0].v - quick[quick.length - 1].v < .002) continue;
     const A = Brain.unvec(v, 0), key = Brain.vec(Brain.from(e.b), seat), l = await Motor.rank(v, e.d, 2, 5, w, key), mine = l.find(x => x.q.join() === key.join()); if (!mine) continue;
@@ -8340,12 +8359,12 @@ async function inspect(m, list) {
 async function verify(r) {
   let any = false;
   for (const q of r.top) {
-    if (q.loss > .6) continue;
+    if (q.cube || q.loss > .6) continue;
     const set = [q.best, ...q.rest.filter(x => q.best.v - x.v < .1)].filter(x => x.q.join() !== q.mine.q.join()), l = await Deep.check([...set, q.mine], q.w); if (!l) return any;
     const mine = l.find(x => x.q.join() === q.mine.q.join()), loss = Math.max(0, l[0].v - mine.v), idea = loss >= .03 ? Analiz.ideas(Brain.unvec(q.v, 0), l, l[0], mine)[0].id : '';
     tally(r, q.loss, -1, q.idea); tally(r, loss, 1, idea); r.topics[q.t][1] += loss - q.loss; Object.assign(q, { loss, idea, mine, best: l[0], deep: l[0].n }); any = true;
   }
-  r.top = r.top.filter(q => q.loss >= .03).sort((a, b) => b.loss - a.loss); return any;
+  Kup.rest(); r.top = r.top.filter(q => q.loss >= .03).sort((a, b) => b.loss - a.loss); return any;
 }
 setTimeout(() => { if (waiting().length) work(); }, 4000);
 
@@ -8400,6 +8419,10 @@ function reportPage(box, mid) {
   if (r.top.length) {
     h('Kaçan fırsatlar');
     for (const q of r.top) {
+      if (q.cube) {
+        const d = make('div', undefined, box, 'miss'), A = Brain.unvec(q.v, q.cube === 'roll' || q.cube === 'double' ? 0 : 1); make('p', `Küp kararı · skor ${q.sc.join('–')}, küp ${q.val} · kayıp ${num(q.loss)} puan${q.deep ? ' · derin kontrolden geçti' : ''}`, d); mini({ c: A, seat: q.seat, mine: [], best: [] }, d);
+        make('p', 'Sen: ' + { roll: 'katlamadan oynadın', double: 'katladın', take: 'kabul ettin', drop: 'pas geçtin' }[q.cube], d, 'bad'); make('p', 'Öneri: ' + q.right, d, 'good'); if (q.idea) make('p', `${Analiz.IDEAS[q.idea][0]}: ${Analiz.IDEAS[q.idea][1]}`, d); make('p', `Kazanma şansın ${pct(q.win)} idi.`, d, 'hint'); continue;
+      }
       const d = make('div', undefined, box, 'miss'), old = Array.isArray(q.mine), A = old ? null : Brain.unvec(q.v, 0), M = old ? null : Brain.unvec(q.mine.q, 0), B = old ? null : Brain.unvec(q.best.q, 0);
       make('p', `Zar ${q.d.join('-')} · kayıp ${num(q.loss)} puan${q.deep ? ' · derin kontrolden geçti' : ''}`, d); mini(old ? q : { c: A, seat: q.seat, mine: Brain.moved(A, M, 0), best: Brain.moved(A, B, 0) }, d);
       make('p', 'Sen (kesikli kırmızı): ' + (old ? q.mine.map(STEP).join(', ') : Analiz.say(A, M)), d, 'bad'); make('p', 'Öneri (düz yeşil): ' + (old ? q.best.map(STEP).join(', ') : Analiz.say(A, B)), d, 'good');
@@ -8490,8 +8513,8 @@ const newMatch = players => ({ mid: random(), players, hands: [0, 0], marses: [0
 function newGame(score = [0, 0], starter = null, keep = newMatch([profile, null])) {
   return { ...Engine.initialBoard(), score, ...keep, gid: random(), turn: starter, phase: starter === null ? 'start' : 'roll', dice: [], rolled: [], rolls: 0, history: [], trail: [], last: null, winner: null, note: '' };
 }
-function finish(s, p, n) {
-  s.score[p] += n; s.won = n; s.winner = p; s.offer = null; s.phase = 'over'; s.history = []; s.hands[p]++;
+function finish(s, p, n, cube = 1) {
+  s.score[p] += n * cube; s.won = n; s.winner = p; s.offer = null; s.phase = 'over'; s.history = []; s.hands[p]++;
   if (n === 2) s.marses[p]++;
   if (s.score[p] >= 5) s.ended = Date.now();
 }
@@ -8552,8 +8575,8 @@ function dealFrom(p, m) {              // yalnız oda sahibinde
     dealsSeen.add(id);
     const o = s.offer; s.offer = null; s.answered = id;
     if (m.ok) {
-      finish(s, o.w, o.n); s.byDeal = true; s.dice = []; s.commit = null;
-      s.note = `El sıkışıldı: ${who(s, o.w)} ${o.n} puan aldı${o.n === 2 ? ' (mars)' : ''}.`;
+      finish(s, o.w, o.n, s.cube ? s.cube.v : 1); s.byDeal = true; s.dice = []; s.commit = null;
+      s.note = `El sıkışıldı: ${who(s, o.w)} ${o.n * (s.cube ? s.cube.v : 1)} puan aldı${o.n === 2 ? ' (mars)' : ''}.`;
       return sync();
     }
   }
@@ -8572,15 +8595,23 @@ setInterval(() => {
   else if (online) send(deal.m);
 }, 1300);
 
+// Katlama zarı (lobide seçilirse ve antrenmanda): v değer, o sahibi (-1 ortada). Crawford elinde ve puan yetiyorsa katlanmaz.
+const cubeOpen = (s, p) => !!s.cube && !s.craw && s.cube.o !== 1 - p && s.cube.v < 5 - s.score[p];
 // Tüm hamleler oda sahibinde doğrulanır.
 function handle(p, a) { if (perform(p, a)) sync(); }
 function perform(p, a) {
   const s = state;
-  if (a.type === 'next') { if (s.phase !== 'over' || (lobbyOn && s.ended)) return false; const over = s.score.some(v => v >= 5); state = newGame(over ? [0, 0] : s.score, s.winner, over ? newMatch(s.players) : { mid: s.mid, players: s.players, hands: s.hands, marses: s.marses, stats: s.stats }); state.v = s.v; state.hostId = s.hostId; }
+  if (a.type === 'next') { if (s.phase !== 'over' || (lobbyOn && s.ended)) return false; const over = s.score.some(v => v >= 5); state = newGame(over ? [0, 0] : s.score, s.winner, over ? newMatch(s.players) : { mid: s.mid, players: s.players, hands: s.hands, marses: s.marses, stats: s.stats }); state.v = s.v; state.hostId = s.hostId; if (s.cube) Object.assign(state, { cube: { v: 1, o: -1 }, craw: !over && !s.craw && !s.post && state.score.includes(4), post: !over && !!(s.craw || s.post) }); }
   else if (a.type === 'start') {
     if (s.phase !== 'start') return false;
     const [x, y] = a.pair; s.turn = x > y ? 0 : 1; s.phase = 'roll'; s.rolls++; s.proof = { ...a.proof, start: a.pair };
     s.note = `Başlama zarı: ${who(s, 0)} ${x}, ${who(s, 1)} ${y}. ${who(s, s.turn)} başlıyor.`;
+  }
+  else if (a.type === 'double') { if (s.phase !== 'roll' || p !== s.turn || !cubeOpen(s, p)) return false; s.phase = 'cube'; s.commit = s.offer = null; s.note = `${who(s, p)} katladı: küp ${2 * s.cube.v}.`; }
+  else if (a.type === 'take' || a.type === 'drop') {
+    if (s.phase !== 'cube' || p === s.turn) return false;
+    if (a.type === 'take') { s.cube = { v: 2 * s.cube.v, o: p }; s.phase = 'roll'; s.rolls++;   /* yeni zar, yeni gizli sayı */ s.note = `${who(s, p)} kabul etti, küp ${s.cube.v}.`; }
+    else { finish(s, s.turn, 1, s.cube.v); s.note = `${who(s, p)} pas geçti, ${who(s, s.winner)} ${s.cube.v} puan aldı.`; }
   }
   else if (p !== s.turn) return false;
   else if (a.type === 'roll' && s.phase === 'roll') {
@@ -8605,8 +8636,8 @@ function perform(p, a) {
     if (s.off[p] === 15) {
       const n = Engine.points(s, p);
       if (p === me) track(s, true);
-      finish(s, p, n);
-      s.note = `${who(s, p)} eli kazandı${n === 2 ? ' (mars!)' : ''}.`;
+      finish(s, p, n, s.cube ? s.cube.v : 1);
+      s.note = `${who(s, p)} eli kazandı${n === 2 ? ' (mars!)' : ''}${s.cube && s.cube.v > 1 ? `, küp ${s.cube.v}: ${n * s.cube.v} puan` : ''}.`;
     }
   } else if (a.type === 'undo' && s.phase === 'move' && s.history.length) {
     Object.assign(s, s.history.pop());
@@ -8643,6 +8674,7 @@ function acknowledge(v) {
 function act(a) {
   if (watch || !online || (state.offer && a.type !== 'next')) return;
   if (solo && solo.act(a)) return;
+  trackCube(state, a.type);
   if (isHost) {
     if (a.type !== 'roll') return handle(me, a);
     if (state.phase !== 'roll' || state.turn !== me) return;
@@ -8950,10 +8982,11 @@ function openTalk(page) {
     if (s.phase !== 'roll' && s.phase !== 'move') return close();
     const wait = watch ? 'İzleyici el uzatamaz.' : dealWait(s, me);
     if (wait) { title(wait); button('Kapat', close, t); return; }
+  const cv = s.cube ? s.cube.v : 1;
     title('El uzat: ben kazandım');
-    button('Oyun? (bana 1 puan)', go(1, me), t); button('Mars? (bana 2 puan)', go(2, me), t);
+    button(`Oyun? (bana ${cv} puan)`, go(1, me), t); button(`Mars? (bana ${2 * cv} puan)`, go(2, me), t);
     title('El uzat: pes ediyorum');
-    button('Oyun (rakibe 1 puan)', go(1, 1 - me), t); button('Mars (rakibe 2 puan)', go(2, 1 - me), t);
+    button(`Oyun (rakibe ${cv} puan)`, go(1, 1 - me), t); button(`Mars (rakibe ${2 * cv} puan)`, go(2, 1 - me), t);
   }
   button('Kapat', close, t);
 }
@@ -8980,9 +9013,9 @@ function showDeal(s) {
   const own = o.p === me, iWin = o.w === me, word = o.n === 2 ? 'Mars' : 'Oyun';
   box.className = own ? 'own' : ''; box.querySelector('.hand').textContent = own ? '🫲' : '🫱';
   box.querySelector('b').textContent = o.w === o.p ? word + '?' : word + ', pes!';
-  box.querySelector('p').textContent = own ? 'Elini uzattın, cevap bekleniyor… 20 saniyede kapanır.' : `Rakibin elini uzattı. Sıkarsan el biter, ${iWin ? 'sen' : 'rakibin'} ${o.n} puan ${iWin ? 'alırsın' : 'alır'}.`;
+  box.querySelector('p').textContent = own ? 'Elini uzattın, cevap bekleniyor… 20 saniyede kapanır.' : `Rakibin elini uzattı. Sıkarsan el biter, ${iWin ? 'sen' : 'rakibin'} ${o.n * (s.cube ? s.cube.v : 1)} puan ${iWin ? 'alırsın' : 'alır'}.`;
   const row = box.querySelector('.row'); row.textContent = '';
-  if (watch) { box.querySelector('p').textContent = `${who(s, o.p)} elini uzattı. Sıkılırsa ${who(s, o.w)} ${o.n} puan alır.`; return; }
+  if (watch) { box.querySelector('p').textContent = `${who(s, o.p)} elini uzattı. Sıkılırsa ${who(s, o.w)} ${o.n * (s.cube ? s.cube.v : 1)} puan alır.`; return; }
   const answer = ok => () => makeDeal({ type: 'answer', ok, to_: o.id });
   if (own) button('Elini çek', answer(false), row);
   else { button('Elini sık', answer(true), row, ''); button('Devam', answer(false), row); }
@@ -9022,13 +9055,15 @@ function announce(s) {
     if (!watch && s.turn === me && Engine.legal(s, me, s.dice).length <= 2) tip(JOKES[2]);
   }
   else if (s.phase === 'move' && s.bar[1 - s.turn] > b.bar[1 - s.turn]) { banner(watch ? 'Kırdı!' : s.turn === me ? 'Kırdın!' : 'Kırıldın!'); if (!watch && s.turn !== me) tip(JOKES[1]); }
+  else if (s.phase === 'cube' && b.phase !== 'cube') banner(!watch && s.turn === me ? 'Katladın!' : `${who(s, s.turn)} katladı!`);
+  else if (s.phase === 'roll' && b.phase === 'cube') banner(`Kabul! Küp ${s.cube.v}`);
   else if (!watch && s.phase === 'roll' && s.turn === me && b.phase !== 'roll') banner('Sıra sende');
 }
 
 // Oynanacak hamle yoksa sıra kendiliğinden geçer. Oynanan hamleyi kendiliğinden onaylamak yalnız hızlı modda.
 let timer = null, timerKey = '';
 function schedule(s, mine, moves) {
-  const type = watch || s.offer ? '' : mine && !moves.length && (fast || !s.history.length) ? 'done' : fast && online && s.turn === me && s.phase === 'roll' ? 'roll' : '';
+  const type = watch || s.offer ? '' : mine && !moves.length && (fast || !s.history.length) ? 'done' : fast && online && s.turn === me && s.phase === 'roll' && !cubeOpen(s, me) ? 'roll' : '';
   const key = type && type + s.v;
   if (key === timerKey) return;
   timerKey = key; clearTimeout(timer); $('done').classList.remove('count');
@@ -9132,6 +9167,7 @@ function render() {
     for (let r = 1; r <= 24; r++) label(mark, px(r) + 28, r > 12 ? 241 : 310, r, '#fff3d6', 15).setAttribute('style', 'paint-order:stroke;stroke:#1b120c;stroke-width:4px;stroke-linejoin:round');
     if (s.hint && !s.history.length) { const q = last(s.hint); el('circle', { class: 'ring', cx: q.x, cy: q.y, r: 30, fill: 'none', stroke: '#4dc3ff', 'stroke-width': 6 }, mark); }
   }
+  if (s.cube && !s.craw) { const y = s.cube.o < 0 ? 270 : s.cube.o === me ? 500 : 40; el('rect', { x: 358, y: y - 18, width: 36, height: 36, rx: 7, fill: '#f6ecd2', stroke: '#4b3212', 'stroke-width': 2 }, mark); label(mark, 376, y + 7, s.cube.v === 1 ? 64 : s.cube.v, '#2a1206', 19); }
   if (s.off[me]) badge(769, 292, s.off[me]);
   if (s.off[1 - me]) badge(769, 248, s.off[1 - me]);
   // rakibin son hamlesi: sen zar atana kadar izi görünür
@@ -9160,7 +9196,8 @@ function render() {
   if (s.phase === 'over') { if (match >= 0) text += ` Maçı ${who(s, match)} aldı!`; }
   else if (!online) text = 'Arkadaşın bekleniyor…';
   else if (watch) text = s.turn === null ? 'Oyuncu bekleniyor…' : `${s.note} Sıra: ${who(s, s.turn)}.`;
-  else text = `${text} ${s.turn === me ? (s.phase === 'roll' ? (fast ? 'Zar atılıyor…' : 'Sıra sende: tahtaya dokun, zar at.') : moves.length ? 'Taşını seç.' : (fast || !s.history.length ? 'Sıra rakibe geçiyor…' : 'Onayla ya da geri al.')) : 'Sıra rakipte.'}`;
+  else text = `${text} ${s.turn === me ? (s.phase === 'roll' ? (cubeOpen(s, me) ? 'Zar at ya da katla.' : fast ? 'Zar atılıyor…' : 'Sıra sende: tahtaya dokun, zar at.') : moves.length ? 'Taşını seç.' : (fast || !s.history.length ? 'Sıra rakibe geçiyor…' : 'Onayla ya da geri al.')) : 'Sıra rakipte.'}`;
+  if (s.phase === 'cube') text = s.note + (watch ? '' : s.turn === me ? ' Yanıtı bekleniyor…' : ' Kabul mü, pas mı?');
   $('status').textContent = text;
   $('roll').disabled = !(!watch && online && s.turn === me && s.phase === 'roll');
   $('undo').disabled = !(mine && s.history.length);
@@ -9172,6 +9209,17 @@ function render() {
   showDeal(s); announce(s); schedule(s, mine, moves);
   $('next').textContent = match < 0 ? 'Yeni el' : lobbyOn ? 'Lobiye geç' : 'Yeni maç';
   if (lobbyOn && s.ended) matchOver();
+  cubeButtons(s);
+}
+
+// Zar at satırındaki küp düğmeleri
+function cubeButtons(s) {
+  let b = $('cubeRow'); if (!b) { b = make('span', undefined, $('roll').parentNode, 'row'); b.id = 'cubeRow'; $('roll').after(b); }
+  const k = watch || !s.cube || !online || s.offer ? '' : s.phase === 'roll' && s.turn === me && cubeOpen(s, me) ? 'katla' + s.cube.v : s.phase === 'cube' && s.turn === 1 - me ? 'kabul' + s.cube.v : '';
+  if (s.phase === 'cube') $('roll').hidden = $('undo').hidden = true;
+  b.hidden = !k; if (b.dataset.k === k) return; b.dataset.k = k; b.textContent = '';
+  if (k.startsWith('katla')) button(`Katla (${2 * s.cube.v})`, () => act({ type: 'double' }), b, 'alt').id = 'double';
+  if (k.startsWith('kabul')) { button('Kabul', () => act({ type: 'take' }), b, '').id = 'take'; button('Pas', () => act({ type: 'drop' }), b, 'alt').id = 'drop'; }
 }
 
 function click(r) {
@@ -9251,6 +9299,7 @@ function host(code, g) {              // g: lobideki maç; yoksa eski usul iki k
   if (!state.mid) Object.assign(state, newMatch(null));            // eski sürümden kalan kayıt
   state.players = g ? g.p.map(x => x.pf) : [profile, (state.players || [])[1] || null];
   if (g) state.players[0] = profile;
+  if (g && g.cube && !state.cube && state.phase === 'start' && !state.hands[0] && !state.hands[1]) state.cube = { v: 1, o: -1 };
   state.v = state.v || 0; state.hostId = myId(); commitRoll();
   store.set(PREFIX + room, state);
   guest = g ? g.p[1].id : store.get(PREFIX + room + '-guest');
@@ -9288,7 +9337,7 @@ function host(code, g) {              // g: lobideki maç; yoksa eski usul iki k
     else if (m.type === 'ping') { if (m.v < state.v) publishState(); }
     else if (m.type === 'seed') gotSeed(m);
     else if (m.v === state.v && m.type === 'roll') { if (state.phase === 'roll' && state.turn === 1 && state.commit && m.c === state.commit.c && /^[0-9a-f]{32}$/.test(m.g)) hostRoll(1, m.g); }
-    else if (m.v === state.v && ['move', 'undo', 'done', 'next'].includes(m.type)) handle(1, m);      // eski ekrandan gelen ya da yinelenen hamle yok sayılır
+    else if (m.v === state.v && ['move', 'undo', 'done', 'next', 'double', 'take', 'drop'].includes(m.type)) handle(1, m);      // eski ekrandan gelen ya da yinelenen hamle yok sayılır
     else publishState();
   });
   every(() => {
@@ -9339,23 +9388,23 @@ function join(code, asWatcher = false) {
 // kopyasını saklar, birkaç saniyede bir yayımlar ve gelen daha yeni hücreyi alır. İçeride kim varsa lobi sürer.
 const LOBBIES = PREFIX + 'lobiler', BEAT = 4000, GONE = 14000;
 const lobbies = () => { const v = store.get(LOBBIES); return (Array.isArray(v) ? v : []).filter(x => x && /^[A-Z0-9]{6}$/.test(x.c) && Array.isArray(x.n)); };
-const emptyTable = () => ({ s: [{ v: 0, p: null }, { v: 0, p: null }], g: { v: 0, id: null } });
+const emptyTable = () => ({ s: [{ v: 0, p: null }, { v: 0, p: null }], g: { v: 0, id: null }, k: { v: 0, on: false } });
 let table = null, members = new Map(), playing = '', ready = '', watcher = pref('izleyiciyim', false), enteredAt = 0, sat = false, keen = 0, overTimer = null, watchKey = '';
 const myself = () => ({ id: myId(), pf: profile });
 const here = id => id === myId() || (members.has(id) && Date.now() - members.get(id).seen < GONE);
-const turnKey = () => [table.s[0].v, table.s[1].v, table.g.v].join();   // koltuk ya da maç değişince "hazırım" düşer
+const turnKey = () => [table.s[0].v, table.s[1].v, table.g.v, table.k.v].join();   // koltuk ya da maç değişince "hazırım" düşer
 function cleanCell(c, seat) {
   if (!c || !whole(c.v, 1e9)) return null;
   const man = x => { const pf = x && clean(x.pf); return pf && /^[0-9a-f]{32}$/.test(x.id) ? { id: x.id, pf } : null; };
   if (seat) return { v: c.v, p: man(c.p) };
   if (c.id === null) { const last = cleanMatch(c.last); return last ? { v: c.v, id: null, last } : { v: c.v, id: null }; }
-  const p = Array.isArray(c.p) ? c.p.map(man) : []; return /^[0-9a-f]{8}$/.test(c.id) && p.length === 2 && p[0] && p[1] ? { v: c.v, id: c.id, p } : null;
+  const p = Array.isArray(c.p) ? c.p.map(man) : []; return /^[0-9a-f]{8}$/.test(c.id) && p.length === 2 && p[0] && p[1] ? { v: c.v, id: c.id, p, ...(c.cube === true && { cube: true }) } : null;
 }
 function merge(t) {
   if (!t || !Array.isArray(t.s)) return false;
   let changed = false;
   const take = (mine, c) => c && (c.v > mine.v || (c.v === mine.v && JSON.stringify(c) > JSON.stringify(mine))) ? (changed = true, c) : mine;
-  table.s = table.s.map((x, i) => take(x, cleanCell(t.s[i], true))); table.g = take(table.g, cleanCell(t.g, false));
+  table.s = table.s.map((x, i) => take(x, cleanCell(t.s[i], true))); table.g = take(table.g, cleanCell(t.g, false)); table.k = take(table.k, t.k && whole(t.k.v, 1e9) ? { v: t.k.v, on: t.k.on === true } : null);
   return changed;
 }
 const beat = () => send({ type: 'lobi', token: myId(), pf: profile, t: table, ready, only: watcher });
@@ -9406,7 +9455,7 @@ function settle() {
     if (playing) leaveMatch(g.last);
     const [a, b] = table.s.map(x => x.p), k = turnKey();
     if (a && b && a.id === my && ready === k && here(b.id) && b.id !== my && members.get(b.id).ready === k) {
-      table.g = { v: g.v + 1, id: random().slice(0, 8), p: [a, b] }; return changed();
+      table.g = { v: g.v + 1, id: random().slice(0, 8), p: [a, b], ...(table.k.on && { cube: true }) }; return changed();
     }
   } else {
     if (playing && playing !== g.id) leaveMatch();
@@ -9460,7 +9509,7 @@ function salon(parent) {
   const line = make('div', undefined, box, 'row'); make('span', 'Lobi: ', line).append(make('b', chan)); button('Linki gönder', () => share(''), line).id = 'invite'; if (parent.id === 'salon') button('Bülten', disguise, line);
   if (g.id) {
     const away = g.p.filter(x => !here(x.id));
-    make('p', `Süren maç: ${g.p[0].pf.name} – ${g.p[1].pf.name}`, box, 'big');
+    make('p', `Süren maç: ${g.p[0].pf.name} – ${g.p[1].pf.name}${g.cube ? ' (küplü)' : ''}`, box, 'big');
     if (away.length) make('p', `${away.map(x => x.pf.name).join(' ve ')} şu an lobide değil. Dönünce maç kaldığı yerden sürer.`, box);
     if (away.length || g.p.some(x => x.id === my)) button('Maçı sil, masayı boşalt', cancelMatch, make('div', undefined, box, 'row')).id = 'cancel';
   } else {
@@ -9477,6 +9526,8 @@ function salon(parent) {
       const go = button(ready === k ? 'Hazırsın, rakip bekleniyor…' : 'Hazırım', () => { ready = ready === turnKey() ? '' : turnKey(); beat(); settle(); }, make('div', undefined, box, 'row'), ready === k ? 'alt' : ''); go.id = 'ready'; go.disabled = !o || !here(o.id);
       if (!o || !here(o.id)) make('p', 'Karşı koltuğa biri oturunca başlayabilirsiniz.', box, 'hint');
     } else make('p', 'İki oyuncu hazır olunca maç başlar, sen izlersin.', box, 'hint');
+    button(`Katlama zarı: ${table.k.on ? 'açık' : 'kapalı'}`, () => { table.k = { v: table.k.v + 1, on: !table.k.on }; changed(); }, make('div', undefined, box, 'row'), 'alt small').id = 'cubeOn';
+    if (table.k.on) make('p', 'Sıran gelince zar atmadan önce katlayabilirsin. Rakip pas geçerse eli o anki küp değeriyle alırsın, kabul ederse el iki katına oynanır ve küp ona geçer. Bir oyuncu 4 puana ulaşınca sonraki tek elde küp kullanılmaz.', box, 'hint');
   }
   const seated = new Set((g.id ? g.p : table.s.map(x => x.p)).filter(Boolean).map(x => x.id)), rest = [...members].filter(([id]) => here(id) && !seated.has(id)); 
   make('h3', 'İzleyenler', box); const l = make('div', undefined, box, 'people');
@@ -9534,7 +9585,7 @@ function share(role) {
 $('copy').onclick = () => share('');
 // Antrenman yalnız gizli bağlantıyı bir kez açan cihazda görünür; burada anahtarın kendisi değil özeti durur
 const OZEL = '2176cdbc4fd136fcda29d55861d228b7860896108db300fd3e67df67dcc36741', mine4 = () => { const k = store.get(PREFIX + 'ozel'); return typeof k === 'string' && hash(k) === OZEL; };
-function training() { if (!mine4()) return; const s = document.createElement('script'); s.src = 'antrenman.js?v=5'; s.onload = () => Gym.open(); s.onerror = () => net('Antrenman yüklenemedi, bağlantını kontrol et.'); document.body.appendChild(s); }
+function training() { if (!mine4()) return; const s = document.createElement('script'); s.src = 'antrenman.js?v=6'; s.onload = () => Gym.open(); s.onerror = () => net('Antrenman yüklenemedi, bağlantını kontrol et.'); document.body.appendChild(s); }
 $('train').onclick = training;
 { const k = location.hash.match(/^#antrenman(?:-([0-9a-f]+))?$/); if (k) { if (k[1]) { store.set(PREFIX + 'ozel', k[1]); history.replaceState(null, '', '#antrenman'); } if (mine4()) { if (profile) training(); else afterProfile = training; } } }
 $('train').hidden = !mine4();

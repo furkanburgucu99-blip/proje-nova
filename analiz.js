@@ -9,6 +9,7 @@ const Analiz = (() => {
     kapi: ['Kapı kurma ve güvenlik', 'Art arda kapılar tek tek kapılardan değerlidir. Risk alacaksan rakibin evi zayıfken al, güçlüyken alma.'],
     yaris: ['Yarış', 'Temas bitince önce bütün taşları eve sok. Adımı boşa harcama, eve 6 hanesinden girmek çoğu zaman yeterlidir.'],
     temasli: ['Rakip varken toplama', 'Arkadan öne doğru temizle, üst hanelerde çift sayıda taş bırakmaya çalış. Hemen toplamaktan önce açık vermemeyi düşün.'],
+    kup: ['Katlama zarı', 'Rakibin kabul edip etmemekte zorlanacağı yerde katla. Kaybetme pahasına bile olsa kabul sınırının üstündeysen pas geçme.'],
     toplama: ['Toplama', 'Taş toplayabiliyorsan genellikle topla. Toplayamıyorsan boş haneleri doldur, taşları alt hanelere yığma.']
   };
   // Fikirler: [ad, ilke, ipucu]. Hangi fikrin bir hatayı açıkladığı ideas() içinde ölçülür.
@@ -31,6 +32,11 @@ const Analiz = (() => {
     topla: ['Taş toplama', 'Toplama başladıysa her zar mümkünse bir taş çıkarmalı.', 'Daha çok taş toplayan hamleyi ara.'],
     temiz: ['Arkadan temizleme', 'Rakip varken toplarken önce en arkadaki haneleri boşalt, üst hanelerde çift sayıda taş bırak.', 'En arkadaki haneni güvenle boşaltabilir misin?'],
     yaris: ['Yarışta verim', 'Temas bitince önce bütün taşları eve sok. Eve girmek yeter, daha derine gitmek adım israfıdır.', 'Dışarıda kalan taşını eve sokan hamleyi ara.'],
+    katla: ['Zamanında katlama', 'Öndeyken ve bir sonraki zarda rakibi pas geçirecek kadar ilerleyebilecekken katla. Beklersen küpün gücünü boşa harcarsın.', 'Bir iki iyi zardan sonra rakip hâlâ kabul edebilir mi? Edemeyecekse şimdi ne yapmalısın?'],
+    erken: ['Erken katlamama', 'Katlayınca küp rakibe geçer ve sana karşı kullanılır. Üstünlüğün küçükken küpü elinde ya da ortada tut.', 'Üstünlüğün küpü rakibe vermeye yetecek kadar büyük mü?'],
+    marsa: ['Mars için oynama', 'Rakip pas geçecekse katlamak yalnız bir oyun kazandırır. Mars ihtimalin yüksek ve riskin azsa katlamadan devam et.', 'Rakip pas geçerse ne kazanırsın, oynamaya devam edersen ne kazanabilirsin?'],
+    kabul: ['Kabul edebilme', 'Pas geçmek kesin kayıptır. Kabaca dörtte bir kazanma şansın varsa ve mars riskin yüksek değilse kabul et. Küp de sana geçer.', 'Bu konumu dört kez oynasan en az birini kazanır mısın? Skor ne diyor?'],
+    pas: ['Zamanında pas', 'Kazanma şansın kabul sınırının altındaysa ya da mars riskin yüksekse küçük kaybı al, sonraki ele geç.', 'Kazanma şansın kadar mars olma ihtimaline de bak: kabul etmeye değer mi?'],
     konum: ['Taşların dengesi', 'Burada tek bir büyük fikir yok, fark küçük artıların toplamı: önerilen dağılım bir sonraki zarları daha iyi kullanıyor.', 'Bir sonraki zarın çoğunu rahat oynatacak dağılımı ara.']
   };
   function topic(c, p, list, rolls) {

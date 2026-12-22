@@ -20,3 +20,5 @@ Yeniden eğitmek:
 2. `egitim/egit.py` ağı eğitir, `egitim/paket.py` ağları `agirlik.bin` biçiminde birleştirir.
 3. `mac` yeni motoru GNU Backgammon ile ya da eski sürümüyle oynatır, zar şansını hesaptan çıkarır. `hakem` hamle seçimlerini oyun sonuna dek oynatarak ölçer.
 4. `denetim` insan gibi hata yapan bir oyuncunun hamlelerini uygulamadaki yolla değerlendirir, `egitim/denetle.py` sonucu GNU Backgammon'a sorar. `soru` soru bankası için aday konum üretir.
+- `analiz.js`: hamle analizi, rapor ve antrenman ortak kullanır
+- `kup.js`: katlama zarı kararları; `kupsorular.json`: doğrulanmış küp soruları
