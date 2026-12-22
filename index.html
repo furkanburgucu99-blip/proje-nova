@@ -22,6 +22,15 @@ input{width:170px;text-transform:uppercase;text-align:center}
 #wood,#board{position:absolute;inset:0;width:100%;height:100%;display:block}
 #board{touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:visible}
 #board rect{-webkit-tap-highlight-color:transparent}
+.small{font-size:13px;padding:7px 10px}
+#emotes button{background:none;box-shadow:none;font-size:23px;padding:3px 5px}
+body.wide #emotes button{font-size:21px;padding:2px 3px}
+#done.count{background:linear-gradient(90deg,#fff3 0 0) no-repeat 0 0/0 100%,linear-gradient(#efc569,#c78c2c);animation:fill var(--t) linear}
+@keyframes fill{to{background-size:100% 100%,auto}}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+#fx b{position:absolute;left:50%;top:50%;translate:-50% -50%;white-space:nowrap;font-size:7cqw;color:#ffe9b3;text-shadow:0 .4cqw 1.6cqw #000,0 0 3cqw #000;opacity:0}
+#fx i{position:absolute;font-style:normal;font-size:12cqw;opacity:0}
+#fx u{position:absolute;top:-4%;width:1.6cqw;height:2.6cqw;opacity:0}
 .body{transition:transform .16s ease-out}
 .sel .body{transform:translate(0,-5px) scale(1.16)}
 .sh{transition:transform .16s ease-out}
@@ -44,8 +53,14 @@ body.wide main{display:grid;grid-template-columns:auto minmax(150px,1fr);align-c
 body.wide #game{display:contents}
 body.wide h1{display:none}
 body.wide main>p,body.wide #game>*{grid-column:2;margin:3px 0}
-body.wide #wrap{grid-column:1;grid-row:1/span 6;margin:0;align-self:center;width:min(calc((var(--h) - 8px)*1.4815),calc(var(--w) - 180px))}
-body.wide button{padding:9px 12px}
+body.wide #wrap{grid-column:1;grid-row:1/span 8;margin:0;align-self:center;width:min(calc((var(--h) - 8px)*1.4815),calc(var(--w) - 180px))}
+body.wide button{padding:8px 11px;font-size:15px}
+body.wide .row{gap:6px}
+body.wide #net{font-size:11px}
+body.wide #game>*,body.wide main>*{margin:1px 0!important}
+body.wide #wrap{margin:0!important}
+body.wide #emotes{white-space:nowrap}
+body.wide .small{font-size:12px;padding:6px 8px}
 body.wide #status{font-size:15px}
 body.rot main{position:fixed;top:0;left:100dvw;transform-origin:0 0;transform:rotate(90deg)}
 #news header{cursor:pointer}
@@ -81,15 +96,16 @@ body.rot main{position:fixed;top:0;left:100dvw;transform-origin:0 0;transform:ro
 <section id="game" hidden>
   <div class="row"><span>Oturum: <b id="room"></b></span><button id="copy" class="alt">Bağlantıyı kopyala</button><button id="turn" class="alt">Yan çevir</button><button id="hide" class="alt">Bülten</button></div>
   <div id="score"></div>
-  <div id="wrap"><canvas id="wood" width="1600" height="1080"></canvas><svg id="board" viewBox="0 0 800 540"></svg><div id="dice"></div></div>
+  <div id="wrap"><canvas id="wood" width="1600" height="1080"></canvas><svg id="board" viewBox="0 0 800 540"></svg><div id="dice"></div><div id="fx"></div></div>
   <p id="status"></p>
   <div class="row">
     <button id="roll" disabled>Zar at</button>
+    <button id="done" disabled hidden>Onayla</button>
     <button id="undo" class="alt" disabled>Geri al</button>
-    <button id="done" disabled>Onayla</button>
     <button id="next" hidden>Yeni el</button>
   </div>
 </section>
+<div id="extra" class="row" hidden><span id="emotes"></span><button id="auto" class="alt small"></button><button id="sound" class="alt small"></button></div>
 <p id="net" class="hint"></p>
 </main>
 <script>/* nostr-tools (Unlicense) */
@@ -8011,10 +8027,11 @@ function newGame(score = [0, 0], starter = null) {
 }
 
 // Tüm hamleler oda sahibinde doğrulanır.
-function handle(p, a) {
+function handle(p, a) { if (perform(p, a)) sync(); }
+function perform(p, a) {
   const s = state;
-  if (a.type === 'next') { if (s.phase !== 'over') return; state = newGame(s.score.some(v => v >= 5) ? [0, 0] : s.score, s.winner); state.v = s.v; }
-  else if (p !== s.turn) return;
+  if (a.type === 'next') { if (s.phase !== 'over') return false; state = newGame(s.score.some(v => v >= 5) ? [0, 0] : s.score, s.winner); state.v = s.v; }
+  else if (p !== s.turn) return false;
   else if (a.type === 'roll' && s.phase === 'roll') {
     const x = die(), y = die();
     s.rolled = [x, y]; s.rolls = (s.rolls || 0) + 1;
@@ -8022,11 +8039,16 @@ function handle(p, a) {
     s.phase = 'move'; s.history = [];
     s.note = Engine.legal(s, p, s.dice).length ? '' : 'Oynanacak hamle yok.';
   } else if (a.type === 'move' && s.phase === 'move') {
-    const m = Engine.legal(s, p, s.dice).find(m => m.from === a.from && m.to === a.to && m.die === a.die);
-    if (!m) return;
+    // bir taş tek dokunuşla birden çok zar oynayabilir; hepsi geçerliyse uygulanır
+    if (!Array.isArray(a.steps) || !a.steps.length || a.steps.length > 4) return false;
+    let t = { points: s.points, bar: s.bar, off: s.off, dice: s.dice };
+    for (const q of a.steps) {
+      const m = q && Engine.legal(t, p, t.dice).find(m => m.from === q.from && m.to === q.to && m.die === q.die);
+      if (!m) return false;
+      t = { ...Engine.apply(t, p, m), dice: Engine.without(t.dice, m.die) };
+    }
     s.history.push({ points: s.points, bar: s.bar, off: s.off, dice: s.dice });
-    Object.assign(s, Engine.apply(s, p, m));
-    s.dice = Engine.without(s.dice, m.die);
+    Object.assign(s, t);
     if (s.off[p] === 15) {
       const n = Engine.points(s, p);
       s.score[p] += n; s.winner = p; s.phase = 'over'; s.history = [];
@@ -8036,8 +8058,8 @@ function handle(p, a) {
     Object.assign(s, s.history.pop());
   } else if (a.type === 'done' && s.phase === 'move' && !Engine.legal(s, p, s.dice).length) {
     s.turn = 1 - p; s.phase = 'roll'; s.dice = []; s.history = []; s.note = '';
-  } else return;
-  sync();
+  } else return false;
+  return true;
 }
 
 function sync() {
@@ -8046,12 +8068,29 @@ function sync() {
   publishState();
   selected = null; render();
 }
-// Misafirin hamlesi, oda sahibinden yeni durum gelene kadar yinelenir; sahibi aynı sürümü iki kez işlemez.
-let pending = null;
-setInterval(() => { if (pending && online) send(pending); }, 1200);
+// Misafirin hamleleri kendi ekranında hemen oynanır, sırayla oda sahibine gönderilir ve
+// onaylanana kadar yinelenir. Oda sahibi her sürümü yalnızca bir kez işler.
+let queue = [];
+const flush = () => { if (queue.length) send(queue[0].msg); };
+setInterval(() => {
+  if (queue.length && online && Date.now() - queue[0].at > 10000) { queue = []; state.v = -1; send({ type: 'ping', token, v: -1 }); }
+  else if (online) flush();
+}, 1200);
+function acknowledge(v) {
+  const n = queue.length;
+  while (queue.length && queue[0].msg.v < v) queue.shift();
+  if (queue.length && queue.length < n) { queue[0].at = Date.now(); flush(); }
+}
 function act(a) {
   if (!online) return;
-  if (isHost) handle(me, a); else if (!pending) { pending = { ...a, token, v: state.v }; send(pending); }
+  if (isHost) return handle(me, a);
+  const random = a.type === 'roll' || a.type === 'next';           // sonucu oda sahibi belirler
+  if (queue.some(q => q.random)) return;
+  const v = state.v;
+  if (!random && !perform(me, a)) return;
+  queue.push({ msg: { ...a, token, v }, at: Date.now(), random });
+  if (queue.length === 1) flush();
+  if (!random) { state.v = v + 1; selected = null; render(); }
 }
 
 const el = (tag, attrs, parent) => {
@@ -8189,8 +8228,9 @@ function placePieces(s) {
     q.g.style.transform = at(x, y);
     const [sh, body, yan] = q.g.children, flat = off ? 0 : 1;
     sh.style.opacity = body.style.opacity = flat; yan.style.opacity = 1 - flat;
+    if (from) noise(q.p === s.turn ? 0 : .16);
     if (!from || still.matches) continue;
-    const t = { duration: Math.min(620, 300 + Math.hypot(x - from.x, y - from.y) * .6), delay: q.p === s.turn ? 0 : 230, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'backwards' };
+    const t = { duration: Math.min(430, 210 + Math.hypot(x - from.x, y - from.y) * .42), delay: q.p === s.turn ? 0 : 160, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'backwards' };
     q.g.animate([{ transform: at(from.x, from.y) }, { transform: at((x + from.x) / 2, (y + from.y) / 2 - 12, 1.28), offset: .5 }, { transform: at(x, y) }], t);
     sh.animate([{ transform: 'translate(0,0)', opacity: from.off ? 0 : 1 }, { transform: 'translate(16px,26px)', opacity: .6, offset: .5 }, { transform: 'translate(0,0)', opacity: flat }], t);
     if (off || from.off) {
@@ -8210,7 +8250,7 @@ function placeDice(s) {
   const vals = s.rolled[0] === s.rolled[1] ? Array(4).fill(s.rolled[0]) : s.rolled, mine = s.turn === me;
   const id = [s.turn, s.rolls, ...s.rolled].join();
   if (id !== rollKey) {
-    rollKey = id; box.textContent = '';
+    rollKey = id; box.textContent = ''; for (const t of [0, .09, .2, .34, .5]) noise(t, 1900);
     vals.forEach((v, k) => {
       const die = document.createElement('div'), cube = document.createElement('div');
       die.className = 'die'; cube.className = 'cube';
@@ -8227,7 +8267,7 @@ function placeDice(s) {
       cube.style.transform = spin(0, 0, tilt);
       die.appendChild(cube); box.appendChild(die);
       if (still.matches) return;
-      const t = { duration: 850 + k * 90, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'backwards' };
+      const t = { duration: 620 + k * 70, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'backwards' };
       cube.animate([{ transform: spin(-720 * dir, 540 + k * 90, tilt + 200) }, { transform: spin(0, 0, tilt) }], t);
       die.animate([{ transform: `translate(${14 * dir}cqw,${22 * dir}cqw) scale(1.7)` }, { transform: `translate(${4 * dir}cqw,${3 * dir}cqw) scale(1)`, offset: .45 }, { transform: `translate(${2 * dir}cqw,${dir}cqw) scale(1.18)`, offset: .62 }, { transform: 'none' }], t);
     });
@@ -8236,13 +8276,98 @@ function placeDice(s) {
   vals.forEach((v, k) => { const i = left.indexOf(v); if (i >= 0) left.splice(i, 1); box.children[k].classList.toggle('used', i < 0); });
 }
 
+// Seçilen taşın bir ya da daha çok zarla gidebileceği yerler: hedef -> adımlar
+function routes(from) {
+  const out = new Map(), better = (a, b) => !b || a.steps.length < b.steps.length || (a.steps.length === b.steps.length && a.hits > b.hits);
+  const walk = (s, dice, at, steps, hits) => {
+    for (const m of Engine.legal(s, me, dice).filter(m => m.from === at).sort((a, b) => a.die - b.die)) {
+      const n = Engine.apply(s, me, m), r = { steps: [...steps, { from: m.from, to: m.to, die: m.die }], hits: hits + n.bar[1 - me] - s.bar[1 - me] };
+      if (better(r, out.get(m.to))) out.set(m.to, r);
+      if (m.to) walk(n, Engine.without(dice, m.die), m.to, r.steps, r.hits);
+    }
+  };
+  walk(state, state.dice, from, [], 0);
+  return out;
+}
+
+// ---- Eğlence: yazılar, ifadeler, konfeti, ses ----
+const pref = (k, d) => { const v = store.get(PREFIX + k); return v === null ? d : v; };
+let auto = pref('auto', false), sound = pref('sound', false), audio = null;
+function noise(delay = 0, freq = 900) {
+  if (!sound || !audio || document.hidden || !$('news').hidden) return;
+  const n = audio.sampleRate * .05, buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 5;
+  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq * (.85 + Math.random() * .3); f.Q.value = 1.4; g.gain.value = .9;
+  src.connect(f).connect(g).connect(audio.destination); src.start(audio.currentTime + delay);
+}
+const wakeAudio = () => { if (sound) { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } };
+addEventListener('pointerdown', wakeAudio);
+function fx(tag, text, style, frames, duration, delay = 0) {
+  const e = document.createElement(tag); e.textContent = text; Object.assign(e.style, style); $('fx').appendChild(e);
+  e.animate(frames, { duration, delay, easing: 'ease-out' }); setTimeout(() => e.remove(), duration + delay);
+}
+function banner(text) {
+  $('fx').querySelectorAll('b').forEach(b => b.remove());
+  fx('b', text, {}, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.08)', offset: .18 }, { opacity: 1, transform: 'scale(1)', offset: .7 }, { opacity: 0, transform: 'scale(1)' }], 1100);
+}
+const EMOTES = ['👏', '😂', '😭', '🔥', '🍀'];
+let emotedAt = 0;
+function emote(n, own) {
+  if (!EMOTES[n]) return;
+  fx('i', EMOTES[n], { left: own ? '66%' : '18%', top: own ? '58%' : '20%' }, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.15)', offset: .2 }, { opacity: 1, transform: 'scale(1) translateY(-10%)', offset: .7 }, { opacity: 0, transform: 'translateY(-60%)' }], 1700);
+}
+EMOTES.forEach((t, n) => {
+  const b = document.createElement('button'); b.textContent = t; $('emotes').appendChild(b);
+  b.onclick = () => {
+    if (!online || Date.now() - emotedAt < 900) return;
+    emotedAt = Date.now(); emote(n, true); send(isHost ? { type: 'emote', n, to: guest } : { type: 'emote', n, token });
+  };
+});
+function confetti() {
+  if (still.matches) return;
+  for (let i = 0; i < 70; i++) fx('u', '', { left: Math.random() * 100 + '%', background: ['#efc569', '#e4573d', '#4dd08a', '#5aa9e6', '#f7f2e6'][i % 5] },
+    [{ opacity: 1, transform: 'none' }, { opacity: 1, offset: .8 }, { opacity: 0, transform: `translate(${Math.random() * 16 - 8}cqw,72cqw) rotate(${Math.random() * 1400 - 700}deg)` }], 1700 + Math.random() * 900, Math.random() * 500);
+}
+let before = null;
+function announce(s) {
+  const b = before; before = { v: s.v, turn: s.turn, phase: s.phase, bar: s.bar, rolls: s.rolls };
+  if (!b || b.v === s.v) return;
+  if (s.phase === 'over' && b.phase !== 'over') { banner(s.winner === me ? (Engine.points(s, me) === 2 ? 'Mars! Kazandın' : 'Kazandın!') : 'Bu el rakibin'); if (s.winner === me) confetti(); }
+  else if (s.phase === 'move' && b.phase !== 'move') {
+    if (!Engine.legal(s, s.turn, s.dice).length) banner(s.turn === me ? 'Gele!' : 'Rakip gele!');
+    else if (s.rolled[0] === s.rolled[1]) banner(`Çift ${s.rolled[0]}!`);
+  }
+  else if (s.phase === 'move' && s.bar[1 - s.turn] > b.bar[1 - s.turn]) banner(s.turn === me ? 'Kırdın!' : 'Kırıldın!');
+  else if (s.phase === 'roll' && s.turn === me && b.phase !== 'roll') banner('Sıra sende');
+}
+
+// Karar gerektirmeyen adımlar kendiliğinden ilerler
+let timer = null, timerKey = '';
+function schedule(s, mine, moves) {
+  const type = mine && !moves.length ? 'done' : auto && online && s.turn === me && s.phase === 'roll' ? 'roll' : '';
+  const key = type && type + s.v;
+  if (key === timerKey) return;
+  timerKey = key; clearTimeout(timer); $('done').classList.remove('count');
+  if (!type) return;
+  const wait = type === 'roll' ? 700 : s.history.length ? 2200 : 1700;
+  if (type === 'done') { $('done').style.setProperty('--t', wait + 'ms'); $('done').classList.add('count'); }
+  timer = setTimeout(() => { if (timerKey === key) { timerKey = ''; act({ type }); } }, wait);
+}
+function toggles() {
+  $('auto').textContent = `Oto zar: ${auto ? 'açık' : 'kapalı'}`; $('sound').textContent = `Ses: ${sound ? 'açık' : 'kapalı'}`;
+}
+$('auto').onclick = () => { auto = !auto; store.set(PREFIX + 'auto', auto); toggles(); render(); };
+$('sound').onclick = () => { sound = !sound; store.set(PREFIX + 'sound', sound); toggles(); wakeAudio(); noise(.05); };
+toggles();
+
 function render() {
   const s = state; if (!s) return;
   if (!layers) setup();
   const mine = online && s.turn === me && s.phase === 'move';
   const moves = mine ? Engine.legal(s, me, s.dice) : [];
   const froms = new Set(moves.map(m => m.from));
-  const targets = new Set(moves.filter(m => m.from === selected).map(m => m.to));
+  const targets = new Set(mine && selected !== null ? routes(selected).keys() : []);
   placePieces(s); placeDice(s);
 
   const { glow, mark, hit } = layers; glow.textContent = ''; mark.textContent = '';
@@ -8265,30 +8390,35 @@ function render() {
   if (s.off[1 - me]) badge(769, 248, s.off[1 - me]);
   hit.querySelector('[data-r="25"]').style.pointerEvents = s.bar[me] ? 'auto' : 'none';
 
-  $('score').textContent = `Sen: ${NAMES[me]} — Skor  Beyaz ${s.score[0]} : ${s.score[1]} Siyah`;
+  $('score').textContent = `Beyaz${me ? '' : ' (sen)'} ${s.score[0]} : ${s.score[1]} Siyah${me ? ' (sen)' : ''}`;
   const match = s.score.findIndex(v => v >= 5);
   let text = s.note;
   if (s.phase === 'over') { if (match >= 0) text += ` Maçı ${NAMES[match]} aldı!`; }
   else if (!online) text = 'Arkadaşın bekleniyor…';
-  else text = `${text} ${s.turn === me ? (s.phase === 'roll' ? 'Sıra sende, zar at.' : moves.length ? 'Taşını seç.' : 'Onayla\'ya bas.') : 'Sıra rakipte.'}`;
+  else text = `${text} ${s.turn === me ? (s.phase === 'roll' ? (auto ? 'Zar atılıyor…' : 'Sıra sende: tahtaya dokun, zar at.') : moves.length ? 'Taşını seç.' : (s.history.length ? 'Sıra geçiyor…' : 'Sıra rakibe geçiyor…')) : 'Sıra rakipte.'}`;
   $('status').textContent = text;
   $('roll').disabled = !(online && s.turn === me && s.phase === 'roll');
   $('undo').disabled = !(mine && s.history.length);
   $('done').disabled = !(mine && !moves.length);
-  $('next').hidden = s.phase !== 'over';
+  $('done').hidden = !mine; $('roll').hidden = mine || s.phase === 'over'; $('undo').hidden = s.phase === 'over';
+  $('next').hidden = s.phase !== 'over'; $('extra').hidden = !online; $('copy').hidden = online;
+  document.title = !$('news').hidden ? 'Günlük Bülten' : online && s.turn === me && document.hidden ? '• Proje Nova' : 'Proje Nova';
+  announce(s); schedule(s, mine, moves);
   $('next').textContent = match >= 0 ? 'Yeni maç' : 'Yeni el';
 }
 
 function click(r) {
   const s = state;
-  if (!online || s.turn !== me || s.phase !== 'move') return;
-  const moves = Engine.legal(s, me, s.dice);
-  const opts = moves.filter(m => m.from === selected && m.to === r);
-  if (opts.length) {
-    const m = opts.sort((a, b) => a.die - b.die)[0];   // toplarken küçük yeten zarı kullan
-    selected = null; act({ type: 'move', ...m }); return;
+  if (!online || s.turn !== me) return;
+  if (s.phase === 'roll') return act({ type: 'roll' });      // tahtanın herhangi bir yeri
+  if (s.phase !== 'move') return;
+  if (selected !== null && selected !== r) {
+    const go = routes(selected).get(r);
+    if (go) return act({ type: 'move', steps: go.steps });
   }
-  selected = moves.some(m => m.from === r) && selected !== r ? r : null;
+  const to = selected === r ? new Map() : routes(r);
+  if (to.size === 1) return act({ type: 'move', steps: [...to.values()][0].steps });   // tek seçenek: hemen oyna
+  selected = to.size ? r : null;
   render();
 }
 
@@ -8344,6 +8474,7 @@ function host(code) {
     }
     seen = Date.now();
     if (!online) { online = true; publishState(); render(); }
+    else if (m.type === 'emote') emote(m.n, false);
     else if (m.type === 'ping') { if (m.v < state.v) publishState(); }
     else if (m.v === state.v) handle(1, m);      // eski ekrandan gelen ya da yinelenen hamle yok sayılır
     else publishState();
@@ -8363,13 +8494,13 @@ function join(code) {
   const started = Date.now();
   listen(m => {
     if (m.to !== token) return;
+    if (m.type === 'emote') return emote(m.n, false);
     if (m.type === 'full') { full = Date.now(); return net('Bu oturumda başka biri var, bekleniyor…'); }
     if (m.type !== 'state') return;
-    seen = Date.now(); full = 0; net('Bağlandı.');
+    seen = Date.now(); full = 0; net('Bağlandı.'); acknowledge(m.state.v);
     if (state && m.state.v < state.v) return;
     const fresh = !state || m.state.v !== state.v, was = online;
     state = m.state; online = true;
-    if (pending && state.v !== pending.v) pending = null;
     if (fresh) selected = null;
     if (fresh || !was) render();
   });
