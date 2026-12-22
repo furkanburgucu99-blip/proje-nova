@@ -8292,7 +8292,7 @@ function routes(from) {
 
 // ---- Eğlence: yazılar, ifadeler, konfeti, ses ----
 const pref = (k, d) => { const v = store.get(PREFIX + k); return v === null ? d : v; };
-let auto = pref('auto', false), sound = pref('sound', false), audio = null;
+let fast = pref('fast', false), sound = pref('sound', false), audio = null;
 function noise(delay = 0, freq = 900) {
   if (!sound || !audio || document.hidden || !$('news').hidden) return;
   const n = audio.sampleRate * .05, buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0);
@@ -8342,10 +8342,10 @@ function announce(s) {
   else if (s.phase === 'roll' && s.turn === me && b.phase !== 'roll') banner('Sıra sende');
 }
 
-// Karar gerektirmeyen adımlar kendiliğinden ilerler
+// Oynanacak hamle yoksa sıra kendiliğinden geçer. Oynanan hamleyi kendiliğinden onaylamak yalnız hızlı modda.
 let timer = null, timerKey = '';
 function schedule(s, mine, moves) {
-  const type = mine && !moves.length ? 'done' : auto && online && s.turn === me && s.phase === 'roll' ? 'roll' : '';
+  const type = mine && !moves.length && (fast || !s.history.length) ? 'done' : fast && online && s.turn === me && s.phase === 'roll' ? 'roll' : '';
   const key = type && type + s.v;
   if (key === timerKey) return;
   timerKey = key; clearTimeout(timer); $('done').classList.remove('count');
@@ -8355,9 +8355,9 @@ function schedule(s, mine, moves) {
   timer = setTimeout(() => { if (timerKey === key) { timerKey = ''; act({ type }); } }, wait);
 }
 function toggles() {
-  $('auto').textContent = `Oto zar: ${auto ? 'açık' : 'kapalı'}`; $('sound').textContent = `Ses: ${sound ? 'açık' : 'kapalı'}`;
+  $('auto').textContent = `Hızlı mod: ${fast ? 'açık' : 'kapalı'}`; $('sound').textContent = `Ses: ${sound ? 'açık' : 'kapalı'}`;
 }
-$('auto').onclick = () => { auto = !auto; store.set(PREFIX + 'auto', auto); toggles(); render(); };
+$('auto').onclick = () => { fast = !fast; store.set(PREFIX + 'fast', fast); toggles(); render(); };
 $('sound').onclick = () => { sound = !sound; store.set(PREFIX + 'sound', sound); toggles(); wakeAudio(); noise(.05); };
 toggles();
 
@@ -8395,7 +8395,7 @@ function render() {
   let text = s.note;
   if (s.phase === 'over') { if (match >= 0) text += ` Maçı ${NAMES[match]} aldı!`; }
   else if (!online) text = 'Arkadaşın bekleniyor…';
-  else text = `${text} ${s.turn === me ? (s.phase === 'roll' ? (auto ? 'Zar atılıyor…' : 'Sıra sende: tahtaya dokun, zar at.') : moves.length ? 'Taşını seç.' : (s.history.length ? 'Sıra geçiyor…' : 'Sıra rakibe geçiyor…')) : 'Sıra rakipte.'}`;
+  else text = `${text} ${s.turn === me ? (s.phase === 'roll' ? (fast ? 'Zar atılıyor…' : 'Sıra sende: tahtaya dokun, zar at.') : moves.length ? 'Taşını seç.' : (fast || !s.history.length ? 'Sıra rakibe geçiyor…' : 'Onayla ya da geri al.')) : 'Sıra rakipte.'}`;
   $('status').textContent = text;
   $('roll').disabled = !(online && s.turn === me && s.phase === 'roll');
   $('undo').disabled = !(mine && s.history.length);
@@ -8417,7 +8417,7 @@ function click(r) {
     if (go) return act({ type: 'move', steps: go.steps });
   }
   const to = selected === r ? new Map() : routes(r);
-  if (to.size === 1) return act({ type: 'move', steps: [...to.values()][0].steps });   // tek seçenek: hemen oyna
+  if (fast && to.size === 1) return act({ type: 'move', steps: [...to.values()][0].steps });   // yalnız hızlı modda
   selected = to.size ? r : null;
   render();
 }
