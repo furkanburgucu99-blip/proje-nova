@@ -7,11 +7,14 @@ Tek sayfalık, sunucusuz bir oyun. GitHub Pages `main` dalının kökünü yayı
 - `motor.js`, `motor.wasm`: hamle değerlendirme motoru (tarayıcıda çalışır)
 - `motor/`: motorun Rust kaynağı
 
-## Motoru derlemek
+## Motor
 
-1. [wildbg](https://github.com/carsten-wenderdel/wildbg) deposunun `nets` dalından `neural-nets` klasörünü al.
-2. `cd motor && python agirlik.py KLASOR` (`onnx` ve `numpy` gerekir)
-3. `RUSTFLAGS="-C target-feature=+simd128" cargo build --release --lib --target wasm32-unknown-unknown`
-4. Çıkan `motor.wasm` dosyasını köke kopyala, `motor.js` ve `index.html` içindeki `?v=` sayısını artır.
+`motor/agirlik.bin` üç sinir ağı içerir: temaslı konumlar, yarış ve hamleleri hızla eleyen küçük bir ağ. Başlangıç noktası [wildbg](https://github.com/carsten-wenderdel/wildbg) ağlarıdır (Carsten Wenderdel, MIT veya Apache-2.0, bkz. `motor/LICENSE-wildbg-MIT`). Bu ağlar, motorun kendi kendine oynadığı ve bir zar ileri bakarak etiketlediği konumlarla yeniden eğitildi.
 
-Sinir ağları wildbg projesindendir (Carsten Wenderdel, MIT veya Apache-2.0), bkz. `motor/LICENSE-wildbg-MIT`.
+Derlemek: `cd motor`, sonra `RUSTFLAGS="-C target-feature=+simd128" cargo build --release --lib --target wasm32-unknown-unknown`. Çıkan `motor.wasm` dosyasını köke kopyala, `motor.js` ve `index.html` içindeki `?v=` sayılarını artır.
+
+Yeniden eğitmek:
+
+1. `uret` veri üretir (`libob.so` adıyla bir OpenBLAS ister, AVX-512'li işlemci gerekir).
+2. `egitim/egit.py` ağı eğitir, `egitim/paket.py` ağları `agirlik.bin` biçiminde birleştirir.
+3. `mac` yeni motoru GNU Backgammon ile ya da eski sürümüyle oynatır, zar şansını hesaptan çıkarır. `hakem` hamle seçimlerini oyun sonuna dek oynatarak ölçer.

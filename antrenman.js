@@ -13,7 +13,7 @@ const Gym = (() => {
     toplama: ['Toplama', 'Taş toplayabiliyorsan genellikle topla. Toplayamıyorsan boş haneleri doldur, taşları alt hanelere yığma.']
   };
   let db = load(), mode = '', drill = null, busy = false, ahead = null, judged = '', attempt = '';
-  function load() { const v = store.get(KEY) || {}; return { sessions: Array.isArray(v.sessions) ? v.sessions : [], cards: Array.isArray(v.cards) ? v.cards : [], exam: !!v.exam, solved: v.solved || 0 }; }
+  function load() { const v = store.get(KEY) || {}; return { sessions: Array.isArray(v.sessions) ? v.sessions : [], cards: Array.isArray(v.cards) ? v.cards : [], exam: !!v.exam, solved: v.solved || 0, log: Array.isArray(v.log) ? v.log : [], plan: v.plan || null, plans: Array.isArray(v.plans) ? v.plans : [] }; }
   const save = () => store.set(KEY, db);
 
   const worthNow = () => drill ? drill.w : worth(state.score, 0);
@@ -57,6 +57,7 @@ const Gym = (() => {
     let list = ahead && ahead.k === k ? await ahead.p.catch(() => null) : null;
     const eq = x => x.q.join() === played.join();
     if (!list || !(list.find(eq) || {}).depth) list = await Motor.rank(Brain.vec(a, 0), d, 2, 5, w, played);
+    if (drill && drill.deep) { for (const x of list) { const y = drill.deep.find(y => y.q.join() === x.q.join()); if (y) Object.assign(x, y); } list.sort((a, b) => b.depth - a.depth || b.v - a.v); }
     const best = list[0], mine = list.find(eq);
     if (!mine) throw Error('oynanan hamle listede yok');
     return { a, d, w, list, best, mine, loss: Math.max(0, best.v - mine.v), easy: trivial(list), topic: topic(a, 0, list, s.rolls) };
@@ -64,10 +65,32 @@ const Gym = (() => {
   const grade = l => l < .02 ? 'iyi' : l < .04 ? 'küçük hata' : l < .08 ? 'hata' : l < .16 ? 'büyük hata' : 'ağır hata';
   const cost = (l, w) => w.half ? `maçı kazanma şansında ${num(l * w.half * 100, 1)} puanlık kayıp` : `${num(l, 3)} puan kayıp`;
 
+  // Şüpheli her hamle yüzlerce kez oynatılıp yeniden ölçülür; sonuç kayıttaki hatayı da düzeltir
+  let queue = Promise.resolve(), shown = null;
+  function deepen(q, fix) {
+    if (q.loss < .02 || q.loss > .6) return;
+    q.deep = 'wait';
+    const top = q.list.filter(x => x.depth === q.best.depth && q.best.v - x.v < .1).sort((a, b) => b.v - a.v).slice(0, 3), set = [...top.filter(x => x !== q.mine), q.mine];
+    queue = queue.then(() => Deep.check(set, q.w, () => !!mode)).then(l => {
+      if (!l) return;
+      const old = q.loss; for (const y of l) Object.assign(q.list.find(x => x.q.join() === y.q.join()), y);
+      q.list.sort((a, b) => b.depth - a.depth || b.v - a.v); q.best = q.list[0]; q.loss = Math.max(0, q.best.v - q.mine.v); q.deep = l[0]; q.was = old;
+      if (fix) fix(old, l);
+      if (shown && shown.q === q && !$('panel').hidden && $('panel').dataset.page === 'coach') { const y = $('panel').scrollTop; verdict(q, shown.next, shown.again); $('panel').scrollTop = y; }
+    }).catch(e => { console.warn(e); q.deep = null; });
+  }
+  function deepText(q) {
+    if (q.deep === 'wait') return 'Derin kontrol sürüyor: bu hamle yüzlerce kez oynatılıp doğrulanıyor…';
+    const d = q.deep, off = Math.abs(q.was - q.loss) >= .02;
+    return `Derin kontrol bitti: her aday ${d.n} kez oynatıldı, hata payı ±${num(2 * Math.hypot(q.best.se || 0, q.mine.se || 0), 3)}. ` + (q.loss < .02 ? 'Hamlen aslında iyiymiş, hata kaydından silindi.' : off ? `Kayıp ${num(q.was, 3)} yerine ${num(q.loss, 3)} olarak düzeltildi.` : 'Hata doğrulandı.');
+  }
+
   function verdict(q, next, again) {
+    shown = { q, next, again };
     const box = $('panel'), good = q.loss < .02; box.textContent = ''; box.dataset.page = 'coach'; box.hidden = false; box.scrollTop = 0;
     make('h2', q.loss < .0005 ? 'En iyi hamle!' : good ? 'İyi hamle' : grade(q.loss)[0].toLocaleUpperCase('tr') + grade(q.loss).slice(1), box);
     make('p', `Zar ${q.d.join('-')} · ${TOPICS[q.topic][0]} · ${q.loss < .0005 ? 'kayıp yok' : cost(q.loss, q.w)}`, box);
+    if (q.deep) make('p', deepText(q), box, 'hint').id = 'deep';
     const row = make('div', undefined, box, 'row');
     button(drill ? 'Sıradaki soru' : 'Devam', next, row, '').id = 'go';
     if (again && !good) button('Geri al, tekrar dene', again, row).id = 'again';
@@ -85,15 +108,22 @@ const Gym = (() => {
     make('p', 'Zar zar ileri bakılarak hesaplanır, tabloda en umut veren hamleler vardır. 0,02 altındaki farklar pratikte eşit sayılır.', box, 'hint');
   }
 
-  const session = () => { let x = db.sessions.find(x => x.mid === state.mid); if (!x) { db.sessions.push(x = { mid: state.mid, t: Date.now(), n: 0, loss: 0, bad: 0, luck: 0, topics: {} }); db.sessions = db.sessions.slice(-300); } return x; };
+  const session = () => { let x = db.sessions.find(x => x.mid === state.mid); if (!x) { db.sessions.push(x = { mid: state.mid, t: Date.now(), n: 0, loss: 0, bad: 0, sq: 0, luck: 0, exam: db.exam, topics: {} }); db.sessions = db.sessions.slice(-300); } return x; };
+  const cardId = q => Brain.vec(q.a, 0).join() + '/' + q.d.slice().sort().join();
   function record(q) {
-    const x = session(), t = x.topics[q.topic] = x.topics[q.topic] || [0, 0]; x.n++; x.loss += q.loss; t[0]++; t[1] += q.loss; if (q.loss >= .08) x.bad++;
-    if (q.loss >= .04) {
-      const pos = Brain.vec(q.a, 0), id = pos.join() + '/' + q.d.slice().sort().join();
-      if (!db.cards.some(c => c.id === id)) db.cards.push({ id, pos, d: q.d, w: q.w, topic: q.topic, loss: q.loss, box: 0, due: Date.now() });
+    const x = session(), t = x.topics[q.topic] = x.topics[q.topic] || [0, 0], id = cardId(q); x.exam = !!(x.exam && db.exam);
+    const book = (l, k) => { x.loss += k * l; x.sq = (x.sq || 0) + k * l * l; t[1] += k * l; if (l >= .08) x.bad += k; };
+    x.n++; t[0]++; book(q.loss, 1);
+    if (q.loss >= .04 && !db.cards.some(c => c.id === id)) {
+      db.cards.push({ id, pos: Brain.vec(q.a, 0), d: q.d, w: q.w, topic: q.topic, loss: q.loss, box: 0, due: Date.now() });
       if (db.cards.length > 300) db.cards = db.cards.sort((a, b) => b.loss - a.loss).slice(0, 300);
     }
     save();
+    deepen(q, (old, l) => {
+      book(old, -1); book(q.loss, 1); const c = db.cards.find(c => c.id === id);
+      if (c && q.loss < .02) db.cards = db.cards.filter(y => y !== c); else if (c) { c.loss = q.loss; c.deep = l.map(y => ({ q: y.q, v: y.v, se: y.se, r: y.r, depth: 9 })); }
+      save();
+    });
   }
   const pass = () => { judged = ''; handle(0, { type: 'done' }); };
   function rewind() { while (state.history.length) perform(0, { type: 'undo' }); sync(); }
@@ -116,7 +146,7 @@ const Gym = (() => {
   function tick() {
     const s = state; if (!mode || drill) return;
     if (s.phase === 'start') { if (seed) return; seed = random(); setTimeout(() => state === s && s.phase === 'start' && hostRoll(0, seed), 500); return; }
-    if (s.phase === 'over') { if (s.ended && judged !== s.mid) { judged = s.mid; setTimeout(() => mode && state === s && open(true), s.winner === 0 ? 3200 : 1800); } return; }
+    if (s.phase === 'over') { if (s.ended && judged !== s.mid) { judged = s.mid; session().end = Date.now(); save(); setTimeout(() => mode && state === s && open(true), s.winner === 0 ? 3200 : 1800); } return; }
     if (s.turn === 0) {
       if (s.phase === 'move' && !s.history.length && (!ahead || ahead.k !== s.gid + s.rolls)) { const a = Brain.from(s); ahead = { k: s.gid + s.rolls, p: Motor.rank(Brain.vec(a, 0), s.rolled, 2, 5, worthNow()) }; ahead.p.catch(() => {}); lucky(a, s.rolled, 1); }
       return;
@@ -150,18 +180,18 @@ const Gym = (() => {
   function pose(card) {
     const c = Brain.unvec(card.pos, 0), points = Array(24).fill(0);
     for (let r = 1; r <= 24; r++) points[r - 1] = c[0][r] - c[1][25 - r];
-    enter('soru'); drill = card; ahead = null; $('panel').hidden = true;
+    enter('soru'); drill = card; delete card.tried; ahead = null; $('panel').hidden = true;
     state = { ...newGame([0, 0], 0, newMatch([profile, COACH])), points, bar: [c[0][25], c[1][25]], off: [c[0][0], c[1][0]], phase: 'move', rolled: card.d.slice(), dice: card.d[0] === card.d[1] ? Array(4).fill(card.d[0]) : card.d.slice(), rolls: 9, v: (state && state.v || 0) + 1 };
     state.note = `Soru: ${TOPICS[card.topic][0]}. En iyi hamleyi bul.`; before = null; selected = null; render(); net('');
     ahead = { k: state.gid + state.rolls, p: Motor.rank(card.pos, card.d, 2, 5, card.w) }; ahead.p.catch(() => {});
   }
   function answer(q) {
-    const ok = q.loss < .02, c = drill;
+    const ok = q.loss < .02, c = drill; if (!c.tried) { c.tried = true; db.log.push([Date.now(), c.topic, ok ? 1 : 0, c.id ? 1 : 0]); db.log = db.log.slice(-1500); }
     if (c.id) {
       if (ok) { c.box++; c.due = Date.now() + (GAPS[c.box] || 0) * DAY; if (c.box >= GAPS.length) { db.cards = db.cards.filter(x => x !== c); db.solved++; } }
       else { c.box = 0; c.due = Date.now() + 6e5; }
     } else if (!ok && q.loss >= .04) db.cards.push({ id: c.pos.join() + '/' + c.d.slice().sort().join(), pos: c.pos, d: c.d, w: c.w, topic: c.topic, loss: q.loss, box: 0, due: Date.now() + 6e5 });
-    save(); verdict(q, () => c.id ? review() : fresh(), rewindDrill);
+    save(); if (!c.deep) deepen(q); verdict(q, () => c.id ? review() : fresh(), rewindDrill);
   }
   const rewindDrill = () => { $('panel').hidden = true; rewind(); };
   function review() { const c = due()[0]; c ? pose(c) : open(); }
@@ -192,42 +222,108 @@ const Gym = (() => {
   }
   let mark = null;
 
+  // ---- Gelişim raporu ve yol haritası ----
+  // Hata puanı turnuvalarda kullanılan PR ile aynı ölçekte: karar başına ortalama kayıp x 500
+  const LEVELS = [[2.5, 'Super Grandmaster düzeyi'], [4, 'Grandmaster düzeyi'], [5, 'dünya sınıfı'], [7.5, 'uzman'], [12.5, 'ileri'], [17.5, 'orta'], [22.5, 'hevesli'], [1e9, 'başlangıç']];
+  const level = r => LEVELS.find(x => r <= x[0])[1];
+  const real = () => db.sessions.filter(x => x.n);
+  function stat(l) {
+    const n = l.reduce((a, x) => a + x.n, 0), loss = l.reduce((a, x) => a + x.loss, 0), sq = l.reduce((a, x) => a + (x.sq || 5 * x.loss * x.loss / Math.max(1, x.n)), 0) /* eski kayıtlarda kareler yok, tipik dağılım varsayılır */, t = {}; if (!n) return null;
+    for (const x of l) for (const k in x.topics) if (TOPICS[k]) { const a = t[k] = t[k] || [0, 0]; a[0] += x.topics[k][0]; a[1] += x.topics[k][1]; }
+    return { n, pr: 500 * loss / n, pm: 1000 * Math.sqrt(Math.max(0, sq / n - (loss / n) ** 2) / n), loss, t };
+  }
+  const recent = () => { const o = []; let n = 0; for (const x of real().reverse()) { if (n >= 300) break; o.push(x); n += x.n; } return stat(o); };
+  const pr = a => 500 * a[1] / a[0];
+  function newPlan(last) {
+    const s = recent(), t = Date.now();
+    if (!s || s.n < 60) return { t, kind: 'tani', tasks: [{ k: 'exam', need: 2 }] };
+    const goal = LEVELS.map(x => x[0]).filter(x => x < .92 * s.pr).pop() || 2.5;
+    const rank = Object.entries(s.t).filter(([, a]) => a[0] >= 5).sort((a, b) => b[1][1] - a[1][1]).slice(0, 2), focus = rank.map(x => x[0]);
+    const tasks = focus.map((k, i) => { const stuck = last && last.focus && last.focus.includes(k) && last.after && last.after[k] && last.before[k] && last.after[k] > .9 * last.before[k]; return { k: 'drill', topic: k, need: (i ? 10 : 15) + (stuck ? 10 : 0) }; });
+    const cards = db.cards.length; if (cards >= 3) tasks.push({ k: 'review', need: Math.min(15, cards) });
+    tasks.push({ k: 'match', need: 2 }, { k: 'exam', need: 1 });
+    return { t, kind: 'yol', from: s.pr, pm: s.pm, goal, focus, share: rank.reduce((a, x) => a + x[1][1], 0) / (s.loss || 1), before: Object.fromEntries(rank.map(([k, a]) => [k, pr(a)])), tasks };
+  }
+  function progress(plan, t) {
+    const log = db.log.filter(x => x[0] >= plan.t), done = db.sessions.filter(x => x.end >= plan.t && x.n >= 10);
+    const n = t.k === 'drill' ? log.filter(x => x[1] === t.topic && !x[3]).length : t.k === 'review' ? log.filter(x => x[3]).length : t.k === 'exam' ? done.filter(x => x.exam).length : done.filter(x => !x.exam).length;
+    return Math.min(n, t.need);
+  }
+  // Harita bitince ölçer, sonucu saklar ve yenisini çıkarır
+  function renewPlan() {
+    if (!db.plan) { db.plan = newPlan(); save(); return; }
+    const p = db.plan, over = p.tasks.every(t => progress(p, t) >= t.need); if (!over) return;
+    const s = stat(real().filter(x => x.t >= p.t)), after = {}; if (s) for (const k of p.focus || []) if (s.t[k] && s.t[k][0] >= 5) after[k] = pr(s.t[k]);
+    const old = { t: p.t, end: Date.now(), kind: p.kind, from: p.from, to: s ? s.pr : null, pm: s ? s.pm : null, goal: p.goal, focus: p.focus, before: p.before, after };
+    db.plans = [...db.plans, old].slice(-40); db.plan = newPlan(old); save();
+  }
+  const day = t => new Date(t).toLocaleDateString('tr', { day: 'numeric', month: 'long' });
+  function outcome(p, box) {
+    if (p.kind === 'tani') return make('p', `${day(p.end)}: seviye tespiti bitti${p.to === null ? '' : `, hata puanın ${num(p.to, 1)} (${level(p.to)})`}.`, box);
+    const d = p.from - p.to, sure = Math.abs(d) > (p.pm || 0);
+    make('p', `${day(p.t)} – ${day(p.end)}: hata puanın ${num(p.from, 1)} → ${num(p.to, 1)}. ` + (p.to <= p.goal ? `Hedefe (${num(p.goal, 1)}) ulaştın!` : !sure ? 'Fark şans payının içinde, henüz kesin bir şey söylenemez.' : d > 0 ? 'Gerçek bir ilerleme var.' : 'Bu dönem geriledin.') + (p.focus || []).filter(k => p.after[k] !== undefined).map(k => ` ${TOPICS[k][0]}: ${num(p.before[k], 1)} → ${num(p.after[k], 1)}.`).join(''), box);
+  }
+  function planCard(box) {
+    const p = db.plan; make('h3', p.kind === 'tani' ? 'Yol haritan: seviye tespiti' : `Yol haritan: ${num(p.from, 1)} → ${num(p.goal, 1)}`, box);
+    if (p.kind === 'tani') make('p', 'Önce uyarısız iki sınav maçı oyna. Hatalarını ölçüp sana özel haritayı ondan sonra çıkaracağım.', box);
+    else make('p', `Sıradaki hedef: ${level(p.goal)}. ` + (p.focus.length ? `Kaybının ${pct(p.share)} kadarı ${p.focus.map(k => '“' + TOPICS[k][0] + '”').join(' ve ')} kararlarından geliyor, önce bunlara çalışıyoruz.` : ''), box);
+    const tb = make('table', undefined, box, 'plan');
+    for (const t of p.tasks) {
+      const n = progress(p, t), r = tb.insertRow(), ok = n >= t.need; if (ok) r.className = 'me';
+      make('td', ok ? '✓' : '○', r); make('td', t.k === 'drill' ? `${TOPICS[t.topic][0]} soruları` : t.k === 'review' ? 'Kendi hatalarını çöz' : t.k === 'exam' ? 'Sınav maçı (uyarısız)' : 'Uyarılı maç', r); make('td', `${n}/${t.need}`, r); const c = make('td', undefined, r);
+      if (!ok) button('Başla', () => t.k === 'drill' ? fresh(t.topic) : t.k === 'review' ? (due().length ? review() : extra()) : begin(t.k === 'exam'), c, 'alt small');
+    }
+  }
+  function extra() { const c = db.cards.slice().sort((a, b) => a.due - b.due)[0]; c ? pose(c) : open(); }
+  function begin(exam) {
+    const live = store.get(PREFIX + 'USTA'), x = live && live.gid && !live.ended && db.sessions.find(x => x.mid === live.mid);
+    if (x && x.n && !!x.exam !== exam && !confirm(exam ? 'Yarım kalan uyarılı maçın silinip yeni bir sınav maçı başlasın mı?' : 'Yarım kalan sınav maçın silinip yeni bir uyarılı maç başlasın mı?')) return;
+    if (!x || !!x.exam !== exam) store.set(PREFIX + 'USTA', null);
+    db.exam = exam; save(); match();
+  }
+
   // ---- Antrenman ana sayfası ----
-  const LEVELS = [[3, 'dünya çapında'], [5, 'uzman'], [8, 'ileri'], [12, 'iyi'], [18, 'orta'], [1e9, 'gelişiyor']];
-  const rating = l => { const n = l.reduce((a, x) => a + x.n, 0); return n ? 500 * l.reduce((a, x) => a + x.loss, 0) / n : null; };
   function open(after) {
-    const box = $('panel'); box.textContent = ''; box.dataset.page = 'gym'; box.hidden = false; box.scrollTop = 0; mark = null;
+    const box = $('panel'); box.textContent = ''; box.dataset.page = 'gym'; box.hidden = false; box.scrollTop = 0; mark = null; shown = null;
     if (mode === 'soru') { mode = ''; drill = null; }
-    const live = store.get(PREFIX + 'USTA'), going = live && live.gid && !live.ended && live.rolls > 1, played = db.sessions.filter(x => x.n >= 10), last = played.slice(-5), now = rating(last), prev = rating(played.slice(-10, -5));
+    const had = db.plans.length; renewPlan();
+    const live = store.get(PREFIX + 'USTA'), going = live && live.gid && !live.ended && live.rolls > 1, s = recent();
     button('Ana sayfa', leave, box, 'alt').classList.add('close');
     make('h2', 'Antrenman', box);
     if (after && state.ended) { const x = session(); make('p', `Maç bitti: ${state.score.join('–')}. Hata puanın ${x.n ? num(500 * x.loss / x.n, 1) : '–'}, ${x.bad} büyük hata. Zar şansı ${Math.abs(x.luck) < .5 ? 'dengeliydi' : x.luck > 0 ? 'senden yanaydı' : 'Usta’dan yanaydı'} (${num(x.luck)}).`, box, 'good'); }
+    if (db.plans.length > had) { make('h3', 'Harita tamamlandı', box); outcome(db.plans[db.plans.length - 1], box); }
+    if (s && s.n >= 10) make('p', `Hata puanın ${num(s.pr, 1)} · ${level(s.pr)}`, box, 'big');
     const row = make('div', undefined, box, 'row');
     button(going ? `Maça devam et (${live.score.join('–')})` : 'Usta ile yeni maç', match, row, '').id = 'play';
     const n = due().length; const b = button(`Hatalarımı çöz (${n})`, review, row); b.id = 'review'; b.disabled = !n;
     button('Zayıf konularımdan sorular', () => fresh(), row).id = 'fresh';
+    button('Gelişim raporu', report, row).id = 'progress';
     button(`Sınav modu: ${db.exam ? 'açık' : 'kapalı'}`, () => { db.exam = !db.exam; save(); open(); }, row).id = 'exam';
     make('p', db.exam ? 'Sınav modunda maç sırasında uyarı yok, turnuvadaki gibi. Hataların yine soru olarak birikir.' : 'Hata yapınca oyun durur, nedenini anlatır ve geri alıp yeniden denemene izin verir.', box, 'hint');
-    make('h3', 'Hata puanın', box);
-    if (now === null) make('p', 'En az 10 kararlık bir maç oynayınca burada görünecek.', box);
+    planCard(box);
+  }
+  function report() {
+    const box = $('panel'); box.textContent = ''; box.dataset.page = 'progress'; box.scrollTop = 0; const s = recent(), all = real().filter(x => x.n >= 10);
+    button('Geri', () => open(), box, 'alt').classList.add('close'); make('h2', 'Gelişim raporu', box);
+    if (!s || s.n < 10) make('p', 'En az 10 kararlık bir maç oynayınca raporun burada olacak.', box);
     else {
-      make('p', `${num(now, 1)} · ${LEVELS.find(x => now < x[0])[1]} (son ${last.length} maç, ${last.reduce((a, x) => a + x.n, 0)} karar)`, box, 'big');
-      if (prev !== null) make('p', `Önceki maçlarda ${num(prev, 1)} idi: ${now < prev - .5 ? 'gelişiyorsun.' : now > prev + .5 ? 'son maçlarda daha çok hata yaptın.' : 'aynı düzeydesin.'}`, box);
-      make('p', 'Karar başına ortalama kaybın 500 katıdır, düşük olan iyidir. Düzey adları yaklaşıktır, 100 karardan azında çok oynar.', box, 'hint');
-      if (played.length > 1) chart(played.slice(-20).map(x => 500 * x.loss / x.n), box);
+      make('p', `${num(s.pr, 1)} ± ${num(s.pm, 1)} · ${level(s.pr)}`, box, 'big');
+      make('p', `Son ${s.n} kararın. Gerçek düzeyin büyük olasılıkla ${num(Math.max(0, s.pr - s.pm), 1)} ile ${num(s.pr + s.pm, 1)} arasında, karar sayısı arttıkça aralık daralır.`, box);
+      const goal = 4; make('p', s.pr <= goal ? 'Bu, Grandmaster unvanının istediği 4,0 eşiğinin altında.' : `Grandmaster eşiği 4,0: hatanı ${num(s.pr / goal, 1)} kat azaltman gerekiyor.`, box);
+      if (all.length > 1) chart(all.slice(-20).map(x => 500 * x.loss / x.n), box);
+      make('h3', 'Hangi konu ne kadar kaybettiriyor?', box);
+      const tb = make('table', undefined, box), h = tb.insertRow(); for (const x of ['', 'Konu', 'Karar', 'Hata puanı', 'Pay', '']) make('th', x, h);
+      for (const [i, [k, a]] of Object.entries(s.t).sort((a, b) => b[1][1] - a[1][1]).entries()) { const r = tb.insertRow(); make('td', i + 1, r); make('td', TOPICS[k][0], r); make('td', a[0], r); make('td', num(pr(a), 1), r); make('td', pct(a[1] / (s.loss || 1)), r); button('Çalış', () => fresh(k), make('td', undefined, r), 'alt small'); }
+      const w = Object.entries(s.t).sort((a, b) => b[1][1] - a[1][1])[0]; if (w) make('p', TOPICS[w[0]][0] + ': ' + TOPICS[w[0]][1], box);
+      const e = stat(real().filter(x => x.exam)), c = stat(real().filter(x => !x.exam)); if (e && c && e.n >= 30 && c.n >= 30) make('p', `Sınavda ${num(e.pr, 1)}, uyarılı maçta ${num(c.pr, 1)}. Turnuvada bekleyebileceğin değer sınavdakidir.`, box);
     }
-    const t = Object.entries(totals()).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0]);
-    if (t.length) {
-      make('h3', 'Konu konu (son 20 maç)', box);
-      const tb = make('table', undefined, box), h = tb.insertRow(); for (const x of ['', 'Konu', 'Karar', 'Hata puanı', '']) make('th', x, h);
-      t.forEach(([k, a], i) => { const r = tb.insertRow(); make('td', i + 1, r); make('td', TOPICS[k][0], r); make('td', a[0], r); make('td', num(500 * a[1] / a[0], 1), r); button('Çalış', () => fresh(k), make('td', undefined, r), 'alt small'); });
-      const w = weakest()[0]; if (w) { make('h3', 'Şimdi buna çalış: ' + TOPICS[w][0], box); make('p', TOPICS[w][1], box); }
-    }
-    make('p', `Soru bankası: ${db.cards.length} hata bekliyor, ${db.solved} tanesi öğrenildi. Doğru çözdüğün soru 1, 3, 7, 16 ve 35 gün sonra yeniden sorulur.`, box, 'hint');
+    const lg = db.log.slice(-50); if (lg.length >= 5) make('p', `Son ${lg.length} sorunun ${pct(lg.reduce((a, x) => a + x[2], 0) / lg.length)} kadarını ilk denemede bildin. ${db.cards.length} hatan tekrar bekliyor, ${db.solved} tanesi öğrenildi.`, box);
+    if (db.plans.length) { make('h3', 'Tamamladığın haritalar', box); for (const p of db.plans.slice(-6).reverse()) outcome(p, box); }
+    make('p', 'Hata puanı, turnuvalarda kullanılan PR ile aynı ölçektedir: düşük olan iyidir, 4,0 altı Grandmaster, 2,5 altı Super Grandmaster eşiğidir. Resmî unvan katlama zarı (küp) kararlarını da ölçer, burada yalnız taş hamleleri var.', box, 'hint');
     make('h3', 'Yedek', box);
     const area = make('textarea', undefined, box), r2 = make('div', undefined, box, 'row'), info = make('p', '', box, 'hint'); area.placeholder = 'Yedeği buraya yapıştırıp Yükle’ye bas'; area.id = 'gymBackup';
     button('Yedek al', () => { area.value = JSON.stringify(db); area.select(); (navigator.clipboard ? navigator.clipboard.writeText(area.value) : Promise.reject()).then(() => { info.textContent = 'Yedek kopyalandı.'; }, () => { info.textContent = 'Yukarıdaki yazının tamamını kopyala.'; }); }, r2);
-    button('Yükle', () => { try { const v = JSON.parse(area.value); if (!v || !Array.isArray(v.sessions) || !Array.isArray(v.cards) || !v.cards.every(c => Array.isArray(c.pos) && c.pos.length === 26 && TOPICS[c.topic])) throw 0; if (!confirm('Bu telefondaki antrenman kaydının yerine geçsin mi?')) return; store.set(KEY, v); db = load(); open(); } catch { info.textContent = 'Bu yazı geçerli bir yedek değil.'; } }, r2);
+    button('Yükle', () => { try { const v = JSON.parse(area.value); if (!v || !Array.isArray(v.sessions) || !Array.isArray(v.cards) || !v.cards.every(c => Array.isArray(c.pos) && c.pos.length === 26 && TOPICS[c.topic])) throw 0; if (!confirm('Bu telefondaki antrenman kaydının yerine geçsin mi?')) return; store.set(KEY, v); db = load(); report(); } catch { info.textContent = 'Bu yazı geçerli bir yedek değil.'; } }, r2);
   }
   function chart(v, box) {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), hi = Math.max(10, ...v), x = i => 34 + i * 350 / Math.max(1, v.length - 1), y = n => 92 - n / hi * 78; g.setAttribute('viewBox', '0 0 400 104'); g.setAttribute('class', 'mini'); g.setAttribute('role', 'img'); g.setAttribute('aria-label', 'Maç maç hata puanı: ' + v.map(n => num(n, 1)).join(', ')); box.appendChild(g);

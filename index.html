@@ -8132,17 +8132,35 @@ function worth(score, p) {
   return { 0: (chance(a - 2, b) - mid) / half, 1: (mid - chance(a, b - 2)) / half, half };
 }
 // Motor: ilk gerektiğinde indirilir, telefonda çalışır
-const Motor = (() => {
+const engineWorker = () => {
   let w = null, id = 0; const wait = new Map();
   const call = m => new Promise((ok, no) => {
     if (!w) {
-      w = new Worker('motor.js?v=1');
+      w = new Worker('motor.js?v=2');
       w.onmessage = ({ data }) => { const q = wait.get(data.id); wait.delete(data.id); if (q) data.error ? q[1](Error(data.error)) : q[0](data.out); if (data.error && w) { w.terminate(); w = null; for (const x of wait.values()) x[1](Error(data.error)); wait.clear(); } };
       w.onerror = e => { w = null; for (const q of wait.values()) q[1](Error(e.message || 'motor')); wait.clear(); };
     }
     m.id = ++id; wait.set(id, [ok, no]); w.postMessage({ ...m, w: [m.w[0], m.w[1]] });
   });
-  return { rank: (pos, d, depth, keep, w, played) => call({ op: 'rank', pos, d, depth, keep, w, played }), eval: (pos, depth, w) => call({ op: 'eval', pos, depth, w }) };
+  return { rank: (pos, d, depth, keep, w, played) => call({ op: 'rank', pos, d, depth, keep, w, played }), eval: (pos, depth, w) => call({ op: 'eval', pos, depth, w }), trial: (pos, from, count, plies, w) => call({ op: 'dene', pos, from, count, seed: 7, plies, w }) };
+};
+const Motor = engineWorker();
+// Derin kontrol: adayları aynı zarlarla yüzlerce kez oynatır, kendi işçisinde çalışır ki oyun beklemesin
+const Deep = (() => {
+  const m = engineWorker(), PLIES = 9, STEP = 36, MIN = 144, MAX = 648;
+  // list'in sonuncusu (oynanan hamle) hep ölçülür, belirgin biçimde geride kalan adaylar erken bırakılır
+  async function check(list, w, go = () => true) {
+    const t = list.map(x => ({ q: x.q, s: Array(8).fill(0), n: 0 })), mine = t[t.length - 1]; let live = t;
+    while (live.length > 1 && live[0].n < MAX) {
+      for (const c of live) { if (!go()) return null; (await m.trial(c.q, c.n, STEP, PLIES, w)).forEach((v, i) => { c.s[i] += v; }); c.n += STEP; c.v = c.s[6] / c.n; c.se = Math.sqrt(Math.max(0, c.s[7] / c.n - c.v * c.v) / c.n); }
+      if (live[0].n < MIN) continue;
+      const top = live.reduce((a, b) => b.v > a.v ? b : a), sure = c => top.v - c.v > 3.3 * Math.hypot(top.se, c.se);
+      if (live.every(c => c === top || sure(c)) && top.se < .008) break;
+      live = live.filter(c => c === top || c === mine || !sure(c));
+    }
+    return t.sort((a, b) => b.v - a.v).map(c => ({ q: c.q, v: c.v, se: c.se, r: c.s.slice(0, 6).map(v => v / c.n), depth: 9, n: c.n }));
+  }
+  return { check };
 })();
 </script>
 <script>
@@ -9280,7 +9298,7 @@ function share(role) {
 }
 $('copy').onclick = () => share('');
 // Antrenman yalnız özel bağlantıyı bir kez açan cihazda görünür
-function training() { const s = document.createElement('script'); s.src = 'antrenman.js?v=1'; s.onload = () => Gym.open(); s.onerror = () => net('Antrenman yüklenemedi, bağlantını kontrol et.'); document.body.appendChild(s); }
+function training() { const s = document.createElement('script'); s.src = 'antrenman.js?v=2'; s.onload = () => Gym.open(); s.onerror = () => net('Antrenman yüklenemedi, bağlantını kontrol et.'); document.body.appendChild(s); }
 $('train').onclick = training;
 if (location.hash === '#antrenman') { store.set(PREFIX + 'ozel', true); if (profile) training(); else afterProfile = training; }
 $('train').hidden = !store.get(PREFIX + 'ozel');
