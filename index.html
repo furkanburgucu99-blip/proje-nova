@@ -8,16 +8,33 @@
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:#1d2a24;color:#f3ead8;display:flex;justify-content:center}
+body{margin:0;font-family:system-ui,sans-serif;background:radial-gradient(circle at 50% 30%,#2c3f36,#111915 75%) fixed #16201b;color:#f3ead8;display:flex;justify-content:center}
 main{width:100%;max-width:820px;padding:10px;text-align:center}
 h1{margin:6px 0;font-size:22px}
 button,input{font:inherit;border-radius:8px;border:0;padding:10px 16px}
-button{background:#d9a441;color:#241a08;font-weight:600;cursor:pointer}
+button{background:linear-gradient(#efc569,#c78c2c);color:#241a08;font-weight:600;cursor:pointer;box-shadow:inset 0 1px #ffe9b3,0 2px 5px #0007}
+button:active{transform:translateY(1px)}
 button:disabled{opacity:.35;cursor:default}
-button.alt{background:#3d5248;color:#f3ead8}
+button.alt{background:linear-gradient(#4a6156,#33463d);box-shadow:inset 0 1px #6d8579,0 2px 5px #0007;color:#f3ead8}
 input{width:170px;text-transform:uppercase;text-align:center}
 .row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
-svg{width:100%;height:auto;max-height:max(280px,calc(100vh - 250px));display:block;touch-action:manipulation;user-select:none}
+#wrap{position:relative;container-type:inline-size;aspect-ratio:800/540;width:min(100%,calc(max(280px,100vh - 250px)*1.4815));margin:0 auto;border-radius:1.4%;box-shadow:0 14px 34px #000b,0 3px 8px #0009}
+#wood,#board{position:absolute;inset:0;width:100%;height:100%;display:block}
+#board{touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:visible}
+#board rect{-webkit-tap-highlight-color:transparent}
+.body{transition:transform .16s ease-out}
+.sel .body{transform:translate(0,-5px) scale(1.16)}
+.sh{transition:transform .16s ease-out}
+.sel .sh{transform:translate(7px,11px) scale(1.12)}
+.ring{animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+#dice{position:absolute;inset:0;pointer-events:none}
+.die{position:absolute;width:5.6cqw;height:5.6cqw;margin:-2.8cqw 0 0 -2.8cqw;perspective:34cqw;transition:opacity .25s}
+.die::before{content:"";position:absolute;inset:-12% -34% -40% -8%;background:radial-gradient(closest-side,#000a,#0000)}
+.die.used{opacity:.38}
+.cube{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:15%;background:linear-gradient(135deg,#fffdf6,#e9dfc8);box-shadow:inset 0 0 .5cqw #a8946a;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:13%}
+.face i{margin:12%;border-radius:50%;background:radial-gradient(circle at 60% 65%,#5a5048,#120d0a 70%)}
 #status{min-height:24px;font-size:17px}
 [hidden]{display:none!important}
 /* yan ekran: tahta solda tam boy, düğmeler sağda */
@@ -27,7 +44,7 @@ body.wide main{display:grid;grid-template-columns:auto minmax(150px,1fr);align-c
 body.wide #game{display:contents}
 body.wide h1{display:none}
 body.wide main>p,body.wide #game>*{grid-column:2;margin:3px 0}
-body.wide #board{grid-column:1;grid-row:1/span 6;margin:0;height:calc(var(--h) - 8px);max-height:none;width:min(calc((var(--h) - 8px)*1.4815),calc(var(--w) - 180px))}
+body.wide #wrap{grid-column:1;grid-row:1/span 6;margin:0;align-self:center;width:min(calc((var(--h) - 8px)*1.4815),calc(var(--w) - 180px))}
 body.wide button{padding:9px 12px}
 body.wide #status{font-size:15px}
 body.rot main{position:fixed;top:0;left:100dvw;transform-origin:0 0;transform:rotate(90deg)}
@@ -64,7 +81,7 @@ body.rot main{position:fixed;top:0;left:100dvw;transform-origin:0 0;transform:ro
 <section id="game" hidden>
   <div class="row"><span>Oturum: <b id="room"></b></span><button id="copy" class="alt">Bağlantıyı kopyala</button><button id="turn" class="alt">Yan çevir</button><button id="hide" class="alt">Bülten</button></div>
   <div id="score"></div>
-  <svg id="board" viewBox="0 0 800 540"></svg>
+  <div id="wrap"><canvas id="wood" width="1600" height="1080"></canvas><svg id="board" viewBox="0 0 800 540"></svg><div id="dice"></div></div>
   <p id="status"></p>
   <div class="row">
     <button id="roll" disabled>Zar at</button>
@@ -8000,7 +8017,7 @@ function handle(p, a) {
   else if (p !== s.turn) return;
   else if (a.type === 'roll' && s.phase === 'roll') {
     const x = die(), y = die();
-    s.rolled = [x, y];
+    s.rolled = [x, y]; s.rolls = (s.rolls || 0) + 1;
     s.dice = x === y ? [x, x, x, x] : [x, y];
     s.phase = 'move'; s.history = [];
     s.note = Engine.legal(s, p, s.dice).length ? '' : 'Oynanacak hamle yok.';
@@ -8029,9 +8046,12 @@ function sync() {
   publishState();
   selected = null; render();
 }
+// Misafirin hamlesi, oda sahibinden yeni durum gelene kadar yinelenir; sahibi aynı sürümü iki kez işlemez.
+let pending = null;
+setInterval(() => { if (pending && online) send(pending); }, 1200);
 function act(a) {
   if (!online) return;
-  if (isHost) handle(me, a); else send({ ...a, token, v: state.v });
+  if (isHost) handle(me, a); else if (!pending) { pending = { ...a, token, v: state.v }; send(pending); }
 }
 
 const el = (tag, attrs, parent) => {
@@ -8044,61 +8064,206 @@ const px = r => {
   const col = r <= 12 ? 12 - r : r - 13;        // 0 (sol) .. 11 (sağ)
   return 20 + col * 56 + (col >= 6 ? 40 : 0);
 };
-const checker = (svg, x, y, p) => el('circle', { cx: x, cy: y, r: 23, fill: p ? '#1c1c1c' : '#f7f2e6', stroke: p ? '#777' : '#8a7a55', 'stroke-width': 3, 'pointer-events': 'none' }, svg);
-const label = (svg, x, y, text, fill = '#f3ead8', size = 18) => {
-  el('text', { x, y, fill, 'font-size': size, 'font-weight': 700, 'text-anchor': 'middle', 'pointer-events': 'none' }, svg).textContent = text;
+const label = (parent, x, y, text, fill = '#f3ead8', size = 18) => {
+  el('text', { x, y, fill, 'font-size': size, 'font-weight': 700, 'text-anchor': 'middle', 'pointer-events': 'none' }, parent).textContent = text;
 };
+
+// ---- Tahta: ahşap doku bir kez çizilir ----
+function paintBoard() {
+  const c = $('wood').getContext('2d'); c.scale(2, 2);
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const wood = (x, y, w, hh, from, to, grain, vertical) => {   // geçerli kırpma alanına damarlı ahşap
+    const g = vertical ? c.createLinearGradient(x, y, x + w, y) : c.createLinearGradient(x, y, x, y + hh);
+    g.addColorStop(0, from); g.addColorStop(.5, to); g.addColorStop(1, from);
+    c.fillStyle = g; c.fillRect(x, y, w, hh);
+    const across = vertical ? w : hh, along = vertical ? hh : w;
+    for (let i = 0; i < across * .9; i++) {
+      const o = rnd() * across, f = .008 + rnd() * .014, ph = rnd() * 6, amp = 1 + rnd() * 3;
+      c.beginPath();
+      for (let t = 0; t <= along; t += 12) {
+        const d = o + Math.sin(t * f + ph) * amp;
+        vertical ? c.lineTo(x + d, y + t) : c.lineTo(x + t, y + d);
+      }
+      c.strokeStyle = `rgba(${grain},${.04 + rnd() * .15})`; c.lineWidth = .4 + rnd() * 1.3; c.stroke();
+    }
+  };
+  const clip = (path, fn) => { c.save(); c.beginPath(); path(); c.clip(); fn(); c.restore(); };
+  const recess = (x, y, w, hh, blur) => clip(() => c.rect(x, y, w, hh), () => {
+    c.shadowColor = '#000d'; c.shadowBlur = blur * 2; c.shadowOffsetX = 8; c.shadowOffsetY = 10;
+    c.strokeStyle = '#000'; c.lineWidth = 12; c.strokeRect(x - 7, y - 7, w + 14, hh + 14);
+  });
+  const brass = (x0, y0, x1, y1) => {
+    const g = c.createLinearGradient(x0, y0, x1, y1);
+    ['#fff0b8', '#b8862f', '#f3d27c', '#7d5516', '#e3b95a'].forEach((k, i) => g.addColorStop(i / 4, k)); return g;
+  };
+  clip(() => c.roundRect(0, 0, 800, 540, 11), () => {
+    wood(0, 0, 800, 540, '#3c1d0e', '#6a3a1e', '20,8,2');
+    c.lineWidth = 3; c.strokeStyle = '#d29a6466'; c.beginPath(); c.moveTo(1, 540); c.lineTo(1, 1); c.lineTo(800, 1); c.stroke();
+    c.strokeStyle = '#0009'; c.beginPath(); c.moveTo(799, 0); c.lineTo(799, 539); c.lineTo(0, 539); c.stroke();
+  });
+  for (const fx of [14, 390]) {
+    clip(() => c.rect(fx, 14, 348, 512), () => wood(fx, 14, 348, 512, '#a87843', '#c49a62', '80,42,14', true));
+    for (let col = 0; col < 6; col++) for (const top of [true, false]) {
+      const x = (fx === 14 ? 20 : 396) + col * 56, base = top ? 14 : 526, tip = top ? 232 : 308, dark = (col % 2 === 0) === top;
+      const tri = () => { c.moveTo(x + 2, base); c.lineTo(x + 54, base); c.lineTo(x + 28, tip); c.closePath(); };
+      clip(tri, () => wood(x, Math.min(base, tip), 56, 218, dark ? '#4e160d' : '#e2c48c', dark ? '#8a3220' : '#f6e4ba', dark ? '20,4,2' : '150,104,50', true));
+      c.beginPath(); tri(); c.strokeStyle = '#2a120699'; c.lineWidth = 1.6; c.stroke();
+      c.beginPath(); c.moveTo(x + 53, base); c.lineTo(x + 28, tip); c.strokeStyle = '#ffe9b566'; c.lineWidth = .8; c.stroke();
+    }
+    recess(fx, 14, 348, 512, 16);
+    c.strokeStyle = brass(fx, 14, fx + 348, 526); c.lineWidth = 2; c.strokeRect(fx - 1.5, 12.5, 351, 515);
+  }
+  // orta çıta ve pirinç menteşeler
+  const bar = c.createLinearGradient(364, 0, 388, 0);
+  ['#0008', '#ffffff1c', '#0000', '#0009'].forEach((k, i) => bar.addColorStop(i / 3, k));
+  c.fillStyle = bar; c.fillRect(364, 0, 24, 540);
+  for (const y of [70, 418]) {
+    c.save(); c.shadowColor = '#000b'; c.shadowBlur = 6; c.shadowOffsetY = 3;
+    c.fillStyle = brass(366, y, 386, y + 52); c.beginPath(); c.roundRect(367, y, 18, 52, 4); c.fill(); c.restore();
+    c.strokeStyle = '#5e3f0e'; c.lineWidth = 1; c.beginPath(); c.moveTo(376, y + 2); c.lineTo(376, y + 50); c.stroke();
+    for (const sy of [y + 9, y + 43]) { c.fillStyle = '#6b4a14'; c.beginPath(); c.arc(371.5, sy, 2, 0, 7); c.arc(380.5, sy, 2, 0, 7); c.fill(); }
+  }
+  // toplama gözleri
+  for (const y of [14, 278]) {
+    c.fillStyle = '#26120a'; c.fillRect(745, y, 48, 248); recess(745, y, 48, 248, 9);
+    c.strokeStyle = brass(745, y, 793, y + 248); c.lineWidth = 1.2; c.strokeRect(744.5, y - .5, 49, 249);
+  }
+}
+
+// ---- Pullar: 30 kalıcı parça, yer değişince uçarak gider ----
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let layers, pieces, order = '';
+function setup() {
+  paintBoard();
+  const svg = $('board');
+  svg.innerHTML = `<defs>
+    <radialGradient id="sh"><stop offset=".55" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="shine" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    ${[['0', '#fffdf4', '#eadcb9', '#a88f5e', '#7b6436', '#d9c698'], ['1', '#5b5551', '#262220', '#0b0908', '#000', '#3d3835']].map(([p, hi, mid, lo, edge, groove]) => `
+    <linearGradient id="rim${p}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+    <linearGradient id="dish${p}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${lo}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${hi}"/></linearGradient>
+    <radialGradient id="mid${p}" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="${hi}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></radialGradient>
+    <linearGradient id="side${p}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".4" stop-color="${mid}"/><stop offset="1" stop-color="${edge}"/></linearGradient>
+    <g id="pul${p}"><circle cx="1.2" cy="3.4" r="25" fill="${edge}"/><circle r="25" fill="url(#rim${p})"/><circle r="19.5" fill="url(#dish${p})"/><circle r="17.5" fill="url(#mid${p})"/>
+      <circle r="11.5" fill="none" stroke="${groove}" stroke-width="1.6"/><circle r="10.4" fill="none" stroke="${lo}" stroke-width=".8" opacity=".7"/>
+      <ellipse cx="-9" cy="-12" rx="10" ry="6" transform="rotate(-38 -9 -12)" fill="url(#shine)" opacity="${p === '0' ? .9 : .42}"/></g>
+    <g id="yan${p}"><rect x="-21" y="-5.5" width="42" height="11.5" rx="3.4" fill="url(#side${p})" stroke="${edge}" stroke-width=".7"/><path d="M-18 -1.5H18" stroke="${hi}" stroke-width="1" opacity=".5"/></g>`).join('')}
+  </defs>`;
+  layers = {};
+  for (const n of ['glow', 'pul', 'mark', 'hit']) layers[n] = el('g', n === 'hit' ? {} : { 'pointer-events': 'none' }, svg);
+  pieces = [0, 1].map(p => Array.from({ length: 15 }, () => {
+    const g = el('g', {}, layers.pul);
+    g.innerHTML = `<g class="sh"><circle cx="4" cy="6" r="30" fill="url(#sh)"/></g><g class="body"><use href="#pul${p}"/></g><use class="yan" href="#yan${p}"/>`;
+    return { g, p, slot: null };
+  }));
+  for (let r = 1; r <= 24; r++) el('rect', { x: px(r), y: r > 12 ? 14 : 270, width: 56, height: 256, fill: 'transparent', 'data-r': r }, layers.hit).onclick = () => click(r);
+  el('rect', { x: 349, y: 296, width: 54, height: 130, fill: 'transparent', 'data-r': 25 }, layers.hit).onclick = () => click(25);
+  el('rect', { x: 741, y: 278, width: 56, height: 250, fill: 'transparent', 'data-r': 0 }, layers.hit).onclick = () => click(0);
+}
+// r: benim gözümden hane. Beşten sonrası üst kata dizilir.
+function spot(r, k) {
+  const top = r > 12, floor = k < 5 ? 0 : k < 9 ? 1 : k < 12 ? 2 : 3;
+  const d = (k - [0, 5, 9, 12][floor]) * 44 + floor * 22;
+  return { id: `${r}:${k}`, x: px(r) + 28, y: top ? 42 + d : 497 - d, z: k };
+}
+const barSpot = (mine, k) => ({ id: `b${mine}:${k}`, x: 376, y: mine ? 324 + k * 17 : 216 - k * 17, z: 20 + k });
+const offSpot = (mine, k) => ({ id: `o${mine}:${k}`, x: 769, y: mine ? 517 - k * 13 : 23 + k * 13, z: k, off: true });
+
+function placePieces(s) {
+  const moved = [];
+  for (const p of [0, 1]) {
+    const mine = p === me, want = new Map(), add = q => want.set(q.id, q);
+    for (let r = 1; r <= 24; r++) for (let k = Engine.count(s, p, r); k--;) add(spot(mine ? r : 25 - r, k));
+    for (let k = 0; k < s.bar[p]; k++) add(barSpot(mine, k));
+    for (let k = 0; k < s.off[p]; k++) add(offSpot(mine, k));
+    const free = pieces[p].filter(q => !(q.slot && want.delete(q.slot.id)));
+    const left = [...want.values()];
+    for (const q of free) { const from = q.slot; q.slot = left.shift(); moved.push([q, from]); }
+  }
+  const all = pieces.flat(), flying = new Set(moved.map(m => m[0]));
+  const sorted = all.map((q, i) => [q, i]).sort((a, b) => flying.has(a[0]) - flying.has(b[0]) || a[0].slot.z - b[0].slot.z || a[1] - b[1]);
+  const now = sorted.map(q => q[1]).join();
+  if (now !== order) { order = now; for (const [q] of sorted) layers.pul.appendChild(q.g); }
+  for (const [q, from] of moved) {
+    const { x, y, off } = q.slot, at = (x, y, k = 1) => `translate(${x}px,${y}px) scale(${k})`;
+    q.g.style.transform = at(x, y);
+    const [sh, body, yan] = q.g.children, flat = off ? 0 : 1;
+    sh.style.opacity = body.style.opacity = flat; yan.style.opacity = 1 - flat;
+    if (!from || still.matches) continue;
+    const t = { duration: Math.min(620, 300 + Math.hypot(x - from.x, y - from.y) * .6), delay: q.p === s.turn ? 0 : 230, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'backwards' };
+    q.g.animate([{ transform: at(from.x, from.y) }, { transform: at((x + from.x) / 2, (y + from.y) / 2 - 12, 1.28), offset: .5 }, { transform: at(x, y) }], t);
+    sh.animate([{ transform: 'translate(0,0)', opacity: from.off ? 0 : 1 }, { transform: 'translate(16px,26px)', opacity: .6, offset: .5 }, { transform: 'translate(0,0)', opacity: flat }], t);
+    if (off || from.off) {
+      body.animate([{ opacity: from.off ? 0 : 1 }, { opacity: 1, offset: .5 }, { opacity: 1, offset: .8 }, { opacity: flat }], t);
+      yan.animate([{ opacity: from.off ? 1 : 0 }, { opacity: 0, offset: .3 }, { opacity: 0, offset: .8 }, { opacity: 1 - flat }], t);
+    }
+  }
+}
+
+// ---- Zarlar: gerçek küpler (CSS 3D) ----
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const SIDE = { 1: [0, 0], 6: [0, 180], 3: [0, 90], 4: [0, -90], 2: [90, 0], 5: [-90, 0] };   // [X, Y] dönüşü
+let rollKey = '';
+function placeDice(s) {
+  const box = $('dice');
+  if (s.phase !== 'move') { box.textContent = ''; rollKey = ''; return; }
+  const vals = s.rolled[0] === s.rolled[1] ? Array(4).fill(s.rolled[0]) : s.rolled, mine = s.turn === me;
+  const id = [s.turn, s.rolls, ...s.rolled].join();
+  if (id !== rollKey) {
+    rollKey = id; box.textContent = '';
+    vals.forEach((v, k) => {
+      const die = document.createElement('div'), cube = document.createElement('div');
+      die.className = 'die'; cube.className = 'cube';
+      die.style.left = ((mine ? 564 : 188) + (k - (vals.length - 1) / 2) * 62) / 8 + '%'; die.style.top = '50%';
+      for (const n in SIDE) {
+        const f = document.createElement('div'); f.className = 'face';
+        f.style.transform = `rotateX(${SIDE[n][0]}deg) rotateY(${SIDE[n][1]}deg) translateZ(2.8cqw)`;
+        f.style.filter = `brightness(${n == v ? 1 : .8})`;
+        for (const q of PIPS[n]) { const i = document.createElement('i'); i.style.gridArea = `${Math.floor(q / 3) + 1}/${q % 3 + 1}`; f.appendChild(i); }
+        cube.appendChild(f);
+      }
+      const spin = (x, y, z) => `rotateX(${x - 13}deg) rotateY(${y + 13}deg) rotateZ(${z}deg) rotateY(${-SIDE[v][1]}deg) rotateX(${-SIDE[v][0]}deg)`;
+      const tilt = Math.random() * 16 - 8, dir = mine ? 1 : -1;
+      cube.style.transform = spin(0, 0, tilt);
+      die.appendChild(cube); box.appendChild(die);
+      if (still.matches) return;
+      const t = { duration: 850 + k * 90, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'backwards' };
+      cube.animate([{ transform: spin(-720 * dir, 540 + k * 90, tilt + 200) }, { transform: spin(0, 0, tilt) }], t);
+      die.animate([{ transform: `translate(${14 * dir}cqw,${22 * dir}cqw) scale(1.7)` }, { transform: `translate(${4 * dir}cqw,${3 * dir}cqw) scale(1)`, offset: .45 }, { transform: `translate(${2 * dir}cqw,${dir}cqw) scale(1.18)`, offset: .62 }, { transform: 'none' }], t);
+    });
+  }
+  const left = s.dice.slice();
+  vals.forEach((v, k) => { const i = left.indexOf(v); if (i >= 0) left.splice(i, 1); box.children[k].classList.toggle('used', i < 0); });
+}
 
 function render() {
   const s = state; if (!s) return;
-  const svg = $('board'); svg.innerHTML = '';
+  if (!layers) setup();
   const mine = online && s.turn === me && s.phase === 'move';
   const moves = mine ? Engine.legal(s, me, s.dice) : [];
   const froms = new Set(moves.map(m => m.from));
   const targets = new Set(moves.filter(m => m.from === selected).map(m => m.to));
-  el('rect', { x: 0, y: 0, width: 800, height: 540, rx: 10, fill: '#5b3a22' }, svg);
-  el('rect', { x: 14, y: 14, width: 348, height: 512, fill: '#c9a875' }, svg);
-  el('rect', { x: 390, y: 14, width: 348, height: 512, fill: '#c9a875' }, svg);
+  placePieces(s); placeDice(s);
 
-  for (let r = 1; r <= 24; r++) {
-    const x = px(r), top = r > 12, base = top ? 14 : 526, tip = top ? 230 : 310;
-    el('polygon', { points: `${x},${base} ${x + 56},${base} ${x + 28},${tip}`, fill: r % 2 ? '#8c3b2a' : '#efe0bd' }, svg);
-    const i = Engine.idx(me, r), n = Math.abs(s.points[i]), p = s.points[i] > 0 ? 0 : 1;
-    const shown = Math.min(n, 5);
-    for (let k = 0; k < shown; k++) checker(svg, x + 28, top ? 40 + k * 44 : 500 - k * 44, p);
-    if (n > 5) label(svg, x + 28, top ? 222 : 330, n, p ? '#fff' : '#222');
-    if (froms.has(r) || targets.has(r) || selected === r)
-      el('rect', { x: x + 2, y: top ? 16 : 274, width: 52, height: 250, rx: 8, fill: targets.has(r) ? '#3ddc8455' : 'none',
-        stroke: selected === r ? '#1e90ff' : targets.has(r) ? '#0a8f4c' : '#ffd34d', 'stroke-width': 3 }, svg);
-    const hit = el('rect', { x, y: top ? 14 : 270, width: 56, height: 256, fill: 'transparent', 'data-r': r }, svg);
-    hit.onclick = () => click(r);
+  const { glow, mark, hit } = layers; glow.textContent = ''; mark.textContent = '';
+  const last = r => r === 25 ? barSpot(true, s.bar[me] - 1) : spot(r, Engine.count(s, me, r) - 1);
+  const chosen = selected === null ? null : last(selected).id;
+  for (const q of pieces[me]) q.g.classList.toggle('sel', q.slot.id === chosen);
+  if (selected === null) for (const r of froms) {
+    const q = last(r);
+    el('circle', { class: 'ring', cx: q.x, cy: q.y, r: 26.5, fill: 'none', stroke: '#ffd75e', 'stroke-width': 3 }, mark);
   }
-  // orta bar: kırık taşlar
-  for (const p of [0, 1]) if (s.bar[p]) {
-    const y = p === me ? 340 : 200;
-    checker(svg, 376, y, p); if (s.bar[p] > 1) label(svg, 376, y + 6, s.bar[p], p ? '#fff' : '#222');
+  for (const r of targets) {
+    if (r === 0) { el('rect', { class: 'ring', x: 745, y: 278, width: 48, height: 248, fill: '#4dff9a40', stroke: '#6dffb0', 'stroke-width': 3 }, glow); continue; }
+    const top = r > 12, x = px(r), q = spot(r, Engine.count(s, me, r));
+    el('polygon', { points: `${x + 2},${top ? 14 : 526} ${x + 54},${top ? 14 : 526} ${x + 28},${top ? 232 : 308}`, fill: '#4dff9a55' }, glow);
+    el('circle', { class: 'ring', cx: q.x, cy: q.y, r: 23, fill: '#4dff9a55', stroke: '#8dffc0', 'stroke-width': 3 }, mark);
   }
-  if (s.bar[me]) {
-    const c = selected === 25 ? '#1e90ff' : froms.has(25) ? '#ffd34d' : 'none';
-    el('rect', { x: 350, y: 312, width: 52, height: 56, rx: 8, fill: 'transparent', stroke: c, 'stroke-width': 3, 'data-r': 25 }, svg).onclick = () => click(25);
-  }
-  // sağ kenar: toplanan taşlar
-  label(svg, 769, 505, s.off[me]); label(svg, 769, 48, s.off[1 - me]);
-  el('rect', { x: 743, y: 280, width: 52, height: 246, rx: 6, fill: targets.has(0) ? '#3ddc8466' : '#00000030',
-    stroke: targets.has(0) ? '#3ddc84' : 'none', 'stroke-width': 3, 'data-r': 0 }, svg).onclick = () => click(0);
-  for (const p of [0, 1]) for (let k = 0; k < s.off[p]; k++)
-    el('rect', { x: 749, y: p === me ? 476 - k * 12 : 62 + k * 12, width: 40, height: 9, rx: 3, fill: p ? '#1c1c1c' : '#f7f2e6', 'pointer-events': 'none' }, svg);
-  // zarlar
-  if (s.phase === 'move') {
-    const left = s.dice.slice();
-    (s.rolled[0] === s.rolled[1] ? Array(4).fill(s.rolled[0]) : s.rolled).forEach((v, k, all) => {
-      const i = left.indexOf(v); if (i >= 0) left.splice(i, 1);
-      const x = (s.turn === me ? 564 : 188) - all.length * 27 + k * 54, g = el('g', { opacity: i >= 0 ? 1 : .3, 'pointer-events': 'none' }, svg);
-      el('rect', { x, y: 246, width: 48, height: 48, rx: 9, fill: '#fff', stroke: '#333' }, g);
-      const spots = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[v];
-      for (const q of spots) el('circle', { cx: x + 12 + (q % 3) * 12, cy: 258 + Math.floor(q / 3) * 12, r: 4.5, fill: '#222' }, g);
-    });
-  }
+  const badge = (x, y, n) => { el('circle', { cx: x, cy: y, r: 11, fill: '#1b120ce6', stroke: '#e3b95a', 'stroke-width': 1.5 }, mark); label(mark, x, y + 5, n, '#ffe9b3', 14); };
+  for (let r = 1; r <= 24; r++) { const n = Math.abs(s.points[Engine.idx(me, r)]); if (n > 5) badge(px(r) + 28, r > 12 ? 11 : 529, n); }
+  if (s.off[me]) badge(769, 292, s.off[me]);
+  if (s.off[1 - me]) badge(769, 248, s.off[1 - me]);
+  hit.querySelector('[data-r="25"]').style.pointerEvents = s.bar[me] ? 'auto' : 'none';
 
   $('score').textContent = `Sen: ${NAMES[me]} — Skor  Beyaz ${s.score[0]} : ${s.score[1]} Siyah`;
   const match = s.score.findIndex(v => v >= 5);
@@ -8166,6 +8331,7 @@ function host(code) {
   isHost = true; me = 0;
   room = code || Array.from(crypto.getRandomValues(new Uint8Array(6)), v => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v % 32]).join('');
   state = store.get(PREFIX + room) || newGame();
+  state.v = state.v || 0;
   store.set(PREFIX + room, state);
   guest = store.get(PREFIX + room + '-guest');
   show(); render(); net('Sunucuya bağlanılıyor…');
@@ -8203,6 +8369,7 @@ function join(code) {
     if (state && m.state.v < state.v) return;
     const fresh = !state || m.state.v !== state.v, was = online;
     state = m.state; online = true;
+    if (pending && state.v !== pending.v) pending = null;
     if (fresh) selected = null;
     if (fresh || !was) render();
   });
