@@ -2,7 +2,7 @@
 
 Tek sayfalık, sunucusuz bir oyun. GitHub Pages `main` dalının kökünü yayımlar.
 
-- `index.html`: oyun, izleyici modu, skor defteri, maç raporu
+- `index.html`: oyun, kalıcı lobi, izleyici, skor defteri, maç raporu
 - `antrenman.js`: motorla antrenman
 - `sorular.json`: cevabı denemeyle doğrulanmış, GNU Backgammon'un da onayladığı soru bankası
 - `motor.js`, `motor.wasm`: hamle değerlendirme motoru (tarayıcıda çalışır)
