@@ -4,6 +4,7 @@ Tek sayfalık, sunucusuz bir oyun. GitHub Pages `main` dalının kökünü yayı
 
 - `index.html`: oyun, izleyici modu, skor defteri, maç raporu
 - `antrenman.js`: motorla antrenman
+- `sorular.json`: cevabı denemeyle doğrulanmış, GNU Backgammon'un da onayladığı soru bankası
 - `motor.js`, `motor.wasm`: hamle değerlendirme motoru (tarayıcıda çalışır)
 - `motor/`: motorun Rust kaynağı
 
@@ -18,3 +19,4 @@ Yeniden eğitmek:
 1. `uret` veri üretir (`libob.so` adıyla bir OpenBLAS ister, AVX-512'li işlemci gerekir).
 2. `egitim/egit.py` ağı eğitir, `egitim/paket.py` ağları `agirlik.bin` biçiminde birleştirir.
 3. `mac` yeni motoru GNU Backgammon ile ya da eski sürümüyle oynatır, zar şansını hesaptan çıkarır. `hakem` hamle seçimlerini oyun sonuna dek oynatarak ölçer.
+4. `denetim` insan gibi hata yapan bir oyuncunun hamlelerini uygulamadaki yolla değerlendirir, `egitim/denetle.py` sonucu GNU Backgammon'a sorar. `soru` soru bankası için aday konum üretir.

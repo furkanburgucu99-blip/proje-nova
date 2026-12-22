@@ -8136,7 +8136,7 @@ const engineWorker = () => {
   let w = null, id = 0; const wait = new Map();
   const call = m => new Promise((ok, no) => {
     if (!w) {
-      w = new Worker('motor.js?v=2');
+      w = new Worker('motor.js?v=3');
       w.onmessage = ({ data }) => { const q = wait.get(data.id); wait.delete(data.id); if (q) data.error ? q[1](Error(data.error)) : q[0](data.out); if (data.error && w) { w.terminate(); w = null; for (const x of wait.values()) x[1](Error(data.error)); wait.clear(); } };
       w.onerror = e => { w = null; for (const q of wait.values()) q[1](Error(e.message || 'motor')); wait.clear(); };
     }
@@ -8147,12 +8147,15 @@ const engineWorker = () => {
 const Motor = engineWorker();
 // Derin kontrol: adayları aynı zarlarla yüzlerce kez oynatır, kendi işçisinde çalışır ki oyun beklemesin
 const Deep = (() => {
-  const m = engineWorker(), PLIES = 9, STEP = 36, MIN = 144, MAX = 648;
+  const m = [engineWorker(), engineWorker()]; // telefonun boş çekirdekleri kullanılır
+  const PLIES = 9, STEP = 36, MIN = 144, MAX = 648;
   // list'in sonuncusu (oynanan hamle) hep ölçülür, belirgin biçimde geride kalan adaylar erken bırakılır
   async function check(list, w, go = () => true) {
     const t = list.map(x => ({ q: x.q, s: Array(8).fill(0), n: 0 })), mine = t[t.length - 1]; let live = t;
     while (live.length > 1 && live[0].n < MAX) {
-      for (const c of live) { if (!go()) return null; (await m.trial(c.q, c.n, STEP, PLIES, w)).forEach((v, i) => { c.s[i] += v; }); c.n += STEP; c.v = c.s[6] / c.n; c.se = Math.sqrt(Math.max(0, c.s[7] / c.n - c.v * c.v) / c.n); }
+      if (!go()) return null;
+      const got = await Promise.all(live.map((c, i) => m[i % 2].trial(c.q, c.n, STEP, PLIES, w))); if (!go()) return null;
+      for (const [i, c] of live.entries()) { got[i].forEach((v, k) => { c.s[k] += v; }); c.n += STEP; c.v = c.s[6] / c.n; c.se = Math.sqrt(Math.max(0, c.s[7] / c.n - c.v * c.v) / c.n); }
       if (live[0].n < MIN) continue;
       const top = live.reduce((a, b) => b.v > a.v ? b : a), sure = c => top.v - c.v > 3.3 * Math.hypot(top.se, c.se);
       if (live.every(c => c === top || sure(c)) && top.se < .008) break;
@@ -8610,7 +8613,7 @@ const px = r => {
   return 20 + col * 56 + (col >= 6 ? 40 : 0);
 };
 const label = (parent, x, y, text, fill = '#f3ead8', size = 18) => {
-  el('text', { x, y, fill, 'font-size': size, 'font-weight': 700, 'text-anchor': 'middle', 'pointer-events': 'none' }, parent).textContent = text;
+  const t = el('text', { x, y, fill, 'font-size': size, 'font-weight': 700, 'text-anchor': 'middle', 'pointer-events': 'none' }, parent); t.textContent = text; return t;
 };
 
 // ---- Tahta: ahşap doku bir kez çizilir ----
@@ -9063,6 +9066,10 @@ function render() {
   }
   const badge = (x, y, n) => { el('circle', { cx: x, cy: y, r: 11, fill: '#1b120ce6', stroke: '#e3b95a', 'stroke-width': 1.5 }, mark); label(mark, x, y + 5, n, '#ffe9b3', 14); };
   for (let r = 1; r <= 24; r++) { const n = Math.abs(s.points[Engine.idx(me, r)]); if (n > 5) badge(px(r) + 28, r > 12 ? 11 : 529, n); }
+  if (solo) { // antrenmanda hane numaraları ve ipucunun gösterdiği taş
+    for (let r = 1; r <= 24; r++) label(mark, px(r) + 28, r > 12 ? 241 : 310, r, '#fff3d6', 15).setAttribute('style', 'paint-order:stroke;stroke:#1b120c;stroke-width:4px;stroke-linejoin:round');
+    if (s.hint && !s.history.length) { const q = last(s.hint); el('circle', { class: 'ring', cx: q.x, cy: q.y, r: 30, fill: 'none', stroke: '#4dc3ff', 'stroke-width': 6 }, mark); }
+  }
   if (s.off[me]) badge(769, 292, s.off[me]);
   if (s.off[1 - me]) badge(769, 248, s.off[1 - me]);
   // rakibin son hamlesi: sen zar atana kadar izi görünür
@@ -9298,7 +9305,7 @@ function share(role) {
 }
 $('copy').onclick = () => share('');
 // Antrenman yalnız özel bağlantıyı bir kez açan cihazda görünür
-function training() { const s = document.createElement('script'); s.src = 'antrenman.js?v=2'; s.onload = () => Gym.open(); s.onerror = () => net('Antrenman yüklenemedi, bağlantını kontrol et.'); document.body.appendChild(s); }
+function training() { const s = document.createElement('script'); s.src = 'antrenman.js?v=3'; s.onload = () => Gym.open(); s.onerror = () => net('Antrenman yüklenemedi, bağlantını kontrol et.'); document.body.appendChild(s); }
 $('train').onclick = training;
 if (location.hash === '#antrenman') { store.set(PREFIX + 'ozel', true); if (profile) training(); else afterProfile = training; }
 $('train').hidden = !store.get(PREFIX + 'ozel');

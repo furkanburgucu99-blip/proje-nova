@@ -1,6 +1,6 @@
 // Motor işçisi: hesaplar oyunu dondurmasın diye ayrı iş parçacığında çalışır.
 const ready = (async () => {
-  const bytes = await (await fetch('motor.wasm?v=2')).arrayBuffer();
+  const bytes = await (await fetch('motor.wasm?v=3')).arrayBuffer();
   return (await WebAssembly.instantiate(bytes, {})).instance.exports;
 })();
 onmessage = async ({ data: m }) => {

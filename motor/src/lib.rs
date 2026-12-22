@@ -63,9 +63,12 @@ unsafe fn block<const K: usize>(x: &[(u32, f32)], y: *mut f32, w: *const f32, b:
 }
 fn layer(x: &[f32], y: &mut [f32], w: &[f32], b: &[f32]) {
     let m = y.len(); let mut o = 0; assert!(w.len() >= x.len() * m && b.len() >= m && x.len() <= WIDE);
-    let mut l = [(0u32, 0f32); WIDE]; let mut n = 0; for (j, &v) in x.iter().enumerate() { l[n] = (j as u32, v); n += (v != 0.0) as usize; } let x = &l[..n];
+    let mut l = [core::mem::MaybeUninit::<(u32, f32)>::uninit(); WIDE]; let mut n = 0;
+    for (j, &v) in x.iter().enumerate() { l[n].write((j as u32, v)); n += (v != 0.0) as usize; } // dallanmasız: yalnız sıfır olmayanlar ilerler
+    let x = unsafe { core::slice::from_raw_parts(l.as_ptr() as *const (u32, f32), n) };
     unsafe {
         while o + v::K * v::L <= m { block::<{ v::K }>(x, y.as_mut_ptr().add(o), w.as_ptr().add(o), b.as_ptr().add(o), m); o += v::K * v::L }
+        while o + 4 * v::L <= m { block::<4>(x, y.as_mut_ptr().add(o), w.as_ptr().add(o), b.as_ptr().add(o), m); o += 4 * v::L }
         while o + 2 * v::L <= m { block::<2>(x, y.as_mut_ptr().add(o), w.as_ptr().add(o), b.as_ptr().add(o), m); o += 2 * v::L }
         while o + v::L <= m { block::<1>(x, y.as_mut_ptr().add(o), w.as_ptr().add(o), b.as_ptr().add(o), m); o += v::L }
     }
