@@ -8173,6 +8173,7 @@ const Deep = (() => {
   return { check };
 })();
 </script>
+<script src="analiz.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 const PREFIX = 'nova-';
@@ -8291,32 +8292,62 @@ function track(s, end) {
   store.set(PREFIX + 'hamle-' + s.mid, j);
 }
 
-const REPORTS = PREFIX + 'raporlar';
+const REPORTS = PREFIX + 'raporlar', WAITING = PREFIX + 'bekleyen';
 const reports = () => { const v = store.get(REPORTS); return Array.isArray(v) ? v : []; };
-let working = '';
-async function analyse(s) {
-  if (watch || solo || !s.ended || working === s.mid || reports().some(r => r.mid === s.mid)) return;
-  const mid = working = s.mid, list = openJournal(mid).list.slice(), seat = me, page = () => !$('panel').hidden && $('panel').dataset.page === 'report' && $('panel').dataset.mid === mid;
-  const r = { mid, t: s.ended, rival: s.players[1 - me], score: [s.score[me], s.score[1 - me]], n: 0, loss: 0, small: 0, mid_: 0, big: 0, risk: 0, riskBest: 0, can: 0, hit: 0, hitBest: 0, luck: 0, rivalLuck: 0, top: [] };
-  try {
-    for (const [i, e] of list.entries()) {
-      if (page()) { const p = $('wait'); if (p) p.textContent = `Hamlelerin inceleniyor: %${Math.round(100 * i / list.length)}`; }
-      const a = Brain.from(e.a), w = worth(e.sc || [0, 0], e.p), v = Brain.vec(a, e.p);
-      const quick = await Motor.rank(v, e.d, 0, 5, w); r[e.p === seat ? 'luck' : 'rivalLuck'] += quick[0].v - await Motor.eval(v, 1, w);
-      if (e.p !== seat || !e.b || quick.length < 2) continue;
-      const b = Brain.from(e.b), key = Brain.vec(b, seat), l = await Motor.rank(v, e.d, 2, 5, w, key), mine = l.find(x => x.q.join() === key.join()); if (!mine) continue;
-      const best = Brain.unvec(l[0].q, seat), loss = Math.max(0, l[0].v - mine.v), hits = c => c[1 - seat][25] > a[1 - seat][25];
-      r.n++; r.loss += loss; r.risk += Brain.risk(b, seat); r.riskBest += Brain.risk(best, seat);
-      if (quick.some(x => hits(Brain.unvec(x.q, seat)))) { r.can++; r.hit += hits(b); r.hitBest += hits(best); }
-      if (loss >= .16) r.big++; else if (loss >= .08) r.mid_++; else if (loss >= .03) r.small++;
-      if (loss >= .08) r.top.push({ d: e.d, c: [a[seat], a[1 - seat]], seat, loss, mine: Brain.moved(a, b, seat), best: Brain.moved(a, best, seat) });
-    }
-  } catch (err) { console.warn(err); working = ''; if (page() && $('wait')) $('wait').textContent = 'İnceleme motoru yüklenemedi. Bağlantını kontrol edip bu sayfayı yeniden aç.'; return; }
-  r.top = r.top.sort((a, b) => b.loss - a.loss).slice(0, 3);
-  store.set(REPORTS, [r, ...reports().filter(x => x.mid !== mid)].slice(0, 20));
-  try { localStorage.removeItem(PREFIX + 'hamle-' + mid); } catch {}
-  if (page()) openPanel('report', mid);
+const waiting = () => { const v = store.get(WAITING); return Array.isArray(v) ? v : []; };
+const onReport = mid => !$('panel').hidden && $('panel').dataset.page === 'report' && $('panel').dataset.mid === mid;
+const keepReport = r => store.set(REPORTS, [r, ...reports().filter(x => x.mid !== r.mid)].sort((a, b) => b.t - a.t).slice(0, 400).map((x, i) => i < 25 || !x.top.length ? x : { ...x, top: [] }));   // sayılar hep kalır, konumlar son 25 maçta
+// Biten maç sıraya girer; inceleme arka planda sürer, sayfa kapanırsa sonraki açılışta tamamlanır.
+function analyse(s) { if (!watch && !solo && s.ended) settleReport({ id: s.mid, t: s.ended, p: s.players, s: s.score }); }
+function settleReport(m) {
+  if (reports().some(r => r.mid === m.id) || waiting().some(x => x.id === m.id)) return;
+  store.set(WAITING, [...waiting(), { id: m.id, t: m.t, p: m.p, s: m.s, seat: me }].slice(-5)); work();
 }
+let busyWork = false;
+async function work() {
+  if (busyWork) return; busyWork = true;
+  try {
+    for (let m; (m = waiting()[0]);) {
+      const v = journal && journal.mid === m.id ? journal : store.get(PREFIX + 'hamle-' + m.id), r = await inspect(m, v && Array.isArray(v.list) ? v.list.slice() : []);
+      keepReport(r); store.set(WAITING, waiting().filter(x => x.id !== m.id)); if (onReport(m.id)) openPanel('report', m.id);
+      if (await verify(r)) { keepReport(r); if (onReport(m.id)) { const y = $('panel').scrollTop; openPanel('report', m.id); $('panel').scrollTop = y; } }
+      try { localStorage.removeItem(PREFIX + 'hamle-' + m.id); } catch {}
+    }
+  } catch (err) { console.warn(err); if ($('wait')) $('wait').textContent = 'İnceleme motoru yüklenemedi. Bağlantını kontrol edip bu sayfayı yeniden aç.'; }
+  busyWork = false;
+}
+const tally = (r, loss, k, idea) => {   // k = 1 ekler, −1 geri alır
+  r.loss += k * loss; r.sq += k * loss * loss; if (loss >= .16) r.big += k; else if (loss >= .08) r.mid_ += k; else if (loss >= .03) r.small += k;
+  if (loss >= .04 && idea) { const a = r.ideas[idea] = r.ideas[idea] || [0, 0]; a[0] += k; a[1] += k * loss; }
+};
+async function inspect(m, list) {
+  const seat = m.seat, r = { mid: m.id, t: m.t, rival: m.p[1 - seat], score: [m.s[seat], m.s[1 - seat]], n: 0, loss: 0, sq: 0, small: 0, mid_: 0, big: 0, risk: 0, riskBest: 0, can: 0, hit: 0, hitBest: 0, luck: 0, rivalLuck: 0, topics: {}, ideas: {}, top: [] };
+  for (const [i, e] of list.entries()) {
+    const wait = onReport(m.id) && $('wait'); if (wait) wait.textContent = `Hamlelerin inceleniyor: ${pct(i / list.length)}`;
+    const a = Brain.from(e.a), w = worth(e.sc || [0, 0], e.p), v = Brain.vec(a, e.p);
+    const quick = await Motor.rank(v, e.d, 0, 5, w); r[e.p === seat ? 'luck' : 'rivalLuck'] += quick[0].v - await Motor.eval(v, 1, w);
+    if (e.p !== seat || !e.b || quick.length < 2 || quick[0].v - quick[quick.length - 1].v < .002) continue;
+    const A = Brain.unvec(v, 0), key = Brain.vec(Brain.from(e.b), seat), l = await Motor.rank(v, e.d, 2, 5, w, key), mine = l.find(x => x.q.join() === key.join()); if (!mine) continue;
+    const M = Brain.unvec(key, 0), B = Brain.unvec(l[0].q, 0), loss = Math.max(0, l[0].v - mine.v), hits = c => c[1][25] > A[1][25], idea = loss >= .03 ? Analiz.ideas(A, l, l[0], mine)[0].id : '';
+    r.n++; tally(r, loss, 1, idea); const t = Analiz.topic(A, 0, l, parseInt(e.k.slice(8), 10) || 99), q = r.topics[t] = r.topics[t] || [0, 0]; q[0]++; q[1] += loss;
+    r.risk += Brain.risk(M, 0); r.riskBest += Brain.risk(B, 0);
+    if (quick.some(x => hits(Brain.unvec(x.q, 0)))) { r.can++; r.hit += hits(M); r.hitBest += hits(B); }
+    if (loss >= .06) r.top.push({ d: e.d, seat, v, w, t, idea, loss, mine: mine, best: l[0], rest: l.slice(1, 3) });
+  }
+  r.top = r.top.sort((a, b) => b.loss - a.loss).slice(0, 5); return r;
+}
+// En büyük hatalar yüzlerce kez oynatılıp yeniden ölçülür, yanlış suçlama rapordan silinir
+async function verify(r) {
+  let any = false;
+  for (const q of r.top) {
+    if (q.loss > .6) continue;
+    const set = [q.best, ...q.rest.filter(x => q.best.v - x.v < .1)].filter(x => x.q.join() !== q.mine.q.join()), l = await Deep.check([...set, q.mine], q.w); if (!l) return any;
+    const mine = l.find(x => x.q.join() === q.mine.q.join()), loss = Math.max(0, l[0].v - mine.v), idea = loss >= .03 ? Analiz.ideas(Brain.unvec(q.v, 0), l, l[0], mine)[0].id : '';
+    tally(r, q.loss, -1, q.idea); tally(r, loss, 1, idea); r.topics[q.t][1] += loss - q.loss; Object.assign(q, { loss, idea, mine, best: l[0], deep: l[0].n }); any = true;
+  }
+  r.top = r.top.filter(q => q.loss >= .03).sort((a, b) => b.loss - a.loss); return any;
+}
+setTimeout(() => { if (waiting().length) work(); }, 4000);
 
 // ---- Tam ekran sayfalar ----
 const num = (n, d = 2) => n.toFixed(d).replace('.', ',').replace('-', '−'), pct = x => '%' + Math.round(x * 100);
@@ -8349,21 +8380,19 @@ function mini(q, parent) {             // hatalı konum: kesikli kırmızı seni
 function reportPage(box, mid) {
   const all = reports(), r = mid ? all.find(x => x.mid === mid) : all[0];
   make('h2', 'Maç raporum', box);
-  if (!r && mid && state && state.mid === mid) setTimeout(() => analyse(state), 0);
-  if (!r) return make('p', mid ? 'Hamlelerin inceleniyor…' : 'Henüz rapor yok. İlk maçın bitince burada görünecek.', box).id = 'wait';
+  if (!r && mid && waiting().length) setTimeout(work, 0);
+  if (!r) return make('p', mid || waiting().length ? 'Hamlelerin inceleniyor…' : 'Henüz rapor yok. İlk maçın bitince burada görünecek.', box).id = 'wait';
   const p = t => make('p', t, box), h = t => make('h3', t, box);
   p(`${day(r.t)} · ${r.rival.name} ile ${r.score[0]}–${r.score[1]} · ${r.score[0] > r.score[1] ? 'kazandın' : 'kaybettin'}`);
+  if (all.length > 1) button('Genel durumum', () => openPanel('genel'), make('div', undefined, box, 'row'), '').id = 'overall';
   if (r.n < 5) p('Değerlendirilecek kadar hamle seçimi olmadı, bu yüzden karar ve stil yorumu yapılmadı.');
   else {
-    const avg = r.loss / r.n, older = all.filter(x => x.t < r.t && x.n >= 5), prev = older.reduce((a, x) => a + x.loss, 0) / older.reduce((a, x) => a + x.n, 0);
-    h('Karar kalitesi: ' + (avg < .02 ? 'çok iyi' : avg < .04 ? 'iyi' : avg < .07 ? 'orta' : 'geliştirilmeli'));
-    p(`Seçim yaptığın ${r.n} hamlede, programın en iyi bulduğu hamleye göre ortalama ${num(avg, 3)} puan kaybettin (1 puan = bir oyun).`);
-    p(`${r.big} ağır hata, ${r.mid_} hata, ${r.small} küçük hata.`);
-    if (older.length) p(`Önceki ${older.length} maçının ortalaması ${num(prev, 3)}: ${Math.abs(avg - prev) < .005 ? 'aynı düzeydesin' : avg < prev ? 'bu maçta daha iyi oynadın' : 'bu maçta daha çok hata yaptın'}.`);
-    const risk = (r.risk - r.riskBest) / r.n, hit = r.can ? (r.hit - r.hitBest) / r.can : 0;
-    h('Oyun stili: ' + (risk > .03 ? 'riskli' : risk < -.03 ? 'temkinli' : 'dengeli') + (r.can < 4 ? '' : hit > .1 ? ', kırmaya düşkün' : hit < -.1 ? ', kırmaktan kaçınan' : ''));
-    p(`Hamlenden sonra rakibin seni kırma olasılığı ortalama ${pct(r.risk / r.n)}. Program aynı konumlarda ${pct(r.riskBest / r.n)} bırakırdı.`);
-    if (r.can) p(`Taş kırabileceğin ${r.can} durumda ${r.hit} kez kırdın, program ${r.hitBest} kez kırardı.`);
+    const s = Analiz.stat([r]), old = Analiz.stat(all.filter(x => x.t < r.t && x.n >= 5)), miss = Analiz.missed(s)[0];
+    h('Karar kalitesi: ' + Analiz.level(s.pr)); make('p', `Hata puanın ${num(s.pr, 1)}`, box, 'big');
+    p(`${r.n} seçimde ${r.big} ağır hata, ${r.mid_} hata, ${r.small} küçük hata.`);
+    if (old) p(`Önceki maçlarının ortalaması ${num(old.pr, 1)}: ${Math.abs(s.pr - old.pr) < Math.max(1, s.pm) ? 'aradaki fark tek maçlık dalgalanma olabilir' : s.pr < old.pr ? 'bu maçta daha iyi oynadın' : 'bu maçta daha çok hata yaptın'}.`);
+    if (miss) { h('Bu maçın dersi: ' + Analiz.IDEAS[miss[0]][0]); p(Analiz.IDEAS[miss[0]][1]); }
+    styleLines(r, h, p);
   }
   const net = r.luck - r.rivalLuck;
   h('Şans payı: ' + (Math.abs(net) < .5 ? 'dengeli' : net > 0 ? 'zar senden yanaydı' : 'zar rakibinden yanaydı'));
@@ -8371,13 +8400,34 @@ function reportPage(box, mid) {
   if (r.top.length) {
     h('Kaçan fırsatlar');
     for (const q of r.top) {
-      const d = make('div', undefined, box, 'miss');
-      make('p', `Zar ${q.d.join('-')} · kayıp ${num(q.loss)} puan`, d); mini(q, d);
-      make('p', 'Sen (kesikli kırmızı): ' + q.mine.map(STEP).join(', '), d, 'bad'); make('p', 'Öneri (düz yeşil): ' + q.best.map(STEP).join(', '), d, 'good');
+      const d = make('div', undefined, box, 'miss'), old = Array.isArray(q.mine), A = old ? null : Brain.unvec(q.v, 0), M = old ? null : Brain.unvec(q.mine.q, 0), B = old ? null : Brain.unvec(q.best.q, 0);
+      make('p', `Zar ${q.d.join('-')} · kayıp ${num(q.loss)} puan${q.deep ? ' · derin kontrolden geçti' : ''}`, d); mini(old ? q : { c: A, seat: q.seat, mine: Brain.moved(A, M, 0), best: Brain.moved(A, B, 0) }, d);
+      make('p', 'Sen (kesikli kırmızı): ' + (old ? q.mine.map(STEP).join(', ') : Analiz.say(A, M)), d, 'bad'); make('p', 'Öneri (düz yeşil): ' + (old ? q.best.map(STEP).join(', ') : Analiz.say(A, B)), d, 'good');
+      if (!old) { if (q.idea) make('p', `${Analiz.IDEAS[q.idea][0]}: ${Analiz.IDEAS[q.idea][1]}`, d); for (const t of Analiz.reasons(A, q.best, q.mine).slice(0, 4)) make('p', t, d, 'hint'); }
     }
   }
-  make('p', 'Bu rapor yalnız senin telefonunda durur. Değerlendirmeyi usta düzeyinde bir tavla motoru (wildbg ağları) telefonunda yapar. Tek maç az veridir, birkaç maçın ortalamasına bak.', box, 'hint');
+  make('p', 'Bu rapor yalnız senin telefonunda durur. Hata puanı turnuvalardaki PR ile aynı ölçektedir, düşük olan iyidir. Tek maç az veridir, genel duruma bak.', box, 'hint');
   if (all.length > 1) { h('Diğer raporlar'); const row = make('div', undefined, box, 'row'); for (const x of all.filter(x => x !== r).slice(0, 8)) button(`${day(x.t)} ${x.rival.name} ${x.score.join('–')}`, () => openPanel('report', x.mid), row, 'alt small'); }
+}
+function styleLines(r, h, p) {
+  const risk = (r.risk - r.riskBest) / r.n, hit = r.can ? (r.hit - r.hitBest) / r.can : 0;
+  h('Oyun stili: ' + (risk > .03 ? 'riskli' : risk < -.03 ? 'temkinli' : 'dengeli') + (r.can < 4 ? '' : hit > .1 ? ', kırmaya düşkün' : hit < -.1 ? ', kırmaktan kaçınan' : ''));
+  p(`Hamlenden sonra rakibin seni kırma olasılığı ortalama ${pct(r.risk / r.n)}. Program aynı konumlarda ${pct(r.riskBest / r.n)} bırakırdı.`);
+  if (r.can) p(`Taş kırabileceğin ${r.can} durumda ${r.hit} kez kırdın, program ${r.hitBest} kez kırardı.`);
+}
+function overallPage(box) {
+  const all = reports().filter(x => x.n >= 5), s = Analiz.stat(all), p = t => make('p', t, box), h = t => make('h3', t, box);
+  make('h2', 'Genel durumum', box); if (!s) return p('Henüz yeterli maç yok.');
+  const won = all.filter(x => x.score[0] > x.score[1]).length, last = Analiz.stat(all.slice(0, 5)), first = Analiz.stat(all.slice(5)), sum = k => all.reduce((a, x) => a + x[k], 0), net = sum('luck') - sum('rivalLuck');
+  make('p', `Hata puanın ${num(s.pr, 1)} ± ${num(s.pm, 1)} · ${Analiz.level(s.pr)}`, box, 'big'); p(`${all.length} maç, ${won} galibiyet, ${s.n} hamle seçimi.`);
+  if (first) p(`Son 5 maçın ${num(last.pr, 1)}, öncekiler ${num(first.pr, 1)}: ${Math.abs(last.pr - first.pr) < Math.hypot(last.pm, first.pm) ? 'henüz belirgin bir değişim yok' : last.pr < first.pr ? 'gelişiyorsun' : 'son maçlarda daha çok hata yapıyorsun'}.`);
+  const table = (title, head, rows) => { if (!rows.length) return; h(title); const t = make('table', undefined, box), tr = t.insertRow(); for (const x of ['', ...head]) make('th', x, tr); rows.forEach((r, i) => { const q = t.insertRow(); for (const v of [i + 1, ...r]) make('td', v, q); }); };
+  const miss = Analiz.missed(s).slice(0, 5), tp = Object.entries(s.t).filter(x => x[1][0] >= 5).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0]);
+  table('En çok hangi fikri kaçırıyorsun?', ['Fikir', 'Kaç kez', 'Kayıp'], miss.map(([k, a]) => [Analiz.IDEAS[k][0], a[0], num(a[1])])); if (miss[0]) p(`Önce buna bak. ${Analiz.IDEAS[miss[0][0]][1]}`);
+  table('Oyunun hangi bölümünde zorlanıyorsun?', ['Bölüm', 'Hamle', 'Hata puanı'], tp.map(([k, a]) => [Analiz.TOPICS[k][0], a[0], num(500 * a[1] / a[0], 1)])); if (tp[0]) p(Analiz.TOPICS[tp[0][0]][1]);
+  styleLines(Object.fromEntries(['n', 'risk', 'riskBest', 'can', 'hit', 'hitBest'].map(k => [k, sum(k)])), h, p);
+  h('Şans payı'); p(`Toplamda zar ${Math.abs(net) < .5 * Math.sqrt(all.length) ? 'dengeli dağılmış' : net > 0 ? 'senden yana' : 'rakiplerinden yana'} (fark ${num(net)} puan).`);
+  button('Son maç raporu', () => openPanel('report'), make('div', undefined, box, 'row'));
 }
 function boardPage(box) {
   const list = matches(), { rows, pairs } = standings(list);
@@ -8405,7 +8455,7 @@ function boardPage(box) {
 function openPanel(page, mid) {
   const box = $('panel'); box.textContent = ''; box.dataset.page = page; box.dataset.mid = mid || ''; box.hidden = false; box.scrollTop = 0; $('talk').hidden = true;
   button('Kapat', () => { box.hidden = true; }, box).classList.add('close');
-  page === 'board' ? boardPage(box) : page === 'lobi' ? salon(box) : reportPage(box, mid);
+  page === 'board' ? boardPage(box) : page === 'lobi' ? salon(box) : page === 'genel' ? overallPage(box) : reportPage(box, mid);
 }
 
 // Giriş: ad ve avatar bir kez seçilir
@@ -9290,7 +9340,7 @@ function join(code, asWatcher = false) {
 const LOBBIES = PREFIX + 'lobiler', BEAT = 4000, GONE = 14000;
 const lobbies = () => { const v = store.get(LOBBIES); return (Array.isArray(v) ? v : []).filter(x => x && /^[A-Z0-9]{6}$/.test(x.c) && Array.isArray(x.n)); };
 const emptyTable = () => ({ s: [{ v: 0, p: null }, { v: 0, p: null }], g: { v: 0, id: null } });
-let table = null, members = new Map(), playing = '', ready = '', watcher = pref('izleyiciyim', false), enteredAt = 0, sat = false, overTimer = null, watchKey = '';
+let table = null, members = new Map(), playing = '', ready = '', watcher = pref('izleyiciyim', false), enteredAt = 0, sat = false, keen = 0, overTimer = null, watchKey = '';
 const myself = () => ({ id: myId(), pf: profile });
 const here = id => id === myId() || (members.has(id) && Date.now() - members.get(id).seen < GONE);
 const turnKey = () => [table.s[0].v, table.s[1].v, table.g.v].join();   // koltuk ya da maç değişince "hazırım" düşer
@@ -9336,9 +9386,9 @@ function sit(i) {
   if (table.g.id || (c && c.id !== myId() && here(c.id))) return;
   if (o && o.id !== myId() && same(o.pf, profile)) return net('Karşı koltukta aynı ad var. Ana sayfadan adını değiştir.');
   if (o && o.id === myId()) table.s[1 - i] = { v: table.s[1 - i].v + 1, p: null };
-  table.s[i] = { v: table.s[i].v + 1, p: myself() }; watcher = false; store.set(PREFIX + 'izleyiciyim', false); changed();
+  table.s[i] = { v: table.s[i].v + 1, p: myself() }; keen = Date.now(); watcher = false; store.set(PREFIX + 'izleyiciyim', false); changed();
 }
-function stand(i) { sat = true; if (table.g.id) return; table.s[i] = { v: table.s[i].v + 1, p: null }; changed(); }
+function stand(i) { sat = true; keen = 0; if (table.g.id) return; table.s[i] = { v: table.s[i].v + 1, p: null }; changed(); }
 // İlk gelenler kendiliğinden oturur. Koltuk eskiden kalma ve sahibi yoksa bir süre beklenip devralınır.
 function autoSit() {
   if (sat || watcher || table.g.id || !connected()) return;
@@ -9350,6 +9400,8 @@ function autoSit() {
 function settle() {
   const g = table.g, my = myId(), i = table.s.findIndex(x => x.p && x.p.id === my);
   if (!g.id && i >= 0 && JSON.stringify(table.s[i].p.pf) !== JSON.stringify(profile)) { table.s[i] = { v: table.s[i].v + 1, p: myself() }; return changed(); }
+  // Aynı anda aynı koltuğa oturan iki kişiden yerini kaptıran, boşsa öbürüne geçer
+  if (!g.id && i < 0 && keen && Date.now() - keen < 12000) { const free = table.s.findIndex(x => !x.p); if (free >= 0 && !same((table.s[1 - free].p || {}).pf, profile)) return sit(free); }
   if (!g.id) {
     if (playing) leaveMatch(g.last);
     const [a, b] = table.s.map(x => x.p), k = turnKey();
@@ -9364,13 +9416,13 @@ function settle() {
   drawSalon();
 }
 function enterMatch(g, seat) {
-  playing = g.id; ready = ''; const code = chan + '-' + g.id; if ($('panel').dataset.page === 'lobi') $('panel').hidden = true;
+  playing = g.id; ready = ''; keen = 0; const code = chan + '-' + g.id; if ($('panel').dataset.page === 'lobi') $('panel').hidden = true;
   seat === 0 ? host(code, g) : join(code, seat < 0);
 }
 function leaveMatch(last) {
   const old = room, wasHost = isHost, wasPlayer = !watch;
   life.forEach(clearInterval); life = []; clearTimeout(overTimer); overTimer = null; clearTimeout(timer); timerKey = '';
-  if (last) { addMatches([last]); if (wasPlayer && state && state.mid === last.mid) settleReport(last); }
+  if (last) { addMatches([last]); if (wasPlayer && state && state.mid === last.id) settleReport(last); }
   playing = ''; onGame = null; room = ''; state = undefined; online = false; isHost = false; watch = false; me = 0; guest = null; seen = 0; seats = true; crowd = []; watchers.clear();
   queue = []; secret = seed = mine_ = deal = before = selected = drag = null; wantRoll = cheat = showSum = false; checked = 0; dealId = ''; $('deal').hidden = $('talk').hidden = $('tip').hidden = true;
   if (wasHost) try { for (const k of ['', '-secret']) localStorage.removeItem(PREFIX + old + k); } catch {}
@@ -9436,7 +9488,6 @@ function salon(parent) {
   if (parent.id === 'salon') button('Ana sayfa', () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); }, row);
   make('p', 'Maçı 5 puana ulaşan alır ve oturmaya devam eder. Kaybedenin yerine en uzun süredir oynamayan geçer, koltukları kendiniz de değiştirebilirsiniz.', box, 'hint');
 }
-function settleReport() {}
 
 // Esc: haber görünümü
 function disguise() {
@@ -9483,7 +9534,7 @@ function share(role) {
 $('copy').onclick = () => share('');
 // Antrenman yalnız gizli bağlantıyı bir kez açan cihazda görünür; burada anahtarın kendisi değil özeti durur
 const OZEL = '2176cdbc4fd136fcda29d55861d228b7860896108db300fd3e67df67dcc36741', mine4 = () => { const k = store.get(PREFIX + 'ozel'); return typeof k === 'string' && hash(k) === OZEL; };
-function training() { if (!mine4()) return; const s = document.createElement('script'); s.src = 'antrenman.js?v=4'; s.onload = () => Gym.open(); s.onerror = () => net('Antrenman yüklenemedi, bağlantını kontrol et.'); document.body.appendChild(s); }
+function training() { if (!mine4()) return; const s = document.createElement('script'); s.src = 'antrenman.js?v=5'; s.onload = () => Gym.open(); s.onerror = () => net('Antrenman yüklenemedi, bağlantını kontrol et.'); document.body.appendChild(s); }
 $('train').onclick = training;
 { const k = location.hash.match(/^#antrenman(?:-([0-9a-f]+))?$/); if (k) { if (k[1]) { store.set(PREFIX + 'ozel', k[1]); history.replaceState(null, '', '#antrenman'); } if (mine4()) { if (profile) training(); else afterProfile = training; } } }
 $('train').hidden = !mine4();
