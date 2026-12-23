@@ -127,7 +127,10 @@ button.dot{width:32px;height:32px;padding:0;border-radius:50%}
 body.solo #emotes button:nth-child(-n+2){display:none}
 #panel .big{font-size:20px;font-weight:600}
 #fx q.crowd{left:50%;top:2%;translate:-50% 0;max-width:80%;background:#dcebe3;font-size:clamp(12px,3cqw,17px);font-weight:500}
-#lobbies{display:flex;flex-direction:column;gap:8px;align-items:center;margin-bottom:10px}
+#lobbies{display:flex;flex-direction:column;gap:10px;align-items:center;margin-bottom:14px}
+.lob{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;width:min(100%,430px);box-sizing:border-box;background:#0003;border:1px solid #ffffff22;border-radius:14px;padding:10px 12px;text-align:left}
+.lob small{display:block;opacity:.75;margin-top:3px}.lob.live{border-color:#7fe3a4}.lob.live small{opacity:1;color:#7fe3a4}
+.salon .say{font-size:18px;font-weight:600;max-width:430px;margin:14px auto;line-height:1.35}.salon #ready{font-size:19px;padding:15px 38px}.salon .foot{margin-top:18px;opacity:.85}
 .seats{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;max-width:430px;margin:14px auto}
 .seats>div{background:#0003;border:1px solid #ffffff22;border-radius:14px;padding:14px 8px;display:flex;flex-direction:column;gap:9px;align-items:center;justify-content:space-between;min-height:118px}
 .seats>div.ok{border-color:#7fe3a4}.seats>b{align-self:center;opacity:.6}.seats small{opacity:.75}
@@ -155,14 +158,13 @@ body.solo #emotes button:nth-child(-n+2){display:none}
   <div id="lobbies"></div>
   <div class="row"><button id="create">Yeni lobi aç</button></div>
   <div class="row"><input id="code" maxlength="6" placeholder="LOBİ KODU"><button id="join" class="alt">Lobiye gir</button></div>
-  <p class="hint">Lobiyi herkes açabilir. Aynı kod hep geçerlidir, açan kişi yokken de girip oynayabilirsiniz.</p>
+  <p class="hint">Bir kişi lobi açıp linki gönderir, diğerleri linke dokunup girer.</p>
   <div class="row"><button id="table" class="alt">Skor tablosu</button><button id="lastReport" class="alt">Raporlarım</button><button id="train" class="alt" hidden>Antrenman</button></div>
-  <div id="halves"></div>
   </div>
 </section>
 <section id="salon" hidden></section>
 <section id="game" hidden>
-  <div class="row"><span>Oturum: <b id="room"></b></span><button id="copy" class="alt">Bağlantıyı kopyala</button><button id="turn" class="alt">Yan çevir</button><button id="hide" class="alt">Bülten</button></div>
+  <div class="row"><span id="roomName">Oturum: <b id="room"></b></span><button id="toLobby" class="alt" hidden>Lobi</button><button id="copy" class="alt">Bağlantıyı kopyala</button><button id="turn" class="alt">Yan çevir</button><button id="hide" class="alt">Bülten</button></div>
   <div id="score"></div>
   <div id="wrap"><canvas id="wood" width="1600" height="1080"></canvas><svg id="board" viewBox="0 0 800 540"></svg><div id="dice"></div><div id="sum" hidden></div><div id="deal" hidden><span class="hand"></span><div class="ask"><b></b><p></p><div class="row"></div></div></div><div id="talk" hidden></div><div id="fx"></div></div>
   <p id="status"></p>
@@ -8179,6 +8181,7 @@ const Deep = (() => {
 const $ = id => document.getElementById(id);
 const PREFIX = 'nova-';
 const NAMES = ['Beyaz', 'Siyah'];
+const VER = 15;                        // surum.json ile birlikte artırılır
 const RELAYS = window.RELAYS || ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net'];
 // lobbyOn: oyun bir lobinin içinde. chan: aktarma sunucusundaki kanal (lobi kodu), room: oyunun kendisi
 let lobbyOn = false, chan = '', solo = null, me = 0, isHost = false, watch = false, seats = true, crowd = [], room, state, selected = null, online = false, seen = 0, guest = null, token, pool;
@@ -8488,11 +8491,7 @@ function lobby(edit) {
   if (ready) {
     const row = make('div', undefined, box, 'row'); face(profile, row); button('Değiştir', () => lobby(true), row, 'alt small');
     const mine = $('lobbies'); mine.textContent = '';
-    lobbies().forEach((x, i) => button(`${i ? 'Lobi' : 'Lobimize gir'} · ${x.c}${x.n.length ? ' · ' + x.n.join(', ') : ''}`, () => openLobby(x.c), mine, i ? 'alt small' : ''));
-    $('create').className = lobbies().length ? 'alt' : '';
-    const old = $('halves'); old.textContent = '';
-    if (halves().length) make('p', 'Yarım kalanlar: ikiniz de aynı oturumu açın.', old, 'hint');
-    for (const x of halves()) { const rival = clean(x.rival); if (rival && /^[A-Z0-9]{6}$/.test(x.room)) button(`${rival.name} ile ${x.score.join('–')} · ${x.room}`, () => x.host && store.get(PREFIX + x.room) ? host(x.room) : join(x.room), old, 'alt small'); }
+    drawLobbies(true); peek();
     return;
   }
   draft = { ...(profile || { name: '', av: Math.floor(Math.random() * AVATARS.length), col: Math.floor(Math.random() * COLORS.length) }) };
@@ -8974,7 +8973,7 @@ function openTalk(page) {
     title('');
     if (lobbyOn) button('Lobi', () => openPanel('lobi'), t).id = 'toSalon';
     button(lobbyOn ? 'Lobi linkini gönder' : 'İzleyici çağır', () => { close(); share(lobbyOn ? '' : 'izle-'); }, t); button('Skor tablosu', () => openPanel('board'), t); if (!watch) button('Raporlarım', () => openPanel('report'), t);
-    button(lobbyOn ? 'Lobiden çık' : 'Ana sayfa', () => { if (watch || state.phase === 'over' || confirm(lobbyOn ? 'Lobiden çıkılsın mı? Dönünce maç kaldığı yerden sürer.' : 'Ana sayfaya dönülsün mü? Maç yarım kalanlarda durur.')) { history.replaceState(null, '', location.pathname + location.search); location.reload(); } }, t).id = 'home';
+button(lobbyOn ? 'Lobiden çık' : 'Ana sayfa', () => { if (watch || state.phase === 'over' || confirm(lobbyOn ? 'Lobiden çıkılsın mı? 10 dakika içinde dönmezsen maç silinir.' : 'Ana sayfaya dönülsün mü?')) lobbyOn ? leave() : goHome(); }, t).id = 'home';
     }
     title('Hızlı mod: zar kendiliğinden atılır, tek seçenekli taş hemen oynanır.');
   } else {
@@ -9241,39 +9240,46 @@ function click(r) {
 }
 
 function show() {
-  $('lobby').hidden = $('salon').hidden = true; $('game').hidden = false; $('room').textContent = chan && lobbyOn ? chan : room; layout();
+  $('lobby').hidden = $('salon').hidden = true; $('game').hidden = false; $('room').textContent = chan && lobbyOn ? chan : room; $('roomName').hidden = lobbyOn; $('toLobby').hidden = !lobbyOn; layout();
   try { history.replaceState(null, '', '#' + (lobbyOn ? chan : (isHost ? 'host-' : watch ? 'izle-' : 'oyun-') + room)); } catch {}
 }
-const net = t => $('net').textContent = t;
+let said = '';
+const net = t => { said = t; $('net').textContent = (lobbyOn && playing && awayText()) || t; };
 
 // Mesajlar açık Nostr aktarma sunucularından (wss, 443) geçer; doğrudan bağlantı gerekmez.
 const key = NostrTools.generateSecretKey();
 function send(msg) {
-  if (solo || !pool) return;
-  if (lobbyOn && !['lobi', 'have', 'log'].includes(msg.type)) msg = { ...msg, r: room };
+  if (solo || !pool || off) return;
+  if (lobbyOn && !['lobi', 'have', 'log', 'sil'].includes(msg.type)) msg = { ...msg, r: room };
   const ev = NostrTools.finalizeEvent({ kind: 25050, created_at: Math.floor(Date.now() / 1000), tags: [['t', 'nova-' + chan]], content: JSON.stringify(msg) }, key);
   pool.publish(RELAYS, ev).forEach(p => p.catch(() => {}));
 }
 let onGame = null, heardAt = 0, life = [];
+const isStale = (ev, live) => !live && Date.now() / 1000 - ev.created_at > 8;
 const every = (fn, ms) => { const t = setInterval(fn, ms); life.push(t); return t; };
 function listen(fn) { onGame = fn; if (!lobbyOn) { chan = room; connect(); } }
 function connect() {
-  const onMessage = m => {
+  const onMessage = (m, stale) => {
+    if (stale && ['lobi', 'sil'].includes(m.type)) return void (m.type === 'lobi' && lobbyOn && !off && merge(m.t) && changed());   // tekrar yollanan eski mesaj: masayı al, kişiyi burada sayma
     heardAt = Date.now();
     if (!lobbyOn) return onGame(m);
+    if (off) return;
+    if (m.type === 'sil') return void quit(m.token === myId() ? 'Lobi silindi.' : `${(clean(m.pf) || { name: 'Biri' }).name} lobiyi sildi.`, true);
     if (m.type === 'lobi') fromLobby(m); else if (!ledger(m) && m.r === room && onGame) onGame(m);
   };
   const own = NostrTools.getPublicKey(key);
-  let openedAt = 0; const heardIds = new Set();
+  let openedAt = 0, live = false; const heardIds = new Set();
   const open = () => {
+    if (off) return;
     if (pool) try { pool.destroy(); } catch {}
-    openedAt = Date.now();
+    openedAt = Date.now(); live = false;
     pool = new NostrTools.SimplePool({ enablePing: true });
     pool.subscribeMany(RELAYS, { kinds: [25050], '#t': ['nova-' + chan] }, {
     onevent: ev => {
       if (ev.pubkey === own || heardIds.has(ev.id)) return;       // yeniden bağlanınca sunucu eskileri tekrar yollayabilir
       heardIds.add(ev.id); if (heardIds.size > 4000) heardIds.delete(heardIds.values().next().value);
-      let m; try { m = JSON.parse(ev.content); } catch { return; } if (m) onMessage(m); }
+      let m; try { m = JSON.parse(ev.content); } catch { return; } if (m) onMessage(m, isStale(ev, live)); },
+    oneose: () => { live = true; }
     });
   };
   open();
@@ -9383,16 +9389,19 @@ function join(code, asWatcher = false) {
   life.push(setTimeout(ping, lobbyOn ? 100 : 800)); every(ping, 4000);
 }
 
-// ---- Lobi: kalıcı bir masa ----
-// Lobinin sahibi yoktur. Masa durumu (iki koltuk ve süren maç) sürüm numaralı üç hücredir; her telefon kendi
+// ---- Lobi ----
+// Lobinin sahibi yoktur. Masa durumu (iki koltuk, süren maç, küp seçimi) sürüm numaralı hücrelerdir; her telefon kendi
 // kopyasını saklar, birkaç saniyede bir yayımlar ve gelen daha yeni hücreyi alır. İçeride kim varsa lobi sürer.
-const LOBBIES = PREFIX + 'lobiler', BEAT = 4000, GONE = 14000;
-const lobbies = () => { const v = store.get(LOBBIES); return (Array.isArray(v) ? v : []).filter(x => x && /^[A-Z0-9]{6}$/.test(x.c) && Array.isArray(x.n)); };
-const emptyTable = () => ({ s: [{ v: 0, p: null }, { v: 0, p: null }], g: { v: 0, id: null }, k: { v: 0, on: false } });
-let table = null, members = new Map(), playing = '', ready = '', watcher = pref('izleyiciyim', false), enteredAt = 0, sat = false, keen = 0, overTimer = null, watchKey = '';
+// table.a: iki oyuncunun birlikte görüldüğü son an. Üstünden LEASE geçerse yarım maç silinir.
+const LOBBIES = PREFIX + 'lobiler', BEAT = 4000, GONE = 14000, LEASE = window.LEASE || 6e5, DAY_ = 864e5;
+// Listede yalnız son bir günde girilen lobiler durur, kimsenin gelmediği lobi bir saatte düşer
+const lobbies = () => { const v = store.get(LOBBIES), t = Date.now(); return (Array.isArray(v) ? v : []).filter(x => x && /^[A-Z0-9]{6}$/.test(x.c) && Array.isArray(x.n) && t - x.t < (x.n.length ? DAY_ : DAY_ / 24)); };
+const emptyTable = () => ({ s: [{ v: 0, p: null }, { v: 0, p: null }], g: { v: 0, id: null }, k: { v: 0, on: false }, a: 0 });
+let table = null, members = new Map(), playing = '', ready = '', watcher = false, enteredAt = 0, freshAt = 0, lastTick = 0, sat = false, seated_ = false, keen = 0, overTimer = null, watchKey = '', notice = '';
 const myself = () => ({ id: myId(), pf: profile });
 const here = id => id === myId() || (members.has(id) && Date.now() - members.get(id).seen < GONE);
-const turnKey = () => [table.s[0].v, table.s[1].v, table.g.v, table.k.v].join();   // koltuk ya da maç değişince "hazırım" düşer
+const readyKey = () => table.g.v + '.' + table.k.v;      // "hazırım" bu maç için geçerlidir; koltuk ya da ad değişince düşmez
+const isReady = p => !!p && (p.id === myId() ? ready === readyKey() : here(p.id) && !members.get(p.id).old && members.get(p.id).ready === readyKey());
 function cleanCell(c, seat) {
   if (!c || !whole(c.v, 1e9)) return null;
   const man = x => { const pf = x && clean(x.pf); return pf && /^[0-9a-f]{32}$/.test(x.id) ? { id: x.id, pf } : null; };
@@ -9405,57 +9414,100 @@ function merge(t) {
   let changed = false;
   const take = (mine, c) => c && (c.v > mine.v || (c.v === mine.v && JSON.stringify(c) > JSON.stringify(mine))) ? (changed = true, c) : mine;
   table.s = table.s.map((x, i) => take(x, cleanCell(t.s[i], true))); table.g = take(table.g, cleanCell(t.g, false)); table.k = take(table.k, t.k && whole(t.k.v, 1e9) ? { v: t.k.v, on: t.k.on === true } : null);
+  if (Number.isFinite(t.a) && t.a < Date.now() + 6e4) table.a = Math.max(table.a, Math.min(t.a, Date.now()));
   return changed;
 }
-const beat = () => send({ type: 'lobi', token: myId(), pf: profile, t: table, ready, only: watcher });
-function changed() { store.set(PREFIX + 'lobi-' + chan, table); beat(); settle(); }
+const keep = () => store.set(PREFIX + 'lobi-' + chan, table);
+const beat = extra => send({ type: 'lobi', token: myId(), pf: profile, t: table, ready, only: watcher, ver: VER, e: enteredAt, ...extra });
+function changed() { keep(); beat(); settle(); }
 function fromLobby(m) {
-  const pf = clean(m.pf); if (!pf || !/^[0-9a-f]{32}$/.test(m.token) || m.token === myId()) return;
+  const pf = clean(m.pf); if (!pf || !/^[0-9a-f]{32}$/.test(m.token)) return;
+  if (m.token === myId()) { if (m.e > enteredAt) passive(); return; }
+  if (m.ver > VER) freshen(m.ver);
+  const news = merge(m.t); if (news) keep();
+  if (m.bye) { members.delete(m.token); return settle(); }
   const known = here(m.token); if (!members.has(m.token) && members.size >= 12) return;
-  members.set(m.token, { pf, seen: Date.now(), ready: typeof m.ready === 'string' ? m.ready.slice(0, 40) : '', only: !!m.only });
-  const news = merge(m.t); if (news) store.set(PREFIX + 'lobi-' + chan, table);
-  if (!known) { beat(); if (enteredAt) remind(); }
+  members.set(m.token, { pf, seen: Date.now(), ready: typeof m.ready === 'string' ? m.ready.slice(0, 40) : '', only: !!m.only, old: !(m.ver >= VER) });
+  if (!known) { beat(); remind(); }
   settle();
 }
-function remind() {                    // ana sayfadaki "Lobimize gir" düğmesi
+function remind() {
   const old = lobbies().find(x => x.c === chan), n = [...new Set([...[...members.values()].map(x => x.pf.name), ...(old ? old.n : [])])].filter(x => x !== profile.name).slice(0, 4);
-  store.set(LOBBIES, [{ c: chan, n }, ...lobbies().filter(x => x.c !== chan)].slice(0, 4));
+  store.set(LOBBIES, [{ c: chan, n, t: Date.now() }, ...lobbies().filter(x => x.c !== chan)].slice(0, 4));
 }
 function openLobby(code) {
-  lobbyOn = true; chan = code; enteredAt = Date.now(); table = emptyTable(); merge(store.get(PREFIX + 'lobi-' + code)); remind();
+  if (look) { try { look.destroy(); } catch {} look = null; }
+  lobbyOn = true; chan = code; enteredAt = freshAt = lastTick = Date.now(); table = emptyTable(); merge(store.get(PREFIX + 'lobi-' + code)); remind();
   $('lobby').hidden = true; connect(); showSalon(); net('Lobiye bağlanılıyor…');
   setTimeout(() => { beat(); have(true); }, 700);
-  setInterval(() => { beat(); settle(); }, BEAT);
-  setInterval(() => { autoSit(); if (!playing) net(!connected() ? 'Sunucuya ulaşılamıyor, tekrar deneniyor…' : ''); }, 1000);
+  setInterval(() => { if (off) return; beat(); keep(); settle(); }, BEAT);
+  setInterval(tick, 1000); setInterval(() => { if (!off) remind(); }, 6e4);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(beat, 600); });
   settle();
 }
-function sit(i) {
-  const o = table.s[1 - i].p, c = table.s[i].p; sat = true;
-  if (table.g.id || (c && c.id !== myId() && here(c.id))) return;
-  if (o && o.id !== myId() && same(o.pf, profile)) return net('Karşı koltukta aynı ad var. Ana sayfadan adını değiştir.');
-  if (o && o.id === myId()) table.s[1 - i] = { v: table.s[1 - i].v + 1, p: null };
-  table.s[i] = { v: table.s[i].v + 1, p: myself() }; keen = Date.now(); watcher = false; store.set(PREFIX + 'izleyiciyim', false); changed();
+// Saniyede bir: kim burada, boş koltuk, yarım maçın süresi
+function tick() {
+  if (off) return; const t = Date.now(), g = table.g;
+  if (t - lastTick > 5000) freshAt = t;                    // telefon uyumuş: karar vermeden önce diğerlerini dinle
+  lastTick = t; if (!playing) said = connected() ? '' : 'Sunucuya ulaşılamıyor, tekrar deneniyor…';
+  const sure = t - freshAt > 12000 && connected();
+  if (g.id) {
+    if (g.p.every(x => here(x.id))) table.a = t;
+    else if (sure && t - table.a > LEASE) state && state.ended && playing === g.id ? closeMatch() : endMatch('Yarım kalan maç 10 dakika içinde sürmediği için silindi.');
+  } else {
+    // Lobiden çıkmış kişi koltuğu tutmaz
+    const gone = p => p && !here(p.id) && t - Math.max(freshAt, (members.get(p.id) || { seen: 0 }).seen) > 25000;
+    if (sure && table.s.some(x => gone(x.p))) { table.s = table.s.map(x => gone(x.p) ? { v: x.v + 1, p: null } : x); changed(); }
+    autoSit();
+  }
+  net(said); const l = $('left'); if (l) l.textContent = awayText();
 }
-function stand(i) { sat = true; keen = 0; if (table.g.id) return; table.s[i] = { v: table.s[i].v + 1, p: null }; changed(); }
-// İlk gelenler kendiliğinden oturur. Koltuk eskiden kalma ve sahibi yoksa bir süre beklenip devralınır.
+function awayText() {
+  const g = table && table.g; if (!g || !g.id || (state && state.ended)) return '';
+  const away = g.p.filter(x => !here(x.id)); if (!away.length || Date.now() - enteredAt < 5000) return '';
+  const s = Math.max(0, Math.ceil((LEASE - (Date.now() - table.a)) / 1000));
+  return `${away.map(x => x.pf.name).join(' ve ')} lobide değil. ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} içinde dönmezse maç silinir.`;
+}
+const canSit = i => { const p = table.s[i].p; return !table.g.id && (!p || (p.id !== myId() && (!here(p.id) || !isReady(p)))); };
+function sit(i) {
+  sat = true; if (!canSit(i)) return false;
+  const o = table.s[1 - i].p;
+  if (o && o.id !== myId() && same(o.pf, profile)) {
+    if (here(o.id)) { notice = `Lobide ${profile.name} adlı biri daha var. Oynamak için ana sayfadan adını değiştir.`; drawSalon(); return false; }
+    table.s[1 - i] = { v: table.s[1 - i].v + 1, p: null };   // aynı kişinin başka tarayıcıdan kalan eski kaydı
+  }
+  if (o && o.id === myId()) table.s[1 - i] = { v: table.s[1 - i].v + 1, p: null };
+  table.s[i] = { v: table.s[i].v + 1, p: myself() }; keen = Date.now(); watcher = false; notice = ''; changed(); return true;
+}
+function stand(i) { sat = true; seated_ = false; keen = 0; ready = ''; if (table.g.id) return; table.s[i] = { v: table.s[i].v + 1, p: null }; changed(); }
+// Boş koltuğa ilk gelen kendiliğinden oturur
 function autoSit() {
   if (sat || watcher || table.g.id || !connected()) return;
   if (table.s.some(x => x.p && x.p.id === myId())) { sat = true; return; }
   const age = Date.now() - enteredAt, i = table.s.findIndex(x => x.p ? age > GONE + 2000 && !here(x.p.id) : age > 3000);
-  if (i >= 0 && !(table.s[1 - i].p && same(table.s[1 - i].p.pf, profile))) sit(i);
+  if (i >= 0) sit(i);
+}
+// Tek düğme: oturmuyorsan boş koltuğa oturtur, sonra hazır sayar
+function pressReady() {
+  if (table.g.id) return;
+  if (ready === readyKey()) { ready = ''; beat(); return settle(); }
+  if (!table.s.some(x => x.p && x.p.id === myId())) { const i = table.s.findIndex(x => !x.p || !here(x.p.id)); if (i < 0 || !sit(i)) return; }
+  ready = readyKey(); beat(); settle();
 }
 // Her değişiklikte: maç başlat, maça bağlan ya da lobiyi göster
 function settle() {
+  if (off) return;
   const g = table.g, my = myId(), i = table.s.findIndex(x => x.p && x.p.id === my);
   if (!g.id && i >= 0 && JSON.stringify(table.s[i].p.pf) !== JSON.stringify(profile)) { table.s[i] = { v: table.s[i].v + 1, p: myself() }; return changed(); }
   // Aynı anda aynı koltuğa oturan iki kişiden yerini kaptıran, boşsa öbürüne geçer
-  if (!g.id && i < 0 && keen && Date.now() - keen < 12000) { const free = table.s.findIndex(x => !x.p); if (free >= 0 && !same((table.s[1 - free].p || {}).pf, profile)) return sit(free); }
+  if (!g.id && i < 0 && keen && Date.now() - keen < 12000) { const free = table.s.findIndex(x => !x.p); if (free >= 0 && !same((table.s[1 - free].p || {}).pf, profile)) { sit(free); return; } }
+  else if (!g.id && i < 0) { ready = ''; if (seated_) sat = false; seated_ = false; }   // koltuğunu yitiren, yer boşalınca kendiliğinden oturur
+  if (i >= 0) seated_ = true;
   if (!g.id) {
-    if (playing) leaveMatch(g.last);
-    const [a, b] = table.s.map(x => x.p), k = turnKey();
-    if (a && b && a.id === my && ready === k && here(b.id) && b.id !== my && members.get(b.id).ready === k) {
-      table.g = { v: g.v + 1, id: random().slice(0, 8), p: [a, b], ...(table.k.on && { cube: true }) }; return changed();
+    if (playing) { const ended = !g.last || (state && g.last.id !== state.mid); leaveMatch(g.last); if (ended && !notice) notice = 'Yarım kalan maç silindi.'; watchKey = ''; }
+    const [a, b] = table.s.map(x => x.p);
+    if (a && b && a.id === my && b.id !== my && isReady(a) && isReady(b)) {
+      table.a = Date.now(); table.g = { v: g.v + 1, id: random().slice(0, 8), p: [a, b], ...(table.k.on && { cube: true }) }; return changed();
     }
   } else {
     if (playing && playing !== g.id) leaveMatch();
@@ -9465,7 +9517,7 @@ function settle() {
   drawSalon();
 }
 function enterMatch(g, seat) {
-  playing = g.id; ready = ''; keen = 0; const code = chan + '-' + g.id; if ($('panel').dataset.page === 'lobi') $('panel').hidden = true;
+  playing = g.id; ready = notice = ''; keen = 0; const code = chan + '-' + g.id; if ($('panel').dataset.page === 'lobi') $('panel').hidden = true;
   seat === 0 ? host(code, g) : join(code, seat < 0);
 }
 function leaveMatch(last) {
@@ -9477,21 +9529,97 @@ function leaveMatch(last) {
   if (wasHost) try { for (const k of ['', '-secret']) localStorage.removeItem(PREFIX + old + k); } catch {}
   showSalon();
 }
-// Maç bitti: son görüntü kısa süre kalır, sonra lobi açılır. Kazanan oturur, kaybedenin yerine en uzun süredir oynamayan geçer.
+// Sırada bekleyenler: en uzun süredir oynamayan önde
+function line(skip) {
+  const played = new Map(); for (const m of matches()) for (const p of m.p) played.set(nameKey(p), m.t);
+  return [...members].map(([id, x]) => ({ id, pf: x.pf, only: x.only })).concat({ ...myself(), only: watcher }).filter(x => !x.only && here(x.id) && !skip.includes(x.id))
+    .sort((a, b) => (played.get(nameKey(a.pf)) || 0) - (played.get(nameKey(b.pf)) || 0) || (a.id < b.id ? -1 : 1));
+}
+// Maç bitti: son görüntü kısa süre kalır, sonra lobi açılır. Kazanan oturur, kaybedenin yerine sıradaki geçer.
 function matchOver() { if (!overTimer) overTimer = setTimeout(() => { if (playing && state.ended) closeMatch(); }, isHost ? 9000 : watch ? 30000 : 16000); }
 function closeMatch() {
   const g = table.g, s = state; if (!g.id || g.id !== playing || !s.ended) return;
-  const w = s.winner, played = new Map(); for (const m of matches()) for (const p of m.p) played.set(nameKey(p), m.t);
-  const next = [...members].map(([id, x]) => ({ id, pf: x.pf, only: x.only })).concat({ ...myself(), only: watcher })
-    .filter(x => !x.only && here(x.id) && !g.p.some(p => p.id === x.id) && !same(x.pf, g.p[w].pf))
-    .sort((a, b) => (played.get(nameKey(a.pf)) || 0) - (played.get(nameKey(b.pf)) || 0) || (a.id < b.id ? -1 : 1))[0];
+  const w = s.winner, next = line(g.p.map(x => x.id)).find(x => !same(x.pf, g.p[w].pf));
   table.s = [0, 1].map(i => ({ v: table.s[i].v + 1, p: i === w || !next ? g.p[i] : { id: next.id, pf: next.pf } }));
   table.g = { v: g.v + 1, id: null, last: { id: s.mid, t: s.ended, p: s.players, s: s.score, w, h: s.hands, m: s.marses } }; sat = true; changed();
 }
-function cancelMatch() {
-  const g = table.g; if (!g.id || !confirm('Yarım kalan maç silinsin ve masa boşaltılsın mı? Bu maç skora yazılmaz.')) return;
-  table.s = table.s.map(x => ({ v: x.v + 1, p: x.p && here(x.p.id) ? x.p : null })); table.g = { v: g.v + 1, id: null }; changed();
+function endMatch(why) {
+  const g = table.g; if (!g.id) return; notice = why;
+  table.s = table.s.map((x, i) => ({ v: x.v + 1, p: here(g.p[i].id) ? g.p[i] : null })); table.g = { v: g.v + 1, id: null }; changed();
 }
+function cancelMatch() { if (table.g.id && confirm('Bu maç bitirilsin mi? Skora yazılmaz.')) endMatch('Maç bitirildi, skora yazılmadı.'); }
+
+// ---- Lobiden çıkma, silme, eski kayıtları temizleme ----
+let off = false, look = null, lookAt = 0, lookKey = '', drawn = '';
+const inside = new Map();              // ana sayfada: lobi kodu -> { ad -> son görülme }, süren maç
+const goHome = () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); };
+function quit(text, gone) {
+  if (off) return; off = true; if (gone) forget(chan);
+  try { sessionStorage.setItem(PREFIX + 'haber', text); } catch {} goHome();
+}
+function leave() {
+  const i = table.s.findIndex(x => x.p && x.p.id === myId()); if (!table.g.id && i >= 0) table.s[i] = { v: table.s[i].v + 1, p: null };
+  keep(); beat({ bye: true }); setTimeout(() => { off = true; goHome(); }, 350);
+}
+function forget(code) { store.set(LOBBIES, lobbies().filter(x => x.c !== code)); sweep(); }
+// Listede olmayan lobilerin ve bitmiş ya da yarım kalmış maçların bu telefondaki kalıntıları
+function sweep() {
+  const now = (location.hash.match(/^#([A-Z0-9]{6})$/) || [])[1], keepers = new Set(lobbies().map(x => x.c)); if (now && !off) keepers.add(now);
+  try {
+    for (const k of Object.keys(localStorage)) {
+      const m = k.startsWith(PREFIX) && k.slice(PREFIX.length).match(/^(?:lobi-([A-Z0-9]{6})|([A-Z0-9]{6})-([0-9a-f]{8})(?:-secret)?|([A-Z0-9]{6})(?:-secret|-guest)?)$/); if (!m) continue;
+      const t = m[2] && store.get(PREFIX + 'lobi-' + m[2]);
+      if (m[1] ? !keepers.has(m[1]) : m[2] ? !keepers.has(m[2]) || !t || !t.g || t.g.id !== m[3] : !/^#(host|oyun)-/.test(location.hash)) localStorage.removeItem(k);
+    }
+    if (!/^#(host|oyun)-/.test(location.hash)) localStorage.removeItem(HALF);
+  } catch {}
+}
+function killLobby(code, names, live) {
+  if (!confirm(`${code} lobisi silinsin mi? ${live ? 'Süren maç da silinir. ' : ''}${names.length ? names.join(', ') + ' lobiden çıkarılır. ' : ''}Skorlar ve raporlar kalır.`)) return;
+  const msg = { type: 'sil', token: myId(), pf: profile };
+  if (lobbyOn) { send(msg); setTimeout(() => send(msg), 400); setTimeout(() => quit('Lobi silindi.', true), 900); return; }
+  if (look) for (const d of [0, 800, 2500]) setTimeout(() => { if (look) look.publish(RELAYS, NostrTools.finalizeEvent({ kind: 25050, created_at: Math.floor(Date.now() / 1000), tags: [['t', 'nova-' + code]], content: JSON.stringify(msg) }, key)).forEach(p => p.catch(() => {})); }, d);
+  forget(code); inside.delete(code); drawLobbies(true); net('Lobi silindi.');
+}
+// Aynı telefonda lobi ikinci bir sekmede açılırsa eskisi durur, yoksa iki sekme birbirinin "hazırım"ını bozar
+function passive() {
+  off = true; life.forEach(clearInterval); try { pool.destroy(); } catch {} clearTimeout(overTimer); clearTimeout(timer);
+  $('game').hidden = $('extra').hidden = $('panel').hidden = true; const b = $('salon'); b.hidden = false; b.textContent = ''; $('net').textContent = '';
+  make('p', 'Bu lobi başka bir sekmede açık.', b, 'big'); button('Burada devam et', () => location.reload(), make('div', undefined, b, 'row'), '').id = 'resume';
+}
+// Yeni sürüm yayımlandıysa sayfa kendini yeniler, maç sürerken dokunmaz
+function freshen(v) {
+  if (playing || solo) return; try { if (sessionStorage.getItem(PREFIX + 'surum') === String(v)) return; sessionStorage.setItem(PREFIX + 'surum', v); } catch { return; }
+  location.replace(location.pathname + '?v=' + v + location.hash);
+}
+// Ana sayfa: kayıtlı lobilerde şu an kim var
+function peek() {
+  const codes = lobbies().map(x => x.c), k = codes.join(); if (lobbyOn || solo || (look && k === lookKey)) return;
+  if (look) try { look.destroy(); } catch {}
+  look = null; lookKey = k; lookAt = Date.now(); if (!codes.length) return;
+  look = new NostrTools.SimplePool({ enablePing: true });
+  let live = false;
+  look.subscribeMany(RELAYS, { kinds: [25050], '#t': codes.map(c => 'nova-' + c) }, { oneose: () => { live = true; }, onevent: ev => {
+    let m; try { m = JSON.parse(ev.content); } catch { return; } const code = ((ev.tags.find(x => x[0] === 't') || [])[1] || '').slice(5), pf = m && clean(m.pf); if (!pf || !codes.includes(code) || m.token === myId()) return;
+    if (m.type === 'sil') { if (lobbies().some(x => x.c === code)) { forget(code); inside.delete(code); net(`${pf.name} ${code} lobisini sildi.`); drawLobbies(); } return; }
+    if (m.type !== 'lobi' || isStale(ev, live)) return;
+    const x = inside.get(code) || { who: new Map() }; m.bye ? x.who.delete(pf.name) : x.who.set(pf.name, Date.now()); x.live = !!(m.t && m.t.g && m.t.g.id); inside.set(code, x); drawLobbies();
+  } });
+}
+function drawLobbies(force) {
+  const box = $('lobbies'), t = Date.now(); if (lobbyOn || !box) return;
+  const list = lobbies().map(x => { const y = inside.get(x.c), who = y ? [...y.who].filter(([, s]) => t - s < GONE).map(([n]) => n) : []; return { ...x, who, live: !!y && who.length > 0 && y.live, wait: !who.length && t - lookAt < 6000 }; });
+  const k = JSON.stringify(list.map(x => [x.c, x.n, x.who, x.live, x.wait])); if (!force && k === drawn) return; drawn = k; box.textContent = '';
+  for (const x of list) {
+    const d = make('div', undefined, box, 'lob' + (x.who.length ? ' live' : '')), l = make('div', undefined, d); make('b', x.n.length ? x.n.join(', ') : 'Yeni lobi', l);
+    make('small', `${x.c} · ` + (x.who.length ? `${x.who.join(', ')} şu an içeride${x.live ? ', maç sürüyor' : ''}` : x.wait ? 'bakılıyor…' : 'şu an boş'), l);
+    button('Gir', () => openLobby(x.c), d, '').dataset.go = x.c; button('Sil', () => killLobby(x.c, x.who, x.live), d, 'alt small').dataset.kill = x.c;
+  }
+  $('create').className = list.length ? 'alt' : '';
+}
+setInterval(() => { if (!lobbyOn && !solo && !$('lobby').hidden) { drawLobbies(); peek(); } }, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !lobbyOn && look) { lookKey = ''; peek(); } });
+
 function showSalon() {
   $('game').hidden = $('extra').hidden = true; $('salon').hidden = false; document.title = !$('news').hidden ? 'Günlük Bülten' : 'Proje Nova'; layout(); watchKey = '';
   try { history.replaceState(null, '', '#' + chan); } catch {}
@@ -9499,45 +9627,51 @@ function showSalon() {
 }
 function drawSalon() {
   const inPanel = !$('panel').hidden && $('panel').dataset.page === 'lobi', box = inPanel ? $('panel') : $('salon');
-  if (!inPanel && box.hidden) return;
-  const k = JSON.stringify([table, ready, watcher, inPanel, [...members].map(([id, m]) => [id, m.pf, here(id), m.ready, m.only])]);
+  if (off || (!inPanel && box.hidden)) return;
+  const k = JSON.stringify([table.s, table.g, table.k, ready, watcher, notice, inPanel, !!awayText(), [...members].map(([id, m]) => [id, m.pf, here(id), m.ready, m.only, m.old])]);
   if (k === watchKey && box.childNodes.length > 1) return; watchKey = k;
   if (inPanel) { const t = box.scrollTop; box.textContent = ''; button('Kapat', () => { box.hidden = true; }, box).classList.add('close'); salon(box); box.scrollTop = t; } else { box.textContent = ''; salon(box); }
 }
+// Lobide tek cümleyle: şimdi ne oluyor, sen ne yapmalısın
+function headline(mine) {
+  const g = table.g, [a, b] = table.s.map(x => x.p);
+  if (g.id) return `${g.p[0].pf.name} – ${g.p[1].pf.name} maçı sürüyor${g.cube ? ' (küplü)' : ''}.`;
+  if (mine < 0) return a && b && here(a.id) && here(b.id) ? `${a.pf.name} ile ${b.pf.name} oynayacak. ${watcher ? 'Sen izliyorsun.' : 'Sen sıradasın.'}` : 'Boş koltuk var. Oynamak istersen “Hazırım”a dokun.';
+  const o = table.s[1 - mine].p, i = ready === readyKey();
+  if (!o || !here(o.id)) return i ? 'Hazırsın. Rakip gelip hazır olunca maç başlar.' : 'Rakip bekleniyor. Linki gönder, gelen karşına oturur.';
+  if (members.get(o.id).old) return `${o.pf.name} eski sürümde. Sayfayı yenilemesini söyle.`;
+  return i ? `Hazırsın. ${o.pf.name} de “Hazırım” deyince maç başlar.` : isReady(o) ? `${o.pf.name} hazır, seni bekliyor.` : `Rakibin ${o.pf.name}. İkiniz de “Hazırım” deyince maç başlar.`;
+}
 function salon(parent) {
-  const box = make('div', undefined, parent, 'salon'), g = table.g, my = myId(), k = turnKey(), mine = table.s.findIndex(x => x.p && x.p.id === my);
-  const line = make('div', undefined, box, 'row'); make('span', 'Lobi: ', line).append(make('b', chan)); button('Linki gönder', () => share(''), line).id = 'invite'; if (parent.id === 'salon') button('Bülten', disguise, line);
+  const box = make('div', undefined, parent, 'salon'), g = table.g, my = myId(), mine = table.s.findIndex(x => x.p && x.p.id === my), row = cls => make('div', undefined, box, 'row' + (cls ? ' ' + cls : ''));
+  const top = row(); make('span', 'Lobi: ', top).append(make('b', chan)); button('Linki gönder', () => share(''), top).id = 'invite'; if (parent.id === 'salon') button('Bülten', disguise, top);
+  if (notice) make('p', notice, box, 'hint').id = 'notice';
+  make('p', headline(mine), box, 'say').id = 'say';
   if (g.id) {
-    const away = g.p.filter(x => !here(x.id));
-    make('p', `Süren maç: ${g.p[0].pf.name} – ${g.p[1].pf.name}${g.cube ? ' (küplü)' : ''}`, box, 'big');
-    if (away.length) make('p', `${away.map(x => x.pf.name).join(' ve ')} şu an lobide değil. Dönünce maç kaldığı yerden sürer.`, box);
-    if (away.length || g.p.some(x => x.id === my)) button('Maçı sil, masayı boşalt', cancelMatch, make('div', undefined, box, 'row')).id = 'cancel';
+    make('p', awayText(), box).id = 'left';
+    if (g.p.some(x => x.id === my) || g.p.some(x => !here(x.id))) button('Maçı bitir', cancelMatch, row()).id = 'cancel';
   } else {
-    if (g.last) make('p', `Son maç: ${g.last.p[0].name} ${g.last.s.join('–')} ${g.last.p[1].name}`, box, 'big');
     const seats = make('div', undefined, box, 'seats');
     table.s.forEach((x, i) => {
-      const d = make('div'), p = x.p, on = p && here(p.id), ok = p && (p.id === my ? ready === k : on && members.get(p.id).ready === k); if (i) make('b', '–', seats); seats.append(d); if (ok) d.className = 'ok';
+      const d = make('div'), p = x.p, on = p && here(p.id), ok = isReady(p); if (i) make('b', '–', seats); seats.append(d); if (ok) d.className = 'ok';
       if (p) face(p.pf, d, p.id === my ? '(sen)' : '').classList.toggle('off', !on); else make('span', 'Boş koltuk', d, 'off');
-      make('small', !p ? '' : ok ? 'Hazır ✓' : on ? 'Hazır değil' : 'Lobide değil', d);
-      if (p && p.id === my) button('Kalk', () => stand(i), d, 'alt small'); else if (!on) button('Otur', () => sit(i), d, 'alt small').dataset.seat = i;
+      make('small', !p ? '' : ok ? 'Hazır ✓' : !on ? 'Lobide değil' : p.id !== my && members.get(p.id).old ? 'Sayfayı yenilemeli' : 'Hazır değil', d);
+      if (p && p.id === my) button('Kalk', () => stand(i), d, 'alt small'); else if (canSit(i) && mine < 0 && (!on || table.s.every(y => y.p && here(y.p.id)))) button(p && on ? 'Yerine geç' : 'Otur', () => sit(i), d, 'alt small').dataset.seat = i;
     });
-    const o = mine >= 0 && table.s[1 - mine].p;
-    if (mine >= 0) {
-      const go = button(ready === k ? 'Hazırsın, rakip bekleniyor…' : 'Hazırım', () => { ready = ready === turnKey() ? '' : turnKey(); beat(); settle(); }, make('div', undefined, box, 'row'), ready === k ? 'alt' : ''); go.id = 'ready'; go.disabled = !o || !here(o.id);
-      if (!o || !here(o.id)) make('p', 'Karşı koltuğa biri oturunca başlayabilirsiniz.', box, 'hint');
-    } else make('p', 'İki oyuncu hazır olunca maç başlar, sen izlersin.', box, 'hint');
-    button(`Katlama zarı: ${table.k.on ? 'açık' : 'kapalı'}`, () => { table.k = { v: table.k.v + 1, on: !table.k.on }; changed(); }, make('div', undefined, box, 'row'), 'alt small').id = 'cubeOn';
-    if (table.k.on) make('p', 'Sıran gelince zar atmadan önce katlayabilirsin. Rakip pas geçerse eli o anki küp değeriyle alırsın, kabul ederse el iki katına oynanır ve küp ona geçer. Bir oyuncu 4 puana ulaşınca sonraki tek elde küp kullanılmaz.', box, 'hint');
+    if (mine >= 0 || table.s.some(x => !x.p || !here(x.p.id))) button(ready === readyKey() ? 'Vazgeç' : 'Hazırım', pressReady, row(), ready === readyKey() ? 'alt' : '').id = 'ready';
+    if (g.last) make('p', `Son maç: ${g.last.p[0].name} ${g.last.s.join('–')} ${g.last.p[1].name}`, box, 'hint');
   }
-  const seated = new Set((g.id ? g.p : table.s.map(x => x.p)).filter(Boolean).map(x => x.id)), rest = [...members].filter(([id]) => here(id) && !seated.has(id)); 
-  make('h3', 'İzleyenler', box); const l = make('div', undefined, box, 'people');
-  if (!seated.has(my)) face(profile, l, watcher ? '(sen, yalnız izliyor)' : '(sen)'); for (const [, m] of rest) face(m.pf, l, m.only ? '(yalnız izliyor)' : '');
-  if (!l.childNodes.length) make('span', 'Kimse yok', l, 'off');
-  const row = make('div', undefined, box, 'row');
-  button('Skor tablosu', () => openPanel('board'), row); button('Raporlarım', () => openPanel('report'), row).id = 'salonReport';
-  if (!seated.has(my)) button(watcher ? 'Sıraya gir' : 'Yalnız izleyeceğim', () => { watcher = !watcher; sat = true; store.set(PREFIX + 'izleyiciyim', watcher); beat(); drawSalon(); }, row).id = 'onlyWatch';
-  if (parent.id === 'salon') button('Ana sayfa', () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); }, row);
-  make('p', 'Maçı 5 puana ulaşan alır ve oturmaya devam eder. Kaybedenin yerine en uzun süredir oynamayan geçer, koltukları kendiniz de değiştirebilirsiniz.', box, 'hint');
+  const busy = (g.id ? g.p : table.s.map(x => x.p)).filter(Boolean).map(x => x.id), wait = line(busy), only = [...members].filter(([id, m]) => m.only && here(id) && !busy.includes(id)).map(([, m]) => m.pf);
+  if (wait.length) { make('h3', 'Sırada bekleyenler', box); const l = make('div', undefined, box, 'people'); wait.forEach((x, i) => { make('span', i + 1 + '.', l, 'off'); face(x.pf, l, x.id === my ? '(sen)' : ''); }); }
+  if (only.length || (watcher && !busy.includes(my))) { make('h3', 'Yalnız izleyenler', box); const l = make('div', undefined, box, 'people'); if (watcher && !busy.includes(my)) face(profile, l, '(sen)'); for (const x of only) face(x, l); }
+  const opt = row();
+  if (!busy.includes(my)) button(watcher ? 'Sıraya gir' : 'Yalnız izleyeceğim', () => { watcher = !watcher; sat = watcher; beat(); settle(); }, opt).id = 'onlyWatch';
+  if (!g.id) button(`Katlama zarı: ${table.k.on ? 'açık' : 'kapalı'}`, () => { table.k = { v: table.k.v + 1, on: !table.k.on }; changed(); }, opt).id = 'cubeOn';
+  if (!g.id && table.k.on) make('p', 'Sıran gelince zar atmadan önce katlayabilirsin. Rakip pas geçerse eli o anki küp değeriyle alırsın, kabul ederse el iki katına oynanır ve küp ona geçer. Bir oyuncu 4 puana ulaşınca sonraki tek elde küp kullanılmaz.', box, 'hint');
+  const stats = row(); button('Skor tablosu', () => openPanel('board'), stats); button('Raporlarım', () => openPanel('report'), stats).id = 'salonReport';
+  make('p', '5 puana ulaşan maçı alır ve yerinde kalır, kaybedenin yerine sıradaki geçer. Yarım kalan maç 10 dakika içinde sürmezse silinir.', box, 'hint');
+  const foot = row('foot'); button('Lobiden çık', () => { if (!playing || watch || confirm('Lobiden çıkılsın mı? 10 dakika içinde dönmezsen maç silinir.')) leave(); }, foot, 'alt small').id = 'leave';
+  button('Lobiyi sil', () => killLobby(chan, [...members].filter(([id]) => here(id)).map(([, m]) => m.pf.name), !!g.id), foot, 'alt small').id = 'kill';
 }
 
 // Esc: haber görünümü
@@ -9566,7 +9700,8 @@ landscape.addEventListener('change', layout); portrait.addEventListener('change'
 
 addEventListener('keydown', e => { if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); disguise(); } });
 
-$('create').onclick = () => openLobby(newCode(), true);
+$('create').onclick = () => openLobby(newCode());
+$('toLobby').onclick = () => openPanel('lobi');
 $('table').onclick = () => openPanel('board');
 $('lastReport').onclick = () => openPanel('report');
 $('report').onclick = () => openPanel('report', state.mid);
@@ -9589,7 +9724,9 @@ function training() { if (!mine4()) return; const s = document.createElement('sc
 $('train').onclick = training;
 { const k = location.hash.match(/^#antrenman(?:-([0-9a-f]+))?$/); if (k) { if (k[1]) { store.set(PREFIX + 'ozel', k[1]); history.replaceState(null, '', '#antrenman'); } if (mine4()) { if (profile) training(); else afterProfile = training; } } }
 $('train').hidden = !mine4();
-lobby();
+sweep(); lobby();
+try { const t = sessionStorage.getItem(PREFIX + 'haber'); if (t) { sessionStorage.removeItem(PREFIX + 'haber'); net(t); } } catch {}
+if (location.protocol.startsWith('http')) fetch('surum.json?' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(x => { if (x.v > VER) freshen(x.v); }).catch(() => {});
 const m = location.hash.slice(1).match(/^(host-|izle-|oyun-)?([A-Z0-9]{6})$/);
 if (m) {
   const go = () => !m[1] ? openLobby(m[2]) : m[1] === 'host-' && store.get(PREFIX + m[2]) ? host(m[2]) : join(m[2], m[1] === 'izle-');

@@ -22,3 +22,4 @@ Yeniden eğitmek:
 4. `denetim` insan gibi hata yapan bir oyuncunun hamlelerini uygulamadaki yolla değerlendirir, `egitim/denetle.py` sonucu GNU Backgammon'a sorar. `soru` soru bankası için aday konum üretir.
 - `analiz.js`: hamle analizi, rapor ve antrenman ortak kullanır
 - `kup.js`: katlama zarı kararları; `kupsorular.json`: doğrulanmış küp soruları
+- `surum.json`: sürüm numarası, `index.html` içindeki `VER` ile birlikte artırılır; açık sayfalar kendini buna göre yeniler
