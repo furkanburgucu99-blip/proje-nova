@@ -8181,7 +8181,7 @@ const Deep = (() => {
 const $ = id => document.getElementById(id);
 const PREFIX = 'nova-';
 const NAMES = ['Beyaz', 'Siyah'];
-const VER = 16;                        // surum.json ile birlikte artırılır
+const VER = 17;                        // surum.json ile birlikte artırılır
 const RELAYS = window.RELAYS || ['wss://nos.lol', 'wss://relay.primal.net'];
 // lobbyOn: oyun bir lobinin içinde. chan: aktarma sunucusundaki kanal (lobi kodu), room: oyunun kendisi
 let lobbyOn = false, chan = '', solo = null, me = 0, isHost = false, watch = false, seats = true, crowd = [], room, state, selected = null, online = false, seen = 0, guest = null, token, pool;
@@ -9303,7 +9303,9 @@ let sentAt = 0;
 const watchers = new Map();            // oda sahibinde: izleyici -> { pf, seen }
 const publishState = () => { if (isHost && (guest || watchers.size)) { sentAt = Date.now(); send({ type: 'state', to: guest, state, on: online, w: crowd }); } };
 
-const myId = () => { let t = store.get(PREFIX + 'token'); if (!t) { t = random(); store.set(PREFIX + 'token', t); } return t; };
+// İlk sürümlerin kısa kimliği lobide geçersiz sayılır, o telefonu kimse göremez: yenilenir. Saklama kapalıysa kimlik bellekte sabit kalır.
+let idHere = '';
+const myId = () => { if (idHere) return idHere; const t = store.get(PREFIX + 'token'); idHere = typeof t === 'string' && /^[0-9a-f]{32}$/.test(t) ? t : random(); if (idHere !== t) store.set(PREFIX + 'token', idHere); return idHere; };
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), v => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v % 32]).join('');
 function host(code, g) {              // g: lobideki maç; yoksa eski usul iki kişilik oturum
   isHost = true; me = 0; watch = false;
@@ -9645,6 +9647,9 @@ function headline() {
   if (g.id) return `${g.p[0].pf.name} – ${g.p[1].pf.name} maçı sürüyor${g.cube ? ' (küplü)' : ''}.`;
   if (on(a) && on(b)) return n > 0 ? `${a.pf.name} – ${b.pf.name} maçı ${n} saniye içinde başlıyor` : `${a.pf.name} – ${b.pf.name} maçı başlıyor…`;
   const one = [a, b].find(on); if (Date.now() - enteredAt < 4000) return 'Lobidekilere bakılıyor…';
+  if (one && watcher) return `${one.pf.name} rakip bekliyor. Oynamak için “Ben de oynayacağım”a dokun.`;
+  const only = [...members].filter(([id, m]) => m.only && here(id)).map(([, m]) => m.pf.name);
+  if (one && one.id === myId() && only.length) return `Rakip bekleniyor. ${only.join(' ve ')} yalnız izlemeyi seçti.`;
   return !one ? 'Oyuncu bekleniyor.' : one.id === myId() ? 'Rakip bekleniyor. Linki gönder, gelince maç kendiliğinden başlar.' : `${one.pf.name} rakip bekliyor.`;
 }
 function salon(parent) {
@@ -9729,7 +9734,9 @@ $('train').onclick = training;
 $('train').hidden = !mine4();
 sweep(); lobby();
 try { const t = sessionStorage.getItem(PREFIX + 'haber'); if (t) { sessionStorage.removeItem(PREFIX + 'haber'); net(t); } } catch {}
-if (location.protocol.startsWith('http')) fetch('surum.json?' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(x => { if (x.v > VER) freshen(x.v); }).catch(() => {});
+let askedAt = 0;
+const askVersion = () => { if (!location.protocol.startsWith('http') || document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now(); fetch('surum.json?' + askedAt, { cache: 'no-store' }).then(r => r.json()).then(x => { if (x.v > VER) freshen(x.v); }).catch(() => {}); };
+askVersion(); document.addEventListener('visibilitychange', askVersion); setInterval(askVersion, 12e4);
 const m = location.hash.slice(1).match(/^(host-|izle-|oyun-)?([A-Z0-9]{6})$/);
 if (m) {
   const go = () => !m[1] ? openLobby(m[2]) : m[1] === 'host-' && store.get(PREFIX + m[2]) ? host(m[2]) : join(m[2], m[1] === 'izle-');
