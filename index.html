@@ -130,9 +130,9 @@ body.solo #emotes button:nth-child(-n+2){display:none}
 #lobbies{display:flex;flex-direction:column;gap:10px;align-items:center;margin-bottom:14px}
 .lob{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;width:min(100%,430px);box-sizing:border-box;background:#0003;border:1px solid #ffffff22;border-radius:14px;padding:10px 12px;text-align:left}
 .lob small{display:block;opacity:.75;margin-top:3px}.lob.live{border-color:#7fe3a4}.lob.live small{opacity:1;color:#7fe3a4}
-.salon .say{font-size:18px;font-weight:600;max-width:430px;margin:14px auto;line-height:1.35}.salon #ready{font-size:19px;padding:15px 38px}.salon .foot{margin-top:18px;opacity:.85}
+.salon .say{font-size:18px;font-weight:600;max-width:430px;margin:14px auto;line-height:1.35}.salon .foot{margin-top:18px;opacity:.85}
 .seats{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;max-width:430px;margin:14px auto}
-.seats>div{background:#0003;border:1px solid #ffffff22;border-radius:14px;padding:14px 8px;display:flex;flex-direction:column;gap:9px;align-items:center;justify-content:space-between;min-height:118px}
+.seats>div{background:#0003;border:1px solid #ffffff22;border-radius:14px;padding:14px 8px;display:flex;flex-direction:column;gap:9px;align-items:center;justify-content:center;min-height:84px;box-sizing:border-box}
 .seats>div.ok{border-color:#7fe3a4}.seats>b{align-self:center;opacity:.6}.seats small{opacity:.75}
 .salon{text-align:center}.salon .people{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;margin:8px 0}.salon .off{opacity:.45}
 </style>
@@ -8181,8 +8181,8 @@ const Deep = (() => {
 const $ = id => document.getElementById(id);
 const PREFIX = 'nova-';
 const NAMES = ['Beyaz', 'Siyah'];
-const VER = 15;                        // surum.json ile birlikte artırılır
-const RELAYS = window.RELAYS || ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net'];
+const VER = 16;                        // surum.json ile birlikte artırılır
+const RELAYS = window.RELAYS || ['wss://nos.lol', 'wss://relay.primal.net'];
 // lobbyOn: oyun bir lobinin içinde. chan: aktarma sunucusundaki kanal (lobi kodu), room: oyunun kendisi
 let lobbyOn = false, chan = '', solo = null, me = 0, isHost = false, watch = false, seats = true, crowd = [], room, state, selected = null, online = false, seen = 0, guest = null, token, pool;
 
@@ -9276,7 +9276,8 @@ function connect() {
     pool = new NostrTools.SimplePool({ enablePing: true });
     pool.subscribeMany(RELAYS, { kinds: [25050], '#t': ['nova-' + chan] }, {
     onevent: ev => {
-      if (ev.pubkey === own || heardIds.has(ev.id)) return;       // yeniden bağlanınca sunucu eskileri tekrar yollayabilir
+      if (ev.pubkey === own) { heardAt = Date.now(); return; }    // kendi mesajımız döndüyse bağlantı canlı
+      if (heardIds.has(ev.id)) return;       // yeniden bağlanınca sunucu eskileri tekrar yollayabilir
       heardIds.add(ev.id); if (heardIds.size > 4000) heardIds.delete(heardIds.values().next().value);
       let m; try { m = JSON.parse(ev.content); } catch { return; } if (m) onMessage(m, isStale(ev, live)); },
     oneose: () => { live = true; }
@@ -9284,11 +9285,18 @@ function connect() {
   };
   open();
   // Telefon, arka plandaki sayfanın bağlantısını sessizce kesebilir: dönünce ve sessizlikte baştan bağlan.
-  const wake = () => { if (!document.hidden && Date.now() - openedAt > 1500) open(); };
+  let wokeAt = 0;
+  const wake = () => { if (!document.hidden && !off && Date.now() - openedAt > 1500) { wokeAt = wokeAt || Date.now(); setTimeout(open, 250); openedAt = Date.now(); } };
+  // iOS dönüşte yeni bağlantıyı askıda bırakabiliyor; tek çare sayfayı yenilemek. Masa ve maç saklı, kaldığı yerden sürer.
+  setInterval(() => {
+    if (off || !wokeAt || document.hidden) return; if (connected()) { wokeAt = 0; return; }
+    if (Date.now() - wokeAt < 9000 || !navigator.onLine) return; wokeAt = Date.now();
+    try { const k = PREFIX + 'yenile', t = +sessionStorage.getItem(k) || 0; if (Date.now() - t < 45000) return; sessionStorage.setItem(k, Date.now()); } catch { return; } location.reload();
+  }, 1000);
   document.addEventListener('visibilitychange', wake);
   addEventListener('pageshow', e => { if (e.persisted) wake(); });
   addEventListener('online', wake);
-  setInterval(() => { if (Date.now() - Math.max(openedAt, heardAt) > 15000) wake(); }, 3000);
+  setInterval(() => { const t = Date.now(); if (t - Math.max(openedAt, heardAt) > 15000 || (t - openedAt > 4000 && !connected())) wake(); }, 1500);
 }
 const connected = () => [...pool.listConnectionStatus().values()].some(Boolean);
 let sentAt = 0;
@@ -9397,17 +9405,16 @@ const LOBBIES = PREFIX + 'lobiler', BEAT = 4000, GONE = 14000, LEASE = window.LE
 // Listede yalnız son bir günde girilen lobiler durur, kimsenin gelmediği lobi bir saatte düşer
 const lobbies = () => { const v = store.get(LOBBIES), t = Date.now(); return (Array.isArray(v) ? v : []).filter(x => x && /^[A-Z0-9]{6}$/.test(x.c) && Array.isArray(x.n) && t - x.t < (x.n.length ? DAY_ : DAY_ / 24)); };
 const emptyTable = () => ({ s: [{ v: 0, p: null }, { v: 0, p: null }], g: { v: 0, id: null }, k: { v: 0, on: false }, a: 0 });
-let table = null, members = new Map(), playing = '', ready = '', watcher = false, enteredAt = 0, freshAt = 0, lastTick = 0, sat = false, seated_ = false, keen = 0, overTimer = null, watchKey = '', notice = '';
+let table = null, members = new Map(), playing = '', watcher = false, enteredAt = 0, freshAt = 0, lastTick = 0, openAt = 0, pairKey = '', pairAt = 0, keen = 0, overTimer = null, watchKey = '', notice = '';
 const myself = () => ({ id: myId(), pf: profile });
 const here = id => id === myId() || (members.has(id) && Date.now() - members.get(id).seen < GONE);
-const readyKey = () => table.g.v + '.' + table.k.v;      // "hazırım" bu maç için geçerlidir; koltuk ya da ad değişince düşmez
-const isReady = p => !!p && (p.id === myId() ? ready === readyKey() : here(p.id) && !members.get(p.id).old && members.get(p.id).ready === readyKey());
+const awayFor = id => id === myId() ? 0 : Date.now() - Math.max(freshAt, (members.get(id) || { seen: 0 }).seen);
 function cleanCell(c, seat) {
   if (!c || !whole(c.v, 1e9)) return null;
   const man = x => { const pf = x && clean(x.pf); return pf && /^[0-9a-f]{32}$/.test(x.id) ? { id: x.id, pf } : null; };
   if (seat) return { v: c.v, p: man(c.p) };
   if (c.id === null) { const last = cleanMatch(c.last); return last ? { v: c.v, id: null, last } : { v: c.v, id: null }; }
-  const p = Array.isArray(c.p) ? c.p.map(man) : []; return /^[0-9a-f]{8}$/.test(c.id) && p.length === 2 && p[0] && p[1] ? { v: c.v, id: c.id, p, ...(c.cube === true && { cube: true }) } : null;
+  const p = Array.isArray(c.p) ? c.p.map(man) : []; return /^[0-9a-f]{8}$/.test(c.id) && p.length === 2 && p[0] && p[1] ? { v: c.v, id: c.id, p, ...(c.cube === true && { cube: true }), ...(whole(c.t, 1e14) && { t: c.t }) } : null;
 }
 function merge(t) {
   if (!t || !Array.isArray(t.s)) return false;
@@ -9418,7 +9425,7 @@ function merge(t) {
   return changed;
 }
 const keep = () => store.set(PREFIX + 'lobi-' + chan, table);
-const beat = extra => send({ type: 'lobi', token: myId(), pf: profile, t: table, ready, only: watcher, ver: VER, e: enteredAt, ...extra });
+const beat = extra => send({ type: 'lobi', token: myId(), pf: profile, t: table, ready: '', only: watcher, ver: VER, e: enteredAt, ...extra });
 function changed() { keep(); beat(); settle(); }
 function fromLobby(m) {
   const pf = clean(m.pf); if (!pf || !/^[0-9a-f]{32}$/.test(m.token)) return;
@@ -9427,7 +9434,7 @@ function fromLobby(m) {
   const news = merge(m.t); if (news) keep();
   if (m.bye) { members.delete(m.token); return settle(); }
   const known = here(m.token); if (!members.has(m.token) && members.size >= 12) return;
-  members.set(m.token, { pf, seen: Date.now(), ready: typeof m.ready === 'string' ? m.ready.slice(0, 40) : '', only: !!m.only, old: !(m.ver >= VER) });
+  members.set(m.token, { pf, seen: Date.now(), only: !!m.only });
   if (!known) { beat(); remind(); }
   settle();
 }
@@ -9453,46 +9460,51 @@ function tick() {
   const sure = t - freshAt > 12000 && connected();
   if (g.id) {
     if (g.p.every(x => here(x.id))) table.a = t;
-    else if (sure && t - table.a > LEASE) state && state.ended && playing === g.id ? closeMatch() : endMatch('Yarım kalan maç 10 dakika içinde sürmediği için silindi.');
-  } else {
-    // Lobiden çıkmış kişi koltuğu tutmaz
-    const gone = p => p && !here(p.id) && t - Math.max(freshAt, (members.get(p.id) || { seen: 0 }).seen) > 25000;
-    if (sure && table.s.some(x => gone(x.p))) { table.s = table.s.map(x => gone(x.p) ? { v: x.v + 1, p: null } : x); changed(); }
-    autoSit();
-  }
-  net(said); const l = $('left'); if (l) l.textContent = awayText();
+    else if (sure && t - table.a > lease()) state && state.ended && playing === g.id ? closeMatch() : endMatch(justBegan() ? 'Oyuncu lobiden çıktığı için maç iptal edildi.' : 'Yarım kalan maç 10 dakika içinde sürmediği için silindi.');
+    pairKey = ''; if (sure) comeBack();
+  } else { fill(); pairUp(t); }
+  net(said); const l = $('left'); if (l) l.textContent = awayText(); const y = $('say'); if (y && !g.id) y.textContent = headline();
 }
+// Yeni başlamış maçta oyuncu hemen gittiyse sıradakini bekletme
+const justBegan = () => !!table.g.t && table.a - table.g.t < 45000, lease = () => justBegan() ? Math.min(LEASE, 30000) : LEASE;
 function awayText() {
   const g = table && table.g; if (!g || !g.id || (state && state.ended)) return '';
   const away = g.p.filter(x => !here(x.id)); if (!away.length || Date.now() - enteredAt < 5000) return '';
-  const s = Math.max(0, Math.ceil((LEASE - (Date.now() - table.a)) / 1000));
+  const s = Math.max(0, Math.ceil((lease() - (Date.now() - table.a)) / 1000));
   return `${away.map(x => x.pf.name).join(' ve ')} lobide değil. ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} içinde dönmezse maç silinir.`;
 }
-const canSit = i => { const p = table.s[i].p; return !table.g.id && (!p || (p.id !== myId() && (!here(p.id) || !isReady(p)))); };
-function sit(i) {
-  sat = true; if (!canSit(i)) return false;
-  const o = table.s[1 - i].p;
-  if (o && o.id !== myId() && same(o.pf, profile)) {
-    if (here(o.id)) { notice = `Lobide ${profile.name} adlı biri daha var. Oynamak için ana sayfadan adını değiştir.`; drawSalon(); return false; }
-    table.s[1 - i] = { v: table.s[1 - i].v + 1, p: null };   // aynı kişinin başka tarayıcıdan kalan eski kaydı
-  }
-  if (o && o.id === myId()) table.s[1 - i] = { v: table.s[1 - i].v + 1, p: null };
-  table.s[i] = { v: table.s[i].v + 1, p: myself() }; keen = Date.now(); watcher = false; notice = ''; changed(); return true;
+// Oyuncu başka tarayıcıdan döndüyse (aynı ad, eskisi lobide değil) maçtaki yerini alır. Maçı taşıyan telefonsa konum eskisinde kalmıştır, yeni maç başlar.
+function comeBack() {
+  const g = table.g, my = myId(); if (!g.id || (state && state.ended) || g.p.some(x => x.id === my)) return;
+  const j = g.p.findIndex(x => same(x.pf, profile) && awayFor(x.id) > 20000); if (j < 0) return;
+  if (!j) return endMatch('Maç diğer tarayıcıda kaldığı için yenisi başlıyor.');
+  if (playing) leaveMatch(); table.g = { ...g, v: g.v + 1, p: [g.p[0], myself()] }; table.s[1] = { v: table.s[1].v + 1, p: myself() }; changed();
 }
-function stand(i) { sat = true; seated_ = false; keen = 0; ready = ''; if (table.g.id) return; table.s[i] = { v: table.s[i].v + 1, p: null }; changed(); }
-// Boş koltuğa ilk gelen kendiliğinden oturur
-function autoSit() {
-  if (sat || watcher || table.g.id || !connected()) return;
-  if (table.s.some(x => x.p && x.p.id === myId())) { sat = true; return; }
-  const age = Date.now() - enteredAt, i = table.s.findIndex(x => x.p ? age > GONE + 2000 && !here(x.p.id) : age > 3000);
-  if (i >= 0) sit(i);
+// Koltuklar kendiliğinden dolar: boş ya da sahibi 20 saniyedir lobide olmayan koltuğa sıradaki oturur
+function fill() {
+  const my = myId(), t = Date.now();
+  if (table.g.id || watcher || !connected() || t - enteredAt < 3000 || table.s.some(x => x.p && x.p.id === my)) { openAt = 0; return; }
+  const free = x => !x.p || awayFor(x.p.id) > 20000 || (same(x.p.pf, profile) && !here(x.p.id)), i = table.s.findIndex(free);   // aynı ad ve lobide değil: kişinin başka tarayıcıdan kalan kaydı
+  if (i < 0) { openAt = 0; return; } openAt = openAt || t;
+  const o = table.s[1 - i].p, rest = table.s.filter(x => !free(x)).map(x => x.p.id);
+  if (o && !free(table.s[1 - i]) && same(o.pf, profile)) { const n = `Lobide ${profile.name} adlı biri daha var. Oynamak için ana sayfadan adını değiştir.`; if (notice !== n) { notice = n; drawSalon(); } return; }
+  if (line(rest)[0].id !== my && t - openAt < 6000) return;      // sıra başkasında; o oturmazsa beklemeden geç
+  if (o && same(o.pf, profile)) table.s[1 - i] = { v: table.s[1 - i].v + 1, p: null };
+  table.s[i] = { v: table.s[i].v + 1, p: myself() }; keen = t; notice = ''; changed();
 }
-// Tek düğme: oturmuyorsan boş koltuğa oturtur, sonra hazır sayar
-function pressReady() {
-  if (table.g.id) return;
-  if (ready === readyKey()) { ready = ''; beat(); return settle(); }
-  if (!table.s.some(x => x.p && x.p.id === myId())) { const i = table.s.findIndex(x => !x.p || !here(x.p.id)); if (i < 0 || !sit(i)) return; }
-  ready = readyKey(); beat(); settle();
+// İki oyuncu da lobideyse geri sayım biter, maç kendiliğinden başlar. Onay düğmesi yok: tek telefonun takılması kimseyi kilitlemesin.
+const pairWait = () => { const l = table.g.last; return l && Date.now() - l.t < 60000 ? 10 : 5; };
+const pairLeft = () => pairKey ? Math.max(0, Math.ceil(pairWait() - (Date.now() - pairAt) / 1000)) : -1;
+function pairUp(t) {
+  const g = table.g, [a, b] = table.s.map(x => x.p), k = a && b && a.id !== b.id && !same(a.pf, b.pf) && here(a.id) && here(b.id) ? [a.id, b.id, g.v, table.k.v].join() : '';
+  if (k !== pairKey) { pairKey = k; pairAt = t; } if (!k) return;
+  const i = [a.id, b.id].indexOf(myId()), extra = i === 0 ? 0 : i === 1 ? 3 : 9;      // önce ilk koltuk başlatır, o yapmazsa diğeri, sonra izleyen
+  if (t - pairAt < (pairWait() + extra) * 1000 || !connected()) return;
+  table.a = t; table.g = { v: g.v + 1, id: random().slice(0, 8), p: [a, b], ...(table.k.on && { cube: true }), t }; pairKey = ''; changed();
+}
+function setWatcher(on) {
+  watcher = on; keen = 0; notice = ''; const i = table.s.findIndex(x => x.p && x.p.id === myId());
+  if (on && !table.g.id && i >= 0) { table.s[i] = { v: table.s[i].v + 1, p: null }; return changed(); } beat(); settle();
 }
 // Her değişiklikte: maç başlat, maça bağlan ya da lobiyi göster
 function settle() {
@@ -9500,24 +9512,19 @@ function settle() {
   const g = table.g, my = myId(), i = table.s.findIndex(x => x.p && x.p.id === my);
   if (!g.id && i >= 0 && JSON.stringify(table.s[i].p.pf) !== JSON.stringify(profile)) { table.s[i] = { v: table.s[i].v + 1, p: myself() }; return changed(); }
   // Aynı anda aynı koltuğa oturan iki kişiden yerini kaptıran, boşsa öbürüne geçer
-  if (!g.id && i < 0 && keen && Date.now() - keen < 12000) { const free = table.s.findIndex(x => !x.p); if (free >= 0 && !same((table.s[1 - free].p || {}).pf, profile)) { sit(free); return; } }
-  else if (!g.id && i < 0) { ready = ''; if (seated_) sat = false; seated_ = false; }   // koltuğunu yitiren, yer boşalınca kendiliğinden oturur
-  if (i >= 0) seated_ = true;
+  if (!g.id && i < 0 && keen && !watcher && Date.now() - keen < 12000) { const free = table.s.findIndex(x => !x.p); if (free >= 0 && !same((table.s[1 - free].p || {}).pf, profile)) { table.s[free] = { v: table.s[free].v + 1, p: myself() }; keen = Date.now(); return changed(); } }
   if (!g.id) {
     if (playing) { const ended = !g.last || (state && g.last.id !== state.mid); leaveMatch(g.last); if (ended && !notice) notice = 'Yarım kalan maç silindi.'; watchKey = ''; }
-    const [a, b] = table.s.map(x => x.p);
-    if (a && b && a.id === my && b.id !== my && isReady(a) && isReady(b)) {
-      table.a = Date.now(); table.g = { v: g.v + 1, id: random().slice(0, 8), p: [a, b], ...(table.k.on && { cube: true }) }; return changed();
-    }
   } else {
     if (playing && playing !== g.id) leaveMatch();
+    if (playing && isHost && guest !== g.p[1].id) { guest = g.p[1].id; seed = null; online = false; render(); }
     const seat = g.p.findIndex(x => x.id === my);
     if (!playing && (seat === 0 || here(g.p[0].id))) enterMatch(g, seat);   // oyunu ilk koltuktaki telefon taşır
   }
   drawSalon();
 }
 function enterMatch(g, seat) {
-  playing = g.id; ready = notice = ''; keen = 0; const code = chan + '-' + g.id; if ($('panel').dataset.page === 'lobi') $('panel').hidden = true;
+  playing = g.id; notice = ''; keen = 0; const code = chan + '-' + g.id; if ($('panel').dataset.page === 'lobi') $('panel').hidden = true;
   seat === 0 ? host(code, g) : join(code, seat < 0);
 }
 function leaveMatch(last) {
@@ -9541,7 +9548,7 @@ function closeMatch() {
   const g = table.g, s = state; if (!g.id || g.id !== playing || !s.ended) return;
   const w = s.winner, next = line(g.p.map(x => x.id)).find(x => !same(x.pf, g.p[w].pf));
   table.s = [0, 1].map(i => ({ v: table.s[i].v + 1, p: i === w || !next ? g.p[i] : { id: next.id, pf: next.pf } }));
-  table.g = { v: g.v + 1, id: null, last: { id: s.mid, t: s.ended, p: s.players, s: s.score, w, h: s.hands, m: s.marses } }; sat = true; changed();
+  table.g = { v: g.v + 1, id: null, last: { id: s.mid, t: s.ended, p: s.players, s: s.score, w, h: s.hands, m: s.marses } }; changed();
 }
 function endMatch(why) {
   const g = table.g; if (!g.id) return; notice = why;
@@ -9628,48 +9635,44 @@ function showSalon() {
 function drawSalon() {
   const inPanel = !$('panel').hidden && $('panel').dataset.page === 'lobi', box = inPanel ? $('panel') : $('salon');
   if (off || (!inPanel && box.hidden)) return;
-  const k = JSON.stringify([table.s, table.g, table.k, ready, watcher, notice, inPanel, !!awayText(), [...members].map(([id, m]) => [id, m.pf, here(id), m.ready, m.only, m.old])]);
+  const k = JSON.stringify([table.s, table.g, table.k, watcher, notice, inPanel, !!awayText(), [...members].map(([id, m]) => [id, m.pf, here(id), m.only])]);
   if (k === watchKey && box.childNodes.length > 1) return; watchKey = k;
   if (inPanel) { const t = box.scrollTop; box.textContent = ''; button('Kapat', () => { box.hidden = true; }, box).classList.add('close'); salon(box); box.scrollTop = t; } else { box.textContent = ''; salon(box); }
 }
 // Lobide tek cümleyle: şimdi ne oluyor, sen ne yapmalısın
-function headline(mine) {
-  const g = table.g, [a, b] = table.s.map(x => x.p);
+function headline() {
+  const g = table.g, [a, b] = table.s.map(x => x.p), on = x => x && here(x.id), n = pairLeft();
   if (g.id) return `${g.p[0].pf.name} – ${g.p[1].pf.name} maçı sürüyor${g.cube ? ' (küplü)' : ''}.`;
-  if (mine < 0) return a && b && here(a.id) && here(b.id) ? `${a.pf.name} ile ${b.pf.name} oynayacak. ${watcher ? 'Sen izliyorsun.' : 'Sen sıradasın.'}` : 'Boş koltuk var. Oynamak istersen “Hazırım”a dokun.';
-  const o = table.s[1 - mine].p, i = ready === readyKey();
-  if (!o || !here(o.id)) return i ? 'Hazırsın. Rakip gelip hazır olunca maç başlar.' : 'Rakip bekleniyor. Linki gönder, gelen karşına oturur.';
-  if (members.get(o.id).old) return `${o.pf.name} eski sürümde. Sayfayı yenilemesini söyle.`;
-  return i ? `Hazırsın. ${o.pf.name} de “Hazırım” deyince maç başlar.` : isReady(o) ? `${o.pf.name} hazır, seni bekliyor.` : `Rakibin ${o.pf.name}. İkiniz de “Hazırım” deyince maç başlar.`;
+  if (on(a) && on(b)) return n > 0 ? `${a.pf.name} – ${b.pf.name} maçı ${n} saniye içinde başlıyor` : `${a.pf.name} – ${b.pf.name} maçı başlıyor…`;
+  const one = [a, b].find(on); if (Date.now() - enteredAt < 4000) return 'Lobidekilere bakılıyor…';
+  return !one ? 'Oyuncu bekleniyor.' : one.id === myId() ? 'Rakip bekleniyor. Linki gönder, gelince maç kendiliğinden başlar.' : `${one.pf.name} rakip bekliyor.`;
 }
 function salon(parent) {
-  const box = make('div', undefined, parent, 'salon'), g = table.g, my = myId(), mine = table.s.findIndex(x => x.p && x.p.id === my), row = cls => make('div', undefined, box, 'row' + (cls ? ' ' + cls : ''));
+  const box = make('div', undefined, parent, 'salon'), g = table.g, my = myId(), row = cls => make('div', undefined, box, 'row' + (cls ? ' ' + cls : ''));
   const top = row(); make('span', 'Lobi: ', top).append(make('b', chan)); button('Linki gönder', () => share(''), top).id = 'invite'; if (parent.id === 'salon') button('Bülten', disguise, top);
   if (notice) make('p', notice, box, 'hint').id = 'notice';
-  make('p', headline(mine), box, 'say').id = 'say';
+  make('p', headline(), box, 'say').id = 'say';
   if (g.id) {
     make('p', awayText(), box).id = 'left';
     if (g.p.some(x => x.id === my) || g.p.some(x => !here(x.id))) button('Maçı bitir', cancelMatch, row()).id = 'cancel';
   } else {
     const seats = make('div', undefined, box, 'seats');
     table.s.forEach((x, i) => {
-      const d = make('div'), p = x.p, on = p && here(p.id), ok = isReady(p); if (i) make('b', '–', seats); seats.append(d); if (ok) d.className = 'ok';
-      if (p) face(p.pf, d, p.id === my ? '(sen)' : '').classList.toggle('off', !on); else make('span', 'Boş koltuk', d, 'off');
-      make('small', !p ? '' : ok ? 'Hazır ✓' : !on ? 'Lobide değil' : p.id !== my && members.get(p.id).old ? 'Sayfayı yenilemeli' : 'Hazır değil', d);
-      if (p && p.id === my) button('Kalk', () => stand(i), d, 'alt small'); else if (canSit(i) && mine < 0 && (!on || table.s.every(y => y.p && here(y.p.id)))) button(p && on ? 'Yerine geç' : 'Otur', () => sit(i), d, 'alt small').dataset.seat = i;
+      const d = make('div'), p = x.p, on = p && here(p.id); if (i) make('b', '–', seats); seats.append(d); if (on) d.className = 'ok';
+      if (p) face(p.pf, d, p.id === my ? '(sen)' : '').classList.toggle('off', !on); else make('span', 'Boş', d, 'off');
+      if (p && !on) make('small', 'Lobide değil', d);
     });
-    if (mine >= 0 || table.s.some(x => !x.p || !here(x.p.id))) button(ready === readyKey() ? 'Vazgeç' : 'Hazırım', pressReady, row(), ready === readyKey() ? 'alt' : '').id = 'ready';
     if (g.last) make('p', `Son maç: ${g.last.p[0].name} ${g.last.s.join('–')} ${g.last.p[1].name}`, box, 'hint');
   }
   const busy = (g.id ? g.p : table.s.map(x => x.p)).filter(Boolean).map(x => x.id), wait = line(busy), only = [...members].filter(([id, m]) => m.only && here(id) && !busy.includes(id)).map(([, m]) => m.pf);
   if (wait.length) { make('h3', 'Sırada bekleyenler', box); const l = make('div', undefined, box, 'people'); wait.forEach((x, i) => { make('span', i + 1 + '.', l, 'off'); face(x.pf, l, x.id === my ? '(sen)' : ''); }); }
   if (only.length || (watcher && !busy.includes(my))) { make('h3', 'Yalnız izleyenler', box); const l = make('div', undefined, box, 'people'); if (watcher && !busy.includes(my)) face(profile, l, '(sen)'); for (const x of only) face(x, l); }
   const opt = row();
-  if (!busy.includes(my)) button(watcher ? 'Sıraya gir' : 'Yalnız izleyeceğim', () => { watcher = !watcher; sat = watcher; beat(); settle(); }, opt).id = 'onlyWatch';
+  if (!g.id || !busy.includes(my)) button(watcher ? 'Ben de oynayacağım' : 'Yalnız izleyeceğim', () => setWatcher(!watcher), opt, watcher ? '' : 'alt').id = 'onlyWatch';
   if (!g.id) button(`Katlama zarı: ${table.k.on ? 'açık' : 'kapalı'}`, () => { table.k = { v: table.k.v + 1, on: !table.k.on }; changed(); }, opt).id = 'cubeOn';
   if (!g.id && table.k.on) make('p', 'Sıran gelince zar atmadan önce katlayabilirsin. Rakip pas geçerse eli o anki küp değeriyle alırsın, kabul ederse el iki katına oynanır ve küp ona geçer. Bir oyuncu 4 puana ulaşınca sonraki tek elde küp kullanılmaz.', box, 'hint');
   const stats = row(); button('Skor tablosu', () => openPanel('board'), stats); button('Raporlarım', () => openPanel('report'), stats).id = 'salonReport';
-  make('p', '5 puana ulaşan maçı alır ve yerinde kalır, kaybedenin yerine sıradaki geçer. Yarım kalan maç 10 dakika içinde sürmezse silinir.', box, 'hint');
+  make('p', 'Maçlar kendiliğinden başlar. 5 puana ulaşan yerinde kalır, kaybedenin yerine sıradaki geçer. Yarım kalan maç 10 dakika içinde sürmezse silinir.', box, 'hint');
   const foot = row('foot'); button('Lobiden çık', () => { if (!playing || watch || confirm('Lobiden çıkılsın mı? 10 dakika içinde dönmezsen maç silinir.')) leave(); }, foot, 'alt small').id = 'leave';
   button('Lobiyi sil', () => killLobby(chan, [...members].filter(([id]) => here(id)).map(([, m]) => m.pf.name), !!g.id), foot, 'alt small').id = 'kill';
 }
