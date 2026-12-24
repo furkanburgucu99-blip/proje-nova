@@ -4,6 +4,7 @@ Tek sayfalık, sunucusuz bir oyun. GitHub Pages `main` dalının kökünü yayı
 
 - `index.html`: oyun, kalıcı lobi, izleyici, skor defteri, maç raporu
 - `antrenman.js`: motorla antrenman
+- `gorsel/`: tahta, pul ve kapak dokuları (`uret.py` üretir), Alegreya Sans yazı tipi (SIL OFL 1.1)
 - `sorular.json`: cevabı denemeyle doğrulanmış, GNU Backgammon'un da onayladığı soru bankası
 - `motor.js`, `motor.wasm`: hamle değerlendirme motoru (tarayıcıda çalışır)
 - `motor/`: motorun Rust kaynağı
