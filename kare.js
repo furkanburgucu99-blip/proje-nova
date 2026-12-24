@@ -141,6 +141,7 @@ const Kare = (() => {
     const view = down() ? 1 : 0; for (let i = 0; i < 8; i++) { label(svg, M + (i + .5) * Q, 792, 'abcdefgh'[view ? 7 - i : i], '#e3c691', 25); label(svg, 18, M + (i + .5) * Q + 8, view ? i + 1 : 8 - i, '#e3c691', 25); }
     const last = draft ? draft.last : s.last; if (last) { for (const q of [last.path[0], last.path[last.path.length - 1]]) cell(q, { fill: '#e9c34e', opacity: .42 }); if (last.path.length > 2) el('polyline', { points: last.path.map(q => mid(q).join()).join(' '), fill: 'none', stroke: '#2f1408', 'stroke-width': 5, 'stroke-dasharray': '2 11', 'stroke-linecap': 'round', opacity: .7 }, svg); }
     if (s.o === 'satranc') { const p = draft ? Kurallar.satranc.apply(s.g.p, draft.m) : s.g.p; if (Kurallar.satranc.check(p)) cell(p.b.indexOf(p.t ? 'k' : 'K'), { fill: '#d5351f', opacity: .62 }); }
+    if (solo && s.hint !== undefined && !draft) { const [x, y] = mid(s.hint); el('circle', { class: 'ring', cx: x, cy: y, r: 43, fill: 'none', stroke: '#4dc3ff', 'stroke-width': 7 }, svg); }
     if (mine() || (ask && !draft)) {
       if (sel === null && s.o === 'dama') { const l = moves(); if (l[0] && l[0].hit.length) for (const q of new Set(l.map(m => m.path[0]))) { const [x, y] = mid(q); el('circle', { class: 'ring go', cx: x, cy: y, r: 43, fill: '#ffd98a55', stroke: '#fff0c4', 'stroke-width': 4 }, svg); } }
       if (sel !== null) {
@@ -166,12 +167,13 @@ const Kare = (() => {
     else if (flashText) t = flashText;
     else if (trail.length) t = 'Almaya devam et: sıradaki kareye dokun.';
     else if (sel !== null) t = 'Gideceği kareye dokun ya da taşı sürükle.';
+    else if (s.soru) t = s.soru;
     else t = must ? `Taş almak zorunlu${l[0].hit.length > 1 ? `, ${l[0].hit.length} taş birden alabilirsin` : ''}. Halkalı taşa dokun.` : s.o === 'satranc' && Kurallar.satranc.check(s.g.p) ? 'Şah altındasın.' : 'Sıra sende: taşını seç.';
     $('status').textContent = t;
   }
   function buttons(s) {
-    const over = s.phase === 'over'; for (const n of ['roll', 'report', 'sit']) $(n).hidden = true; if ($('cubeRow')) $('cubeRow').hidden = true;
-    $('done').hidden = !draft; $('done').disabled = false; $('done').classList.remove('count'); $('undo').hidden = !(draft || ask); $('undo').disabled = false; $('next').hidden = watch || !over; $('next').textContent = 'Lobiye geç';
+    const over = s.phase === 'over'; for (const n of ['roll', 'sit']) $(n).hidden = true; if ($('cubeRow')) $('cubeRow').hidden = true;
+    $('done').hidden = !draft; $('done').disabled = false; $('done').classList.remove('count'); $('undo').hidden = !(draft || ask); $('undo').disabled = false; $('next').hidden = watch || !over; $('next').textContent = solo ? 'Yeni maç' : 'Lobiye geç'; $('report').hidden = watch || !s.ended || !!solo;
     $('extra').hidden = !online; $('copy').hidden = online;
     $('dock').classList.toggle('hamle', !!(draft || ask));             // düğmeler yazının yerine geçer, ekran kaymaz
   }
@@ -205,7 +207,7 @@ const Kare = (() => {
   }
   let prev = null;
   function announce_(s) {
-    const b = prev; prev = { v: s.v, rolls: s.rolls, phase: s.phase, gid: s.gid }; if (!b || b.gid !== s.gid || (b.rolls === s.rolls && b.phase === s.phase)) return;
+    const b = prev; prev = { v: s.v, rolls: s.rolls, phase: s.phase, gid: s.gid }; if (!b || b.gid !== s.gid || s.rolls < b.rolls || (b.rolls === s.rolls && b.phase === s.phase)) return;
     const L = s.last, wait = L && b.rolls !== s.rolls ? 450 : 0;
     if (s.phase === 'over') {
       const late = s.byDeal ? 1900 : wait + 250; if (s.byDeal) handshake();
@@ -227,7 +229,8 @@ const Kare = (() => {
     if (s.turn !== me || s.phase !== 'move') { sel = null; trail = []; flashText = ''; }
     const b = draft ? draft.b : s.g.p.b, k = b; if (k !== shownB) { settle_(b, jump ? null : draft ? draft.last : s.rolls !== shownN ? s.last : null, jump); shownB = k; } else if (jump) settle_(b, null, true);
     shownN = s.rolls;
-    if (online && s.ended && s.players[1] && addMatches([record(s)]) && isHost) setTimeout(() => have(true), 1500);
+    if (!solo && online && s.ended && s.players[1] && addMatches([record(s)]) && isHost) setTimeout(() => have(true), 1500);
+    if (online) analyse(s);
     plates(s); summary_(s); draw(); showDeal(s); announce_(s);
     document.title = !$('news').hidden ? 'Günlük Bülten' : online && !watch && s.turn === me && s.phase === 'move' && document.hidden ? '• Proje Nova' : 'Proje Nova';
     if ((!online || s.phase === 'over') && !$('talk').hidden) { $('talk').hidden = true; sheet(); }

@@ -354,7 +354,7 @@ const Gym = (() => {
     const had = db.plans.length; renewPlan();
     const live = store.get(PREFIX + 'USTA'), going = live && live.gid && !live.ended && live.rolls > 1, s = recent();
     button('Ana sayfa', leave, box, 'alt').classList.add('close');
-    make('h2', 'Antrenman', box);
+    make('h2', 'Antrenman', box); KGym.tabs(box, 'tavla');
     if (after && state.ended) { const x = session(); make('p', `Maç bitti: ${state.score.join('–')}. Hata puanın ${x.n ? num(500 * x.loss / x.n, 1) : '–'}, ${x.bad} büyük hata. Zar şansı ${Math.abs(x.luck) < .5 ? 'dengeliydi' : x.luck > 0 ? 'senden yanaydı' : 'Usta’dan yanaydı'} (${num(x.luck)}).`, box, 'good'); const m = missed({ ideas: x.ideas || {} })[0]; if (m) make('p', `Bu maçın dersi: ${IDEAS[m[0]][0]}. ${IDEAS[m[0]][1]}`, box); }
     if (db.plans.length > had) { make('h3', 'Harita tamamlandı', box); outcome(db.plans[db.plans.length - 1], box); }
     if (s && s.n >= 10) make('p', `Hata puanın ${num(s.pr, 1)} · ${level(s.pr)}`, box, 'big');
@@ -410,7 +410,7 @@ const Gym = (() => {
   }
   function leave() { mode = ''; history.replaceState(null, '', location.pathname + location.search); location.reload(); }
   const api = {
-    open, done, tick,
+    open, done, tick, stop() { mode = ''; drill = null; if ($('hint')) $('hint').hidden = true; },
     // true: antrenman bu isteği kendisi karşıladı
     act(a) {
       if (busy) return true;

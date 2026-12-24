@@ -135,6 +135,7 @@ q{quotes:none}
 body.wide #wrap.kare~#dock #status{flex:0 0 auto}
 body:not(.wide) #wrap.kare{min-width:min(100%,268px)}body:not(.wide) #wrap.kare~#dock #deal .hand{height:38px}body:not(.wide) #wrap.kare~#dock #deal p{margin:2px 0 6px}
 @media (max-height:600px) and (orientation:portrait){body:not(.wide) #wrap.kare~#dock #deal .hand{display:none}}
+#emotes #kipucu:not([hidden]){background:var(--ust);color:var(--yazi);box-shadow:inset 0 0 0 1px var(--cizgi);border-radius:10px;padding:6px 18px}.kmini{position:relative;aspect-ratio:1;overflow:hidden}.kmini>img,.kmini>svg{position:absolute;inset:0;width:100%;height:100%}.kmini .tas{position:absolute}.kmini .tas>*{transition:none}.yol{overflow-wrap:anywhere}.ayar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}.ayar select{min-height:44px;min-width:170px;font:inherit;color:var(--yazi);background:var(--ust);border:1px solid var(--cizgi);border-radius:10px;padding:6px 10px}
 #terfi{margin:0;flex:1 1 auto;flex-wrap:nowrap}#terfi button{padding:0;flex:1 1 0;max-width:74px;min-height:54px;background:var(--ust);box-shadow:inset 0 0 0 1px var(--cizgi)}#terfi button{min-width:0}#terfi i{display:block;width:min(50px,100%);aspect-ratio:1;margin:0 auto;background:url(gorsel/taslar.webp) 0 0/1400% 100%}
 .plate small.alinan{display:flex;align-items:center;gap:0}.alinan i{flex:none;width:23px;height:23px;margin-right:-10px;background:url(gorsel/taslar.webp) 0 0/1400% 100%}.alinan i{filter:drop-shadow(0 0 .8px #cfe6dfcc)}.alinan span{margin-left:14px}.plate small.alinan i{font-size:0}
 .hamleler{display:flex;flex-wrap:wrap;gap:3px 12px;justify-content:flex-start;text-align:left;max-height:120px;overflow:auto}
@@ -8268,12 +8269,15 @@ const Deep = (() => {
 <script src="analiz.js?v=2"></script>
 <script src="kup.js?v=1"></script>
 <script src="kurallar.js?v=1"></script>
-<script src="kare.js?v=1"></script>
+<script src="kare.js?v=2"></script>
+<script src="zeka.js?v=1"></script>
+<script src="kanaliz.js?v=1"></script>
+<script src="krapor.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 const PREFIX = 'nova-';
 const NAMES = ['Beyaz', 'Siyah'];
-const VER = 19;                        // surum.json ile birlikte artırılır
+const VER = 20;                        // surum.json ile birlikte artırılır
 const RELAYS = window.RELAYS || ['wss://nos.lol', 'wss://relay.primal.net'];
 // lobbyOn: oyun bir lobinin içinde. chan: aktarma sunucusundaki kanal (lobi kodu), room: oyunun kendisi
 let lobbyOn = false, chan = '', solo = null, me = 0, isHost = false, watch = false, seats = true, crowd = [], room, state, selected = null, online = false, seen = 0, guest = null, token, pool;
@@ -8412,19 +8416,19 @@ const waiting = () => { const v = store.get(WAITING); return Array.isArray(v) ? 
 const onReport = mid => !$('panel').hidden && $('panel').dataset.page === 'report' && $('panel').dataset.mid === mid;
 const keepReport = r => store.set(REPORTS, [r, ...reports().filter(x => x.mid !== r.mid)].sort((a, b) => b.t - a.t).slice(0, 400).map((x, i) => i < 25 || !x.top.length ? x : { ...x, top: [] }));   // sayılar hep kalır, konumlar son 25 maçta
 // Biten maç sıraya girer; inceleme arka planda sürer, sayfa kapanırsa sonraki açılışta tamamlanır.
-function analyse(s) { if (!watch && !solo && s.ended) settleReport({ id: s.mid, t: s.ended, p: s.players, s: s.score }); }
+function analyse(s) { if (!watch && !solo && s.ended && s.players && s.players[1]) settleReport({ id: s.mid, t: s.ended, p: s.players, s: s.score, ...(s.o && { o: s.o, b: s.w, w: s.winner, x: s.g.text }) }); }
 function settleReport(m) {
   if (reports().some(r => r.mid === m.id) || waiting().some(x => x.id === m.id)) return;
-  store.set(WAITING, [...waiting(), { id: m.id, t: m.t, p: m.p, s: m.s, seat: me }].slice(-5)); work();
+  store.set(WAITING, [...waiting(), { id: m.id, t: m.t, p: m.p, s: m.s, seat: me, ...(m.o && { o: m.o, b: m.b, w: m.w, x: m.x }) }].slice(-5)); work();
 }
 let busyWork = false;
 async function work() {
   if (busyWork) return; busyWork = true;
   try {
     for (let m; (m = waiting()[0]);) {
-      const v = journal && journal.mid === m.id ? journal : store.get(PREFIX + 'hamle-' + m.id), r = await inspect(m, v && Array.isArray(v.list) ? v.list.slice() : []);
+      const v = journal && journal.mid === m.id ? journal : store.get(PREFIX + 'hamle-' + m.id), r = m.o ? await KRapor.inspect(m, x => { const w = onReport(m.id) && $('wait'); if (w) w.textContent = `Hamlelerin inceleniyor: ${pct(x)}`; }) : await inspect(m, v && Array.isArray(v.list) ? v.list.slice() : []);
       keepReport(r); store.set(WAITING, waiting().filter(x => x.id !== m.id)); if (onReport(m.id)) openPanel('report', m.id);
-      if (await verify(r)) { keepReport(r); if (onReport(m.id)) { const y = $('panel').scrollTop; openPanel('report', m.id); $('panel').scrollTop = y; } }
+      if (!m.o && await verify(r)) { keepReport(r); if (onReport(m.id)) { const y = $('panel').scrollTop; openPanel('report', m.id); $('panel').scrollTop = y; } }
       try { localStorage.removeItem(PREFIX + 'hamle-' + m.id); } catch {}
     }
   } catch (err) { console.warn(err); if ($('wait')) $('wait').textContent = 'İnceleme motoru yüklenemedi. Bağlantını kontrol edip bu sayfayı yeniden aç.'; }
@@ -8492,10 +8496,11 @@ function mini(q, parent) {             // hatalı konum: kesikli kırmızı seni
   }
 }
 function reportPage(box, mid) {
-  const all = reports(), r = mid ? all.find(x => x.mid === mid) : all[0];
-  make('h2', 'Maç raporum', box);
+  const every = reports(), pick = mid ? every.find(x => x.mid === mid) : every.find(x => (x.o || 'tavla') === reportOf) || every[0], wait_ = mid && waiting().find(x => x.id === mid), o = pick ? pick.o || 'tavla' : wait_ ? wait_.o || 'tavla' : reportOf, all = every.filter(x => (x.o || 'tavla') === o), r = pick;
+  make('h2', 'Maç raporum', box); if (every.length) reportTabs(box, o, 'report'); reportOf = o;
   if (!r && mid && waiting().length) setTimeout(work, 0);
   if (!r) return make('p', mid || waiting().length ? 'Hamlelerin inceleniyor…' : 'Henüz rapor yok. İlk maçın bitince burada görünecek.', box).id = 'wait';
+  if (r.o) { KRapor.page(box, r, all); return others(box, all, r); }
   const p = t => make('p', t, box), h = t => make('h3', t, box);
   p(`${day(r.t)} · ${r.rival.name} ile ${r.score[0]}–${r.score[1]} · ${r.score[0] > r.score[1] ? 'kazandın' : 'kaybettin'}`);
   if (all.length > 1) button('Genel durumum', () => openPanel('genel'), make('div', undefined, box, 'row'), '').id = 'overall';
@@ -8525,17 +8530,21 @@ function reportPage(box, mid) {
     }
   }
   make('p', 'Bu rapor yalnız senin telefonunda durur. Hata puanı turnuvalardaki PR ile aynı ölçektedir, düşük olan iyidir. Tek maç az veridir, genel duruma bak.', box, 'hint');
-  if (all.length > 1) { h('Diğer raporlar'); const row = make('div', undefined, box, 'row'); for (const x of all.filter(x => x !== r).slice(0, 8)) button(`${day(x.t)} ${x.rival.name} ${x.score.join('–')}`, () => openPanel('report', x.mid), row, 'alt small'); }
+  others(box, all, r);
 }
+function others(box, all, r) { if (all.length < 2) return; make('h3', 'Diğer raporlar', box); const row = make('div', undefined, box, 'row'); for (const x of all.filter(x => x !== r).slice(0, 8)) button(`${day(x.t)} ${x.rival.name} ${x.o ? (x.won === 1 ? 'galibiyet' : x.won ? 'berabere' : 'yenilgi') : x.score.join('–')}`, () => openPanel('report', x.mid), row, 'alt small'); }
 function styleLines(r, h, p) {
   const risk = (r.risk - r.riskBest) / r.n, hit = r.can ? (r.hit - r.hitBest) / r.can : 0;
   h('Oyun stili: ' + (risk > .03 ? 'riskli' : risk < -.03 ? 'temkinli' : 'dengeli') + (r.can < 4 ? '' : hit > .1 ? ', kırmaya düşkün' : hit < -.1 ? ', kırmaktan kaçınan' : ''));
   p(`Hamlenden sonra rakibin seni kırma olasılığı ortalama ${pct(r.risk / r.n)}. Program aynı konumlarda ${pct(r.riskBest / r.n)} bırakırdı.`);
   if (r.can) p(`Taş kırabileceğin ${r.can} durumda ${r.hit} kez kırdın, program ${r.hitBest} kez kırardı.`);
 }
+let reportOf = 'tavla';                 // raporlarda seçili oyun
+function reportTabs(box, now, page) { const has = k => reports().some(x => (x.o || 'tavla') === k), d = make('div', undefined, box, 'secim'); for (const k in OYUN) { const b = button(OYUN[k], () => { reportOf = k; openPanel(page); }, d); b.dataset.rapor = k; b.disabled = !has(k) && k !== now; b.setAttribute('aria-pressed', k === now); } }
 function overallPage(box) {
-  const all = reports().filter(x => x.n >= 5), s = Analiz.stat(all), p = t => make('p', t, box), h = t => make('h3', t, box);
-  make('h2', 'Genel durumum', box); if (!s) return p('Henüz yeterli maç yok.');
+  if (reportOf !== 'tavla') { make('h2', 'Genel durumum', box); reportTabs(box, reportOf, 'genel'); KRapor.overall(box, reportOf, reports().filter(x => x.o === reportOf)); button('Son maç raporu', () => openPanel('report'), make('div', undefined, box, 'row')); return; }
+  const all = reports().filter(x => !x.o && x.n >= 5), s = Analiz.stat(all), p = t => make('p', t, box), h = t => make('h3', t, box);
+  make('h2', 'Genel durumum', box); if (reports().some(x => x.o)) reportTabs(box, 'tavla', 'genel'); if (!s) return p('Henüz yeterli maç yok.');
   const won = all.filter(x => x.score[0] > x.score[1]).length, last = Analiz.stat(all.slice(0, 5)), first = Analiz.stat(all.slice(5)), sum = k => all.reduce((a, x) => a + x[k], 0), net = sum('luck') - sum('rivalLuck');
   make('p', `Hata puanın ${num(s.pr, 1)} ± ${num(s.pm, 1)} · ${Analiz.level(s.pr)}`, box, 'big'); p(`${all.length} maç, ${won} galibiyet, ${s.n} hamle seçimi.`);
   if (first) p(`Son 5 maçın ${num(last.pr, 1)}, öncekiler ${num(first.pr, 1)}: ${Math.abs(last.pr - first.pr) < Math.hypot(last.pm, first.pm) ? 'henüz belirgin bir değişim yok' : last.pr < first.pr ? 'gelişiyorsun' : 'son maçlarda daha çok hata yapıyorsun'}.`);
@@ -9122,7 +9131,7 @@ button(lobbyOn ? 'Lobiden çık' : 'Ana sayfa', () => { if (watch || state.phase
     const wait = watch ? 'İzleyici el uzatamaz.' : dealWait(s, me);
     if (s.o) {
       title(wait || 'El uzat'); if (!wait) button('Berabere?', go(0, -1), t).id = 'drawAsk';
-      if (!watch) button('Pes et', () => { if (confirm('Pes edilsin mi? Maçı rakibin kazanır.')) { close(); act({ type: 'pes' }); } }, t).id = 'pes';
+      if (!watch) button('Pes et', () => { if (confirm('Pes edilsin mi? Maçı rakibin kazanır.')) { close(); act({ type: 'pes', mid: state.mid }); } }, t).id = 'pes';
       button('Kapat', close, t); return;
     }
     if (wait) { title(wait); button('Kapat', close, t); return; }
@@ -9518,6 +9527,7 @@ function host(code, g) {              // g: lobideki maç; yoksa eski usul iki k
     else if (m.type === 'ping') { if (m.v < state.v) publishState(); }
     else if (m.type === 'seed') gotSeed(m);
     else if (m.v === state.v && m.type === 'roll') { if (state.phase === 'roll' && state.turn === 1 && state.commit && m.c === state.commit.c && /^[0-9a-f]{32}$/.test(m.g)) hostRoll(1, m.g); }
+    else if (m.type === 'pes' && m.mid && m.mid === state.mid) handle(1, m);      // rakibin hamlesiyle aynı anda pes edilirse de geçerli
     else if (m.v === state.v && ['move', 'undo', 'done', 'next', 'double', 'take', 'drop', 'pes'].includes(m.type)) handle(1, m);      // eski ekrandan gelen ya da yinelenen hamle yok sayılır
     else publishState();
   });
@@ -9903,7 +9913,10 @@ function share(role) {
 $('copy').onclick = () => share('');
 // Antrenman yalnız gizli bağlantıyı bir kez açan cihazda görünür; burada anahtarın kendisi değil özeti durur
 const OZEL = '2176cdbc4fd136fcda29d55861d228b7860896108db300fd3e67df67dcc36741', mine4 = () => { const k = store.get(PREFIX + 'ozel'); return typeof k === 'string' && hash(k) === OZEL; };
-function training() { if (!mine4()) return; const s = document.createElement('script'); s.src = 'antrenman.js?v=6'; s.onload = () => Gym.open(); s.onerror = () => net('Antrenman yüklenemedi, bağlantını kontrol et.'); document.body.appendChild(s); }
+function training() { // iki dosya da yüklenince son çalışılan oyunun antrenmanı açılır
+  if (!mine4()) return; const load = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+  Promise.all(['antrenman.js?v=7', 'kantrenman.js?v=1'].map(load)).then(() => { const k = store.get(PREFIX + 'antrenman-oyun'); k === 'dama' || k === 'satranc' ? KGym.start(k) : Gym.open(); }, () => net('Antrenman yüklenemedi, bağlantını kontrol et.'));
+}
 $('train').onclick = training;
 { const k = location.hash.match(/^#antrenman(?:-([0-9a-f]+))?$/); if (k) { if (k[1]) { store.set(PREFIX + 'ozel', k[1]); history.replaceState(null, '', '#antrenman'); } if (mine4()) { if (profile) training(); else afterProfile = training; } } }
 $('train').hidden = !mine4();

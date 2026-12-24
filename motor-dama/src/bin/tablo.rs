@@ -1,0 +1,8 @@
+// Üç taşlı sonuç tablosunu üretir: tablo <çıktı>
+use dama::{tablo::*, tahta::*};
+fn main() { let t = Table::build(); let o = std::env::args().nth(1).unwrap(); std::fs::write(&o, t.v.iter().map(|x| *x as u8).collect::<Vec<u8>>()).unwrap(); let mx = t.v.iter().max().unwrap(); println!("en uzun kazanç {} yarım hamle", mx - 1);
+    // denetim: her değer ardıllarının ima ettiği değere eşit mi
+    let mut l = List::new(); let (mut n, mut bad) = (0, 0); let mut x = 12345u64;
+    while n < 300000 { x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); let r = x >> 20; let q = [(r & 63) as u8, (r >> 6 & 63) as u8, (r >> 12 & 63) as u8]; if q[0] == q[1] || q[1] == q[2] || q[0] == q[2] { continue; } let (mut m, mut k) = ([0; 2], [0; 2]); for i in 0..3 { let s = if i < 2 { (r >> 30 & 1) as usize } else { 1 - (r >> 30 & 1) as usize }; if r >> (31 + i) & 1 != 0 { k[s] |= 1 << q[i]; } else { m[s] |= 1 << q[i]; } } if m[0] & LAST[0] != 0 || m[1] & LAST[1] != 0 { continue; }
+        let p = Pos::new(m, k, (r >> 35 & 1) as usize, 0); n += 1; p.moves(&mut l); let mut best = -100i32; for m in l.iter() { let c = p.apply(*m); let v = if c.side(c.t) == 0 { -1 } else if c.count() == 3 { t.get(&c).unwrap() as i32 } else { let mut z = List::new(); let cap = c.moves(&mut z); if z.n == 0 { -1 } else if cap { 2 } else { 0 } }; let s = if v == 0 { 0 } else if v < 0 { 100 + v } else { -100 + v }; best = best.max(s); } let w = if l.n == 0 { -1 } else if best == 0 { 0 } else if best > 0 { 100 - best + 1 } else { -(100 + best + 1) }; if w != t.get(&p).unwrap() as i32 { bad += 1; if bad < 4 { println!("{} {} tablo {} beklenen {}", p.text(), p.t, t.get(&p).unwrap(), w); } } }
+    println!("{n} konum denetlendi, hata {bad}"); }
