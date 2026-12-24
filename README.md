@@ -62,3 +62,17 @@ Motorun ayarlı güçleri kendileriyle oynatıldı, hamlelerinin doğruluğu sit
 | Usta | 91,9 (2400) | 99,4 |
 
 Damada en alt iki ayar bu ölçüyle ayrılmıyor, bu yüzden tek düzey sayılır; satrançta Güçlü ile Usta da öyle. Ayarların birbirine karşı maçları (galibiyet-berabere-yenilgi): dama Yeni başlayan–Kolay 47-0-148, Kolay–Orta 19-0-132, Orta–İyi 3-1-42; satranç Yeni başlayan–Kolay 15-0-91, Kolay–Orta 0-0-7.
+
+## Saha
+
+`saha.html`, 1v1, 2v2 ve 3v3 oynanan küçük bir FPS'tir. Diğer oyunlardan ayrı bir sayfadır. Boş yerleri botlar doldurur.
+
+- `saha/oyun.js`: harita, hareket, isabet bölgeleri, silahlar, botlar, maç kuralları. Çizim ve ağ bilmez, node içinde çalışır.
+- `saha/gorunum.js`: çizim. Dokular ve modeller koddan üretilir. `saha/ses.js`: bütün sesler WebAudio ile üretilir.
+- `saha/ag.js`: telefonlar arası bağlantı. `saha/ana.js`: kontroller, lobi, göstergeler ve maç akışı.
+
+Oyun sunucusu yoktur. Telefonlar WebRTC ile birbirine doğrudan bağlanır, maçı odayı kuran telefon yönetir. Tanışma mesajları herkese açık Nostr aktarıcılarından, oda koduyla şifrelenmiş olarak geçer; adres öğrenmek için Google ve Cloudflare'in açık STUN sunucuları kullanılır. Doğrudan bağlantı kurulamazsa oyun aktarıcılar üzerinden sürer, gecikme belirgin biçimde artar. Doğrudan bağlanan telefonlar birbirinin IP adresini görür.
+
+İsabeti ateş eden telefon hesaplar, kuran telefon can, atış hızı ve skoru uygular. Bu düzen arkadaş arası oyun içindir, hileye karşı koruma sağlamaz.
+
+Kullanılan kitaplıklar: [three.js](https://github.com/mrdoob/three.js) r180 (MIT, `saha/three-LISANS.txt`), [nostr-tools](https://github.com/nbd-wtf/nostr-tools) 2.26.1 (Unlicense). Görüş tepmesinin yay ve sönüm katsayıları Valve'ın açık [Source SDK 2013](https://github.com/ValveSoftware/source-sdk-2013) kodundaki değerlerdir.

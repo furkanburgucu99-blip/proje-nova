@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Proje Nova: Saha</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#14272c">
+<style>
+@font-face{font-family:Nova;font-weight:500;src:url(gorsel/yazi-500-tr.woff2);unicode-range:U+11E-131,U+15E-15F}@font-face{font-family:Nova;font-weight:500;src:url(gorsel/yazi-500.woff2);unicode-range:U+0-FF,U+2013-2026}
+@font-face{font-family:Nova;font-weight:800;src:url(gorsel/yazi-800-tr.woff2);unicode-range:U+11E-131,U+15E-15F}@font-face{font-family:Nova;font-weight:800;src:url(gorsel/yazi-800.woff2);unicode-range:U+0-FF,U+2013-2026}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#14272c;color:#f1e9d8;font:500 16px/1.35 Nova,system-ui,sans-serif;overscroll-behavior:none}
+[hidden]{display:none!important}
+#app{position:fixed;left:0;top:0;overflow:hidden;touch-action:none;transform-origin:0 0;--l:env(safe-area-inset-left);--r:env(safe-area-inset-right)}
+#app.rot{--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+button,select,input{font:inherit;color:inherit}
+#hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 1px 3px #000a}
+#nisan{position:absolute;left:50%;top:50%}#nisan i{position:absolute;background:#fff;box-shadow:0 0 0 1px #0007}
+#nisan i:nth-child(1),#nisan i:nth-child(2){width:2px;height:8px;left:-1px}#nisan i:nth-child(3),#nisan i:nth-child(4){height:2px;width:8px;top:-1px}#nisan i:nth-child(5){width:2px;height:2px;left:-1px;top:-1px}
+#nisan.hedef i{background:#ff6a55}
+#isabet{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;opacity:0}#isabet path{stroke:#fff;stroke-width:2.6;stroke-linecap:round}#isabet.kafa path{stroke:#ffcf4a}#isabet.oldu path{stroke:#ff4d3a;stroke-width:3.4}
+#puan{position:absolute;left:calc(50% + 24px);top:calc(50% - 34px);font-weight:800;font-size:19px;opacity:0}
+#durbun{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#0000 0,#0000 calc(46vh - 2px),#080a0b 46vh)}#app.rot #durbun{background:radial-gradient(circle at 50% 50%,#0000 0,#0000 calc(46vw - 2px),#080a0b 46vw)}#durbun:before,#durbun:after{content:"";position:absolute;background:#000c}#durbun:before{left:50%;top:0;bottom:0;width:1px}#durbun:after{top:50%;left:0;right:0;height:1px}
+#kan{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,#0000 45%,#a31408cc 115%)}
+#yon{position:absolute;left:50%;top:50%}#yon b{position:absolute;width:90px;height:16px;left:-45px;top:-118px;transform-origin:45px 118px;border-radius:50% 50% 0 0/100% 100% 0 0;border-top:6px solid #ff4d3a}
+#ust{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;font-weight:800;font-size:22px;background:#0f1f23b8;padding:3px 16px;border-radius:9px}#ust b{min-width:28px;text-align:center}#ust b:first-child{color:#ffae5e}#ust b:last-child{color:#7cc0ff}#sure{font-size:16px;font-weight:500;min-width:42px;text-align:center}
+#akis{position:absolute;top:8px;right:calc(12px + var(--r));text-align:right;font-size:12px}#akis div{background:#0f1f23a8;border-radius:6px;padding:2px 9px;margin-bottom:3px;width:max-content;margin-left:auto}.t0{color:#ffae5e}.t1{color:#7cc0ff}
+#alt{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:flex-end}#can{width:150px}#can span{font-weight:800;font-size:20px}#can div{height:7px;border-radius:4px;background:#0008;overflow:hidden}#can i{display:block;height:100%;background:#f1e9d8;transform-origin:0 0}#can.az i{background:#ff5a45}
+#mermi{font-weight:800;font-size:27px;line-height:1;min-width:92px}#mermi small{font-size:15px;font-weight:500;opacity:.75}
+#ad{position:absolute;font-size:12px;transform:translate(-50%,-100%)}.ad{position:absolute;font-size:13px;font-weight:800;transform:translate(-50%,-100%);white-space:nowrap}
+#radar{position:absolute;left:calc(58px + var(--l));top:8px;width:66px;height:88px;border-radius:7px}#yerlesim{position:absolute;inset:0;background:#14272ccc;text-align:center;padding-top:16px}#yerlesim .sira{justify-content:center}body.yerles #tus{z-index:2}body.yerles #silah,body.yerles #menu{display:none}#yerlesim .sira{position:relative;z-index:3}#net{position:absolute;top:10px;left:calc(132px + var(--l));font-size:12px;opacity:.8}
+#orta{position:absolute;left:0;right:0;top:24%;text-align:center;font-weight:800;font-size:25px}#orta small{display:block;font-size:16px;font-weight:500}
+#tus{position:absolute;inset:0;pointer-events:none}
+.t{position:absolute;pointer-events:auto;border:0;border-radius:50%;background:#0f1f2380;box-shadow:inset 0 0 0 1.5px #f1e9d866;display:grid;place-items:center;padding:0}.t svg{width:52%;height:52%;fill:none;stroke:#f1e9d8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.t.on{background:#f1e9d8cc}.t.on svg{stroke:#14272c}
+#ates{right:calc(84px + var(--r));bottom:64px;width:84px;height:84px;background:#c2492f99}#ates2{left:calc(26px + var(--l));bottom:45%;width:58px;height:58px;background:#c2492f70}
+#nis{right:calc(16px + var(--r));bottom:138px;width:60px;height:60px}#zip{right:calc(14px + var(--r));bottom:66px;width:60px;height:60px}#cok{right:calc(60px + var(--r));bottom:6px;width:54px;height:54px}#dol{right:calc(180px + var(--r));bottom:44px;width:50px;height:50px}
+#menu{left:calc(10px + var(--l));top:8px;width:38px;height:38px;border-radius:9px}
+#silah{position:absolute;right:calc(14px + var(--r));bottom:212px;display:flex;gap:6px;pointer-events:auto}#silah button{border:0;border-radius:8px;background:#0f1f2380;box-shadow:inset 0 0 0 1.5px #f1e9d84d;padding:7px 9px;font-size:13px}#silah .on{background:#f1e9d8d9;color:#14272c;font-weight:800}
+#kol{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;box-shadow:inset 0 0 0 2px #f1e9d855;background:#0f1f2340}#kol i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#f1e9d8a8}
+body.fare .t,body.fare #silah,body.fare #kol{display:none!important}
+#panel{position:absolute;inset:0;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:linear-gradient(90deg,#14272cf5 0,#14272ce0 46%,#14272c66 100%);padding:18px calc(22px + var(--r)) 22px calc(26px + var(--l))}#app.rot #panel{touch-action:pan-x}
+#panel>div{max-width:430px}#panel h1{margin:0;font-size:34px;font-weight:800;line-height:1.05}#panel h2{font-size:18px;font-weight:800;margin:16px 0 6px}#panel p{margin:6px 0;color:#cfd4c8}
+.sec{display:flex;gap:6px;flex-wrap:wrap}.sec button,.alt{border:0;border-radius:9px;background:#28484f;padding:9px 15px;min-height:42px;cursor:pointer}.sec [aria-pressed=true]{background:#f1e9d8;color:#14272c;font-weight:800}
+.ana{border:0;border-radius:10px;background:linear-gradient(#e7bf74,#c99a49);color:#22170a;font-weight:800;font-size:18px;padding:11px 24px;cursor:pointer}.sira{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+#kisi{list-style:none;padding:0;margin:0}#kisi li{display:flex;gap:9px;align-items:center;padding:5px 0;border-bottom:1px solid #f1e9d81f}#kisi li small{color:#a9b5ac;margin-left:auto}#kisi li button.alt,#kisi li button{border:0;border-radius:7px;background:#28484f;padding:5px 10px;font-size:14px}
+label.ay{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 0}label.ay input[type=range]{width:180px;accent-color:#e7bf74}input[type=text]{background:#0f1f23;border:1px solid #f1e9d840;border-radius:8px;padding:9px 11px;-webkit-user-select:text;user-select:text}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #f1e9d81f;font-variant-numeric:tabular-nums}th{color:#a9b5ac;font-weight:500}tr.ben td{font-weight:800}
+button:focus-visible{outline:2px solid #e7bf74;outline-offset:2px}
+</style></head><body><div id="app"><canvas id="cv"></canvas>
+<div id="hud" hidden><div id="durbun" hidden></div><div id="kan"></div><div id="adlar"></div><div id="nisan"><i></i><i></i><i></i><i></i><i></i></div><svg id="isabet" viewBox="-17 -17 34 34"><path d="M-14-14l7 7M14-14l-7 7M-14 14l7-7M14 14l-7-7"/></svg><div id="puan"></div><div id="yon"></div>
+<div id="ust"><b id="s0">0</b><span id="sure"></span><b id="s1">0</b></div><div id="akis"></div><canvas id="radar"></canvas><div id="net"></div><div id="orta" aria-live="polite"></div>
+<div id="alt"><div id="can"><span>100</span><div><i></i></div></div><div id="mermi"></div></div></div>
+<div id="tus" hidden><div id="kol" hidden><i></i></div>
+<button class="t" id="menu" data-b="menu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+<button class="t" id="ates2" data-b="ates" aria-label="Ateş"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button><button class="t" id="ates" data-b="ates" aria-label="Ateş"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+<button class="t" id="nis" data-b="nisan" aria-label="Nişan al"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg></button><button class="t" id="zip" data-b="zipla" aria-label="Zıpla"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button><button class="t" id="cok" data-b="cok" aria-label="Çömel ya da kay"><svg viewBox="0 0 24 24"><path d="M12 5v11M6 11l6 6 6-6M5 21h14"/></svg></button><button class="t" id="dol" data-b="doldur" aria-label="Doldur"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M19 3v5h-5"/></svg></button>
+<div id="silah"></div></div>
+<div id="yerlesim" hidden>Düğmeleri parmağınla sürükle<div class="sira"><button class="ana" id="yertamam">Tamam</button><button class="alt" id="yersifir">İlk hâline getir</button></div></div><div id="panel"><div id="ic"><h1>Saha</h1><p>Yükleniyor…</p></div></div></div>
+<script src="saha/nostr.js?v=1"></script><script type="module" src="saha/ana.js?v=1"></script></body></html>
