@@ -136,7 +136,7 @@ function page() {
     const r = make('div', undefined, box, 'sira'); if (host) { btn('Yeniden oyna', () => { for (const m of people()) m.wait = false; start(); }, r, 'ana').id = 'tekrar'; btn('Lobiye dön', toLobby, r, 'alt'); } else { make('p', 'Yeni maçı odayı kuran başlatır.', box); btn('Odadan çık', leave, r, 'alt'); } return;
   }
   if (!net) { const a = make('a', 'Bütün oyunlar', box, 'geri'); a.href = './'; }
-  make('h1', net && host ? net.way === 'yok' ? 'Odaya ulaşılamıyor' : 'Oda hazır' : 'Saha', box);
+  make('h1', net && host ? net.way === 'yok' ? 'Odaya ulaşılamıyor' : 'Oda hazır' : 'Saha', box).className = net ? '' : 'logo';
   if (net && !host) { const on = status in WAY; make('p', on ? `Odadasın, ${WAY[status]}. Maçı odayı kuran başlatacak.` : status === 'yedek' ? 'Doğrudan bağlantı kurulamadı, yedek yolu deniyorum…' : status === 'baglaniyor' ? 'Oda bulundu, telefonlar bağlanıyor…' : 'Oda aranıyor. Kuran kişinin sayfası açık olmalı.', box); if (status === 'yedek') make('p', 'Yedek yolda gecikme yüksektir. Aynı Wi-Fi’a girerseniz ya da biriniz telefonundan internet paylaşırsa doğrudan bağlanırsınız.', box); }
   else {
     make('p', net ? 'Linki arkadaşlarına gönder. Bu sayfa açık kaldıkça girebilirler.' : 'Takım çatışması. Boş yerleri botlar doldurur.', box); if (net) { const i = make('input', undefined, box); i.type = 'text'; i.readOnly = true; i.value = LINK(); i.id = 'adres'; i.setAttribute('aria-label', 'Oda linki'); i.onfocus = () => i.select(); } make('h2', 'Kaça kaç?', box); pick([1, 2, 3].map(k => [k, MODES[k].ad]), size, k => { size = max(k, Math.ceil(people().length / 2)); set.boy = size; keep(); share(); }); make('h2', 'Botlar', box); pick(G.SKILL.map((x, i) => [i, x.ad]), set.bot, k => { set.bot = k; keep(); });

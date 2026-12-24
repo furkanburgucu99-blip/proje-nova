@@ -254,5 +254,5 @@ def ikon():
         im = op(src).crop(tuple(int(v) for v in box)).resize((W, HH), Image.LANCZOS)
         for it in items: put(im, *it)
         im.convert('RGB').save(f'{OUT}/ikon-{ad}.webp', quality=84, method=6)
-which = sys.argv[2:] or ['540', '700', 'pul', 'satranc', 'dama', 'taslar', 'kapak', 'ikon']
+which = sys.argv[2:] or ['540', '700', 'pul', 'satranc', 'dama', 'taslar']
 for q in which: pullar() if q == 'pul' else kapak() if q == 'kapak' else taslar() if q == 'taslar' else ikon() if q == 'ikon' else kareli(q) if q in ('satranc', 'dama') else tahta(int(q))

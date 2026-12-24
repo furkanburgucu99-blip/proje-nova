@@ -1,6 +1,6 @@
 # proje-nova
 
-Tek sayfalık, sunucusuz bir oyun. GitHub Pages `main` dalının kökünü yayımlar.
+Oyun sunucusu gerektirmeyen küçük bir oyun platformu: tavla, dama, satranç ve Saha. GitHub Pages `main` dalının kökünü yayımlar.
 
 - `index.html`: oyun, kalıcı lobi, izleyici, skor defteri, maç raporu
 - `antrenman.js`: tavla antrenmanı; `kantrenman.js`: dama ve satranç antrenmanı
@@ -9,7 +9,7 @@ Tek sayfalık, sunucusuz bir oyun. GitHub Pages `main` dalının kökünü yayı
 - `stockfish/`: Stockfish 19'un tek iş parçacıklı tarayıcı derlemesi (GPL-3.0, aşağıya bk.)
 - `dama.wasm`, `dama-motor.js`, `dama-tablo.bin.gz`: dama motoru, işçisi ve üç taşlı oyun sonlarının kesin sonuçları; `motor-dama/`: Rust kaynağı
 - `sorular-satranc.json`, `sorular-dama.json`: uzun aramayla doğrulanmış sorular
-- `gorsel/`: tahta, pul, satranç taşı ve kapak görselleri (`uret.py` üretir), Alegreya Sans yazı tipi (SIL OFL 1.1)
+- `gorsel/`: tahta, pul ve satranç taşı görselleri (`uret.py` üretir); ana sayfanın sahne ve kapak görselleri `genis-`, `dikey-`, `kapak-*.webp` (Blender ile çizildi); Sofia Sans arayüz yazısı ile Yeseva One, Reem Kufi, Cormorant SC ve Saira Stencil One oyun adları (hepsi SIL OFL 1.1, `YAZI-LISANSI.txt`)
 - `sorular.json`: cevabı denemeyle doğrulanmış, GNU Backgammon'un da onayladığı soru bankası
 - `motor.js`, `motor.wasm`: hamle değerlendirme motoru (tarayıcıda çalışır)
 - `motor/`: motorun Rust kaynağı
