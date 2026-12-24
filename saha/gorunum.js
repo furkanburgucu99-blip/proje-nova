@@ -1,6 +1,6 @@
 // Saha: çizim. Dokular ve modeller dosyadan değil koddan üretilir. Oyun kuralı bilmez, verilen durumu çizer.
 import * as T from './three.module.min.js';
-import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray } from './oyun.js';
+import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray } from './oyun.js?v=2';
 const V = a => new T.Vector3(a[0], a[1], a[2]), UP = new T.Vector3(0, 1, 0);
 export const TEAM = [0xf08a2c, 0x3f9bf0];
 
@@ -144,7 +144,14 @@ export class View {
   mark(p, n) { const m = new T.Matrix4(), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), V(n)); q.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), random() * 6)); m.compose(V(p).addScaledVector(V(n), .004), q, new T.Vector3(1, 1, 1).multiplyScalar(.75 + random() * .5)); const k = this.holes.instanceMatrix.count, i = this.holeN++ % k; this.holes.setMatrixAt(i, m); this.holes.count = min(k, this.holeN); this.holes.instanceMatrix.needsUpdate = true; }
   burst(p, team, head) { for (let i = 0; i < (head ? 16 : 8); i++) this.spark(p, [(random() - .5) * 5, random() * 3.4, (random() - .5) * 5], .02 + random() * .022, i % 3 ? TEAM[team] : 0xffffff, .3 + random() * .35); }
   size(w, h, q) { this.r.setPixelRatio(min(devicePixelRatio || 1, q)); this.r.setSize(w, h, false); for (const c of [this.cam, this.hcam]) { c.aspect = w / h; c.updateProjectionMatrix(); } }
-  quality(high) { this.sun.shadow.mapSize.setScalar(high ? 2048 : 1024); if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; } }
+  /** Yük kademesi. 0 en iyi görüntü, 4 en hafif: küçük gölge, sonra durağan gölge, sonra düz malzeme */
+  level(n) {
+    const sh = this.sun.shadow, size = n < 1 ? 2048 : 1024; if (sh.mapSize.x !== size) { sh.mapSize.setScalar(size); if (sh.map) { sh.map.dispose(); sh.map = null; } }
+    this.r.shadowMap.autoUpdate = n < 3; this.r.shadowMap.needsUpdate = true; this.dust.visible = n < 2; const plain = n > 2; if (plain !== !!this.plain) { this.plain = plain; this.scene.traverse(o => { if (!o.isMesh || !o.material.map || !(o.userData.fine || o.material.isMeshStandardMaterial)) return; o.userData.fine ||= o.material; const f = o.userData.fine; o.material = plain ? (o.userData.flat ||= new T.MeshLambertMaterial({ map: f.map, vertexColors: true })) : f; }); }
+  }
+  /** Bir kareyi bitene kadar ölçer (ms) */
+  cost(f) { const g = this.r.getContext(), b = new Uint8Array(4), t = performance.now(); f(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); return performance.now() - t; }
+  soft() { try { const g = this.r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { return false; } }
   man(id, team) { let m = this.men.get(id); if (m && m.team !== team) { m.body.drop(this.scene); m = null; } if (!m) this.men.set(id, m = { team, body: new Soldier(team, this.scene), fall: null, hit: 0 }); return m; }
   kill(id, s, push) { const m = this.men.get(id); if (m) m.fall = new Fall(bones(s), s.v, push); }
   forget(id) { const m = this.men.get(id); if (m) { m.body.drop(this.scene); this.men.delete(id); } }

@@ -1,10 +1,10 @@
 // Saha: girdi, lobi, ekran göstergeleri ve maçın akışı.
 // Konumlar: herkes kendi bedenini kendi telefonunda yürütür. İsabet: ateş edenin gördüğü geçerlidir, maçı kuran telefon
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
-import * as G from './oyun.js';
-import { View, TEAM } from './gorunum.js';
-import { Net, newCode, newId } from './ag.js';
-import * as S from './ses.js';
+import * as G from './oyun.js?v=2';
+import { View, TEAM } from './gorunum.js?v=2';
+import { Net, newCode, newId } from './ag.js?v=2';
+import * as S from './ses.js?v=2';
 const $ = id => document.getElementById(id), { clamp, lerp, wrap, min, max, abs, hypot, PI, GUNS, MODES } = G, now = () => performance.now() / 1000;
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const set = { dikey: .85, fov: 60, sars: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1, oto: false, jiro: false, jhiz: 1, dugme: 1, yer: {}, hiz: 1, nhiz: .8, ses: .8, yardim: true, kalite: 'yuksek', boy: 1, bot: 1, ad: '', ...get('nova-saha') }, keep = () => put('nova-saha', set), ID = (() => { let i = sessionStorage.getItem('nova-saha-id'); if (!i) sessionStorage.setItem('nova-saha-id', i = newId()); return i; })();
@@ -17,7 +17,10 @@ const me = () => men.get(ID), gun = G.arm(); let body = G.fresh(0, 21, 0), acc =
 const man = r => { let m = men.get(r.id); if (!m) men.set(r.id, m = { id: r.id, hp: 0, alive: false, s: G.fresh(0, 0, 0), w: 0, buf: [], off: null, gap: .033 }); return Object.assign(m, r); };
 
 // ---- Ekran ---- telefon dik tutuluyorsa bütün oyun yan çevrilir
-let grade = 0; function fit() { const w = innerWidth, h = innerHeight; rot = touch && h > w; W = rot ? h : w; H = rot ? w : h; const a = $('app'); a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = rot ? `translateX(${w}px) rotate(90deg)` : ''; a.classList.toggle('rot', rot); if (view) view.size(W, H, [2, 1.6, 1.3, 1][set.kalite === 'yuksek' ? grade : max(2, grade)]); layout();; }
+// Çözünürlük ekranın toplam noktasına göre sınırlanır; kademe yükseldikçe düşer
+let grade = 0, still = true; const level = () => set.kalite === 'yuksek' ? grade : max(2, grade), ratio = () => min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (W * H))) * [1, .82, .66, .54, .42][level()];
+function lighter(n) { grade = min(4, grade + n); view.level(level()); fit(); }
+function fit() { const w = innerWidth, h = innerHeight; rot = touch && h > w; W = rot ? h : w; H = rot ? w : h; const a = $('app'); a.style.width = W + 'px'; a.style.height = H + 'px'; a.style.transform = rot ? `translateX(${w}px) rotate(90deg)` : ''; a.classList.toggle('rot', rot); if (view) view.size(W, H, ratio()); layout(); still = true;; }
 const xy = t => rot ? [t.clientY, innerWidth - t.clientX] : [t.clientX, t.clientY];
 
 // ---- Girdi ----
@@ -106,6 +109,7 @@ function open(c, h) {
   code = c; host = h; status = ''; men.clear(); match = null; phase = 'lobi'; if (h) man({ id: ID, name: name(), team: 0, bot: false });
   net = new Net(c, ID, h, {
     open(id, kind) { status = kind; if (!host) net.send(id, { k: 'ben', name: name() }); if (phase !== 'mac' || paused) page(); }, close(id) { if (host) gone(id); else { status = 'koptu'; if (phase === 'mac') say('Bağlantı koptu, yeniden bağlanıyorum…'); else page(); } }, state(t) { status = t; if (phase !== 'mac') page(); },
+    way() { if (phase !== 'mac') page(); },
     msg(id, m) {
       if (host) {
         if (m.k === 'ben') { const n = String(m.name || 'Oyuncu').slice(0, 14); if (men.has(id)) { men.get(id).name = n; share(id); } else if (people().length < 6) joined(id, n); }
@@ -131,19 +135,21 @@ function page() {
     make('h1', last.win < 0 ? 'Berabere' : me() && last.win === me().team ? 'Kazandınız' : 'Kaybettiniz', box); make('p', `Turuncu ${last.score[0]}, Mavi ${last.score[1]}`, box); const t = make('table', undefined, box), h = t.insertRow(); for (const x of ['Oyuncu', 'Vuruş', 'Ölüm']) make('th', x, h); for (const m of last.men.slice().sort((a, b) => b.k - a.k || a.d - b.d)) { const r = t.insertRow(); if (m.id === ID) r.className = 'ben'; make('td', m.name, r, 't' + m.team); make('td', m.k, r); make('td', m.d, r); }
     const r = make('div', undefined, box, 'sira'); if (host) { btn('Yeniden oyna', () => { for (const m of people()) m.wait = false; start(); }, r, 'ana').id = 'tekrar'; btn('Lobiye dön', toLobby, r, 'alt'); } else { make('p', 'Yeni maçı odayı kuran başlatır.', box); btn('Odadan çık', leave, r, 'alt'); } return;
   }
-  make('h1', 'Saha', box);
+  make('h1', net && host ? net.way === 'yok' ? 'Odaya ulaşılamıyor' : 'Oda hazır' : 'Saha', box);
   if (net && !host) { const on = status in WAY; make('p', on ? `Odadasın, ${WAY[status]}. Maçı odayı kuran başlatacak.` : status === 'yedek' ? 'Doğrudan bağlantı kurulamadı, yedek yolu deniyorum…' : status === 'baglaniyor' ? 'Oda bulundu, telefonlar bağlanıyor…' : 'Oda aranıyor. Kuran kişinin sayfası açık olmalı.', box); if (status === 'yedek') make('p', 'Yedek yolda gecikme yüksektir. Aynı Wi-Fi’a girerseniz ya da biriniz telefonundan internet paylaşırsa doğrudan bağlanırsınız.', box); }
   else {
-    make('p', net ? 'Linki arkadaşlarına gönder. Bu sayfa açık kaldıkça girebilirler.' : 'Takım çatışması. Boş yerleri botlar doldurur.', box); make('h2', 'Kaça kaç?', box); pick([1, 2, 3].map(k => [k, MODES[k].ad]), size, k => { size = max(k, Math.ceil(people().length / 2)); set.boy = size; keep(); share(); }); make('h2', 'Botlar', box); pick(G.SKILL.map((x, i) => [i, x.ad]), set.bot, k => { set.bot = k; keep(); });
+    make('p', net ? 'Linki arkadaşlarına gönder. Bu sayfa açık kaldıkça girebilirler.' : 'Takım çatışması. Boş yerleri botlar doldurur.', box); if (net) { const i = make('input', undefined, box); i.type = 'text'; i.readOnly = true; i.value = LINK(); i.id = 'adres'; i.setAttribute('aria-label', 'Oda linki'); i.onfocus = () => i.select(); } make('h2', 'Kaça kaç?', box); pick([1, 2, 3].map(k => [k, MODES[k].ad]), size, k => { size = max(k, Math.ceil(people().length / 2)); set.boy = size; keep(); share(); }); make('h2', 'Botlar', box); pick(G.SKILL.map((x, i) => [i, x.ad]), set.bot, k => { set.bot = k; keep(); });
     const r = make('div', undefined, box, 'sira'); btn(net ? 'Maçı başlat' : 'Botlarla oyna', start, r, 'ana').id = 'basla'; if (!net) btn('Arkadaşlarla oda kur', () => { const c = newCode(); history.replaceState(null, '', '#' + c); open(c, true); page(); }, r, 'alt').id = 'kur'; else btn('Linki kopyala', () => { (navigator.clipboard ? navigator.clipboard.writeText(LINK()) : Promise.reject()).then(() => { $('kop').textContent = 'Link kopyalandı.'; }, () => { $('kop').textContent = LINK(); }); }, r, 'alt').id = 'link'; const k = make('p', '', box); k.id = 'kop';
   }
+  if (net && net.way === 'yok') make('p', 'Bu ağ odanın bağlantısını engelliyor, arkadaşların giremez. Şirket ya da okul ağındaysan telefonunun internetini paylaşıp yeniden dene.', box, 'uyari').setAttribute('role', 'alert'); else if (net && host && net.way !== 'var') make('p', 'Bağlantı açılıyor…', box);
+  if (view.soft()) make('p', 'Tarayıcında donanım hızlandırma kapalı, oyun ekran kartını kullanamıyor. Tarayıcı ayarlarında “donanım hızlandırma”yı açarsan akıcı olur.', box, 'uyari');
   if (net && men.size) { make('h2', 'Odadakiler', box); const u = make('ul', undefined, box); u.id = 'kisi'; for (const m of people()) { const li = make('li', undefined, u); make('b', m.name + (m.id === ID ? ' (sen)' : ''), li, 't' + m.team); const p = host && net.peers.get(m.id); if (p) make('small', p.open ? `${WAY[p.kind]}${p.rtt ? ', ' + Math.round(p.rtt) + ' ms' : ''}` : 'bağlanıyor', li); if (host) btn('Takım değiştir', () => { m.team = 1 - m.team; share(); page(); }, li); } }
   if (net) btn(host ? 'Odayı kapat' : 'Odadan çık', leave, make('div', undefined, box, 'sira'), 'alt'); options(box);
 }
 function options(box) {
   make('h2', 'Ayarlar', box); if (phase !== 'mac') { const l = make('label', 'Adın', box, 'ay'), i = make('input', undefined, l); i.type = 'text'; i.maxLength = 14; i.value = name(); i.id = 'isim'; i.onchange = () => { set.ad = i.value.trim(); keep(); const m = me(); if (m) m.name = name(); if (net) host ? share() : net.hostId && net.send(net.hostId, { k: 'ben', name: name() }); }; }
   const s = (t, k, a, b, f) => { const l = make('label', t, box, 'ay'), i = make('input', undefined, l); i.type = 'range'; i.min = a; i.max = b; i.step = .05; i.value = set[k]; i.oninput = () => { set[k] = +i.value; keep(); f && f(); }; }; s('Bakış hızı', 'hiz', .3, 2.5); s('Dikey bakış oranı', 'dikey', .4, 1.5); s('Nişanda bakış hızı', 'nhiz', .3, 2); s('Görüş açısı', 'fov', 50, 78); s('Kamera sarsıntısı', 'sars', 0, 1); s('Ses', 'ses', 0, 1, () => S.volume(set.ses));
-  const c = (t, on, f) => { const l = make('label', t, box, 'ay'), i = make('input', undefined, l); i.type = 'checkbox'; i.checked = on; i.onchange = () => { f(i.checked); keep(); }; }; if (touch) { c('Nişan yardımı', set.yardim, v => { set.yardim = v; }); c('Otomatik ateş', set.oto, v => { set.oto = v; }); c('Telefonu çevirerek nişan al', set.jiro, v => { ret = ''; gyro(v); }); if (ret) make('p', ret, box); if (set.jiro) s('Çevirme hassasiyeti', 'jhiz', .3, 3); s('Düğme boyu', 'dugme', .75, 1.35, layout); btn('Düğmeleri yerleştir', () => edit(true), make('div', undefined, box, 'sira'), 'alt').id = 'yerbtn'; } c('Yüksek görüntü kalitesi', set.kalite === 'yuksek', v => { set.kalite = v ? 'yuksek' : 'dusuk'; view.quality(v); fit(); });
+  const c = (t, on, f) => { const l = make('label', t, box, 'ay'), i = make('input', undefined, l); i.type = 'checkbox'; i.checked = on; i.onchange = () => { f(i.checked); keep(); }; }; if (touch) { c('Nişan yardımı', set.yardim, v => { set.yardim = v; }); c('Otomatik ateş', set.oto, v => { set.oto = v; }); c('Telefonu çevirerek nişan al', set.jiro, v => { ret = ''; gyro(v); }); if (ret) make('p', ret, box); if (set.jiro) s('Çevirme hassasiyeti', 'jhiz', .3, 3); s('Düğme boyu', 'dugme', .75, 1.35, layout); btn('Düğmeleri yerleştir', () => edit(true), make('div', undefined, box, 'sira'), 'alt').id = 'yerbtn'; } c('Yüksek görüntü kalitesi', set.kalite === 'yuksek', v => { set.kalite = v ? 'yuksek' : 'dusuk'; grade = 0; view.level(level()); fit(); tune(); });
   make('p', touch ? 'Sol tarafta parmağını sürükleyip yürü, sonuna kadar itince koşarsın. Sağ tarafta sürükleyip bak. Koşarken çömelirsen kayarsın.' : 'WASD yürü, Shift koş, Ctrl ya da C çömel ve kay, Boşluk zıpla, sağ tık nişan al, R doldur, 1-2-3 silah değiştir.', box);
 }
 
@@ -163,7 +169,7 @@ function tick(dt) {
 }
 const camAt = () => { const e = G.eye(body); return [e[0], e[1] - body.dip + Math.sin(body.step * 2) * .012 * set.sars, e[2]]; };
 function frame(ms) {
-  requestAnimationFrame(frame); const t = ms / 1000, dt = min(.1, t - was || .016); was = t; if (dt > 0) fps = lerp(fps, 1 / dt, .05); if (phase === 'lobi') { idle(t, dt); return; }
+  requestAnimationFrame(frame); const t = ms / 1000, dt = min(.1, t - was || .016); was = t; if (dt > 0) fps = lerp(fps, 1 / dt, .1); if (phase === 'lobi') { if (still) { still = false; idle(0, .016); } return; } if (phase === 'son' && !$('panel').hidden) return;
   for (const m of men.values()) if (m.id !== ID && !(m.bot && host) && m.alive) drawn(m);
   acc = min(.1, acc + dt); while (acc >= STEP) { acc -= STEP; tick(STEP); if (phase === 'lobi') return; }
   const T = now(); if (net && phase === 'mac' && T - sent > .0155) { sent = T; if (host) { const l = []; if (alive()) l.push([ID, pack(body, gun.w)]); for (const m of men.values()) if (m.id !== ID && m.alive) { if (m.bot) l.push([m.id, pack(m.s, m.w)]); else if (m.buf.length) l.push([m.id, m.buf[m.buf.length - 1]]); } net.all({ k: 'hal', t: Math.round(left * 10) / 10, l }, true); } else if (alive()) net.send(net.hostId, { k: 'h', s: pack(body, gun.w) }, true); else if (status === 'koptu') return; if (!host) left = max(0, left - dt); }
@@ -182,7 +188,7 @@ function hud(ok, scoped, T, dt) {
   if (phase === 'mac') { const o = $('orta'); let a = '', b = ''; if (m && m.wait) { a = 'Yer dolu'; b = 'Maç bitince oyuna girersin'; } else if (!ok && deadAt) { a = killer ? `${killer.name} seni vurdu` : ''; b = `${max(1, Math.ceil(G.BACK - (T - deadAt)))} sn sonra dönüyorsun`; } else if (sayT > T) b = notice; if (o.dataset.v !== a + b) { o.dataset.v = a + b; o.textContent = a; if (b) make('small', b, o); } }
   if (net) { const p = [...net.peers.values()].filter(p => p.open); txt($('net'), !host ? p[0] ? `${Math.round(p[0].rtt)} ms${p[0].kind === 'yedek' ? ' (yedek yol)' : ''}` : 'bağlantı yok' : ''); } else txt($('net'), '');
   // telefon zorlanıyorsa çözünürlük kendiliğinden düşer
-  low = fps < 45 ? low + .08 : 0; if (low > 3 && grade < 3) { grade++; low = 0; fps = 60; if (grade === 2) view.quality(false); fit(); }
+  low = fps < 48 ? low + .08 : 0; if (low > .8 && grade < 4) { low = -.6; lighter(fps < 25 ? 2 : 1); fps = 60; }
 }
 // Harita: takım arkadaşları hep, rakip yalnız ateş edince bir süre görünür
 function radar(m, T) { const c = $('radar'), g = c.getContext('2d'), k = 4, f = m && m.team ? -1 : 1; c.width = 144; c.height = 192; g.fillStyle = '#0f1f23a8'; g.fillRect(0, 0, 144, 192); const U = x => 72 + f * x * k, W2 = z => 96 + f * z * k; g.fillStyle = '#f1e9d855'; for (const q of G.BOXES) if (q.m !== 'zemin') g.fillRect(min(U(q.a[0]), U(q.b[0])), min(W2(q.a[2]), W2(q.b[2])), (q.b[0] - q.a[0]) * k, (q.b[2] - q.a[2]) * k); if (!m) return;
@@ -198,12 +204,14 @@ function layout() { for (const id of PADS) { const e = $(id), p = set.yer[id]; e
 function edit(on) { document.body.classList.toggle('yerles', on); editing = on ? {} : null; $('tus').hidden = !on; $('panel').hidden = on; $('yerlesim').hidden = !on; if (on) layout(); else { keep(); page(); } }
 const box0 = $('app'); box0.addEventListener('touchstart', e => { if (!editing) return; for (const t of e.changedTouches) { const b = t.target.closest('.t'); if (b && PADS.includes(b.id)) { editing[t.identifier] = b.id; e.preventDefault(); } } }, { passive: false }); box0.addEventListener('touchmove', e => { if (!editing) return; for (const t of e.changedTouches) { const id = editing[t.identifier]; if (!id) continue; const [x, y] = xy(t); set.yer[id] = [clamp(x / W, .04, .96), clamp(y / H, .08, .92)]; layout(); } e.preventDefault(); }, { passive: false }); box0.addEventListener('touchend', e => { if (editing) for (const t of e.changedTouches) delete editing[t.identifier]; });
 $('yertamam').onclick = () => edit(false); $('yersifir').onclick = () => { set.yer = {}; layout(); };
+// Açılışta birkaç kare ölçülür, bilgisayar zorlanıyorsa maça hafif kademeyle girilir
+function tune() { if (view.soft()) lighter(4); const f = () => idle(0, .016); view.cost(f); view.cost(f); while (grade < 4 && min(view.cost(f), view.cost(f)) > 13) { lighter(1); view.cost(f); } still = true; }
 function idle(t, dt) { const a = t * .06; view.cam.rotation.set(-.16, a + PI, 0); const p = [Math.sin(a) * -13, 6.5, Math.cos(a) * -17]; view.render({ alive: true, scoped: true, s: { ...G.fresh(p[0], p[2], a + PI), p: [p[0], 5, p[2]], pitch: -.2 }, a: gun, gun: GUNS[0], fov: 55, at: [p[0], 6.5, p[2]], team: 0 }, [], dt, t); }
 
 // ---- Açılış ----
 GUNS.forEach((g, i) => { const b = make('button', g.ad, $('silah')); b.dataset.w = i; });
-try { view = new View($('cv')); view.quality(set.kalite === 'yuksek'); } catch (e) { $('ic').lastElementChild.textContent = 'Bu tarayıcı 3B çizimi desteklemiyor.'; throw e; }
+try { view = new View($('cv')); view.level(level()); } catch (e) { $('ic').lastElementChild.textContent = 'Bu tarayıcı 3B çizimi desteklemiyor.'; throw e; }
 S.volume(set.ses); fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); man({ id: ID, name: name(), team: 0, bot: false });
 const c0 = location.hash.slice(1).toUpperCase(), mineCode = sessionStorage.getItem('nova-saha-oda'); if (/^[A-Z2-9]{10}$/.test(c0)) open(c0, mineCode === c0); addEventListener('hashchange', () => location.reload()); setInterval(() => { if (net && host) sessionStorage.setItem('nova-saha-oda', code); }, 1000); addEventListener('pagehide', () => net && net.stop());
-page(); requestAnimationFrame(frame);
+tune(); page(); requestAnimationFrame(frame);
 window.SAHA = { G, men, inp, gun, S, get body() { return body; }, set body(v) { body = v; }, get phase() { return phase; }, get match() { return match; }, get net() { return net; }, get host() { return host; }, get score() { return score; }, get fps() { return fps; }, get status() { return status; }, view, start, page, ID, choose, pause };
