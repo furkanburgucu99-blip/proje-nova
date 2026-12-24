@@ -11,7 +11,7 @@
 <style>
 @font-face{font-family:Nova;font-weight:1 1000;font-display:fallback;size-adjust:95%;src:url(gorsel/nova.woff2) format("woff2")}
 @font-face{font-family:Nova;font-weight:1 1000;font-display:fallback;size-adjust:95%;src:url(gorsel/nova-tr.woff2) format("woff2");unicode-range:U+11E-11F,U+130,U+15E-15F}
-@font-face{font-family:Ad tavla;src:url(gorsel/ad-tavla.woff2) format("woff2")}@font-face{font-family:Ad dama;src:url(gorsel/ad-dama.woff2) format("woff2")}@font-face{font-family:Ad satranc;src:url(gorsel/ad-satranc.woff2) format("woff2")}@font-face{font-family:Ad saha;src:url(gorsel/ad-saha.woff2) format("woff2")}
+@font-face{font-family:Ad tavla;src:url(gorsel/ad-tavla.woff2) format("woff2")}@font-face{font-family:Ad dama;src:url(gorsel/ad-dama.woff2) format("woff2")}@font-face{font-family:Ad satranc;src:url(gorsel/ad-satranc.woff2) format("woff2")}@font-face{font-family:Ad saha;src:url(gorsel/ad-saha.woff2) format("woff2")}@font-face{font-family:Ad derbi;src:url(gorsel/ad-derbi.woff2) format("woff2")}
 :root{--zemin:#101d22;--yuzey:#1a2c32;--ust:#253c44;--cizgi:#37525b;--yazi:#f1e9d9;--soluk:#a9bdbb;--pirinc:#d8ae5f;--sedef:#cfe6df;--nar:#e98a78;--w:100dvw;--h:100dvh}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#0c1518;-webkit-text-size-adjust:100%}
@@ -39,7 +39,7 @@ input::placeholder{color:#7f9795;opacity:1}
 .who .own{color:var(--soluk);font-weight:500}
 
 /* ana sayfa: seçili oyun bütün sayfanın rengini ve sahnesini belirler */
-body[data-oyun=tavla]{--ton:#190d0a}body[data-oyun=dama]{--ton:#0d1613}body[data-oyun=satranc]{--ton:#0a121b}body[data-oyun=saha]{--ton:#1b120e}
+body[data-oyun=tavla]{--ton:#190d0a}body[data-oyun=dama]{--ton:#0d1613}body[data-oyun=satranc]{--ton:#0a121b}body[data-oyun=saha]{--ton:#1b120e}body[data-oyun=derbi]{--ton:#131a2e}
 body:has(#game:not([hidden])){--ton:var(--zemin)}
 main:has(#lobby:not([hidden])){max-width:none;padding:0;text-align:left;--k:clamp(18px,4.4vw,72px)}
 main:has(#lobby:not([hidden])),main:has(#salon:not([hidden])){--yuzey:#f1e9d914;--ust:#f1e9d926;--cizgi:#f1e9d929;--soluk:#f1e9d9ad}
@@ -53,11 +53,11 @@ main:not(:has(#panel:not([hidden]))) #evde,main:has(#panel:not([hidden])[data-pa
 #me{margin-left:auto}#me button{background:none;color:inherit;padding:6px 0;max-width:46vw}#me .who{font-size:17px;max-width:100%}
 #sahne{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 268px;align-items:end;gap:40px;min-height:clamp(500px,100svh - 132px,900px);padding:96px var(--k) 40px}
 #art,#art i{position:absolute;inset:0;z-index:-1}#art i{background:50% 50%/cover;opacity:0;transition:opacity .5s}#art i.on{opacity:1}
-#art [data-o=tavla].yuk{background-image:url(gorsel/genis-tavla.webp)}#art [data-o=dama].yuk{background-image:url(gorsel/genis-dama.webp)}#art [data-o=satranc].yuk{background-image:url(gorsel/genis-satranc.webp)}#art [data-o=saha].yuk{background-image:url(gorsel/genis-saha.webp)}
+#art [data-o=tavla].yuk{background-image:url(gorsel/genis-tavla.webp)}#art [data-o=dama].yuk{background-image:url(gorsel/genis-dama.webp)}#art [data-o=satranc].yuk{background-image:url(gorsel/genis-satranc.webp)}#art [data-o=saha].yuk{background-image:url(gorsel/genis-saha.webp)}#art [data-o=derbi].yuk{background-image:url(gorsel/genis-derbi.webp)}
 #art{--yan:calc(var(--k) + 200px)}#art i{right:var(--yan)}
 #art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--ton) 0,#0000 38%),linear-gradient(270deg,var(--ton) var(--yan),#0000 calc(var(--yan) + 190px)),linear-gradient(90deg,color-mix(in srgb,var(--ton) 88%,#0000) 0,color-mix(in srgb,var(--ton) 45%,#0000) 34%,#0000 58%),linear-gradient(180deg,color-mix(in srgb,var(--ton) 75%,#0000) 0,#0000 130px)}
 #ad{margin:0;font-weight:400;font-size:clamp(76px,10.4vw,168px);line-height:.95;letter-spacing:-.01em;margin-left:-.03em}
-[data-oyun=tavla] #ad{font-family:Ad tavla,serif}[data-oyun=dama] #ad{font-family:Ad dama,sans-serif;font-weight:700}[data-oyun=satranc] #ad{font-family:Ad satranc,serif;font-weight:700}[data-oyun=saha] #ad{font-family:Ad saha,sans-serif}
+[data-oyun=tavla] #ad{font-family:Ad tavla,serif}[data-oyun=dama] #ad{font-family:Ad dama,sans-serif;font-weight:700}[data-oyun=satranc] #ad{font-family:Ad satranc,serif;font-weight:700}[data-oyun=saha] #ad{font-family:Ad saha,sans-serif}[data-oyun=derbi] #ad{font-family:Ad derbi,sans-serif}
 #soz{margin:14px 0 4px;font-size:21px;line-height:1.35;max-width:30em;text-wrap:pretty}#kac{margin:0 0 22px;color:#f1e9d9b3}
 #create{background:#f5efe2;color:#14110c;font-size:20px;font-weight:750;min-height:58px;padding:0 34px 0 26px;display:inline-flex;align-items:center;gap:12px}
 #create::before{content:"";width:15px;height:18px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
@@ -65,7 +65,7 @@ main:not(:has(#panel:not([hidden]))) #evde,main:has(#panel:not([hidden])[data-pa
 #oyunlar{display:grid;gap:4px}
 #oyunlar button{display:flex;align-items:center;gap:14px;background:none;color:#f1e9d9c4;text-align:left;padding:8px;font-size:18px;font-weight:600;transition:background-color .2s}
 #oyunlar i{flex:none;width:48px;height:64px;border-radius:5px;background:50%/cover;box-shadow:0 2px 8px #0008}
-#oyunlar [data-oyna=tavla] i{background-image:url(gorsel/kapak-tavla.webp)}#oyunlar [data-oyna=dama] i{background-image:url(gorsel/kapak-dama.webp)}#oyunlar [data-oyna=satranc] i{background-image:url(gorsel/kapak-satranc.webp)}#oyunlar [data-oyna=saha] i{background-image:url(gorsel/kapak-saha.webp)}
+#oyunlar [data-oyna=tavla] i{background-image:url(gorsel/kapak-tavla.webp)}#oyunlar [data-oyna=dama] i{background-image:url(gorsel/kapak-dama.webp)}#oyunlar [data-oyna=satranc] i{background-image:url(gorsel/kapak-satranc.webp)}#oyunlar [data-oyna=saha] i{background-image:url(gorsel/kapak-saha.webp)}#oyunlar [data-oyna=derbi] i{background-image:url(gorsel/kapak-derbi.webp)}
 #oyunlar button:hover{background:#f1e9d914}#oyunlar [aria-pressed=true]{outline:0;background:#f1e9d926;color:var(--yazi);font-weight:750}
 #oyunlar button:focus-visible{outline:2px solid var(--sedef)}
 #alt{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px clamp(30px,6vw,110px);padding:18px var(--k) 70px}
@@ -85,11 +85,11 @@ main:has(#lobby:not([hidden]))>#panel{top:72px}
 #menu{position:fixed;z-index:7;inset:auto 0 0;background:color-mix(in srgb,var(--ton) 82%,#000);padding:4px 6px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -1px #f1e9d91c}
 #menu button{flex:1 1 0;flex-direction:column;gap:2px;padding:5px 2px;font-size:13px;min-height:52px}#menu svg{display:block}
 #sahne{grid-template-columns:minmax(0,1fr);gap:22px;min-height:calc(100svh - 124px);padding:64px var(--k) 18px;align-content:end}
-#art [data-o=tavla].yuk{background-image:url(gorsel/dikey-tavla.webp)}#art [data-o=dama].yuk{background-image:url(gorsel/dikey-dama.webp)}#art [data-o=satranc].yuk{background-image:url(gorsel/dikey-satranc.webp)}#art [data-o=saha].yuk{background-image:url(gorsel/dikey-saha.webp)}
+#art [data-o=tavla].yuk{background-image:url(gorsel/dikey-tavla.webp)}#art [data-o=dama].yuk{background-image:url(gorsel/dikey-dama.webp)}#art [data-o=satranc].yuk{background-image:url(gorsel/dikey-satranc.webp)}#art [data-o=saha].yuk{background-image:url(gorsel/dikey-saha.webp)}#art [data-o=derbi].yuk{background-image:url(gorsel/dikey-derbi.webp)}
 #art{--yan:0px}#art i{inset:0 0 30%;background-position:50% 30%}
 #art::after{background:linear-gradient(0deg,var(--ton) 30%,color-mix(in srgb,var(--ton) 84%,#0000) 52%,color-mix(in srgb,var(--ton) 45%,#0000) 66%,#0000 82%),linear-gradient(180deg,color-mix(in srgb,var(--ton) 70%,#0000) 0,#0000 90px)}
 #ad{font-size:clamp(66px,21vw,104px)}#soz{font-size:18px;margin:8px 0 2px;min-height:2.7em}#kac{font-size:16px;margin-bottom:14px}#create{width:100%;justify-content:center;min-height:54px}
-#oyunlar{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#oyunlar button{flex-direction:column;gap:6px;padding:0;font-size:15px;background:none!important}#oyunlar i{width:100%;height:auto;aspect-ratio:3/4}
+#oyunlar{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#oyunlar button{flex-direction:column;gap:6px;padding:0;font-size:15px;background:none!important}#oyunlar i{width:100%;height:auto;aspect-ratio:3/4}
 #oyunlar [aria-pressed=true] i{outline:2.5px solid #f5efe2;outline-offset:2px}
 #alt{grid-template-columns:minmax(0,1fr);padding-bottom:100px}
 main:has(#lobby:not([hidden]))>#net:not(:empty){bottom:calc(78px + env(safe-area-inset-bottom))}
@@ -8328,7 +8328,7 @@ const Deep = (() => {
 const $ = id => document.getElementById(id);
 const PREFIX = 'nova-';
 const NAMES = ['Beyaz', 'Siyah'];
-const VER = 22;                        // surum.json ile birlikte artırılır
+const VER = 23;                        // surum.json ile birlikte artırılır
 const RELAYS = window.RELAYS || ['wss://nos.lol', 'wss://relay.primal.net'];
 // lobbyOn: oyun bir lobinin içinde. chan: aktarma sunucusundaki kanal (lobi kodu), room: oyunun kendisi
 let lobbyOn = false, chan = '', solo = null, me = 0, isHost = false, watch = false, seats = true, crowd = [], room, state, selected = null, online = false, seen = 0, guest = null, token, pool;
@@ -8644,18 +8644,24 @@ const VITRIN = {
   dama: ['Dama', 'Türk daması. Alabiliyorsan almak zorundasın, en çok taş alan yolu bulan kazanır.', '2 oyuncu, diğerleri izler ya da sıra bekler'],
   satranc: ['Satranç', 'Her oyun bir maç. Kazanan masada kalır, kaybeden yerini sıradakine bırakır.', '2 oyuncu, diğerleri izler ya da sıra bekler'],
   saha: ['Saha', 'Takım çatışması: 1v1, 2v2 ya da 3v3. Boş yerleri botlar doldurur.', '1–6 oyuncu, telefon ve bilgisayar birlikte'],
+  derbi: ['Derbi', 'Beşe beş halı saha maçı. İster aynı takımda ister karşı karşıya.', '1–8 oyuncu, telefon ve bilgisayar birlikte'],
 };
+const SAYFA = { saha: 'saha.html', derbi: 'derbi.html' };   // kendi sayfası ve kendi odası olan oyunlar
 const picked = () => { const k = store.get(PREFIX + 'secili'); return own_(VITRIN, k) ? k : 'tavla'; };
 function pickGame(o) {
   store.set(PREFIX + 'secili', o); document.body.dataset.oyun = o;
   if (!$('oyunlar').childNodes.length) for (const k in VITRIN) { make('i', undefined, $('art')).dataset.o = k; const b = button('', () => pickGame(k), $('oyunlar')); b.dataset.oyna = k; make('i', undefined, b); b.append(VITRIN[k][0]); }
   for (const e of $('art').children) { const on = e.dataset.o === o; if (on) e.classList.add('yuk'); e.classList.toggle('on', on); }
   for (const e of $('oyunlar').children) e.setAttribute('aria-pressed', e.dataset.oyna === o);
-  $('ad').textContent = VITRIN[o][0]; $('soz').textContent = VITRIN[o][1]; $('kac').textContent = VITRIN[o][2]; $('create').textContent = o === 'saha' ? 'Oyna' : 'Lobi kur';
+  $('ad').textContent = VITRIN[o][0]; $('soz').textContent = VITRIN[o][1]; $('kac').textContent = VITRIN[o][2]; $('create').textContent = SAYFA[o] ? 'Oyna' : 'Lobi kur';
   const box = $('durum'), list = matches().filter(m => (m.o || 'tavla') === o); box.textContent = '';
   if (o === 'saha') {
     make('h2', 'Nasıl oynanır?', box); make('p', 'Telefonda sol parmağınla yürü, sağ parmağınla nişan al. Koşarken çömelirsen kayarsın.', box); make('p', 'Bilgisayarda WASD ile yürü, fareyle nişan al, sağ tıkla dürbüne geç, R ile şarjör değiştir.', box);
     make('p', 'Saha’nın odası ayrıdır: “Arkadaşlarla oda kur” deyip kendi linkini gönder.', box, 'hint'); return;
+  }
+  if (o === 'derbi') {
+    make('h2', 'Nasıl oynanır?', box); make('p', 'Telefonda sol parmağınla koş, sağdaki düğmelerle pas ver, şut çek, çalım at. Şuta ne kadar basarsan o kadar sert vurursun.', box); make('p', 'Bilgisayarda WASD ile koş, J pas, K şut, L ara pas, I çalım. Oyun kolu da çalışır.', box);
+    make('p', 'Derbi’nin odası ayrıdır: “Arkadaşlarla oda kur” deyip kendi linkini gönder.', box, 'hint'); return;
   }
   make('h2', `${VITRIN[o][0]} skorları`, box);
   if (!list.length) { make('p', 'Henüz biten maç yok. İlk galibiyet buraya yazılır.', box); return; }
@@ -9972,7 +9978,7 @@ let wide_ = innerWidth; addEventListener('resize', () => { if (innerWidth !== wi
 
 addEventListener('keydown', e => { if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); disguise(); } });
 
-$('create').onclick = () => { const o = picked(); if (o === 'saha') location.href = 'saha.html'; else openLobby(newCode(), o); };
+$('create').onclick = () => { const o = picked(); if (SAYFA[o]) location.href = SAYFA[o]; else openLobby(newCode(), o); };
 $('evde').onclick = () => { $('panel').hidden = true; scrollTo({ top: 0, behavior: 'smooth' }); };
 setTimeout(() => { if (!$('lobby').hidden) for (const e of $('art').children) e.classList.add('yuk'); }, 1200);   // geçiş beklemeden olsun
 $('toLobby').onclick = () => openPanel('lobi');

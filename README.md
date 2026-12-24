@@ -1,6 +1,6 @@
 # proje-nova
 
-Oyun sunucusu gerektirmeyen küçük bir oyun platformu: tavla, dama, satranç ve Saha. GitHub Pages `main` dalının kökünü yayımlar.
+Oyun sunucusu gerektirmeyen küçük bir oyun platformu: tavla, dama, satranç, Saha ve Derbi. GitHub Pages `main` dalının kökünü yayımlar.
 
 - `index.html`: oyun, kalıcı lobi, izleyici, skor defteri, maç raporu
 - `antrenman.js`: tavla antrenmanı; `kantrenman.js`: dama ve satranç antrenmanı
@@ -76,3 +76,15 @@ Oyun sunucusu yoktur. Telefonlar WebRTC ile birbirine doğrudan bağlanır, maç
 İsabeti ateş eden telefon hesaplar, kuran telefon can, atış hızı ve skoru uygular. Bu düzen arkadaş arası oyun içindir, hileye karşı koruma sağlamaz.
 
 Kullanılan kitaplıklar: [three.js](https://github.com/mrdoob/three.js) r180 (MIT, `saha/three-LISANS.txt`), [nostr-tools](https://github.com/nbd-wtf/nostr-tools) 2.26.1 (Unlicense). Görüş tepmesinin yay ve sönüm katsayıları Valve'ın açık [Source SDK 2013](https://github.com/ValveSoftware/source-sdk-2013) kodundaki değerlerdir.
+
+## Derbi
+
+`derbi.html`, beşe beş halı saha maçıdır. 1–8 kişi iki takıma dağılır, boş yerleri ve kalecileri botlar oynar. Bağlantı düzeni Saha ile aynıdır (`saha/ag.js`): maçı odayı kuran telefon yürütür, ötekilere saniyede 30 kez yollar.
+
+- `futbol/NOTLAR.md`: oyundan önce yapılan literatür taraması ve her maddeden çıkan karar.
+- `futbol/oyun.js`: top fiziği, kurallar, botlar, kaleci. Çizim ve ağ bilmez, node içinde çalışır.
+- `futbol/kare.js`: yayınlanan anları ekrana çevirir. `futbol/gorunum.js`: stat, seyirci, fileler, kamera. `futbol/oyuncu.js`: futbolcu ve formalar.
+- `futbol/ses.js`: bütün sesler WebAudio ile üretilir. `futbol/ana.js`: kumanda, lobi, göstergeler, tekrar.
+- `futbol/oyuncu.bin`: futbolcu bedeni ve hareketleri.
+
+Futbolcu bedeni [MakeHuman](https://github.com/makehumancommunity/makehuman) temel modelinden (CC0) türetildi. Koşu, şut ve pas hareketleri [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu) kayıtlarıdır; bu veri NSF EIA-0196217 desteğiyle oluşturulmuştur, BVH hâli [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap) deposundan alındı. Takımlar ve reklam panoları uydurmadır.
