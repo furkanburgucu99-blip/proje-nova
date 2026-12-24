@@ -49,10 +49,10 @@ h1{padding-top:18px}
 #lobby .row{justify-content:flex-start}
 #me{margin:8px 0 16px}#me>.row{margin:0}#me .who{font-size:19px}#me button.small{margin-left:auto}
 #start h2{font-size:19px;margin:0 0 8px}
-#oyunlar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#oyunlar{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 #oyunlar button{padding:0 0 9px;overflow:hidden;background:var(--ust);color:var(--yazi);box-shadow:inset 0 0 0 1px var(--cizgi),0 4px 12px #0006;font-size:18px}
-#oyunlar i{display:block;aspect-ratio:1.12;margin-bottom:8px}
-#oyunlar [data-yeni=tavla] i{background:url(gorsel/ikon-tavla.webp) 50%/cover}#oyunlar [data-yeni=dama] i{background:url(gorsel/ikon-dama.webp) 50%/cover}#oyunlar [data-yeni=satranc] i{background:url(gorsel/ikon-satranc.webp) 50%/cover}
+#oyunlar i{display:block;aspect-ratio:1.55;margin-bottom:8px}
+#oyunlar [data-yeni=tavla] i{background:url(gorsel/ikon-tavla.webp) 50%/cover}#oyunlar [data-yeni=dama] i{background:url(gorsel/ikon-dama.webp) 50%/cover}#oyunlar [data-yeni=satranc] i{background:url(gorsel/ikon-satranc.webp) 50%/cover}#oyunlar #saha i{background:url(gorsel/ikon-saha.webp) 50% 40%/cover}
 .secim{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 14px;border-radius:10px;background:#0d1d21;padding:3px}
 .secim button{background:none;box-shadow:none;color:var(--soluk);min-height:42px;padding:6px;border-radius:8px}.secim button[aria-pressed=true]{outline:0;background:var(--ust);color:var(--yazi);box-shadow:inset 0 0 0 1px var(--cizgi)}
 #lobbies{display:flex;flex-direction:column;margin-bottom:14px}
@@ -239,10 +239,10 @@ body.solo #emotes button:nth-child(-n+2){display:none}
   <div id="me"></div>
   <div id="start">
   <div id="lobbies"></div>
-  <h2>Yeni lobi aç</h2>
-  <div id="oyunlar"><button id="create" data-yeni="tavla"><i></i>Tavla</button><button data-yeni="dama"><i></i>Dama</button><button data-yeni="satranc"><i></i>Satranç</button></div>
+  <h2>Oyunlar</h2>
+  <div id="oyunlar"><button id="create" data-yeni="tavla"><i></i>Tavla</button><button data-yeni="dama"><i></i>Dama</button><button data-yeni="satranc"><i></i>Satranç</button><button id="saha"><i></i>Saha</button></div>
   <div class="kod"><input id="code" maxlength="6" placeholder="Lobi kodu" aria-label="Lobi kodu" autocomplete="off" autocapitalize="characters"><button id="join" class="alt">Lobiye gir</button></div>
-  <p class="hint">Bir kişi lobi açıp linki gönderir, diğerleri linke dokunup girer.</p>
+  <p class="hint">Bir kişi oyunu seçip linki gönderir, diğerleri linke dokunup girer. Saha tek başına da oynanır, boş yerleri botlar doldurur.</p>
   <div class="liste"><button id="table">Skor tablosu</button><button id="lastReport">Raporlarım</button><button id="train" hidden>Antrenman</button></div>
   </div>
 </section>
@@ -8277,7 +8277,7 @@ const Deep = (() => {
 const $ = id => document.getElementById(id);
 const PREFIX = 'nova-';
 const NAMES = ['Beyaz', 'Siyah'];
-const VER = 20;                        // surum.json ile birlikte artırılır
+const VER = 21;                        // surum.json ile birlikte artırılır
 const RELAYS = window.RELAYS || ['wss://nos.lol', 'wss://relay.primal.net'];
 // lobbyOn: oyun bir lobinin içinde. chan: aktarma sunucusundaki kanal (lobi kodu), room: oyunun kendisi
 let lobbyOn = false, chan = '', solo = null, me = 0, isHost = false, watch = false, seats = true, crowd = [], room, state, selected = null, online = false, seen = 0, guest = null, token, pool;
@@ -9893,7 +9893,8 @@ let wide_ = innerWidth; addEventListener('resize', () => { if (innerWidth !== wi
 
 addEventListener('keydown', e => { if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); disguise(); } });
 
-for (const b of document.querySelectorAll('#oyunlar button')) b.onclick = () => openLobby(newCode(), b.dataset.yeni);
+for (const b of document.querySelectorAll('#oyunlar [data-yeni]')) b.onclick = () => openLobby(newCode(), b.dataset.yeni);
+$('saha').onclick = () => { location.href = 'saha.html'; };
 $('toLobby').onclick = () => openPanel('lobi');
 $('table').onclick = () => { boardOf = ''; openPanel('board'); };
 $('lastReport').onclick = () => openPanel('report');

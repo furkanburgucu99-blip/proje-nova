@@ -135,6 +135,7 @@ function page() {
     make('h1', last.win < 0 ? 'Berabere' : me() && last.win === me().team ? 'Kazandınız' : 'Kaybettiniz', box); make('p', `Turuncu ${last.score[0]}, Mavi ${last.score[1]}`, box); const t = make('table', undefined, box), h = t.insertRow(); for (const x of ['Oyuncu', 'Vuruş', 'Ölüm']) make('th', x, h); for (const m of last.men.slice().sort((a, b) => b.k - a.k || a.d - b.d)) { const r = t.insertRow(); if (m.id === ID) r.className = 'ben'; make('td', m.name, r, 't' + m.team); make('td', m.k, r); make('td', m.d, r); }
     const r = make('div', undefined, box, 'sira'); if (host) { btn('Yeniden oyna', () => { for (const m of people()) m.wait = false; start(); }, r, 'ana').id = 'tekrar'; btn('Lobiye dön', toLobby, r, 'alt'); } else { make('p', 'Yeni maçı odayı kuran başlatır.', box); btn('Odadan çık', leave, r, 'alt'); } return;
   }
+  if (!net) { const a = make('a', 'Bütün oyunlar', box, 'geri'); a.href = './'; }
   make('h1', net && host ? net.way === 'yok' ? 'Odaya ulaşılamıyor' : 'Oda hazır' : 'Saha', box);
   if (net && !host) { const on = status in WAY; make('p', on ? `Odadasın, ${WAY[status]}. Maçı odayı kuran başlatacak.` : status === 'yedek' ? 'Doğrudan bağlantı kurulamadı, yedek yolu deniyorum…' : status === 'baglaniyor' ? 'Oda bulundu, telefonlar bağlanıyor…' : 'Oda aranıyor. Kuran kişinin sayfası açık olmalı.', box); if (status === 'yedek') make('p', 'Yedek yolda gecikme yüksektir. Aynı Wi-Fi’a girerseniz ya da biriniz telefonundan internet paylaşırsa doğrudan bağlanırsınız.', box); }
   else {

@@ -65,7 +65,7 @@ Damada en alt iki ayar bu ölçüyle ayrılmıyor, bu yüzden tek düzey sayıl�
 
 ## Saha
 
-`saha.html`, 1v1, 2v2 ve 3v3 oynanan küçük bir FPS'tir. Diğer oyunlardan ayrı bir sayfadır. Boş yerleri botlar doldurur.
+`saha.html`, 1v1, 2v2 ve 3v3 oynanan küçük bir FPS'tir. Ana sayfadaki oyun listesinden açılır, diğer oyunlardan ayrı bir sayfadır ve kendi oda linkini kullanır. Boş yerleri botlar doldurur.
 
 - `saha/oyun.js`: harita, hareket, isabet bölgeleri, silahlar, botlar, maç kuralları. Çizim ve ağ bilmez, node içinde çalışır.
 - `saha/gorunum.js`: çizim. Dokular ve modeller koddan üretilir. `saha/ses.js`: bütün sesler WebAudio ile üretilir.
