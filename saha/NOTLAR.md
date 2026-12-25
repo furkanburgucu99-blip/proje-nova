@@ -32,11 +32,18 @@ Yıldızlı (\*) kaynakların sayfası bu ortamdan açılamadı, yalnız arama �
 
 ## 3. Silah hasarı
 
-14. CS2'de hasar = taban × bölge × mesafe kaybı × zırh. Bölgeler: kafa 4, karın 1,25, göğüs ve kol 1, bacak 0,75. **Karar:** aynı formül. Bölgeler: karın 1,25, göğüs 1, kol 0,85, bacak 0,75. Zırh satın alma olmadığı için zırh, taban hasarın içinde. [veri] [11](https://raw.githubusercontent.com/SteamDatabase/GameTracking-CS2/master/game/csgo/pak01_dir/scripts/weapons.vdata) [ölçüm] [14](https://dmarket.com/blog/cs2-damage)
+14. CS2'de hasar = taban × bölge × mesafe kaybı × zırh. Bölgeler: kafa 4, karın 1,25, göğüs ve kol 1, bacak 0,75. **Karar:** aynı formül, aynı bölgeler. Zırh satın alma olmadığı için zırh, taban hasarın içinde. [veri] [11](https://raw.githubusercontent.com/SteamDatabase/GameTracking-CS2/master/game/csgo/pak01_dir/scripts/weapons.vdata) [ölçüm] [14](https://dmarket.com/blog/cs2-damage)
 15. AK-47'nin tabanı 36, zırha karşı 28 civarı; kafaya tek mermi öldürür. **Karar:** Tüfek 28 hasar, kafaya tek mermi, gövdeye dört. [veri] [11](https://raw.githubusercontent.com/SteamDatabase/GameTracking-CS2/master/game/csgo/pak01_dir/scripts/weapons.vdata)
-16. AWP 115 hasarla gövdeye tek mermi, bacağa değil. **Karar:** Keskin 112: kafa, göğüs ve karın tek mermi; kol ve bacak sağ bırakır. [veri] [11](https://raw.githubusercontent.com/SteamDatabase/GameTracking-CS2/master/game/csgo/pak01_dir/scripts/weapons.vdata)
+16. AWP 115 hasar, zırha karşı 112; gövdeye ve kola tek mermi, bacağa değil. İki atış arası 1,455 saniye. **Karar:** Keskin 112, kol dahil tek mermi, yalnız bacak sağ bırakır; atış aralığı 1,46 saniye. [veri] [11](https://raw.githubusercontent.com/SteamDatabase/GameTracking-CS2/master/game/csgo/pak01_dir/scripts/weapons.vdata)
 17. Pompalı yakında ezici, uzakta zayıf olmalı. **Karar:** dokuz saçma, 13'er hasar. 5 metrede tek atış, 12 metrede iki atış, 25 metrede neredeyse etkisiz. [veri] [11](https://raw.githubusercontent.com/SteamDatabase/GameTracking-CS2/master/game/csgo/pak01_dir/scripts/weapons.vdata) [ölçüm] [15](https://pubgstatistics.com/weapons/s1897)
 18. PUBG'de zırh seviyesi hasarı %30, 40 ve 55 azaltır. **Karar:** almadık; beş dakikalık maçta eşya toplamak oyunu yavaşlatır. [görüş] [16](https://pubg.co.za/guides/armour-and-damage)
+
+Denetimden sonra eklenenler:
+
+69. Ekrandaki hasar sayısı ateş edenin tahminiydi, can ise kuranın hesabıyla düşüyordu; bağlantı takılınca biriken mermiler de reddediliyordu. **Karar:** vuruş işareti anında çıkar, sayı kuranın candan gerçekten düştüğü tam sayıdır. Geciken mermiler bir saniyelik pay içinde sayılır, ölmeden hemen önce sıkılan mermi geçerlidir. [bizim]
+70. Can kendiliğinden dolmaz, yeniden doğana kadar kalır; Counter-Strike ve Valorant'ta da çatışmada can kendiliğinden dolmaz. **Karar:** dolma kalktı. Düşük canda kırmızı çerçeve ve kalp sesi yalnız vurulduktan sonra birkaç saniye güçlüdür. [bizim]
+71. Valorant'ın Ghost tabancası 30 metreye kadar kafaya 105, gövdeye 30, bacağa 20 ile 26 arası verir. **Karar:** Tabanca 25 metreye kadar 105, 30, 23. [veri] [PC Gamer](https://www.pcgamer.com/valorant-guns-damage-recoil-guide)\* [Dot Esports](https://dotesports.com/valorant/news/damage-stats-for-all-weapons-in-valorant)\*
+72. CS2'de bıçağın hızlı kesiği ve ağır saplaması ayrıdır, arkadan saplama öldürür. **Karar:** sol tık 34 (arkadan 76), sağ tık 55 (arkadan 153); kesik saniyede iki, saplama bir. Değerler zırhlı bedene göredir ve bu notta kaynağı yoktur, oyun dosyasında ayrı yazmaz. [bizim]
 
 ## 4. Fizik ve isabet
 
@@ -60,13 +67,18 @@ Bu bölümün ve 7. bölümün kaynakları yalnız arama özetinden okundu.
 
 29. Ortak düzen: WASD, Boşluk zıpla, R doldur, sol tık ateş, sağ tık nişan, 1-2-3 ve tekerlek silah. İncelenen oyunların hepsinde aynı ya da çok yakın. **Karar:** varsayılan bu. [veri] [CS2](https://www.bisecthosting.com/blog/counter-strike-2-cs2-controls-mouse-keyboard-pc)\* [PUBG](https://support.pubg.com/hc/en-us/articles/360002074913-What-are-the-basic-game-commands)\* [Apex](https://help.ea.com/en/articles/apex-legends/pc-and-controller-settings/)\*
 30. Shift iki ailede farklıdır: Call of Duty, Apex ve PUBG'de koşar, CS2 ve Valorant'ta sessiz yürür. **Karar:** Saha'da koşma ve kayma olduğu için Shift koşar. [veri] [CoD](https://www.xfire.com/warzone-pc-controls-guide)\* [Valorant](https://shacknews.com/article/117434/valorant-pc-controls-and-keybindings)\*
-31. Çömelme C ya da Ctrl'dedir, Apex ikisini birden verir: C aç/kapat, Ctrl basılı tut. **Karar:** ikisi de var. Koşarken basınca kayar, Shift basılıysa kayma bitince koşu sürer. [veri] [Apex](https://help.ea.com/en/articles/apex-legends/pc-and-controller-settings/)\*
+31. Çömelme C ya da Ctrl'dedir, Apex ikisini birden verir: C aç/kapat, Ctrl basılı tut. **Karar:** C aç/kapat, X basılı tut; Ctrl neden yok, 37'de. Koşarken basınca kayar, Shift basılıysa kayma bitince koşu sürer. [veri] [Apex](https://help.ea.com/en/articles/apex-legends/pc-and-controller-settings/)\*
 32. CS2'de Q son silah, F inceleme, Tab skor, orta tık işaret. **Karar:** dördü de aynı. İşaret telefonda küçük haritaya dokununca verilir. [veri] [CS2](https://www.yekbot.com/cs-go-pc-keyboard-controls/)\*
 33. Oyuncuların en çok değiştirdiği yer farenin yan tuşları, bazıları zıplamayı tekerleğe alır. Krunker her işe iki tuş verir. **Karar:** her iş iki tuş alır; yan tuşlar ve tekerlek atanabilir. [görüş] [Valorant](https://www.setup.gg/guides/valorant-keybinds/)\* [Krunker](https://krunker.io/guides/controls)\*
 34. Basılı tutmak herkes için kolay değildir, erişilebilirlik rehberi aç/kapat seçeneği ister. **Karar:** koşma ve nişan aç/kapat yapılabilir. [görüş] [rehber](https://gameaccessibilityguidelines.com/?p=3198)\*
 35. CS2'de hassasiyet 1 iken fare sayımı başına 0,022 derece dönülür; profesyoneller 360 dereceyi 45-60 cm'de alır. Bizim eski değer 800 DPI'da 9,5 cm'ydi, aşırı hızlıydı. **Karar:** ölçek CS2 ile aynı, varsayılan 2. [ölçüm] [oyuncu verisi](https://csdb.gg/data/pro-player-settings/)\* [Liquipedia](https://liquipedia.net/counterstrike/Mouse_Settings)\*
 36. İşletim sisteminin fare ivmesi nişan alışkanlığını bozar. **Karar:** ham giriş varsayılan açık, desteklemeyen tarayıcıda olağan girişe döner. [veri] [web.dev](https://web.dev/articles/disable-mouse-acceleration)\*
-37. Ctrl ile çömelirken W'ye basmak tarayıcıda sekmeyi kapatır. Chrome ve Edge tam ekranda bu tuşları oyuna verebilir, Firefox ve Safari veremez. **Karar:** maç tam ekran açılır ve tuşlar kilitlenir; öteki tarayıcılarda kapanmadan önce onay sorulur. [veri] [Chrome](https://developer.chrome.com/docs/capabilities/web-apis/keyboard-lock)\*
+37. Ctrl basılıyken W, T, N sekmeyi kapatır ya da açar; sayfa bunu tek başına engelleyemez. **Karar:** Ctrl varsayılan tuş değil, çömelme C ve X. Maçta tam ekran açılır ve bütün tuşlar oyuna kilitlenir; Chrome ve Edge bunu ayrı istekle, Firefox 151 ve Safari 26.4 sonrası tam ekran seçeneğiyle verir. Kilit yoksa kapanmadan önce onay sorulur. [veri] [Chrome](https://developer.chrome.com/blog/better-full-screen-mode)\* [uyumluluk](https://caniuse.com/mdn-api_element_requestfullscreen_options_parameter_keyboardlock_option)\*
+
+Denetimden sonra eklenenler:
+
+73. Chrome, Esc'ten sonra fare kilidini bir süre yeniden vermez. Oyun bir kez isteyip vazgeçtiği için fare yan ekrana kaçıyordu. **Karar:** kilit alınana kadar yeniden istenir; alınamazsa ekranda “Fare serbest” yazar ve ateş edilmez. [görüş] [three.js forumu](https://discourse.threejs.org/t/how-to-avoid-pointerlockcontrols-error/33017)\*
+74. **Karar:** bomba tuşu bombayı ele alır; sol tık basılıyken yolu gösterir ve bırakınca atar, sağ tık yakına bırakır. Telefonda düğme eskisi gibi basılı tutulur. [bizim]
 
 ## 7. Çatışma alanı
 
@@ -112,6 +124,24 @@ Bu bölümün kaynakları deneysel çalışmalar ağırlıklıdır. Hepsi arama 
 63. Valorant kafadan vuruş yazısını ekranı sadeleştirmek için kaldırdı, itiraz geldi; değişen kafa sesi bir günde geri alındı. **Karar:** kafa sesi olduğu gibi kaldı, yazısı küçük ve kısa. [görüş] [43](https://dotesports.com/valorant/news/why-was-the-valorant-headshot-banner-removed)\* [44](https://kotaku.com/players-disliked-valorants-new-headshot-sound-so-much-t-1843183562)\*
 64. Krunker kurulum istemediği, hareketi derin olduğu ve görünümler dengeyi bozmadığı için seviliyor. **Karar:** linkle giriş, kayma ve siper tırmanma sürüyor; görünüm yalnız görünümdür. [görüş] [45](https://dinogame.gg/blog/krunker-io-review/)\*
 65. Nişancı oyunu sevenler en çok yıkım, heyecan ve topluluk arıyor. **Karar:** heyecan ve topluluk işlendi. **Yıkılan harita yok:** hazır ışık ve telefon hızı buna elvermiyor. [ölçüm] [46](https://quanticfoundry.com/2016/09/08/design-rubric-map-of-shooter-games/)\*
+
+Bağlantı:
+
+75. Sunucu olmadığı için maç kuranın sayfasında yürür. **Karar:** kuran çıkarsa oda, içeridekilerden birine aynı skorla geçer. Kopan oyuncunun yeri 12 saniye tutulur ve bu sürede vurulmaz. Linke ilk giren, kuran yoksa on saniye sonra odayı devralır; iki kuran olursa maçı olan kalır. [bizim]
+76. Doğrudan yol en düşük gecikmedir. **Karar:** kurulamazsa oyun aktarıcıdan yürür, arkada doğrudan yol denenmeye devam eder ve açılınca maç kesilmeden geçilir. Tanışma için üç aktarıcı kullanılır, biri yeterlidir. Kendi aktarma sunucumuz (TURN) yok: bazı şirket ağlarında oyun yalnız yedek yoldan yürür. [bizim]
+77. Kuran sekmeyi arkaya alınca tarayıcı çizimi durdurur. **Karar:** bilgisayarda kurallar ayrı bir zamanlayıcıyla yürümeye devam eder. Telefon arkadaki sayfayı tümüyle durdurabilir, o zaman oda devredilir. [bizim]
+
+Denetim karnesi (10 üzerinden, kendi değerlendirmemiz; ölçü Counter-Strike 2, Valorant ve Krunker):
+
+| Konu | Önce | Sonra | 10 olmasına engel |
+|---|---|---|---|
+| Silah hasarı | 7 | 9,5 | zırh satın alma yok |
+| Hasarın doğruluğu | 5 | 9 | isabeti atan hesaplar, bağımsız hakem yok |
+| Hareket ve mermi fiziği | 8 | 8 | bu turda değişmedi |
+| Klavye ve fare | 5 | 9 | tuş kilidi vermeyen tarayıcıda Ctrl kısayolları tarayıcınındır |
+| Tarayıcı uyumu | 6 | 8,5 | gerçek Safari ve iPhone'da denenmedi |
+| Bağlantı | 5 | 8 | kendi sunucumuz ve TURN yok |
+| Görüntü | 7 | 7 | yalnız kol kumaşı düzeldi |
 
 ## 10. Değiştirmeyeceğimiz ilkeler
 

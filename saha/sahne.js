@@ -1,8 +1,8 @@
 // Saha: çatışma alanının görüntüsü. Kutular oyun.js'ten, dokular doku/ klasöründen, seken ışık isik.webp'ten gelir.
 // Süsler (vinç, gemi, lamba, yazı) yalnız görüntüdür; çarpışma kutusu dışına en çok 3 cm taşar.
 import * as T from './three.module.min.js';
-import { BOXES, HALF, PI, sin, cos, random, max } from './oyun.js?v=6';
-import { FACES, SIZE, spot } from './atlas.js?v=3';
+import { BOXES, HALF, PI, sin, cos, random, max } from './oyun.js?v=7';
+import { FACES, SIZE, spot } from './atlas.js?v=4';
 const A = {}, KINDS = ['zemin', 'beton', 'duvar', 'sac', 'tahta', 'sandik'], K = .44, SUNC = [2.75, 2.34, 1.8], SEK = 1.65, SUN = new T.Vector3(-22, 28, 18).normalize(), V = '?v=2';
 export const LIGHT = { dir: SUN, color: new T.Color(1, .85, .655), power: 2.75 * K * PI };
 /** Dokuları indirir; renkler sRGB, geri kalanı ham sayı */

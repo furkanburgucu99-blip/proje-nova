@@ -1,8 +1,8 @@
 // Saha: tuş atamaları. Varsayılanlar en çok oynanan nişancı oyunlarının ortak düzenidir (kaynaklar NOTLAR.md'de).
 // Her işin iki yeri vardır; fare düğmeleri Mouse0..4, tekerlek WheelUp/WheelDown adıyla tutulur.
 export const ACTS = [
-  ['Hareket', [['ileri', 'İleri', 'KeyW', 'ArrowUp'], ['geri', 'Geri', 'KeyS', 'ArrowDown'], ['sol', 'Sola', 'KeyA', 'ArrowLeft'], ['sag', 'Sağa', 'KeyD', 'ArrowRight'], ['kos', 'Koş', 'ShiftLeft'], ['zipla', 'Zıpla', 'Space'], ['cok', 'Çömel (aç/kapat), koşarken kay', 'KeyC'], ['cokTut', 'Çömel (basılı tut)', 'ControlLeft']]],
-  ['Çatışma', [['ates', 'Ateş', 'Mouse0'], ['nisan', 'Nişan al', 'Mouse2'], ['doldur', 'Doldur', 'KeyR'], ['bomba', 'Bomba (basılı tut, bırakınca at)', 'KeyG', 'Digit4'], ['isaret', 'Takıma yer işaretle', 'Mouse1', 'KeyZ']]],
+  ['Hareket', [['ileri', 'İleri', 'KeyW', 'ArrowUp'], ['geri', 'Geri', 'KeyS', 'ArrowDown'], ['sol', 'Sola', 'KeyA', 'ArrowLeft'], ['sag', 'Sağa', 'KeyD', 'ArrowRight'], ['kos', 'Koş', 'ShiftLeft'], ['zipla', 'Zıpla', 'Space'], ['cok', 'Çömel (aç/kapat), koşarken kay', 'KeyC'], ['cokTut', 'Çömel (basılı tut)', 'KeyX']]],
+  ['Çatışma', [['ates', 'Ateş', 'Mouse0'], ['nisan', 'Nişan al (bıçakta sapla)', 'Mouse2'], ['doldur', 'Doldur', 'KeyR'], ['bomba', 'Bombayı eline al (sol tık atar, sağ tık yakına bırakır)', 'KeyG', 'Digit4'], ['isaret', 'Takıma yer işaretle', 'Mouse1', 'KeyZ']]],
   ['Silahlar', [['s0', 'Birinci silah', 'Digit1'], ['s1', 'İkinci silah', 'Digit2'], ['s2', 'Bıçak', 'Digit3', 'KeyV'], ['son', 'Son silaha dön', 'KeyQ'], ['sonraki', 'Sonraki silah', 'WheelDown'], ['onceki', 'Önceki silah', 'WheelUp'], ['incele', 'Silahı incele', 'KeyF']]],
   ['Diğer', [['tablo', 'Skor tablosu (basılı tut)', 'Tab'], ['menu', 'Duraklat', 'KeyM']]]
 ];
@@ -21,4 +21,7 @@ export const label = code => !code ? '' : NAME[code] || (layout && layout.get(co
 export const show = id => label(map[id][0] || map[id][1]);
 /** Klavye düzeni biliniyorsa (Chrome, Edge) harfler kullanıcının klavyesindeki gibi yazılır */
 export const learn = async () => { try { layout = await navigator.keyboard.getLayoutMap(); } catch {} };
-export const codes = () => Object.values(map).flat().filter(c => c && !/^(Mouse|Wheel|Escape)/.test(c));
+/** Tam ekranda oyuna ayrılacak tuşlar: Ctrl ile birleşip sekme açan, kapatan, değiştiren her tuş, Windows tuşu ve Esc. Alt+Tab serbest kalsın diye Tab ancak Ctrl atanmışsa tutulur */
+export const codes = () => ['Escape', 'MetaLeft', 'MetaRight', 'ControlLeft', 'ControlRight', 'ShiftLeft', 'Space', 'Minus', 'Equal', 'BracketLeft', 'BracketRight', 'Semicolon', 'Quote', 'Backquote', 'Backslash', 'Comma', 'Period', 'Slash', 'IntlBackslash', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => 'Key' + c), ...'0123456789'.split('').map(c => 'Digit' + c), ...(Object.values(map).flat().some(c => /^Control/.test(c)) ? ['Tab'] : [])];
+/** Tarayıcının kendi kısayollarına karışabilen tuş */
+export const risky = c => /^(Control|Alt|Meta)/.test(c);

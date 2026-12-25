@@ -103,7 +103,7 @@ export function bones(s) {
 const lerp3 = (a, b, k) => add(a, sub(b, a), k);
 // bölge: [ad, a, b, yarıçap]
 export function shape(s) { const b = bones(s), l = [['kafa', b.neck, b.head, .13], ['govde', lerp3(b.hip, b.chest, .48), b.chest, .2], ['karin', b.hip, lerp3(b.hip, b.chest, .4), .185]]; for (const [a, k, c] of b.arms) l.push(['kol', a, k, .065], ['kol', k, c, .055]); for (const [a, k, c] of b.legs) l.push(['bacak', a, k, .09], ['bacak', k, c, .075]); return l; }
-export const PART = { kafa: 4, karin: 1.25, govde: 1, kol: .85, bacak: .75, sirt: 2 };
+export const PART = { kafa: 4, karin: 1.25, govde: 1, kol: 1, bacak: .75, sirt: 2 };
 function capsule(o, d, a, b, r) {
   const ba = sub(b, a), oa = sub(o, a), bb = dot(ba, ba), bd = dot(ba, d), bo = dot(ba, oa), od = dot(d, oa), oo = dot(oa, oa), A = bb - bd * bd, B = bb * od - bo * bd, C = bb * oo - bo * bo - r * r * bb, H = B * B - A * C;
   if (H >= 0 && A > 1e-9) { const t = (-B - sqrt(H)) / A, y = bo + t * bd; if (y > 0 && y < bb) return t; const oc = y <= 0 ? oa : sub(o, b), e = dot(d, oc), h = e * e - dot(oc, oc) + r * r; return h > 0 ? -e - sqrt(h) : -1; }
@@ -113,18 +113,21 @@ function capsule(o, d, a, b, r) {
 export function strike(o, d, s, far) { const c = [s.p[0], s.p[1] + .9, s.p[2]], oc = sub(c, o), t = dot(oc, d); if (t < -1.3 || len(sub(oc, [d[0] * t, d[1] * t, d[2] * t])) > 1.3) return null; let best = null; for (const [part, a, b, r] of shape(s)) { const t = capsule(o, d, a, b, r); if (t > 0 && t < far && (!best || t < best.t)) best = { t, part }; } return best; }
 
 // ---- Silahlar ----
+// Değerler Counter-Strike 2'nin oyun dosyasından, yelek payı düşülmüş hâliyle; tabancanınki Valorant'ın Ghost'undan.
 // dmg yelekli gövdeye verilen hasar, head kafa çarpanı, mod her 12,7 metrede kalan pay (Counter-Strike 2'nin 500 birimi), run yürürken açılan saçılma,
 // hiz taşıyanın yürüyüşü, pen tahta ya da ince sacın arkasında kalan pay, raise koşudan sonra silahı doğrultma süresi
 export const GUNS = [
-  { ad: 'Tüfek', dmg: 28, head: 4, mod: .98, near: 0, rate: 600, mag: 30, reload: 2.3, auto: true, aim: .19, hip: .95, ads: .08, bloom: .16, cool: 3.2, max: 1.8, run: 2.3, kick: [.58, .3], zoom: 1.35, hiz: 1, pen: .5, raise: .15, n: 1, draw: .5 },
+  { ad: 'Tüfek', dmg: 28, head: 4, mod: .98, near: 0, rate: 600, mag: 30, reload: 2.4, auto: true, aim: .19, hip: .95, ads: .08, bloom: .16, cool: 3.2, max: 1.8, run: 2.3, kick: [.58, .3], zoom: 1.35, hiz: 1, pen: .5, raise: .15, n: 1, draw: .5 },
   { ad: 'Pompalı', dmg: 13, head: 2, mod: .6, near: 6, rate: 68, mag: 6, reload: 0, shell: .5, auto: false, aim: .17, hip: 2.3, ads: 1.9, bloom: 0, cool: 3, max: 0, run: .8, kick: [2.8, .35], zoom: 1.15, hiz: 1, pen: 0, raise: .17, n: 9, draw: .6 },
-  { ad: 'Keskin', dmg: 112, head: 2.5, mod: .99, near: 0, rate: 44, mag: 5, reload: 3.2, auto: false, aim: .28, hip: 4.6, ads: .02, bloom: 0, cool: 3, max: 0, run: 6, kick: [3.2, .35], zoom: 4, hiz: .92, pen: .75, raise: .2, n: 1, draw: .75 },
-  { ad: 'Makineli', dmg: 21, head: 2.6, mod: .86, near: 8, rate: 850, mag: 32, reload: 1.9, auto: true, aim: .15, hip: .8, ads: .25, bloom: .1, cool: 3.4, max: 1.5, run: 1.1, kick: [.4, .32], zoom: 1.2, hiz: 1.05, pen: .3, raise: .1, n: 1, draw: .38 },
-  { ad: 'Tabanca', dmg: 30, head: 3.4, mod: .85, near: 12, rate: 380, mag: 13, reload: 1.45, auto: false, aim: .13, hip: .7, ads: .12, bloom: .55, cool: 4.5, max: 2, run: 1, kick: [1.05, .3], zoom: 1.2, hiz: 1.08, pen: .35, raise: .07, n: 1, draw: .25 },
-  { ad: 'Bıçak', dmg: 55, head: 2, mod: 1, near: 9, rate: 110, mag: 1, reload: 0, auto: true, aim: .15, hip: 0, ads: 0, bloom: 0, cool: 3, max: 0, run: 0, kick: [0, 0], zoom: 1, hiz: 1.14, pen: 0, raise: 0, n: 1, draw: .3, reach: 2 }
+  { ad: 'Keskin', dmg: 112, head: 4, mod: .99, near: 0, rate: 41, mag: 5, reload: 3.6, auto: false, aim: .28, hip: 4.6, ads: .02, bloom: 0, cool: 3, max: 0, run: 6, kick: [3.2, .35], zoom: 4, hiz: .92, pen: .75, raise: .2, n: 1, draw: .75 },
+  { ad: 'Makineli', dmg: 21, head: 3, mod: .87, near: 8, rate: 850, mag: 32, reload: 1.9, auto: true, aim: .15, hip: .8, ads: .25, bloom: .1, cool: 3.4, max: 1.5, run: 1.1, kick: [.4, .32], zoom: 1.2, hiz: 1.05, pen: .3, raise: .1, n: 1, draw: .38 },
+  { ad: 'Tabanca', dmg: 30, head: 3.5, mod: .85, near: 25, rate: 380, mag: 13, reload: 1.45, auto: false, aim: .13, hip: .7, ads: .12, bloom: .55, cool: 4.5, max: 2, run: 1, kick: [1.05, .3], zoom: 1.2, hiz: 1.08, pen: .35, raise: .07, n: 1, draw: .25 },
+  { ad: 'Bıçak', dmg: 34, back: 76, stab: 55, stabBack: 153, stabRate: 60, head: 1, mod: 1, near: 9, rate: 120, mag: 1, reload: 0, auto: true, aim: .15, hip: 0, ads: 0, bloom: 0, cool: 3, max: 0, run: 0, kick: [0, 0], zoom: 1, hiz: 1.14, pen: 0, raise: 0, n: 1, draw: .3, reach: 2 }
 ];
 export const BICAK = 5, PATLAMA = 6, adi = w => w === PATLAMA ? 'Bomba' : GUNS[w].ad;
 export const HP = 100, times = (w, part) => part === 'kafa' ? GUNS[w].head : PART[part], damage = (w, part, dist) => { const g = GUNS[w]; return g.dmg * times(w, part) * Math.pow(g.mod, max(0, dist - g.near) / 12.7); };
+/** Tek atışın bir bedene verebileceği en yüksek hasar: kuran, gelen isabeti bununla sınırlar */
+export const most = (w, part) => { const g = GUNS[w]; return g.reach ? part === 'sirt' ? g.stabBack : g.stab : g.dmg * g.n * (part === 'kafa' ? g.head : 1.25); };
 export const arm = () => ({ w: 0, ammo: GUNS.map(g => g.reach ? Infinity : g.mag), wait: 0, load: 0, bloom: 0, back: [0, 0], push: [0, 0], ease: 1, shots: 0, down: false, raise: 0, all: 1 });
 export function swap(a, w) { if (a.w === w || !GUNS[w]) return false; a.w = w; a.load = 0; a.wait = GUNS[w].draw; a.bloom = 0; a.shots = 0; return true; }
 // Geri tepme deseni: her seride aynıdır, öğrenilip karşılanabilir. Önce yukarı, sonra sağa sola. Derece döndürür.
@@ -146,17 +149,17 @@ export function trigger(a, s, q, dt) {
     else { a.load = max(0, a.load - dt); if (!a.load) { if (!g.shell) { a.ammo[a.w] = g.mag; a.ev = 'doldu'; } else if (++a.ammo[a.w] < g.mag) { a.load = a.all = g.shell; a.ev = 'fisek'; } else { a.wait = .4; a.ev = 'kapat'; } } }
   } else if (!a.ammo[a.w] && !a.wait) refill(a);
   if (q.reload && !a.load && a.ammo[a.w] < g.mag) refill(a);
-  const pull = q.fire && (g.auto || !a.down); if (!pull || a.wait || a.load || a.raise) { if (!q.fire) a.down = false; return null; }
+  const agir = !!g.reach && !!q.stab, pull = agir || q.fire && (g.auto || !a.down); if (!pull || a.wait || a.load || a.raise) { if (!q.fire) a.down = false; return null; }
   a.down = true; if (!a.ammo[a.w]) { refill(a); return null; }
-  a.ammo[a.w]--; a.wait = 60 / g.rate; const wide = wander(a, s) * PI / 180, o = eye(s), dirs = [], f = look(s.yaw, s.pitch), r = [cos(s.yaw), 0, -sin(s.yaw)], u = cross(r, f);
+  a.ammo[a.w]--; a.wait = a.span = 60 / (agir ? g.stabRate : g.rate); const wide = wander(a, s) * PI / 180, o = eye(s), dirs = [], f = look(s.yaw, s.pitch), r = [cos(s.yaw), 0, -sin(s.yaw)], u = cross(r, f);
   for (let i = 0; i < g.n; i++) { const t = 2 * PI * random(), m = wide * sqrt(random()); dirs.push(unit(add(add(f, r, cos(t) * m), u, sin(t) * m))); }
-  a.bloom = min(g.max, a.bloom + g.bloom); const [kp, ky] = pattern(a.w, floor(a.shots)), kk = a.ease * lerp(1, .85, s.ads) * (s.low > .5 ? .85 : 1) * PI / 180; a.shots++; u0[0] += kp * kk; u0[1] += ky * kk; return { w: a.w, o, dirs };
+  a.bloom = min(g.max, a.bloom + g.bloom); const [kp, ky] = pattern(a.w, floor(a.shots)), kk = a.ease * lerp(1, .85, s.ads) * (s.low > .5 ? .85 : 1) * PI / 180; a.shots++; a.agir = agir; u0[0] += kp * kk; u0[1] += ky * kk; return { w: a.w, o, dirs, agir };
 }
 export const spread = wander;
-// Bıçak: önündeki dar bir yelpazede en yakın rakip; arkadan vuruş iki kat
+// Bıçak: önündeki dar bir yelpazede en yakın rakip. Hızlı kesik ya da ağır saplama; arkadan çok daha sert
 function stab(shot, foes, g) {
   const d = shot.dirs[0], r = unit(cross(d, [0, 1, 0])), wall = ray(shot.o, d, g.reach); let best = null, who = null; for (const k of [0, -.18, .18, -.36, .36]) for (const y of [0, -.3]) { const u = unit(add(add(d, r, k), [0, 1, 0], y)); for (const e of foes) { const h = strike(shot.o, u, e.s, g.reach + (k ? -.2 : 0)); if (h && (!best || h.t < best.t - .1) && sees(shot.o, add(shot.o, u, h.t - .05))) { best = { t: h.t, u }; who = e; } } }
-  if (!who) return { ends: wall ? [{ p: add(shot.o, d, wall.t), n: wall.n, m: wall.box.m }] : [], hits: [] }; const f = look(who.s.yaw, 0), part = f[0] * d[0] + f[2] * d[2] > .4 ? 'sirt' : 'govde'; return { ends: [{ p: add(shot.o, best.u, best.t), n: null, m: 'et' }], hits: [{ id: who.id, dmg: g.dmg * PART[part], part, dist: best.t, wall: 0 }] };
+  if (!who) return { ends: wall ? [{ p: add(shot.o, d, wall.t), n: wall.n, m: wall.box.m }] : [], hits: [] }; const f = look(who.s.yaw, 0), part = f[0] * d[0] + f[2] * d[2] > .4 ? 'sirt' : 'govde'; return { ends: [{ p: add(shot.o, best.u, best.t), n: null, m: 'et' }], hits: [{ id: who.id, dmg: part === 'sirt' ? shot.agir ? g.stabBack : g.back : shot.agir ? g.stab : g.dmg, part, dist: best.t, wall: 0 }] };
 }
 const SOFT = { sandik: 1, palet: 1, tahta: 1, metal: .8, sac: .8, varil: .7, lastik: .7 };
 /** Mermileri dünyada izler; tahta, ince sac ve varil delinir, konteyner gibi kalın engel delinmez. foes: [{ id, s }]. Sonuç: uçlar ve hedef başına toplanmış isabetler */
@@ -175,7 +178,8 @@ export function shoot(shot, foes) {
 // ---- Bombalar ---- atış noktası ve hızı duyurulur, her telefon aynı adımlarla aynı yolu hesaplar
 export const BOMB = [{ ad: 'El bombası', fuse: 2.2, n: 1 }, { ad: 'Sis', fuse: 1.7, n: 1 }, { ad: 'Flaş', fuse: 1.5, n: 2 }], REFILL = 22, BLAST = 7, SMOKE = { r: 3.1, t: 11 };
 const r2 = x => Math.round(x * 100) / 100;
-export function toss(s) { const f = look(s.yaw, s.pitch), o = eye(s), k = ray(o, f, .5) ? .1 : .45; return { p: add(o, f, k).map(r2), v: [f[0] * 15.5 + s.v[0] * .5, f[1] * 15.5 + 2.6, f[2] * 15.5 + s.v[2] * .5].map(r2) }; }
+/** yakin: elden yakına bırakma */
+export function toss(s, yakin) { const f = look(s.yaw, s.pitch), o = eye(s), k = ray(o, f, .5) ? .1 : .45, h = yakin ? 6.5 : 15.5; return { p: add(o, f, k).map(r2), v: [f[0] * h + s.v[0] * .5, f[1] * h + (yakin ? 1.6 : 2.6), f[2] * h + s.v[2] * .5].map(r2) }; }
 const inside = (p, r = .07) => { for (const q of BOXES) if (p[0] > q.a[0] - r && p[0] < q.b[0] + r && p[1] > q.a[1] - r && p[1] < q.b[1] + r && p[2] > q.a[2] - r && p[2] < q.b[2] + r) return q; return null; };
 /** Bombayı bir adım (1/60 sn) uçurur; sekmişse çarptığı malzemeyi döndürür */
 export function fly(b) { let m = null; for (let k = 0; k < 2; k++) { b.v[1] -= 14 / 120; for (let i = 0; i < 3; i++) { const o = b.p[i]; b.p[i] += b.v[i] / 120; const q = inside(b.p) || (i !== 1 && abs(b.p[i]) > (i ? HALF[1] : HALF[0]) - .1 ? BOXES[0] : null); if (q) { b.p[i] = o; if (abs(b.v[i]) > 1.2) m = q.m; b.v[i] *= i === 1 ? -.36 : -.45; for (let j = 0; j < 3; j++) if (j !== i) b.v[j] *= i === 1 ? .8 : .9; if (i === 1 && abs(b.v[1]) < .5) b.v[1] = 0; } } } return m; }
@@ -225,7 +229,7 @@ export class Bot {
       this.saw += dt; const body = bones(foe.s), t = lerp3(body.hip, body.chest, .55), v = sub(t, me), l = len(v), grow = K.err * (.35 + Math.exp(-this.saw / K.calm)) * PI / 180, wy = atan2(-v[0], -v[2]) + this.off[0] * grow, wp = atan2(v[1], hypot(v[0], v[2])) + this.off[1] * grow * .6;
       if (random() < dt * 2.2) this.off = [(random() - .5) * 2, (random() - .5) * 2]; const dy = wrap(wy - s.yaw), dp = wp - s.pitch, m = K.turn * dt; s.yaw += clamp(dy * min(1, 14 * dt), -m, m); s.pitch += clamp(dp * min(1, 14 * dt), -m, m);
       const want = l < 5.5 ? 1 : 0; if (a.w !== want && this.kit.includes(want) && !a.load) swap(a, want); q.ads = l > (a.w === 2 ? 4 : 9) && a.w !== 1 && a.w !== 5; this.flip -= dt; if (this.flip <= 0) { this.flip = .5 + random() * .9; this.side = random() < .5 ? -1 : 1; if (random() < .12 * K.move) this.hop = true; }
-      q.x = this.side * K.move; q.z = l > 13 ? .7 : l < 4 ? -.5 : 0; if (a.w === 5) { q.x *= .25; q.z = 1; q.sprint = l > 4; this.stuck += dt; if (this.stuck > 1.2) { this.stuck = 0; q.jump = true; } } else if ((hp < 35 || a.load) && K.move > .8 && l > 4) { q.z = -.8; q.x *= .6; } q.jump = !!this.hop; this.hop = false;
+      q.x = this.side * K.move; q.z = l > 13 ? .7 : l < 4 ? -.5 : 0; if (a.w === 5) { q.x *= .25; q.z = 1; q.sprint = l > 4; this.stuck += dt; if (this.stuck > 1.2) { this.stuck = 0; q.jump = true; } } else if ((hp < 20 || a.load) && K.move > .8 && l > 4) { q.z = -.8; q.x *= .6; } q.jump = !!this.hop; this.hop = false;
       if (this.saw > K.see && abs(dy) < .07 + .25 / l && (a.w !== 5 || l < 1.9)) { if (this.rest > 0) this.rest -= dt; else { q.fire = GUNS[a.w].auto || !a.down; this.hold += dt; if (l > 7) q.x *= .15; if (this.hold > K.burst / 10) { this.hold = 0; this.rest = .18 + random() * .3; } } }
       this.path = [];
     } else {
@@ -257,37 +261,38 @@ export const RACE = [3, 3, 0, 0, 1, 1, 2, 2, 4, 4, 5], ZONES = [[0, 0], [-11, 1.
 export const goalOf = (tur, size) => tur === 'tek' ? [10, 15, 20][size - 1] : tur === 'yaris' ? RACE.length : tur === 'bolge' ? [40, 60, 60][size - 1] : tur === 'talim' ? Infinity : MODES[size].goal;
 const top = l => { const a = max(...l); return l.filter(x => x === a).length > 1 ? -1 : l.indexOf(a); };
 export class Match {
-  constructor(size, emit, tur = 'takim', help = false) { this.size = size; this.tur = tur; this.solo = !!TUR[tur].solo; this.goal = goalOf(tur, size); this.help = help; this.emit = emit; this.men = new Map(); this.score = this.solo ? Array(6).fill(0) : [0, 0]; this.left = tur === 'talim' ? 900 : TIME; this.over = false; this.gold = false; this.zone = 0; this.zoneT = ZONE.t; this.own = -1; this.sec = [0, 0]; }
-  join(id, name, team, bot = false) { const m = { id, name, team, bot, hp: 0, k: 0, d: 0, y: 0, adim: 0, kafa: 0, uzak: 0, run: 0, seri: 0, bomba: 0, bicak: 0, hasar: 0, alan: 0, oc: 0, kotu: 0, from: new Map(), foe: null, dead: true, wait: 0, safe: 0, hurt: 9, p: null }; this.men.set(id, m); return m; }
+  constructor(size, emit, tur = 'takim', help = false) { this.size = size; this.tur = tur; this.solo = !!TUR[tur].solo; this.goal = goalOf(tur, size); this.help = help; this.emit = emit; this.men = new Map(); this.score = this.solo ? Array(6).fill(0) : [0, 0]; this.left = tur === 'talim' ? 900 : TIME; this.over = false; this.gold = false; this.zone = 0; this.zoneT = ZONE.t; this.own = -1; this.sec = [0, 0]; this.t = 0; }
+  join(id, name, team, bot = false) { const m = { id, name, team, bot, hp: 0, k: 0, d: 0, y: 0, adim: 0, kafa: 0, uzak: 0, run: 0, seri: 0, bomba: 0, bicak: 0, hasar: 0, alan: 0, oc: 0, kotu: 0, from: new Map(), foe: null, dead: true, wait: 0, safe: 0, away: false, deadT: -9, p: null }; this.men.set(id, m); return m; }
   spot(m) { let best = null, score = -1e9; for (const team of [0, 1]) for (const [x, z] of SPAWNS[team]) { let d = 30, pal = 30; for (const e of this.men.values()) if (e !== m && !e.dead && e.p) { const l = hypot(e.p[0] - x, e.p[2] - z); if (e.team === m.team) pal = min(pal, l); else { d = min(d, l); if (sees([e.p[0], e.p[1] + 1.6, e.p[2]], [x, 1.6, z])) d = min(d, l * .55); } } const v = d + (!this.solo && team === m.team ? 4 : 0) - (pal < 2 ? 15 : 0) + random() * 2; if (v > score) { score = v; best = [x, z, facing(x, z, team ? PI : 0)]; } } return best; }
   /** Üst üste ölen biraz daha uzun korunur (en çok 2,5 sn) */
-  spawn(m) { const at = m.yer || this.spot(m); m.hp = HP; m.dead = false; m.safe = SAFE + min(1, max(0, m.kotu - 1) * .5); m.hurt = 9; m.from.clear(); m.p = [at[0], 0, at[1]]; this.emit({ e: 'dogus', id: m.id, at, safe: m.safe, adim: m.adim }); }
+  spawn(m) { const at = m.yer || this.spot(m); m.hp = HP; m.dead = false; m.safe = SAFE + min(1, max(0, m.kotu - 1) * .5); m.from.clear(); m.p = [at[0], 0, at[1]]; this.emit({ e: 'dogus', id: m.id, at, safe: m.safe, adim: m.adim }); }
   /** Denge yardımı: geride kalanın hasarı en çok beşte bir artar, ekranda yazar */
   aid(team) { if (!this.help) return 1; const l = this.score, gap = (max(...l) - l[team]) / (this.goal || 1); return 1 + clamp((gap - .15) * .7, 0, .2); }
   tick(dt) {
-    if (this.over) return; this.left -= dt;
-    for (const m of this.men.values()) { m.safe = max(0, m.safe - dt); if (m.dead) { m.wait -= dt; if (m.wait <= 0) this.spawn(m); } else { m.hurt += dt; if (m.hurt > 5 && m.hp < HP) { const was = floor(m.hp / 10); m.hp = min(HP, m.hp + 22 * dt); if (m.hp === HP) m.from.clear(); if (floor(m.hp / 10) !== was || m.hp === HP) this.emit({ e: 'can', id: m.id, hp: Math.ceil(m.hp) }); } } }
+    if (this.over) return; this.left -= dt; this.t += dt;
+    for (const m of this.men.values()) { m.safe = max(0, m.safe - dt); if (m.dead && !m.away) { m.wait -= dt; if (m.wait <= 0) this.spawn(m); } }   // can ölene kadar geri gelmez
     if (this.tur === 'bolge') { this.zoneT -= dt; if (this.zoneT <= 0) { this.zone = (this.zone + 1) % ZONES.length; this.zoneT = ZONE.t; this.own = -1; this.emit({ e: 'alan', i: this.zone }); } const [x, z] = ZONES[this.zone], n = [0, 0]; for (const m of this.men.values()) if (!m.dead && m.p && hypot(m.p[0] - x, m.p[2] - z) < ZONE.r) { n[m.team]++; m.alan += dt; } const own = n[0] > n[1] ? 0 : n[1] > n[0] ? 1 : n[0] ? 2 : -1; if (own !== this.own) { this.own = own; this.emit({ e: 'sahip', o: own }); } if (own === 0 || own === 1) { this.sec[own] += dt; if (this.sec[own] >= 1) { this.sec[own] -= 1; this.score[own]++; this.emit({ e: 'puan', score: this.score.slice() }); this.done(own); } } }
     if (this.left <= 0) { if (!this.gold && this.tur !== 'talim' && top(this.score) < 0) { this.gold = true; this.left = GOLD; this.emit({ e: 'altin', left: GOLD }); } else this.end(); }
   }
   done(team) { if (!this.over && (this.score[team] >= this.goal || this.gold && top(this.score) >= 0)) this.end(); }
   /** Yarışta yalnız o basamağın silahı ya da bıçak geçerlidir; yolda olan son mermi için bir önceki de sayılır */
   allowed(m, w) { return this.tur !== 'yaris' || w === BICAK || w === RACE[m.adim] || w === RACE[max(0, m.adim - 1)] || w === RACE[min(RACE.length - 1, m.adim + 1)]; }
-  /** Atıştan önce: atan canlı mı, silahın hızını aşıyor mu */
-  fired(id, w, now) { const m = this.men.get(id), g = GUNS[w]; if (!m || m.dead || !g || this.over || !this.allowed(m, w)) return false; m.safe = 0; const gap = 60 / g.rate, next = (m.next || 0); if (now < next - .25) return false; m.next = max(now, next) + gap * .9; return true; }
+  /** Atıştan önce: atan canlı mı, silahın hızını aşıyor mu. Bağlantı takılınca biriken mermiler bir saniyelik pay içinde kabul edilir;
+      ölmeden hemen önce sıkılan mermi de sayılır (yolda geçen süre atanın kusuru değildir) */
+  fired(id, w, now) { const m = this.men.get(id), g = GUNS[w]; if (!m || m.dead && this.t - m.deadT > .2 || !g || this.over || !this.allowed(m, w)) return false; m.safe = 0; const gap = 60 / g.rate, next = (m.next || 0); if (now < next - .25) return false; m.next = max(now - 1, next) + gap * .9; return true; }
   /** Bomba atabilir mi: can başına hak, sonra bekleme */
   throws(id, k, now) { const m = this.men.get(id); if (!m || m.dead || this.over || this.tur === 'yaris' || !BOMB[k] || now < (m.nadeT || 0)) return false; m.safe = 0; m.nadeT = now + .5; return true; }
   /** El bombası patladı */
   boom(id, p) { const l = []; for (const m of this.men.values()) if (!m.dead && m.p) { const d = blast(p, m.p, m.low || 0) * (m.id === id ? .6 : 1); if (d > 3) l.push([m.id, d]); } for (const [to, d] of l) this.hit(id, to, PATLAMA, 'govde', d); }
   hit(from, to, w, part, dmg) {
-    const a = this.men.get(from), b = this.men.get(to), g = GUNS[w], self = from === to && w === PATLAMA; if (!a || !b || !g && w !== PATLAMA || this.over || b.dead || b.safe > 0 || a.team === b.team && !self || !(part in PART) || !(dmg > 0)) return false;
-    dmg = min(dmg, g ? g.dmg * g.n * g.head : 135) * (self ? 1 : this.aid(a.team)); const lost = min(dmg, b.hp); b.hp -= dmg; b.hurt = 0; if (!self) { b.from.set(from, (b.from.get(from) || 0) + lost); a.hasar += lost; }
-    if (b.hp > 0) { this.emit({ e: 'yara', id: to, by: from, hp: Math.ceil(b.hp), part, dmg: Math.round(dmg), w }); return true; }
-    b.hp = 0; b.dead = true; b.wait = this.tur === 'talim' ? 1 : BACK; b.d++; b.run = 0; b.kotu++; let ast = null, most = 34; for (const [id, x] of b.from) if (id !== from && x > most && this.men.has(id)) { most = x; ast = id; } if (ast) this.men.get(ast).y++;
+    const a = this.men.get(from), b = this.men.get(to), g = GUNS[w], self = from === to && w === PATLAMA; if (!a || !b || !g && w !== PATLAMA || this.over || b.dead || b.away || b.safe > 0 || a.team === b.team && !self || !(part in PART) || !(dmg > 0)) return false;
+    dmg = max(1, Math.round(min(dmg, g ? most(w, part) : 135) * (self ? 1 : this.aid(a.team)))); const lost = min(dmg, b.hp); b.hp -= dmg; if (!self) { b.from.set(from, (b.from.get(from) || 0) + lost); a.hasar += lost; }
+    if (b.hp > 0) { this.emit({ e: 'yara', id: to, by: from, hp: b.hp, part, dmg: lost, w }); return true; }
+    b.hp = 0; b.dead = true; b.deadT = this.t; b.wait = this.tur === 'talim' ? 1 : BACK; b.d++; b.run = 0; b.kotu++; let ast = null, big = 34; for (const [id, x] of b.from) if (id !== from && x > big && this.men.has(id)) { big = x; ast = id; } if (ast) this.men.get(ast).y++;
     const far = a.p && b.p ? hypot(a.p[0] - b.p[0], a.p[2] - b.p[2]) : 0, back = a.foe === to;
     if (!self) { a.k++; a.kotu = 0; a.run++; a.seri = max(a.seri, a.run); b.foe = from; if (back) { a.foe = null; a.oc++; } if (part === 'kafa') a.kafa++; if (w === PATLAMA) a.bomba++; else if (w === BICAK) a.bicak++; else a.uzak = max(a.uzak, Math.round(far)); }
     if (this.tur === 'yaris') { if (!self) { a.adim++; this.score[a.team] = a.adim; if (w === BICAK && b.adim) { b.adim--; this.score[b.team] = b.adim; } } } else if (this.tur !== 'bolge' && !self) this.score[a.team]++;
-    this.emit({ e: 'olum', id: to, by: from, w, part, dmg: Math.round(dmg), score: this.score.slice(), hp: Math.ceil(max(0, a.hp)), al: Math.round(b.from.get(from) || dmg), ver: Math.round(a.from.get(to) || 0), far: Math.round(far), ast, oc: back ? 1 : 0, seri: a.run, adim: [a.adim, b.adim] }); if (!self && this.tur !== 'bolge') this.done(a.team); return true;
+    this.emit({ e: 'olum', id: to, by: from, w, part, dmg: lost, score: this.score.slice(), hp: Math.ceil(max(0, a.hp)), al: b.from.get(from) || lost, ver: a.from.get(to) || 0, far: Math.round(far), ast, oc: back ? 1 : 0, seri: a.run, adim: [a.adim, b.adim] }); if (!self && this.tur !== 'bolge') this.done(a.team); return true;
   }
   end() { this.over = true; this.emit({ e: 'bitti', win: top(this.score), score: this.score.slice(), men: this.table() }); }
   table() { return [...this.men.values()].map(m => ({ id: m.id, name: m.name, team: m.team, bot: m.bot, k: m.k, d: m.d, y: m.y, kafa: m.kafa, uzak: m.uzak, seri: m.seri, bomba: m.bomba, bicak: m.bicak, hasar: Math.round(m.hasar), alan: Math.round(m.alan), oc: m.oc })); }
