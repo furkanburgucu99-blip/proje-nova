@@ -4,7 +4,7 @@ import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, rand
 import { level, sky as dome, load as world, lights, LIGHT, FOG } from './sahne.js?v=10';
 vec.lerp = (a, b, k) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * k); const V = a => new T.Vector3(a[0], a[1], a[2]), UP = new T.Vector3(0, 1, 0);
 // yeşil yok: yaprakta ve fabrika duvarında kaybolur
-export const TEAM = [0xff7a1f, 0x3f9bf0, 0xff5fae, 0xb06cf5, 0xf2d13c, 0x25d0c0];
+export const TEAM = [0xff6a14, 0x3f9bf0, 0xff5fae, 0xb06cf5, 0xf2d13c, 0x25d0c0];
 
 // ---- Dokular ----
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -63,8 +63,8 @@ const fist = k => weld([[rod(.032), at(0, 0, 0, PI / 2 - .3).multiply(new T.Matr
 // ---- Asker ----
 const rod = (r, r2 = r) => { const g = new T.CapsuleGeometry(1, 1, 4, 10); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), up = y > 0, q = up ? r2 : r; p.setXYZ(i, p.getX(i) * q, up ? .5 + (y - .5) * q : -.5 + (y + .5) * q, p.getZ(i) * q); } return g; };
 // Kamuflaj: köşede boyalı parçalar için beyaz bir nokta kalır. Desen seçimi kişinin, renk ailesi takımındır
-// Saklamaz, tanıtır: kumaş takım renginin koyusudur, desen o rengin yakın tonlarıyla kalır
-const ton = (c, k, d = 1) => { const x = new T.Color(c), h = {}; x.getHSL(h); return '#' + x.setHSL(h.h, min(1, h.s * d), h.l * k).getHexString(); }, CAMO = TEAM.map((c, i) => [ton(c, .42, .48), ton(c, .27, .42), ton(c, .15, .34), ton(c, .62, .5)]), camoTex = [];
+// Saklamaz, tanıtır: kumaş takım renginin koyusudur, desen o rengin yakın tonlarıyla kalır. Turuncu bej duvara yakın olduğu için daha doygun
+const ton = (c, k, d = 1) => { const x = new T.Color(c), h = {}; x.getHSL(h); return '#' + x.setHSL(h.h, min(1, h.s * d), h.l * k).getHexString(); }, CAMO = TEAM.map((c, i) => { const d = i ? 1 : 1.5; return [ton(c, .42, .48 * d), ton(c, .27, .42 * d), ton(c, .15, .34 * d), ton(c, .62, .5 * d)]; }), camoTex = [];
 export const LOOKS = { d: ['Benekli', 'Dijital', 'Çizgili', 'Düz'], b: ['Miğfer', 'Bere', 'Kep'], y: ['Koyu gözlük', 'Açık gözlük', 'Gözlüksüz'] }, tidy = l => ({ d: clamp(l && l.d | 0, 0, 3) || 0, b: clamp(l && l.b | 0, 0, 2) || 0, y: clamp(l && l.y | 0, 0, 2) || 0 });
 const camo = (t, d = 0) => camoTex[t * 4 + d] ||= tex(canvas(512, 512, (g, w, h) => {
   const l = CAMO[t]; g.fillStyle = l[0]; g.fillRect(0, 0, w, h);
