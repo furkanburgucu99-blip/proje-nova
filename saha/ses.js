@@ -27,7 +27,8 @@ export function wake() {
 export function volume(v) { level = v; if (out) out.gain.value = v; }
 export function ear(p, y) { pos = p; yaw = y; }
 // yere göre: uzaklıkla kısılır, havada tizini yitirir, duvar arkası boğulur; ses hızı kadar gecikir
-function place(p, reach = 14, wall = false) { const g = A.createGain(); if (!p) { g.connect(out); return { g, d: 0, t: A.currentTime }; } const dx = p[0] - pos[0], dz = p[2] - pos[2], d = Math.hypot(dx, p[1] - pos[1], dz), side = d < .5 ? 0 : (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / d, l = A.createBiquadFilter(); l.type = 'lowpass'; const back = d > .5 && (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / d > .25 ? .6 : 1; l.frequency.value = Math.max(500, 16000 / (1 + d * .06) * back * (wall ? .16 : 1)); g.gain.value = (wall ? .62 : 1) / (1 + Math.pow(d / reach, 1.7)); g.connect(l); if (A.createStereoPanner) { const s = A.createStereoPanner(); s.pan.value = side * .85; l.connect(s); s.connect(out); } else l.connect(out); return { g, d, t: A.currentTime + d / SPEED }; }
+let kulak = false; export const ear3 = v => { kulak = v; };
+function place(p, reach = 14, wall = false) { const g = A.createGain(); if (!p) { g.connect(out); return { g, d: 0, t: A.currentTime }; } const dx = p[0] - pos[0], dz = p[2] - pos[2], d = Math.hypot(dx, p[1] - pos[1], dz), side = d < .5 ? 0 : (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / d, l = A.createBiquadFilter(); l.type = 'lowpass'; const back = d > .5 && (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / d > .25 ? .6 : 1; l.frequency.value = Math.max(500, 16000 / (1 + d * .06) * back * (wall ? .16 : 1)); g.gain.value = (wall ? .62 : 1) / (1 + Math.pow(d / reach, 1.7)); g.connect(l); if (kulak && A.createPanner && d > .5) { const s = A.createPanner(), f = (dx * Math.sin(yaw) + dz * Math.cos(yaw)) / d, u = (p[1] - pos[1]) / d; s.panningModel = 'HRTF'; s.distanceModel = 'linear'; s.rolloffFactor = 0; if (s.positionX) { s.positionX.value = side; s.positionY.value = u; s.positionZ.value = f; } else s.setPosition(side, u, f); l.connect(s); s.connect(out); } else if (A.createStereoPanner) { const s = A.createStereoPanner(); s.pan.value = side * .85; l.connect(s); s.connect(out); } else l.connect(out); return { g, d, t: A.currentTime + d / SPEED }; }
 function hiss(to, t, len, type, f, f2, vol, q = .8) { const s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(); s.buffer = noise; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(b); b.connect(g); g.connect(to); s.start(t, rand() * .5); s.stop(t + len + .02); }
 function tone(to, t, len, type, f, f2, vol) { const o = A.createOscillator(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g); g.connect(to); o.start(t); o.stop(t + len + .02); }
 const ok = () => A && A.state === 'running', KIND = ['tufek', 'pompa', 'keskin', 'makineli', 'tabanca', , , 'keskin', 'tufek', 'tabanca'], PERDE = [1, 1, 1, 1, 1, 1, 1, 1.22, .84, .74];
@@ -50,11 +51,13 @@ export function heart() { if (!ok()) return; const { g, t } = place(); tone(g, t
 const FOOT = m => /sandik|palet|tahta/.test(m) ? 'adimTahta' : /sac|metal|varil|jenerator/.test(m) ? 'adimMetal' : 'adimBeton';
 /** Adım. m: basılan malzeme, soft: çömelik, run: koşu */
 // Rakip adımı yakındaysa ortam sesi bir an geri çekilir; adım hiçbir odada örtülmez
-let yol = null, kisik = 0, fabrika = false; const arka = () => { if (!yol) { yol = A.createGain(); yol.connect(out); } return yol; };
+let yol = null, kisik = 0, fabrika = false, harita = 0; const arka = () => { if (!yol) { yol = A.createGain(); yol.connect(out); } return yol; };
 function cekil(t) { kisik = t; const q = arka().gain; q.cancelScheduledValues(t); q.setTargetAtTime(.3, t, .03); q.setTargetAtTime(1, t + .5, .5); }
 export function step(p, m, soft, wall, run) { if (!ok()) return; const { g, d, t } = place(p, 9, wall); if (d > 26) return; if (p && !soft && d < 18) cekil(t); const x = (p || pos)[0];
   // fabrikada zemin yeri söyler: bahçede çim hışırtısı, içeride oda yankısı
   if (fabrika && m === 'zemin' && x < -9.8) { const k = (p ? 1.25 : .3) * (soft ? .3 : run ? 1.25 : 1); play('adimBeton', g, t, k * .95, .72 + rand() * .1); hiss(g, t, .13, 'bandpass', 3000, 1700, k * .5, .6); return; }
+  // karda basış gıcırdar: iki kısa, tok hışırtı
+  if (harita === 3 && m === 'zemin') { const k = (p ? 1.25 : .3) * (soft ? .3 : run ? 1.25 : 1), r = .9 + rand() * .2; play('adimBeton', g, t, k * .6, .62 * r); hiss(g, t, .07, 'bandpass', 1500 * r, 900, k * .75, 1.6); hiss(g, t + .06, .09, 'bandpass', 2500 * r, 1300, k * .55, 1.4); return; }
   if (fabrika && x > 4 && !wall) { const e = A.createGain(); e.gain.value = p ? .35 : .12; g.connect(e); e.connect(room); } const k = (p ? 1.25 : .3) * (soft ? .3 : run ? 1.25 : 1), r = .92 + rand() * .16; if (!play(FOOT(m || ''), g, t, k, r)) hiss(g, t, .07, 'lowpass', 1100, 180, k); hiss(g, t + .004, .05, 'bandpass', 2300 * r, 1300, k * .13, .7); if (run) hiss(g, t + .06, .09, 'bandpass', 900, 500, k * .05, .6); }
 export function land(p, v) { if (!ok()) return; const { g, t } = place(p, 8), k = Math.min(.8, v / 12); play('dus', g, t, k * .7); play('adimBeton', g, t, k, .8); play('adimBeton', g, t + .035, k * .7, .9); }
 export function slide(p) { if (ok()) { const { g, t } = place(p, 7); hiss(g, t, .5, 'bandpass', 1500, 500, p ? .45 : .28); hiss(g, t, .3, 'lowpass', 500, 160, .3); } }
@@ -88,8 +91,8 @@ export function medal(n) { if (!ok()) return; const { g, t } = place(), f = 440 
 /** Öne geçme, geriye düşme, son saniyeler */
 export function cue(k) { if (!ok()) return; const { g, t } = place(); ({ on: [523, 698], geri: [440, 349], son: [587, 587, 880], alan: [494, 659], bas: [392, 587] }[k] || []).forEach((f, i) => tone(g, t + i * .13, .26, 'triangle', f, f, .13)); }
 // ---- Hava ve gerilim müziği ---- limanın uğultusu hep kısıktır; müzik yalnız maç kızışınca girer
-let air = null, gull = 0; export function ambience(on, fab) {
-  fabrika = !!fab;
+let air = null, gull = 0; export function ambience(on, no) {
+  harita = no; const fab = fabrika = no === 1;
   if (!ok()) return; if (!on) { if (air) { air.g.gain.setTargetAtTime(0, A.currentTime, .3); air.s.stop(A.currentTime + 2); air = null; } return; }
   if (!air) { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), l = A.createOscillator(), a = A.createGain(); s.buffer = noise; s.loop = true; s.playbackRate.value = .7; f.type = 'lowpass'; f.frequency.value = 330; g.gain.value = 0; g.gain.setTargetAtTime(.055, A.currentTime, 1); l.frequency.value = .13; a.gain.value = .022; l.connect(a); a.connect(g.gain); s.connect(f); f.connect(g); g.connect(arka()); s.start(); l.start(); s.onended = () => l.stop(); air = { s, g }; gull = A.currentTime + 4; }
   // fabrika: her odanın kendi sesi vardır. Oyuncu gözü kapalı da nerede olduğunu bilir; hepsi ayak sesini örtmeyecek kadar kısıktır
@@ -107,6 +110,14 @@ let air = null, gull = 0; export function ambience(on, fab) {
       else if (oda === 1) { const { g, t } = place([6 + rand() * 10, 1, 9 + rand() * 12], 6); if (k < .7) for (let i = 0; i < n; i++) tone(g, t + i * (.09 + rand() * .2), .09, 'sine', 2700 + rand() * 1500, 2600, .035); else hiss(g, t, .9, 'bandpass', 3600, 2500, .05, .8); }   // çatal bıçak, kahve makinesi
       else { const { g, t } = place([8 + rand() * 9, 3, -10 - rand() * 12], 7); if (k < .35) for (let i = 0; i < n; i++) hiss(g, t + i * .34, .2, 'bandpass', 2300, 1700, .13, 5); else if (k < .65) play('metal', g, t, .24, .5 + rand() * .3); else if (k < .85) { tone(g, t, 1.5, 'triangle', 150, 176, .05); hiss(g, t, 1.5, 'bandpass', 620, 760, .05, 4); } else for (let i = 0; i < 3; i++) tone(g, t + i * .5, .2, 'square', 1040, 1040, .012); }   // havalı tabanca, sac, vinç, forklift
     }
+    return;
+  }
+  // kasaba: serçe, güvercin, uzakta çan. gar: rüzgâr, karga, uzakta tren düdüğü; salonun içi sessizdir
+  if (no > 1) {
+    const now = A.currentTime, ic = no === 3 && Math.abs(pos[0]) < 5 && Math.abs(pos[2]) < 5.5; air.g.gain.setTargetAtTime(no === 3 ? ic ? .022 : .07 : .03, now, .5); if (now < gull || now - kisik < 1.5) return; const k = rand(), n = 2 + rand() * 3 | 0; gull = now + 5 + rand() * 9;
+    const { g, t } = place([pos[0] + (rand() - .5) * 46, 9, pos[2] + (rand() - .5) * 46], 12);
+    if (no === 2) { if (k < .6) for (let i = 0; i < n + 2; i++) { const f = 3200 + rand() * 1200; tone(g, t + i * .14 + rand() * .05, .07, 'sine', f, f * (rand() < .5 ? .78 : 1.2), .06); } else if (k < .88) for (let i = 0; i < 3; i++) tone(g, t + i * .42, .3, 'sine', 430, i === 1 ? 520 : 400, .07); else for (const [f, a] of [[392, .09], [787, .05], [1180, .025]]) tone(g, t, 2.6, 'sine', f, f, a); }
+    else if (k < .45) hiss(g, t, 2.6, 'bandpass', 480, 900, .16, 3); else if (k < .8) for (let i = 0; i < n; i++) { tone(g, t + i * .36, .2, 'sawtooth', 620, 470, .035); hiss(g, t + i * .36, .2, 'bandpass', 1300, 950, .09, 3); } else for (const f of [311, 370, 466]) { tone(g, t, .5, 'triangle', f, f, .05); tone(g, t + .7, 1.5, 'triangle', f, f * .985, .05); }
     return;
   }
   if (A.currentTime > gull) { gull = A.currentTime + 11 + rand() * 16; const { g, t } = place([pos[0] + (rand() - .5) * 60, 22, pos[2] + (rand() - .5) * 60], 16); play('marti', g, t, .32, .92 + rand() * .16); }

@@ -1,7 +1,7 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin ve incesi silah2.bin (Quaternius, CC0; yapim/silah.py), askerler kisi.bin (MakeHuman bedeninden, CC0; yapim/kisi.py). Oyun kuralı bilmez.
 import * as T from './three.module.min.js';
-import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=16';
-import { level, sky as dome, load as world, lights, LIGHT, FOG } from './sahne.js?v=14';
+import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=17';
+import { level, sky as dome, load as world, lights, LIGHT, hava } from './sahne.js?v=15';
 vec.lerp = (a, b, k) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * k); const V = a => new T.Vector3(a[0], a[1], a[2]), UP = new T.Vector3(0, 1, 0);
 // yeşil yok: yaprakta ve fabrika duvarında kaybolur
 export const TEAM = [0xff6a14, 0x3f9bf0, 0xff5fae, 0xb06cf5, 0xf2d13c, 0x25d0c0];
@@ -166,13 +166,12 @@ const flats = new WeakMap(), flat = m => { if (m.userData.plain) return m.userDa
 export class View {
   constructor(cv) {
     const r = this.r = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.08; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.autoClear = false;
-    const s = this.scene = new T.Scene(); s.fog = new T.Fog(FOG, 32, 170); this.cam = new T.PerspectiveCamera(60, 2, .05, 260); this.cam.rotation.order = 'YXZ';
-    const sky = dome(); sky.renderOrder = 5; s.add(sky);
-    s.add(this.hemi = new T.HemisphereLight(0xcfe2f5, 0x8a7355, 1.35)); const sun = this.sun = new T.DirectionalLight(LIGHT.color, LIGHT.power); sun.position.copy(LIGHT.dir).multiplyScalar(40); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -31, right: 31, top: 27, bottom: -27, near: 5, far: 80 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; s.add(sun); this.build();
-    { const pm = new T.PMREMGenerator(r), e = new T.Scene(); e.add(sky.clone()); const g = new T.Mesh(new T.CircleGeometry(120, 20), new T.MeshBasicMaterial({ color: 0x6b5f4e })); g.rotation.x = -PI / 2; g.position.y = -4; e.add(g); this.env = pm.fromScene(e, .03).texture; s.environment = this.env; s.environmentIntensity = .45; pm.dispose(); }
+    const s = this.scene = new T.Scene(); s.fog = new T.Fog(0xd6c4a8, 32, 170); this.cam = new T.PerspectiveCamera(60, 2, .05, 260); this.cam.rotation.order = 'YXZ';
+    const sky = this.gokyuzu = dome(); sky.renderOrder = 5; s.add(sky);
+    s.add(this.hemi = new T.HemisphereLight(0xcfe2f5, 0x8a7355, 1.35)); const sun = this.sun = new T.DirectionalLight(0xffffff, 1); sun.position.copy(LIGHT.dir).multiplyScalar(40); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -31, right: 31, top: 27, bottom: -27, near: 5, far: 80 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; s.add(sun);
     this.flashLight = new T.PointLight(0xffc36b, 0, 9, 1.8); s.add(this.flashLight);
     // eldeki silah ayrı sahnede: duvara girmez
-    const h = this.hand = new T.Scene(), l1 = new T.HemisphereLight(0xdfeaf5, 0x9a8468, 1.5); h.add(l1); this.gleam = 1; const l2 = new T.DirectionalLight(0xffe2b8, 2.6); l2.position.set(-1, 2, 1.2); h.add(l2); h.environment = this.env; this.shade = (e, dt) => { this.gleam = lerp(this.gleam, ray(e, LIGHT.dir.toArray(), 60) ? 0 : 1, 1 - Math.exp(-9 * dt)); const k = this.gleam; l1.intensity = 1 + .5 * k; l2.intensity = .7 + 1.9 * k; h.environmentIntensity = .45 + .35 * k; }; this.hcam = new T.PerspectiveCamera(52, 2, .01, 5); this.rig = new T.Group(); h.add(this.rig);
+    const h = this.hand = new T.Scene(), l1 = new T.HemisphereLight(0xdfeaf5, 0x9a8468, 1.5); h.add(l1); this.gleam = 1; const l2 = new T.DirectionalLight(0xffe2b8, 2.6); l2.position.set(-1, 2, 1.2); h.add(l2); this.gun2 = l2; this.shade = (e, dt) => { this.gleam = lerp(this.gleam, ray(e, LIGHT.dir.toArray(), 60) ? 0 : 1, 1 - Math.exp(-9 * dt)); const k = this.gleam; l1.intensity = 1 + .5 * k; l2.intensity = .7 + 1.9 * k; h.environmentIntensity = .45 + .35 * k; }; this.hcam = new T.PerspectiveCamera(52, 2, .01, 5); this.rig = new T.Group(); h.add(this.rig); this.build();
     const glove = new T.MeshStandardMaterial({ vertexColors: true, roughness: .82, bumpMap: gunSkin().bumpMap, bumpScale: .3 }), sleeve = this.sleeve = new T.MeshStandardMaterial({ map: cuff(), color: 0xa8a8a8, roughness: .95 });
     this.dot = new T.Mesh(new T.CircleGeometry(.0009, 16), new T.MeshBasicMaterial({ color: 0xff2a1a, toneMapped: false, depthTest: false, transparent: true })); this.dot.position.set(0, GUN[0].sight, -.116); this.dot.renderOrder = 5;
     const kol = weld([[new T.CylinderGeometry(.034, .039, .05, 18), at(0, 0, 0), KUMASI], [new T.CylinderGeometry(.0375, .0385, .016, 18), at(0, .004, 0), KORUMA], [R(.022, .02, .01, .003), at(-.02, .004, .032, 0, -.5), DERI]]);
@@ -247,9 +246,14 @@ export class View {
   /** Bana mermi gelince görüş sarsılır */
   jolt(head) { this.nodV += head ? .95 : .5; this.rollV += (random() < .5 ? -1 : 1) * (head ? .8 : .45); }
   size(w, h, q) { this.r.setPixelRatio(min(devicePixelRatio || 1, q)); this.r.setSize(w, h, false); for (const c of [this.cam, this.hcam]) { c.aspect = w / h; c.updateProjectionMatrix(); } }
+  /** Işığın rengi, sis ve gök haritaya göre değişir; yansımalar da o gökten hesaplanır */
+  havala() {
+    const h = hava(); this.hemi.color.setHex(h.ust); this.hemi.intensity = h.hemi; this.hemi.groundColor.setHex(MAP ? h.yer : 0x8a7355); this.sun.color.copy(h.renk); this.sun.intensity = h.guc; this.scene.fog.color.setHex(h.sis); this.gun2.color.setHex(h.el); if (this.gokAd === h.gok) return;
+    this.gokAd = h.gok; this.gokyuzu.material.uniforms.gok.value = h.doku; const old = this.envT, pm = new T.PMREMGenerator(this.r), e = new T.Scene(), s = this.gokyuzu.clone(); s.position.set(0, 0, 0); e.add(s); const g = new T.Mesh(new T.CircleGeometry(120, 20), new T.MeshBasicMaterial({ color: h.alt })); g.rotation.x = -PI / 2; g.position.y = -4; e.add(g); this.envT = pm.fromScene(e, .03); this.env = this.scene.environment = this.hand.environment = this.envT.texture; this.scene.environmentIntensity = .45; pm.dispose(); if (old) old.dispose();
+  }
   build() {
     const old = this.alan; if (old) { this.scene.remove(old); for (const t of old.userData.zemin || []) t.dispose(); old.traverse(o => { if (!o.isMesh && !o.isSprite && !o.isInstancedMesh) return; o.geometry && o.geometry.dispose(); for (const m of new Set([o.material, o.userData.fine])) if (m) { const t = m.map; if (t && t.isCanvasTexture) t.dispose(); const x = flats.get(m); if (x) x.dispose(); m.dispose(); } }); }
-    this.alan = new T.Group(); this.live2 = level(this.alan, weld); this.hemi.groundColor.setHex(MAP ? 0xb9b4aa : 0x8a7355); this.scene.add(this.alan); if (this.alan.userData.yansi) this.alan.userData.yansi(this.r); this.map = MAP;
+    this.alan = new T.Group(); this.live2 = level(this.alan, weld); this.havala(); this.scene.add(this.alan); if (this.alan.userData.yansi) this.alan.userData.yansi(this.r); this.map = MAP;
   }
   /** Haritayı değiştirir. Kurallar hemen, görüntü ışığı inince geçer; arada bir daha değişirse eskisi kurulmaz */
   async change(i) {
