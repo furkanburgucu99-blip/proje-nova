@@ -16,7 +16,7 @@ Eski kararlar ve kaynakları [NOTLAR.md](NOTLAR.md) içinde (1–100). Burada ya
 | 1 | Yayın yalnız onayla. Çalışma `claude/saha-v5` dalında birikir. | Yapım talimatı |
 | 2 | Tek başına oynarken Duraklat dünyayı durdurur; telefonda uygulamadan çıkınca da durur. Arkadaşlarla maçta durmaz, bunu yazar. | Ölçüldü: 4 sn duraklatmada maç 4 sn ilerliyordu. [ölçüm] |
 | 3 | Ayrı eğitim ekranı yok; ilk maçta sırayla beş altı tek cümlelik adım, yapınca geçer, 14 sn'de kendiliğinden ilerler. | Yaparak öğrenme. [kaynak] Önceden telefonda hiç ipucu yoktu. |
-| 4 | Yeni oyuncuda “Dengeli” bot 0,8 yerine 0,3 ustalıkla başlar (0 Kolay, 1 Orta, 2 Zor). | Erken ölen geri dönmüyor. [kaynak] Doğru sayı 0,3 mü: [varsayım] |
+| 4 | Yeni oyuncuda “Dengeli” bot 0,8 yerine 0 ustalıkla başlar (0 Kolay, 1 Orta, 2 Zor); her maçtan sonra sonuca göre en çok 0,3 değişir. | Erken ölen geri dönmüyor. [kaynak] Acemi gibi oynatılan botla 12'şer maç: 0,8'de vuruş/ölüm 0,33, 0,3'te 0,42, 0'da 0,60; ilk vuruş 30, 28 ve 19. saniyede. [ölçüm] Bot gerçek aceminin yerini tutmaz. |
 | 5 | Yeni oyuncuda varsayılan 2v2. Eskilerin seçimi korunur. | Bot maçında ölümler arası ortanca süre 1v1'de 7,1 sn, 2v2'de 2,9 sn (Liman). [ölçüm] Daha eğlenceli olduğu: [varsayım] |
 | 6 | Ayar kaydının her alanı tür ve aralık denetiminden geçer. | Bozuk kayıtla “Botlarla oyna” hiç başlamıyordu. [ölçüm] |
 | 7 | Lobi iki sütun, ayarlar ayrı sayfa ve dört grup. | Telefonda lobi 1617 noktaydı (4 ekran), 655'e indi. [ölçüm] |
