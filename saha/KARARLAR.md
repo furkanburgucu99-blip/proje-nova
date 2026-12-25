@@ -50,3 +50,13 @@ Eski kararlar ve kaynakları [NOTLAR.md](NOTLAR.md) içinde (1–100). Burada ya
 - **Kuran donarsa devir.** Maçta kopma eşiği 9 → 5 sn, bekleme 3 → 1,8 sn. [ölçüm] 7,9 sn. Eleştirmenin 6 sn'lik ölçütü tutmadı: daha kısa eşik telefon ağındaki kısa takılmaları kopma sayar. [varsayım]
 - **Kafa isabeti iddiası.** Mermi ucu hedefin kafasına yakın değilse gövde sayılır. Yeri de uyduran birini durdurmaz; bunun için sunucu gerekir.
 - **Ustalık ve sekiz hedef.** Ödülü, süresi ve kilidi yoktur; bütün silahlar açık kalır. Günlük görev eklenmedi: geri dönmeye zorlayan düzenek istemiyoruz.
+
+## 4. tur
+
+- **Maç, harita herkeste hazır olunca başlar.** Dördüncü eleştirmen yavaş ağda görünmeyen duvarlara çarpıldığını buldu. Yükleme bitene kadar süre işlemez, kimse doğmaz; 20 saniyede hazır olmayan misafir beklenmez, haritası inince doğar.
+- **Oda ekranında önce insanlar.** Katılan ad ve sesle duyurulur.
+- **Maç sonunda harita oyu ve oda galibiyetleri.** Lobiye dönmeden devam edilir. Eşitlikte şimdiki harita kalır.
+- **Tek başına modlarda doğma.** Sahanın 40 rastgele yerinden, görülmeyen ve uzak olanı seçilir.
+- **Tüfek uzakta zayıflar.** 18 m'ye kadar tam hasar, 30 m'de kafadan tek mermi öldürmez; o mesafe Keskin'indir.
+- **Silahlar inceltildi (yapim/silah.py).** Kenar yuvarlama, aşınmış metal, işçilik ve parmaklı eldiven yalnız birinci şahıs görüntüsündedir; askerlerin elindekiler hafif kalır.
+- **Yapılmadı:** İngilizce arayüz (oyuncular Türkçe konuşuyor), ücretli aktarma sunucusu (para kararı oyun sahibinin).

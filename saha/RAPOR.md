@@ -23,6 +23,20 @@ Görüntüler: [1](belge/once-sonra.webp), [2](belge/once-sonra-2.webp).
 
 Ayrıca: donanım ölene dek değişmiyor; odada ad alanı ve aynı ada numara; Android'de tam ekran; nişangâh rengi ve boyu; Sesleri göster ve Titreşim ayarları; Gizlilik ve Emeği geçenler sayfaları; yerel test kaydı; vuruş hissi için A/B ayarı (`?his=b`).
 
+### 4. ve 5. tur
+
+| Ölçü | Önce | Sonra |
+|---|---|---|
+| Harita inmeden başlayan maç (yavaş ağ) | başlıyordu | başlamıyor, herkes beklenir (en çok 20 sn) |
+| Oda ekranında katılanlar, 667x375 | 1034. pikselde | kaydırmadan görünür, adıyla duyurulur |
+| Herkes tek: doğduktan sonraki 3 sn içinde ölüm | %20–31 | Liman %7,7, Fabrika %6,2, Kasaba %3,3 |
+| Makineli, 3–8 m'de tüfeğe göre öldürme süresi | eşit ya da yavaş | %12–26 hızlı |
+| Pompalı öldürme/ölüm (Liman / Fabrika / Kasaba) | 0,56 / 0,84 / 0,71 | 0,62 / 0,96 / 0,77 |
+| Menü yazısının en düşük karşıtlığı | 1,3:1 | 6,3:1 |
+| Kuran donarsa devir | yaklaşık 12 sn | yaklaşık 8 sn |
+
+Bağımsız eleştirmen puanları sırayla: 6,8, 7,6, 7,4, 7,6. Her turda başka bir eleştirmen puanladı; 0,2'lik oynama ölçümün kendi belirsizliği içindedir.
+
 ### 3. tur: üçüncü harita, asker, lobi
 
 | Ölçü | Önce | Sonra |
