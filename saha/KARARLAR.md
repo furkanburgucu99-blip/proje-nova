@@ -60,3 +60,12 @@ Eski kararlar ve kaynakları [NOTLAR.md](NOTLAR.md) içinde (1–100). Burada ya
 - **Tüfek uzakta zayıflar.** 18 m'ye kadar tam hasar, 30 m'de kafadan tek mermi öldürmez; o mesafe Keskin'indir.
 - **Silahlar inceltildi (yapim/silah.py).** Kenar yuvarlama, aşınmış metal, işçilik ve parmaklı eldiven yalnız birinci şahıs görüntüsündedir; askerlerin elindekiler hafif kalır.
 - **Yapılmadı:** İngilizce arayüz (oyuncular Türkçe konuşuyor), ücretli aktarma sunucusu (para kararı oyun sahibinin).
+
+## 6. tur
+
+- **Kurallar baskı kurmaz.** Haftanın kuralı yalnız öne çıkarılır; öbürleri de her zaman seçilebilir, ödülü ve süresi yoktur (NOTLAR §10).
+- **Koşuda silah sabit (Tüfek ve Tabanca).** Kayıtlar ancak böyle karşılaştırılır. Altın süresi parkur boyundan hesaplanır; insanla denenmedi, **varsayım**.
+- **Meydan okuma linkte taşınır.** Hayalet adresin # kısmındadır, hiçbir sunucuya gitmez. Kayıt hileye karşı korunmaz, arkadaş arasıdır.
+- **Gar kış ışığındadır.** Kar zemini takım renklerini öbür haritalardan daha belirgin gösterir. Bölge yerleri vagondan perona alındı: doğar doğmaz ölme payı %19,6'dan %13,5'e indi.
+- **Kulaklık için 3B ses ayarlardan açılır, kapalı gelir.** Hoparlörde yön bilgisini bozar.
+- **`window.SAHA` yalnız denemede açılır.** Konsoldan can ve konum değiştirmeyi zorlaştırır; kuranı yine denetlemez.

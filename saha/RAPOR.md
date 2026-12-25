@@ -1,6 +1,6 @@
 # Saha: yapımcı raporu
 
-Bütün iş `claude/saha-v5` dalında. İlk paket (`13a661e`) yayında ve canlı sitede iki cihazla sınandı. Aşağıdaki 3. tur işleri dalda, **henüz yayında değil**. Kararların gerekçesi [KARARLAR.md](KARARLAR.md), araştırma [ARASTIRMA.md](ARASTIRMA.md), sorun listesi [ELESTIRI.md](ELESTIRI.md), gelir, hukuk ve oyuncu testi planı [YAYIN.md](YAYIN.md).
+Bütün iş `claude/saha-v5` dalında. İlk paket (`13a661e`) yayında. İki cihazlı deneme kuranın misafiri göremediğini kaçırmıştı; hata 6. turda bulundu ve dalda düzeldi. 3.–6. tur işleri dalda, **henüz yayında değil**. Kararların gerekçesi [KARARLAR.md](KARARLAR.md), araştırma [ARASTIRMA.md](ARASTIRMA.md), sorun listesi [ELESTIRI.md](ELESTIRI.md), gelir, hukuk ve oyuncu testi planı [YAYIN.md](YAYIN.md).
 
 ## Yapılanlar, önce ve sonra
 
@@ -22,6 +22,22 @@ Görüntüler: [1](belge/once-sonra.webp), [2](belge/once-sonra-2.webp).
 | 150 ve 300 ms gecikmede haksız elenen dürüst isabet | — | 0 |
 
 Ayrıca: donanım ölene dek değişmiyor; odada ad alanı ve aynı ada numara; Android'de tam ekran; nişangâh rengi ve boyu; Sesleri göster ve Titreşim ayarları; Gizlilik ve Emeği geçenler sayfaları; yerel test kaydı; vuruş hissi için A/B ayarı (`?his=b`).
+
+### 6. tur: büyük paketler
+
+| Konu | Önce | Sonra | Ölçüm |
+|---|---|---|---|
+| Misafirin konumu | Kuran, misafirin doğduğu yeri yanlış kaydediyor ve sonraki konum paketlerini "ışınlanma" sayıp atıyordu; misafir görünmüyor, vurulamıyordu. **Yayındaki 13a661e sürümünde bu hata duruyor** | Doğma yeri doğru kaydedilir | Kuranın konumu bildiği an: önce 0/14, sonra 14/14 |
+| Harita | 3 | 4: **Gar** (kar, vagonlar, bekleme salonu) | Doğma yerleri birbirini görmez 0/36, çıkmaz 0, takımlar 512-519 vuruş (14 bot maçı) |
+| Silah | 5 ateşli | 8: Menzilli, Ağır, Magnum; resimli kıyas kartları | Liman ve Gar'da öldürme/ölüm 0,68–1,30; en zayıfı Liman'da Pompalı |
+| Asker | 3 benzer | 4 belirgin asker, uzakta seyrek ağ | Fabrika'da en ağır kare 342 bin üçgen |
+| Kural | yok | 8 kural; her hafta biri öne çıkar, hepsi hep açık | `saha/yapim/test.mjs` |
+| Tek kişilik | atış alanı | **Koşu**: 12 hedef, yıldız, kendi hayaletin, linkle meydan okuma | uçtan uca denendi, link 167–856 harf |
+| Can ve mermi yazısı | Açık zeminde okunmuyordu | Koyu zeminde | 800x600, 640x360 ve 1280x720'de gösterge çakışması 0 |
+| İlk maç dersi | Erken yapılanı saymıyordu | Her adım ayrı izlenir | |
+| Bomba hakkı | Kuran saymıyordu (10 saniyede 19) | Kuran sayar | 10 saniyede 1 bomba |
+| Ortam sesi | Kasaba'da martı vardı | Her haritanın kendi sesi | Kulakla dinlenmedi |
+| Maç sonu | Geniş ekranda sağ yarı boş | Maçın en iyisi sağda durur | |
 
 ### 4. ve 5. tur
 
@@ -56,8 +72,11 @@ Kare süresi değişmedi (ilk paket, yazılım ekran kartında 283 ve 281'e kar�
 |---|---|---|---|
 | 1 | 6,8 | 0 | 1 (düzeltildi) |
 | 2 (başka eleştirmen) | 7,6 | 0 | 0 |
+| 3 | 7,4 | | |
+| 4 | 7,6 | | |
+| 5 | 7,6 | | |
 
-Kritik ve yüksek sorun kalmadığı için turlar bitti. İki puanı iki ayrı kişi verdi; aradaki fark kesin bir ölçü sayılmamalı. İkinci turdan sonraki düzeltmeleri bağımsız biri görmedi, yalnız testlerle denendi. Puan bir yapay zekâ eleştirmenindir, gerçek oyuncu puanı değildir.
+Her puanı ayrı bir eleştirmen verdi; ondalık farklar kesin bir ölçü sayılmamalı. Hiçbiri kuranın misafiri göremediği hatayı fark etmedi. 5. turdan sonraki işleri henüz bağımsız biri görmedi. Puan bir yapay zekâ eleştirmenindir, gerçek oyuncu puanı değildir.
 
 ## Kalan riskler
 
