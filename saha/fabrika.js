@@ -1,6 +1,6 @@
 // Saha: Fabrika haritasının görüntüsü. Modeller ve ışık yapim/fabrika.py ile (Blender, Cycles) hazırlanır, fabrika.bin'den okunur.
 // Eşyaların ışığı köşelerde, zemin ve duvarlarınki isik3/gunes3 dokusunda durur. Marka, kişi ve gerçek üretim yerleşimi yoktur.
-const DOKU = ['yol', 'salon', 'cim', 'siva', 'sac', 'panel', 'cakil', 'cam', 'tel', 'cit', 'yaprak', 'etiket'], V = '?v=1', X = {}; let bekle = null;
+const DOKU = ['yol', 'salon', 'cim', 'siva', 'sac', 'panel', 'cakil', 'cam', 'tel', 'cit', 'yaprak', 'etiket'], V = '?v=2', X = {}; let bekle = null;
 /** Modeli ve dokuları indirir (bir kez) */
 export const indir = T => bekle ||= (async () => {
   const L = new T.TextureLoader(), z = typeof DecompressionStream === 'function', al = async () => { const r = await fetch(`saha/doku/fabrika.bin${z ? '.gz' : ''}${V}`); if (!r.ok) throw new Error('fabrika.bin inmedi'); return z ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : r.arrayBuffer(); };
@@ -22,16 +22,27 @@ export function kur({ T, scene, lit, isi, gun, yon }) {
   const kademe = (m, g, q) => { const bas = q.t.map((_, i) => q.t.slice(0, i).reduce((a, b) => a + b, 0)), sec = i => { i = Math.min(i, q.t.length - 1); g.setDrawRange(bas[i], q.t[i]); }, [a, b] = q.kutu;
     m.onBeforeRender = (r, s, cam) => { const c = cam.matrixWorld.elements, u = uzak(c, a, b), nok = r.domElement.height * cam.projectionMatrix.elements[5] / 2 / Math.max(u, .01), pay = m.material === kati ? 2 : 3.6; let i = 0; while (i < H.sade.length && H.sade[i] * nok < pay) i++; sec(i); };
     m.onBeforeShadow = () => sec(3); };
-  for (const q of H.par) {
+  let don = null; for (const q of H.par) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(al(Int16Array, q.n * 4), 4)); g.setAttribute('normal', new T.BufferAttribute(al(Int8Array, q.n * 4), 4, true)); g.setAttribute('uv', new T.BufferAttribute(al(Uint16Array, q.n * 2), 2, true)); g.setAttribute('renk', new T.BufferAttribute(al(Uint8Array, q.n * 4), 4, true)); g.setAttribute('isi', new T.BufferAttribute(al(Uint8Array, q.n * 4), 4, true)); g.setIndex(new T.BufferAttribute(al(q.n < 65536 ? Uint16Array : Uint32Array, q.t.reduce((a, b) => a + b)), 1));
-    const m = new T.Mesh(g, q.y ? yaprak : kati); m.position.set(...q.o); m.scale.setScalar(q.k); m.castShadow = !q.u; m.receiveShadow = !q.y; m.renderOrder = q.y ? 2 : q.u ? 1 : 0; if (q.y) seyrek(m, g, q); else kademe(m, g, q); scene.add(m);
+    const m = new T.Mesh(g, q.y ? yaprak : kati); m.position.set(...q.o); m.scale.setScalar(q.k); m.castShadow = !q.u; m.receiveShadow = !q.y; m.renderOrder = q.y ? 2 : q.u ? 1 : 0; if (q.y) seyrek(m, g, q); else kademe(m, g, q); scene.add(m); if (q.don) don = m;
   }
+  // parlak zemin: her odanın duvarı, camı ve lambası açılışta bir kez küpe çizilir, zemin o küpü odanın ölçüsüne göre okur
+  const ODA = [[-6.3, 6.3, 6.4, .42], [6.6, 24, 4.6, .62], [-24, -6.6, 7, .5]], kup = ODA.map(() => new T.WebGLCubeRenderTarget(256, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter })), duzler = [];
+  const parlat = m => { const once = m.onBeforeCompile, ad = m.customProgramCacheKey(); m.customProgramCacheKey = () => ad + 'parlak'; m.onBeforeCompile = s => {
+    once(s); kup.forEach((k, i) => { s.uniforms['kup' + i] = { value: k.texture }; }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDun;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDun = ( modelMatrix * vec4( position, 1. ) ).xyz;');
+    const oku = ([a, c, h, g], i) => `{ vec3 u = max( ( vec3( 18., ${f(h)}, ${f(c)} ) - vDun ) / yn, ( vec3( 4.15, 0., ${f(a)} ) - vDun ) / yn ); float t = min( min( u.x, u.y ), u.z ); ya = textureLod( kup${i}, vDun + yn * t - vec3( 11., 1.7, ${f((a + c) / 2)} ), clamp( 1. + t * .32, 1., 4. ) ).rgb * ${f(g)}; }`;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDun; uniform samplerCube kup0, kup1, kup2;').replace('#include <opaque_fragment>', `{ vec3 yb = normalize( vDun - cameraPosition ), yn = vec3( yb.x, max( .02, -yb.y ), yb.z ), ya; yn.x += yn.x == 0. ? 1e-4 : 0.; yn.z += yn.z == 0. ? 1e-4 : 0.; if ( abs( vDun.z ) < 6.45 ) ${oku(ODA[0], 0)} else if ( vDun.z > 0. ) ${oku(ODA[1], 1)} else ${oku(ODA[2], 2)}
+      outgoingLight += min( ya, vec3( 1.6 ) ) * ( .10 + .90 * pow( 1. - yn.y, 4. ) ) * smoothstep( .05, .5, dot( sek, vec3( .5 ) ) ); }\n#include <opaque_fragment>`); }; };
+  scene.userData.yansi = r => { const s = new T.Scene(), eski = r.shadowMap.autoUpdate, ton = r.toneMapping; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; s.background = new T.Color(.62, .74, .9); for (const [g, m, ad] of duzler) if (ad !== 'salon' && ad !== 'cizgi') s.add(new T.Mesh(g, m.userData.plain)); ODA.forEach(([a, c], i) => { const k = new T.CubeCamera(.05, 90, kup[i]); k.position.set(11, 1.7, (a + c) / 2); k.update(r, s); }); r.shadowMap.autoUpdate = eski; r.toneMapping = ton; };
+  scene.userData.zemin = kup;
   for (const [ad, k] of H.duz) {
     const a = al(Float32Array, k * 4 * 13), g = new T.BufferGeometry(), w = new T.InterleavedBuffer(a, 13), ix = [], yuz = new Float32Array(k * 4); if (!k) continue; for (const [s, c, o] of [['position', 3, 0], ['normal', 3, 3], ['uv', 2, 6], ['uv1', 2, 8], ['color', 3, 10]]) g.setAttribute(s, new T.InterleavedBufferAttribute(w, c, o));
     for (let i = 0; i < k * 4; i++) yuz[i] = Math.max(0, a[i * 13 + 3] * yon.x + a[i * 13 + 4] * yon.y + a[i * 13 + 5] * yon.z); for (let i = 0; i < k; i++) ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); g.setAttribute('yuz', new T.BufferAttribute(yuz, 1)); g.setIndex(ix);
     let m; if (ad === 'isik') m = new T.MeshBasicMaterial({ vertexColors: true, color: new T.Color(1.5, 1.5, 1.5) }), m.userData.plain = m;
-    else { m = lit({ map: X[ad] || null, roughness: ad === 'cam' ? .12 : ad === 'salon' ? .42 : .9, envMapIntensity: ad === 'cam' ? 1 : .5 }); const o = ad === 'cizgi' ? { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 } : ad === 'tel' ? { transparent: true, depthWrite: false, side: T.DoubleSide } : {}; Object.assign(m, o); Object.assign(m.userData.plain, o); }
+    else { m = lit({ map: X[ad] || null, roughness: ad === 'cam' ? .12 : ad === 'salon' ? .42 : .9, envMapIntensity: ad === 'cam' ? 1 : .5 }); const o = ad === 'cizgi' ? { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 } : ad === 'tel' ? { transparent: true, depthWrite: false, side: T.DoubleSide } : {}; Object.assign(m, o); Object.assign(m.userData.plain, o); if (ad === 'salon') { parlat(m); parlat(m.userData.plain); } }
+    duzler.push([g, m, ad]);
     const e = new T.Mesh(g, m); e.receiveShadow = ad !== 'isik'; e.castShadow = ad === 'siva' || ad === 'sac' || ad === 'panel' || ad === 'cit'; e.renderOrder = ad === 'cizgi' ? 4 : ad === 'yol' || ad === 'salon' || ad === 'cim' || ad === 'cakil' ? 3 : 1; scene.add(e);
   }
-  return () => {};
+  // robot kolu parçayı sehpadan alır, tezgâha döner, bekler
+  return t => { if (!don) return; const a = t % 14, y = x => x * x * (3 - 2 * x), k = x => y(Math.min(1, Math.max(0, x))); don.rotation.y = 1.5 * (k((a - 2) / 3) - k((a - 9) / 3)); };
 }

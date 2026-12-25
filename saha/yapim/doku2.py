@@ -55,9 +55,9 @@ for i in range(420):
     r = S * .40 * math.sqrt(R.random()); an = R.random() * 6.283; cx, cy = S * 1.5 + r * math.cos(an), S / 2 + r * math.sin(an); th = an + R.normal() * .5; L = R.uniform(26, 46); g = R.uniform(.68, 1.06); w.line([(cx, cy), (cx + math.cos(th) * L, cy + math.sin(th) * L)], fill=tuple(int(min(255, q * g)) for q in (190, 206, 176)) + (255,), width=5)
 im = im.resize((512, 256), Image.LANCZOS); im.save(f'{D}/f_yaprak.webp', quality=86, method=6)
 # ---- Etiketler ---- hepsi bu projeye özgü; marka yok
-A = 1024; im = Image.new('RGB', (A, A), (230, 229, 223)); w = ImageDraw.Draw(im); F = lambda s, b=True: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf' % ('-Bold' if b else ''), s); E = {}
+A = 1024; im = Image.new('RGB', (A * 2, A * 2), (230, 229, 223)); w = ImageDraw.Draw(im); F = lambda s, b=True: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf' % ('-Bold' if b else ''), s); E = {}
 def yer(ad, x, y, ww, hh, f):
-    k = Image.new('RGB', (ww * 2, hh * 2), (230, 229, 223)); f(ImageDraw.Draw(k), ww * 2, hh * 2); im.paste(k.resize((ww, hh), Image.LANCZOS), (x, y)); E[ad] = [(x + 1) / A, (y + 1) / A, (x + ww - 1) / A, (y + hh - 1) / A]
+    k = Image.new('RGB', (ww * 2, hh * 2), (230, 229, 223)); f(ImageDraw.Draw(k), ww * 2, hh * 2); im.paste(k, (x * 2, y * 2)); E[ad] = [(x + 1) / A, (y + 1) / A, (x + ww - 1) / A, (y + hh - 1) / A]
 def olcu(v):
     def f(g, W, H):
         g.rectangle([0, 0, W, H], fill='#e6e5df'); g.rectangle([0, 0, W, 26], fill='#5b8f77'); g.text((20, 2), 'H%02d' % (4 + v), font=F(19), fill='#f3f3ee')
@@ -109,5 +109,27 @@ def yangin(g, W, H): g.rectangle([0, 0, W, H], fill='#a8322a'); c = '#f3f1ec'; g
 yer('yangin', 384, 588, 70, 76, yangin)
 def bayrak(g, W, H):   # 2:3; ay ve yıldız resmî orana göre
     G = H; g.rectangle([0, 0, W, H], fill='#c8202c'); r = G * .25; X, Y = G * .5, G / 2; g.ellipse([X - r, Y - r, X + r, Y + r], fill='#fbfaf7'); r2 = G * .2; X2 = X + G * .0625; g.ellipse([X2 - r2, Y - r2, X2 + r2, Y + r2], fill='#c8202c'); a = X2 - r2 + G * .333; R5 = G * .125; cx = a + R5; g.polygon([(cx - (R5 if i % 2 == 0 else R5 * .382) * math.cos(math.pi * i / 5), Y - (R5 if i % 2 == 0 else R5 * .382) * math.sin(math.pi * i / 5)) for i in range(10)], fill='#fbfaf7')
-yer('yemek', 310, 670, 490, 66, yazi('Yemekhane', '#e6e5df', '#355f52', 78)); yer('bayrak', 0, 670, 300, 200, bayrak); w.rectangle([960, 960, 1023, 1023], fill=(255, 255, 255)); E['ak'] = [.97, .97, .97, .97]
+yer('yemek', 310, 670, 490, 66, yazi('Yemekhane', '#e6e5df', '#355f52', 78)); yer('bayrak', 0, 670, 300, 200, bayrak); w.rectangle([1920, 1920, 2047, 2047], fill=(255, 255, 255)); E['ak'] = [.97, .97, .97, .97]
+def menu(g, W, H):
+    g.rectangle([0, 0, W, H], fill='#23302b'); g.text((W / 2, 28), 'Günün menüsü', font=F(38), fill='#e9e6d8', anchor='mm'); g.line([40, 54, W - 40, 54], fill='#6fae7c', width=4)
+    for i, t in enumerate(('Mercimek çorbası', 'İzmir köfte', 'Pirinç pilavı', 'Cacık')): g.text((W / 2, 88 + i * 44), t, font=F(32, False), fill='#dfe3da', anchor='mm')
+def andon(g, W, H):
+    g.rectangle([0, 0, W, H], fill='#15191b'); g.text((24, 30), 'Hat 3', font=F(44), fill='#e8ebe6', anchor='lm'); g.ellipse([W - 70, 10, W - 26, 54], fill='#57b56a')
+    for i, (t, v, c) in enumerate((('Hedef', '48', '#e8ebe6'), ('Yapılan', '45', '#6fd083'), ('Verim', '%94', '#e6bf4c'))): g.text((24, 96 + i * 60), t, font=F(36, False), fill='#a9b2b0', anchor='lm'); g.text((W - 30, 96 + i * 60), v, font=F(54), fill=c, anchor='rm')
+def karsila(g, W, H):
+    for y in range(H): k = y / H; g.line([0, y, W, y], fill=(int(26 + 20 * k), int(128 - 30 * k), int(112 + 40 * k)))
+    g.text((W / 2, H * .40), 'Hoş geldiniz', font=F(72), fill='#f2f6f1', anchor='mm'); g.text((W / 2, H * .68), 'Lütfen ziyaretçi kartınızı takın', font=F(32, False), fill='#dcebe4', anchor='mm')
+def kazasiz(g, W, H):
+    g.rectangle([0, 0, W, H], fill='#2f7a57'); g.text((W / 2, 40), 'Kazasız gün', font=F(52), fill='#f2f4ee', anchor='mm')
+    for i, t in enumerate('412'): X = W / 2 - 170 + i * 118; g.rounded_rectangle([X, 84, X + 104, H - 24], 10, fill='#16191a'); g.text((X + 52, (84 + H - 24) / 2), t, font=F(130), fill='#f0c64a', anchor='mm')
+def cikis(g, W, H): g.rectangle([0, 0, W, H], fill='#a8221d'); g.text((W / 2, H / 2), 'ÇIKIŞ', font=F(62), fill='#ffece6', anchor='mm')
+def kahve(g, W, H): g.rectangle([0, 0, W, H], fill='#2b2320'); g.text((W / 2, H / 2), 'Kahve · Tost · Simit', font=F(50), fill='#ecd9b4', anchor='mm')
+def modul(g, W, H):
+    g.rectangle([0, 0, W, H], fill='#e2e2dd'); g.rectangle([0, 0, W, 16], fill='#6f9c7c')
+    for i in range(6):
+        for j in range(3): x, y = 8 + j * W / 3, 26 + i * (H - 30) / 6; g.rectangle([x, y, x + W / 3 - 14, y + (H - 30) / 6 - 8], outline='#c3c6c2', width=2); g.rectangle([x + 14, y + 12, x + 44, y + 38], fill='#6d7476'); g.rectangle([x + 26, y + 6, x + 32, y + 26], fill='#8d5a54'); [g.ellipse([x + 60 + q * 22, y + 16, x + 74 + q * 22, y + 30], fill=c) for q, c in enumerate(('#9bb7a1', '#c4b88f'))]
+def tarih(g, W, H):
+    g.rectangle([0, 0, W, H], fill='#e4edf2'); g.text((30, 34), 'Yolculuğumuz', font=F(36), fill='#4a5a5e', anchor='lm')
+    for i in range(16): x = 24 + i * (W - 60) / 16; g.rectangle([x, H * .55 + (i * 37 % 5 - 2) * 7, x + (W - 60) / 16 - 6, H * .55 + (i * 37 % 5 - 2) * 7 + 34], fill=['#57a35c', '#79bd6f', '#8fb0cf'][i % 3])
+yer('menu', 310, 740, 200, 130, menu); yer('andon', 514, 740, 240, 130, andon); yer('karsila', 0, 874, 300, 146, karsila); yer('kazasiz', 304, 874, 250, 146, kazasiz); yer('cikis', 558, 874, 130, 50, cikis); yer('kahve', 558, 928, 330, 48, kahve); yer('modul', 758, 740, 200, 180, modul); yer('tarih', 470, 590, 330, 76, tarih)
 im.save(f'{D}/f_etiket.webp', quality=90, method=6); json.dump(E, open(f'{D}/etiket.json', 'w')); print(len(E))

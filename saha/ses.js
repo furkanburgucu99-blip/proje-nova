@@ -84,9 +84,23 @@ export function cue(k) { if (!ok()) return; const { g, t } = place(); ({ on: [52
 let air = null, gull = 0; export function ambience(on, fab) {
   if (!ok()) return; if (!on) { if (air) { air.g.gain.setTargetAtTime(0, A.currentTime, .3); air.s.stop(A.currentTime + 2); air = null; } return; }
   if (!air) { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), l = A.createOscillator(), a = A.createGain(); s.buffer = noise; s.loop = true; s.playbackRate.value = .7; f.type = 'lowpass'; f.frequency.value = 330; g.gain.value = 0; g.gain.setTargetAtTime(.055, A.currentTime, 1); l.frequency.value = .13; a.gain.value = .022; l.connect(a); a.connect(g.gain); s.connect(f); f.connect(g); g.connect(out); s.start(); l.start(); s.onended = () => l.stop(); air = { s, g }; gull = A.currentTime + 4; }
-  // fabrika: salondan gelen uğultu, havalı tabanca, uzak metal sesi, vinç motoru; ayak sesini örtmeyecek kadar kısık
-  if (fab) { if (!air.f) { const o = A.createOscillator(), o2 = A.createOscillator(), f = A.createBiquadFilter(), h = air.f = A.createGain(); o.type = o2.type = 'triangle'; o.frequency.value = 50; o2.frequency.value = 100.6; f.type = 'lowpass'; f.frequency.value = 170; h.gain.value = 0; o.connect(f); o2.connect(f); f.connect(h); h.connect(out); o.start(); o2.start(); air.s.addEventListener('ended', () => { o.stop(); o2.stop(); }); } air.f.gain.setTargetAtTime(pos[0] > 4 ? .05 : .014, A.currentTime, .5);
-    if (A.currentTime > gull) { gull = A.currentTime + 6 + rand() * 11; const { g, t } = place([8 + rand() * 9, 3, (rand() < .5 ? -1 : 1) * (10 + rand() * 12)], 7), k = rand(); if (k < .4) for (let i = 0, n = 2 + rand() * 3 | 0; i < n; i++) hiss(g, t + i * .34, .2, 'bandpass', 2300, 1700, .13, 5); else if (k < .75) play('metal', g, t, .24, .5 + rand() * .3); else { tone(g, t, 1.5, 'triangle', 150, 176, .05); hiss(g, t, 1.5, 'bandpass', 620, 760, .05, 4); } } return; }
+  // fabrika: her odanın kendi sesi vardır. Oyuncu gözü kapalı da nerede olduğunu bilir; hepsi ayak sesini örtmeyecek kadar kısıktır
+  if (fab) {
+    const now = A.currentTime, ic = pos[0] > 4, oda = !ic ? 0 : pos[2] > 6.45 ? 1 : pos[2] < -6.45 ? 2 : 3;   // dışarısı, yemekhane, üretim, lobi
+    if (!air.f) {
+      const o = A.createOscillator(), o2 = A.createOscillator(), f = A.createBiquadFilter(), h = air.f = A.createGain(); o.type = o2.type = 'triangle'; o.frequency.value = 50; o2.frequency.value = 100.6; f.type = 'lowpass'; f.frequency.value = 170; h.gain.value = 0; o.connect(f); o2.connect(f); f.connect(h); h.connect(out); o.start(); o2.start();
+      const n = A.createBufferSource(), b = A.createBiquadFilter(), m = air.m = A.createGain(), t = A.createGain(), l = A.createOscillator(), la = A.createGain(); n.buffer = noise; n.loop = true; n.playbackRate.value = .55; b.type = 'bandpass'; b.frequency.value = 420; b.Q.value = 1.1; m.gain.value = 0; l.frequency.value = .37; la.gain.value = .35; l.connect(la); la.connect(t.gain); n.connect(b); b.connect(t); t.connect(m); m.connect(out); n.start(); l.start();
+      air.s.addEventListener('ended', () => { for (const x of [o, o2, n, l]) x.stop(); });
+    }
+    air.f.gain.setTargetAtTime([.01, .012, .05, .02][oda], now, .5); air.m.gain.setTargetAtTime([0, .03, .004, .010][oda], now, .5);
+    if (now > gull) {
+      const k = rand(), n = 2 + rand() * 3 | 0; gull = now + (oda ? 4 + rand() * 7 : 3 + rand() * 6);
+      if (!oda) { const { g, t } = place([-14 - rand() * 6, 5, pos[2] + (rand() - .5) * 26], 9); for (let i = 0; i < n + 2; i++) { const f = 3300 + rand() * 1100; tone(g, t + i * .13 + rand() * .04, .07, 'sine', f, f * (rand() < .5 ? .78 : 1.2), .05); } }   // serçe
+      else if (oda === 1) { const { g, t } = place([6 + rand() * 10, 1, 9 + rand() * 12], 6); if (k < .7) for (let i = 0; i < n; i++) tone(g, t + i * (.09 + rand() * .2), .09, 'sine', 2700 + rand() * 1500, 2600, .035); else hiss(g, t, .9, 'bandpass', 3600, 2500, .05, .8); }   // çatal bıçak, kahve makinesi
+      else { const { g, t } = place([8 + rand() * 9, 3, -10 - rand() * 12], 7); if (k < .35) for (let i = 0; i < n; i++) hiss(g, t + i * .34, .2, 'bandpass', 2300, 1700, .13, 5); else if (k < .65) play('metal', g, t, .24, .5 + rand() * .3); else if (k < .85) { tone(g, t, 1.5, 'triangle', 150, 176, .05); hiss(g, t, 1.5, 'bandpass', 620, 760, .05, 4); } else for (let i = 0; i < 3; i++) tone(g, t + i * .5, .2, 'square', 1040, 1040, .012); }   // havalı tabanca, sac, vinç, forklift
+    }
+    return;
+  }
   if (A.currentTime > gull) { gull = A.currentTime + 11 + rand() * 16; const { g, t } = place([pos[0] + (rand() - .5) * 60, 22, pos[2] + (rand() - .5) * 60], 16); play('marti', g, t, .32, .92 + rand() * .16); }
 }
 let tune = null, beat = 0, stepN = 0, muz = .6; export const music = v => { muz = v; if (tune) tune.gain.value = v; };

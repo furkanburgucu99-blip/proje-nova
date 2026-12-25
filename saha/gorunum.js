@@ -1,7 +1,7 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin (Quaternius, CC0), beden futbol/oyuncu.bin (MakeHuman, CC0). Oyun kuralı bilmez.
 import * as T from './three.module.min.js';
-import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=10';
-import { level, sky as dome, load as world, lights, LIGHT, FOG } from './sahne.js?v=8';
+import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=11';
+import { level, sky as dome, load as world, lights, LIGHT, FOG } from './sahne.js?v=9';
 vec.lerp = (a, b, k) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * k); const V = a => new T.Vector3(a[0], a[1], a[2]), UP = new T.Vector3(0, 1, 0);
 export const TEAM = [0xf08a2c, 0x3f9bf0, 0x58c46a, 0xc77bf0, 0xf2d13c, 0xf0605a];
 
@@ -210,7 +210,7 @@ export class View {
   size(w, h, q) { this.r.setPixelRatio(min(devicePixelRatio || 1, q)); this.r.setSize(w, h, false); for (const c of [this.cam, this.hcam]) { c.aspect = w / h; c.updateProjectionMatrix(); } }
   build() {
     const old = this.alan; if (old) { this.scene.remove(old); for (const t of old.userData.zemin || []) t.dispose(); old.traverse(o => { if (!o.isMesh && !o.isSprite && !o.isInstancedMesh) return; o.geometry && o.geometry.dispose(); for (const m of new Set([o.material, o.userData.fine])) if (m) { const t = m.map; if (t && t.isCanvasTexture) t.dispose(); const x = flats.get(m); if (x) x.dispose(); m.dispose(); } }); }
-    this.alan = new T.Group(); this.live2 = level(this.alan, weld); this.hemi.groundColor.setHex(MAP ? 0xb9b4aa : 0x8a7355); this.scene.add(this.alan); this.map = MAP;
+    this.alan = new T.Group(); this.live2 = level(this.alan, weld); this.hemi.groundColor.setHex(MAP ? 0xb9b4aa : 0x8a7355); this.scene.add(this.alan); if (this.alan.userData.yansi) this.alan.userData.yansi(this.r); this.map = MAP;
   }
   /** Haritayı değiştirir. Kurallar hemen, görüntü ışığı inince geçer; arada bir daha değişirse eskisi kurulmaz */
   async change(i) {

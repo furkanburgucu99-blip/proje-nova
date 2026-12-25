@@ -1,10 +1,10 @@
 // Saha: girdi, lobi, ekran göstergeleri ve maçın akışı.
 // Konumlar: herkes kendi bedenini kendi telefonunda yürütür. İsabet: ateş edenin gördüğü geçerlidir, maçı kuran telefon
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
-import * as G from './oyun.js?v=10';
-import { View, load as models, LOOKS, tidy } from './gorunum.js?v=11';
-import { Net, newCode, newId } from './ag.js?v=8';
-import * as S from './ses.js?v=6';
+import * as G from './oyun.js?v=11';
+import { View, load as models, LOOKS, tidy } from './gorunum.js?v=12';
+import { Net, newCode, newId } from './ag.js?v=9';
+import * as S from './ses.js?v=7';
 import * as K from './tus.js?v=3';
 const $ = id => document.getElementById(id), { clamp, lerp, wrap, min, max, abs, hypot, PI, GUNS, MODES, TUR, RACE, BOMB } = G, now = () => performance.now() / 1000;
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
