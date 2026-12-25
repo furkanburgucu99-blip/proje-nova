@@ -1,6 +1,6 @@
 # Saha: yapımcı raporu
 
-Bütün iş `claude/saha-v5` dalında. İlk paket (`13a661e`) yayında. İki cihazlı deneme kuranın misafiri göremediğini kaçırmıştı; hata 6. turda bulundu ve dalda düzeldi. 3.–6. tur işleri dalda, **henüz yayında değil**. Kararların gerekçesi [KARARLAR.md](KARARLAR.md), araştırma [ARASTIRMA.md](ARASTIRMA.md), sorun listesi [ELESTIRI.md](ELESTIRI.md), gelir, hukuk ve oyuncu testi planı [YAYIN.md](YAYIN.md).
+Bütün iş `claude/saha-v5` dalında. İlk paket (`13a661e`) yayında. İki cihazlı deneme kuranın misafiri göremediğini kaçırmıştı; hata 6. turda bulundu ve dalda düzeldi. 3.–6. tur işleri `909b485` ile yayında; canlı sitede iki cihazla sınandı. Kararların gerekçesi [KARARLAR.md](KARARLAR.md), araştırma [ARASTIRMA.md](ARASTIRMA.md), sorun listesi [ELESTIRI.md](ELESTIRI.md), gelir, hukuk ve oyuncu testi planı [YAYIN.md](YAYIN.md).
 
 ## Yapılanlar, önce ve sonra
 
@@ -27,7 +27,8 @@ Ayrıca: donanım ölene dek değişmiyor; odada ad alanı ve aynı ada numara; 
 
 | Konu | Önce | Sonra | Ölçüm |
 |---|---|---|---|
-| Misafirin konumu | Kuran, misafirin doğduğu yeri yanlış kaydediyor ve sonraki konum paketlerini "ışınlanma" sayıp atıyordu; misafir görünmüyor, vurulamıyordu. **Yayındaki 13a661e sürümünde bu hata duruyor** | Doğma yeri doğru kaydedilir | Kuranın konumu bildiği an: önce 0/14, sonra 14/14 |
+| Misafirin konumu | Kuran, misafirin doğduğu yeri yanlış kaydediyor ve sonraki konum paketlerini "ışınlanma" sayıp atıyordu; misafir görünmüyor, vurulamıyordu. `13a661e` sürümünde vardı, `909b485` ile yayında düzeldi | Doğma yeri doğru kaydedilir | Kuranın konumu bildiği an: önce 0/14, sonra 14/14 |
+| Tek başına oyunda bot hasarı | Odasız maçta botların mermisi kimseye hasar vermiyordu; isabet denetimi `3a99da1` ile geldiğinden beri. **`909b485` yayınında da var, düzeltmesi dalda** | Konum izi odasız maçta da tutulur; yükselmiş bot zorluğu bir kez sıfırlanır | 45 saniyede skor: önce 0-0, sonra dört haritada 10–14 öldürme (`yapim/bothasar.cjs`) |
 | Harita | 3 | 4: **Gar** (kar, vagonlar, bekleme salonu) | Doğma yerleri birbirini görmez 0/36, çıkmaz 0, takımlar 512-519 vuruş (14 bot maçı) |
 | Silah | 5 ateşli | 8: Menzilli, Ağır, Magnum; resimli kıyas kartları | Liman ve Gar'da öldürme/ölüm 0,68–1,30; en zayıfı Liman'da Pompalı |
 | Asker | 3 benzer | 4 belirgin asker, uzakta seyrek ağ | Fabrika'da en ağır kare 342 bin üçgen |
@@ -75,8 +76,9 @@ Kare süresi değişmedi (ilk paket, yazılım ekran kartında 283 ve 281'e kar�
 | 3 | 7,4 | | |
 | 4 | 7,6 | | |
 | 5 | 7,6 | | |
+| 6 | 6,0 | 1 (bot hasarı, düzeltildi) | 0 |
 
-Her puanı ayrı bir eleştirmen verdi; ondalık farklar kesin bir ölçü sayılmamalı. Hiçbiri kuranın misafiri göremediği hatayı fark etmedi. 5. turdan sonraki işleri henüz bağımsız biri görmedi. Puan bir yapay zekâ eleştirmenindir, gerçek oyuncu puanı değildir.
+Her puanı ayrı bir eleştirmen verdi; ondalık farklar kesin bir ölçü sayılmamalı. Hiçbiri kuranın misafiri göremediği hatayı fark etmedi. 6. eleştirmen bot hasarı hatasını buldu; yalnız o düzelirse puanı yaklaşık 7,8 olur dedi. Puan bir yapay zekâ eleştirmenindir, gerçek oyuncu puanı değildir.
 
 ## Kalan riskler
 
