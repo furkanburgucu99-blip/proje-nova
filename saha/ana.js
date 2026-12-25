@@ -3,7 +3,7 @@
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
 import * as G from './oyun.js?v=18';
 import { parkur, yildiz, sn, izle, nerede, sar, ac } from './kosu.js?v=1';
-import { View, load as models, LOOKS, tidy } from './gorunum.js?v=19';
+import { View, load as models, LOOKS, tidy } from './gorunum.js?v=20';
 import { Net, newCode, newId } from './ag.js?v=16';
 import * as S from './ses.js?v=10';
 import * as K from './tus.js?v=3';
@@ -161,7 +161,7 @@ function fire(m, s, shot, list) {
   if (host) rule(m.id, msg); else net.send(net.hostId, msg);
 }
 const muzzle = () => { const c = view.cam, y = c.rotation.y, x = c.rotation.x, f = G.look(y, x), r = [Math.cos(y), 0, -Math.sin(y)], k = 1 - body.ads; return G.vec.add(G.vec.add(G.vec.add(G.eye(body), f, .75), r, .14 * k), [0, 1, 0], -.09 * k - .03); };
-function draw(m, p, ends, w) { view.shot(p, ends, w, m.id === ID); film.push({ t: now(), id: m.id, p, ends, w }); if (m.id === ID) S.shot(w, null); else { const e = ear(); S.shot(w, p, !G.sees(e, p)); if (me() && m.team !== me().team) heard(m.id, p, 'ates'); spots.set(m.id, now()); if (me() && m.team !== me().team && alive()) for (const x of ends) { const d = G.vec.sub(x.p, p), l = G.vec.len(d), k = clamp(G.vec.dot(G.vec.sub(e, p), d) / (l * l || 1), 0, 1), c = G.vec.add(p, d, k); if (k > .1 && k < .98 && G.vec.len(G.vec.sub(c, e)) < 1.5) { S.whiz(c); break; } } } let n = 0; for (const e of ends) if (e.n && n < 3 && (!e.x || n < 1)) { n++; S.impact(e.p, e.m); } if (m.id === ID && w !== 5) setTimeout(() => S.shell(null, w), ([430, 760, 850, 420, 440][w] || 430)); }
+function draw(m, p, ends, w) { view.shot(p, ends, w, m.id === ID); film.push({ t: now(), id: m.id, p, ends, w }); if (m.id === ID) S.shot(w, null); else { const e = ear(); S.shot(w, p, !G.sees(e, p)); if (me() && m.team !== me().team) heard(m.id, p, 'ates'); spots.set(m.id, now()); if (me() && m.team !== me().team && alive()) for (const x of ends) { const d = G.vec.sub(x.p, p), l = G.vec.len(d), k = clamp(G.vec.dot(G.vec.sub(e, p), d) / (l * l || 1), 0, 1), c = G.vec.add(p, d, k); if (k > .1 && k < .98 && G.vec.len(G.vec.sub(c, e)) < 1.5) { S.whiz(c); break; } } } let n = 0; for (const e of ends) if (e.n && n < 3 && (!e.x || n < 1)) { n++; S.impact(e.p, e.m); } if (m.id === ID && w !== 5) setTimeout(() => S.shell(null, w), ([430, 760, 850, 420, 440, 0, 0, 800, 720, 480][w] || 430)); }
 // Yer işareti: baktığın nokta (ya da rakip) takım arkadaşlarının ekranında ve haritasında birkaç saniye görünür
 const pings = new Map(); let pingT = -9; const PING = 4;
 function ping() { if (!alive() || now() - pingT < .8) return; pingT = now(); const e = G.eye(body), f = G.look(body.yaw, body.pitch), w = G.ray(e, f, 70), d = w ? w.t : 70, foe = foes().find(x => G.strike(e, f, x.s, d)), p = foe ? [foe.s.p[0], foe.s.p[1] + 1.9, foe.s.p[2]] : G.vec.add(e, f, d - .05), m = { k: 'isaret', id: ID, p: p.map(x => Math.round(x * 100) / 100), r: foe ? 1 : 0 }; pinged(m); if (net) host ? relay(m) : net.send(net.hostId, m); }
