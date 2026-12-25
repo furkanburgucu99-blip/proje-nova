@@ -72,6 +72,9 @@ export const MAPS = [
 ];
 export let MAP = 0, BOXES = [], SPAWNS = [], ZONES = []; let SOLID = BOXES, grid = null; const hazir = [];
 /** Haritayı değiştirir: bütün hesaplar bundan sonra yeni kutularla yürür */
+// Oda adları: [ad, x1, z1, x2, z2]
+export const ROOMS = [[['Ambar', 13.8, -6, 18, 6], ['Ambar', -18, -6, -13.8, 6], ['Doğu koridoru', 6, -24, 18, 24], ['Batı koridoru', -18, -24, -6, 24], ['Orta avlu', -6, -24, 6, 24]], [['Yemekhane', 4, 6.45, 18, 24], ['Üretim', 4, -24, 18, -6.45], ['Lobi', 4, -6.45, 18, 6.45], ['Cephe yolu', -9.6, -24, 4, 24], ['Bahçe', -18, -24, -9.6, 24]]];
+export const place = p => (ROOMS[MAP].find(([, a, b, c, d]) => p[0] >= a && p[0] <= c && p[2] >= b && p[2] <= d) || [''])[0];
 export function pickMap(i) { i = MAPS[i] ? i : 0; const m = MAPS[i]; MAP = i; SOLID = BOXES = hazir[i] ||= m.kutu(); SPAWNS = m.dog; ZONES = m.alan; grid = null; }
 pickMap(0);
 
@@ -297,7 +300,7 @@ export const MODES = { 1: { ad: '1v1', goal: 10 }, 2: { ad: '2v2', goal: 25 }, 3
 export const TUR = {
   takim: { ad: 'Takım', not: 'Rakip takımı vur, sayıya ilk ulaşan kazanır.' },
   tek: { ad: 'Herkes tek', not: 'Takım yok, herkes rakip.', solo: true },
-  yaris: { ad: 'Silah yarışı', not: 'Her vuruşta silahın değişir, son silah bıçak. Bıçakla vurduğun bir basamak geriler.', solo: true },
+  yaris: { ad: 'Silah yarışı', not: 'Her öldürmede silahın değişir, son silah bıçak. Bıçakla vurduğun bir basamak geriler.', solo: true },
   bolge: { ad: 'Bölge', not: 'İşaretli alanda kalabalık olan takım saniyede bir sayı alır. Alan 40 saniyede bir taşınır.' },
   talim: { ad: 'Atış alanı', not: 'Ateş etmeyen hedefler.' }
 };
@@ -342,5 +345,5 @@ export class Match {
   table() { return [...this.men.values()].map(m => ({ id: m.id, name: m.name, team: m.team, bot: m.bot, k: m.k, d: m.d, y: m.y, kafa: m.kafa, uzak: m.uzak, seri: m.seri, bomba: m.bomba, bicak: m.bicak, hasar: Math.round(m.hasar), alan: Math.round(m.alan), oc: m.oc })); }
 }
 // Maç sonunda herkes en öne çıktığı işle anılır; bir unvan bir kişiye gider
-const TITLES = [['kafa', 'Keskin göz', v => `${v} kafadan vuruş`, 2], ['alan', 'Nöbetçi', v => `alanda ${v} saniye`, 15], ['uzak', 'Uzak görüşlü', v => `${v} metreden vuruş`, 16], ['bicak', 'Sessiz', v => `${v} bıçakla vuruş`, 1], ['bomba', 'Bombacı', v => `${v} bombayla vuruş`, 1], ['y', 'Takım oyuncusu', v => `${v} yardım`, 2], ['seri', 'Durdurulamaz', v => `üst üste ${v} vuruş`, 3], ['oc', 'Rövanşçı', v => `${v} kez hesabı kapattı`, 2], ['hasar', 'Yorulmaz', v => `${v} hasar`, 1]];
-export function honours(men) { const out = new Map(), left = new Set(men.map(m => m.id)); for (const [k, ad, f, least] of TITLES) { const l = men.filter(m => left.has(m.id) && (m[k] || 0) >= least && m[k] === max(...men.map(x => x[k] || 0))); if (l.length === 1) { out.set(l[0].id, [ad, f(l[0][k])]); left.delete(l[0].id); } } for (const m of men) if (left.has(m.id)) { const [k, ad, f] = TITLES.filter(([k, , , n]) => (m[k] || 0) >= n).sort((a, b) => m[b[0]] / b[3] - m[a[0]] / a[3])[0] || (m.d ? ['d', 'Pes etmez', () => 'her seferinde geri döndü'] : ['d', 'Ele geçmez', () => 'hiç vurulmadı']); out.set(m.id, [k === 'd' ? ad : 'İyi iş', f(m[k])]); } return out; }
+const TITLES = [['kafa', 'Keskin göz', v => `${v} kafadan öldürme`, 2], ['alan', 'Nöbetçi', v => `alanda ${v} saniye`, 15], ['uzak', 'Uzak görüşlü', v => `${v} metreden öldürme`, 16], ['bicak', 'Sessiz', v => `${v} bıçakla öldürme`, 1], ['bomba', 'Bombacı', v => `${v} bombayla öldürme`, 1], ['y', 'Takım oyuncusu', v => `${v} yardım`, 2], ['seri', 'Durdurulamaz', v => `üst üste ${v} öldürme`, 3], ['oc', 'Rövanşçı', v => `${v} kez hesabı kapattı`, 2], ['hasar', 'Yorulmaz', v => `${v} hasar`, 1]];
+export function honours(men) { const out = new Map(), left = new Set(men.map(m => m.id)); for (const [k, ad, f, least] of TITLES) { const l = men.filter(m => left.has(m.id) && (m[k] || 0) >= least && m[k] === max(...men.map(x => x[k] || 0))); if (l.length === 1) { out.set(l[0].id, [ad, f(l[0][k])]); left.delete(l[0].id); } } for (const m of men) if (left.has(m.id) && (m.k || m.d)) { const [k, ad, f] = TITLES.filter(([k, , , n]) => (m[k] || 0) >= n).sort((a, b) => m[b[0]] / b[3] - m[a[0]] / a[3])[0] || (m.d ? ['d', 'Pes etmez', () => 'her seferinde geri döndü'] : ['d', 'Ele geçmez', () => 'hiç vurulmadı']); out.set(m.id, [k === 'd' ? ad : 'İyi iş', f(m[k])]); } return out; }

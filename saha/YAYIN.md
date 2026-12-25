@@ -84,7 +84,7 @@ Görseller: `gorsel/genis-saha.webp` (1760×990), `dikey-saha.webp`, `kapak-saha
 4. İki maç daha: ilkinde normal adres, ikincisinde `?his=b`. Sırayı kişiden kişiye değiştir, hangisi olduğunu söyleme.
 5. Lobide Karne → “Test kaydını kopyala”, sana göndersin. Ertesi gün ve yedinci gün yeniden göndersin.
 
-**Kısa anket (1–5):** Ne yapacağımı hemen anladım. Rakibi rahat gördüm. Vurduğumu hissettim. Neden öldüğümü anladım. Yarın yine oynarım. “Vuruş” yazısını isabet mi, öldürme mi sandın? Açık soru: Seni en çok ne sinirlendirdi?
+**Kısa anket (1–5):** Ne yapacağımı hemen anladım. Rakibi rahat gördüm. Vurduğumu hissettim. Neden öldüğümü anladım. Yarın yine oynarım. Küçük haritaya bakıp hangi odada olduğunu söyle. Açık soru: Seni en çok ne sinirlendirdi?
 
 **Ölçüler ve eşikler (eşikler [varsayım], ilk turdan sonra ayarlanır):**
 

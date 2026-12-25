@@ -41,3 +41,18 @@
 | E8 | düşük | Nişangâh ayarı yok | 5 renk, 3 boy | Seçim kalıcı | düzeldi |
 
 Eleştirmenin “Liman'da mavi önde” şüphesi doğrulanmadı: eşit botlarla 75 maçta 37–38.
+
+## Bağımsız eleştirmen, 2. tur
+
+Başka bir eleştirmen, ilk turu ve belgeleri görmeden oynadı: **7,6 / 10** (haritalar 8; karakterler 6,5; vuruş 7,5; ses 8, yalnız koddan; mekanik 8; arayüz 7; erişilebilirlik 8; teknik 7,5). **Kritik ve yüksek sorun bulmadı**; turlar burada bitti.
+
+| # | Önem | Sorun ve kanıt | Çözüm | Kabul ölçütü | Sonuç |
+|---|---|---|---|---|---|
+| F1 | orta | Kare hızı 30'da sabitse görüntü %39'a iniyor, geri çıkmıyor | İnmek işe yaramazsa geri alınır, rahatlayınca basamak basamak çıkar | 30 Hz'de çözünürlük ≥ %82; 3 sn takılmadan 30 sn sonra eski hâli | düzeldi: 30 Hz'de tam çözünürlük, takılmadan sonra tam dönüş |
+| F2 | orta | Fabrika'nın küçük haritası okunmuyor | Büyüdü, odalar renkli, ufak eşya yok, altında yerin adı | 1280x720'de ≥ 100x133 nokta | düzeldi: 108x144. 5 kişilik okuma denemesi oyuncu testine kaldı |
+| F3 | orta | Yedek yolda gecikme yüksek, ara sunucu (TURN) yok | TURN | Onay < 200 ms | açık: para ister, karar oyun sahibinin. Ateşi daha sık yollamak denenmedi, açık aktarıcıların sınırına takılabilir [varsayım] |
+| F4 | düşük | Söz düğmelerinin üstü kapanıyor | Alt çubuğun içine alındı | Tamamına dokunulur | düzeldi: 44/44 |
+| F5 | düşük | “Vuruş” hem isabet hem öldürme okunuyor (iki eleştirmen de) | “Öldürme”, “Öldürdün” | Aynı söz iki anlamda yok | düzeldi |
+| F6 | düşük | İpucu, mod durumunun üstüne biniyor | Aşağı alındı | ≥ 4 nokta | düzeldi: 11 |
+
+Görüşlerinden alınanlar: canın dolmadığı telefon metnine eklendi; hiç vuruşmayana unvan verilmiyor.

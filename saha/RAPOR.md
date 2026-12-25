@@ -18,6 +18,7 @@ Görüntüler: [1](belge/once-sonra.webp), [2](belge/once-sonra-2.webp).
 | Doğuşta bakışı en çok kapatan yakın duvar payı | %38 | %24 |
 | Askerin arka plandan ayrılması (Liman / Fabrika, 2 örnek) | 1,66 / 1,24 ve 1,17 | 1,84 / 1,35 ve 1,36 |
 | Misafirin duvar arkasından uydurduğu isabet | 3/3 sayılıyor | sayılmıyor |
+| Kare hızı 30'a sınırlıyken çözünürlük | %39 | %100 |
 | 150 ve 300 ms gecikmede haksız elenen dürüst isabet | — | 0 |
 
 Ayrıca: donanım ölene dek değişmiyor; odada ad alanı ve aynı ada numara; Android'de tam ekran; nişangâh rengi ve boyu; Sesleri göster ve Titreşim ayarları; Gizlilik ve Emeği geçenler sayfaları; yerel test kaydı; vuruş hissi için A/B ayarı (`?his=b`).
@@ -29,14 +30,16 @@ Kare süresi değişmedi (yazılım ekran kartında 283 ve 281'e karşı 287 ve 
 | Tur | Puan | Kritik | Yüksek |
 |---|---|---|---|
 | 1 | 6,8 | 0 | 1 (düzeltildi) |
-| 2 | sürüyor | | |
+| 2 (başka eleştirmen) | 7,6 | 0 | 0 |
+
+Kritik ve yüksek sorun kalmadığı için turlar bitti. İki puanı iki ayrı kişi verdi; aradaki fark kesin bir ölçü sayılmamalı. İkinci turdan sonraki düzeltmeleri bağımsız biri görmedi, yalnız testlerle denendi. Puan bir yapay zekâ eleştirmenindir, gerçek oyuncu puanı değildir.
 
 ## Kalan riskler
 
 1. **Kuran denetlenmiyor.** Odayı kuran kişi hile yaparsa kimse durduramaz. Çözümü hakem sunucusudur, para ister.
 2. **Yabancılarla eşleşme yok.** Portal oyuncusu yalnız gelir, botlarla kalır. Gelir hedefinin önündeki en büyük engel budur.
 3. **Fabrika gerçek bir tesisten esinli.** Gelirli yayından önce yazılı izin ya da haritanın çıkarılması gerekir.
-4. **Kısıtlı ağlar.** Yedek yolda gecikme yüksektir; bazı şirket ağları bağlantıyı tümden keser.
+4. **Kısıtlı ağlar.** Yedek yolda gecikme yüksektir (isabet onayı doğrudan yolda 100, yedekte en az 283 ms); çözümü ücretli bir ara sunucudur; bazı şirket ağları bağlantıyı tümden keser.
 5. **Gizlilik sayfasında veri sorumlusunun adı ve iletişimi eksik.**
 
 ## Doğrulanmamış varsayımlar
