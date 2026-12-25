@@ -1,10 +1,10 @@
 // Saha: ışık haritasının yerleşimi. Çizim de hesaplayıcı da (yapim/isik.mjs) aynı yerleşimi kullanır.
 // yüz: { q: kutu, o: köşe, u, v: kenar yönleri (metre), n, w, h: boy, x, y: haritadaki yeri }
-import { BOXES, HALF } from './oyun.js?v=5';
-export const PX = 22, SIZE = 2048, ROUND = /varil|lastik/;
+import { BOXES, HALF } from './oyun.js?v=6';
+export const PX = 22, SIZE = 2048;
 export const FACES = (() => {
   const l = []; for (const q of BOXES) {
-    if (ROUND.test(q.m)) continue; let [x0, y0, z0] = q.a, [x1, y1, z1] = q.b; if (q.m === 'zemin') { x0 = -HALF[0]; x1 = HALF[0]; z0 = -HALF[1]; z1 = HALF[1]; }
+    let [x0, y0, z0] = q.a, [x1, y1, z1] = q.b; if (q.m === 'zemin') { x0 = -HALF[0]; x1 = HALF[0]; z0 = -HALF[1]; z1 = HALF[1]; }
     const add = (o, u, v, n) => l.push({ q, o, u, v, n, w: Math.hypot(...u), h: Math.hypot(...v) }), X = x1 - x0, Y = y1 - y0, Z = z1 - z0, wall = q.m === 'duvar', floor = q.m === 'zemin';
     if (!floor) {
       if (!wall || z0 < -HALF[1]) if (z1 < HALF[1]) add([x0, y0, z1], [X, 0, 0], [0, Y, 0], [0, 0, 1]);

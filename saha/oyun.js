@@ -10,8 +10,9 @@ export const look = (yaw, pitch) => [-sin(yaw) * cos(pitch), sin(pitch), -cos(ya
 export const HALF = [18, 24];
 // kutu: { a, b, m: malzeme, c: boya rengi, g: çizim türü }. Sac kutular boyalı konteyner parçalarıdır.
 export const BOXES = (() => {
-  const l = [], one = (x, z, w, d, h, m, y = 0, c, g) => l.push({ a: [x - w / 2, y, z - d / 2], b: [x + w / 2, y + h, z + d / 2], m, c, g }), two = (x, z, ...r) => { one(x, z, ...r); one(-x, -z, ...r); };
-  const KIZIL = 0x98594c, YESIL = 0x678372, KUM = 0xb3a88e, GRI = 0x8f979b, W = 2.44, T = .08;
+  const l = [], one = (x, z, w, d, h, m, y = 0, c, g) => l.push({ a: [x - w / 2, y, z - d / 2], b: [x + w / 2, y + h, z + d / 2], m, c, g }), two = (x, z, ...r) => { one(x, z, ...r); one(-x, -z, r[0], r[1], r[2], r[3], r[4], IKI[r[5]] || r[5], r[6]); };
+  // iki yarı iki ayrı renktir: oyuncu nerede olduğunu konteynerden anlar. Turuncu ve mavi yalnız takımlarındır
+  const KOYU = 0x7f9186, ACIK = 0x94a398, KUM = 0xb3a78f, KUM2 = 0xc0b6a2, GRI = 0xa3a8a7, IKI = { [KOYU]: KUM, [ACIK]: KUM2 }, W = 2.44, T = .08;
   // içinden geçilen konteyner: iki yan sac, çatı, tahta taban
   const tunnel = (x, z, y, c, gap) => { one(x, z, 6.2, W, .1, 'sac', y + 2.5, c, 'cati'); one(x, z, 6.2, W - 2 * T, .05, 'tahta', y); for (const s of [-1, 1]) { const q = z + s * (W - T) / 2; if (!gap) one(x, q, 6.2, T, 2.5, 'sac', y, c); else { one(x - s * 1.4, q, 3.4, T, 2.5, 'sac', y, c); one(x + s * 2.6, q, 1, T, 2.5, 'sac', y, c); } } };
   l.push({ a: [-40, -1, -40], b: [40, 0, 40], m: 'zemin' });
@@ -23,17 +24,15 @@ export const BOXES = (() => {
   two(16, 0, 4, 12, 1.8, 'beton'); for (let i = 0; i < 5; i++) two(16, 6.2 + .4 * i, 2.6, .4, 1.5 - .3 * i, 'beton');
   two(14.1, 1.5, .2, 5, .95, 'metal', 1.8); two(15.9, 0, 4.2, 12.4, .14, 'sac', 4.7, GRI, 'cati'); for (const z of [-5.8, 5.8]) two(14.15, z, .2, .2, 2.9, 'direk', 1.8);
   // konteyner koridoru: üst üste iki dolu, karşısında içinden geçilen
-  two(-9.5, 9, W, 6.2, 2.6, 'sac', 0, KIZIL, 'dolu'); two(-9.5, 9, W, 6.2, 2.6, 'sac', 2.6, GRI, 'dolu');
-  for (const s of [-1, 1]) tunnel(8.6 * s, 11.5 * s, 0, YESIL);
+  two(-9.5, 9, W, 6.2, 2.6, 'sac', 0, KOYU, 'dolu'); two(-9.5, 9, W, 6.2, 2.6, 'sac', 2.6, ACIK, 'dolu');
+  for (const s of [-1, 1]) tunnel(8.6 * s, 11.5 * s, 0, s > 0 ? ACIK : KUM2);
   // siperler
   two(0, 9.2, 5, .6, 1.3, 'beton', 0, 0, 'bariyer'); two(7.4, 5.2, .6, 4, 1.3, 'beton', 0, 0, 'bariyer'); two(12.9, 14.9, .6, 3, 1.3, 'beton', 0, 0, 'bariyer'); two(-13.4, 15.6, 3, .6, 1.3, 'beton', 0, 0, 'bariyer');
   two(-3.6, 15.5, 1.3, 1.3, 1.15, 'sandik'); two(-2.3, 15.5, 1.3, 1.3, 1.15, 'sandik'); two(-2.95, 15.5, 1.3, 1.3, 1.15, 'sandik', 1.15);
   two(-9.5, 13.4, 1.3, 1.3, 1.15, 'sandik'); two(-7.6, 4.4, 1.3, 1.3, 1.15, 'sandik');
-  two(-14.6, 12.5, .8, .8, 1.1, 'varil'); two(-15.5, 12.1, .8, .8, 1.1, 'varil'); two(6.4, 17.1, .8, .8, 1.1, 'varil');
-  two(-13.6, 5.6, 1.3, 1.1, .75, 'palet'); two(3.6, 13.2, 1.3, 1.1, .75, 'palet'); two(-4.6, 5.9, 1.05, 1.05, 1.05, 'lastik'); two(16.6, 12.4, 1.05, 1.05, 1.05, 'lastik');
-  two(-6.2, 7.6, 2.6, 1.1, 1.5, 'jenerator'); two(3.4, 9.9, .7, 2.6, 1, 'cuval');
+  two(-5.6, 7, 2.6, .6, 1.3, 'beton', 0, 0, 'bariyer');
   // doğma yerlerini rakip yarıdan saklayan sıra
-  two(-10.6, 18.6, 6.2, W, 2.6, 'sac', 0, YESIL, 'dolu'); two(2.2, 18.6, 6.2, W, 2.6, 'sac', 0, KIZIL, 'dolu'); two(2.2, 18.6, 6.2, W, 2.6, 'sac', 2.6, YESIL, 'dolu'); two(12.6, 18.6, 6.2, W, 2.6, 'sac', 0, GRI, 'dolu');
+  two(-10.6, 18.6, 6.2, W, 2.6, 'sac', 0, ACIK, 'dolu'); two(2.2, 18.6, 6.2, W, 2.6, 'sac', 0, KOYU, 'dolu'); two(2.2, 18.6, 6.2, W, 2.6, 'sac', 2.6, ACIK, 'dolu'); two(12.6, 18.6, 6.2, W, 2.6, 'sac', 0, ACIK, 'dolu');
   return l;
 })();
 const SOLID = BOXES;
