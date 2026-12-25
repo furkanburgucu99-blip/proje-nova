@@ -30,3 +30,9 @@ Eski kararlar ve kaynakları [NOTLAR.md](NOTLAR.md) içinde (1–100). Burada ya
 | 15 | Gizlilik sayfası ve “Kayıtlarımı sil”. | IP adresi kişisel veri sayılabilir ve doğrudan bağlantıda karşı tarafa ulaşır. [kaynak] |
 | 16 | Doğuşta bakış yönü yandaki duvarı da hesaba katar. | Bir doğma yerinde görüşün %38'i 3 m içindeki duvardı, en çok %24'e indi. [ölçüm] |
 | 17 | Gelir modeli: web portalında maç aralarında reklam payı. Ayrıntı [YAYIN.md](YAYIN.md). | [kaynak] |
+
+## Eleştirmen turundan sonra
+
+- **İsabet denetimi kuranda.** Hakem sunucu para ister; kuranın yaptığı denetim bedavadır ve misafirin uydurduğu isabeti keser. Dürüst oyuncunun isabetini yemek hileden daha kötü olduğu için pay geniştir: hedefin son 0,7 saniyesine bakılır. [ölçüm] 0 haksız ret.
+- **Asker yakından doğal, uzaktan takım renginde.** Yalnız doğal kumaş denendi: Fabrika'da zor seçilen görüşler %10'dan %35'e çıktı. [ölçüm] Kumaş 4–12 metre arasında takım rengine döner.
+- **“Vuruş” sözü kaldı.** Eleştirmen isabetle karıştığını söyledi, ama bu zevk olarak yazıldı. Oyuncu testinde sorulacak. [varsayım]

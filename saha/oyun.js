@@ -199,6 +199,13 @@ function stab(shot, foes, g) {
   if (!who) return { ends: wall ? [{ p: add(shot.o, d, wall.t), n: wall.n, m: wall.box.m }] : [], hits: [] }; const f = look(who.s.yaw, 0), part = f[0] * d[0] + f[2] * d[2] > .4 ? 'sirt' : 'govde'; return { ends: [{ p: add(shot.o, best.u, best.t), n: null, m: 'et' }], hits: [{ id: who.id, dmg: part === 'sirt' ? shot.agir ? g.stabBack : g.back : shot.agir ? g.stab : g.dmg, part, dist: best.t, wall: 0 }] };
 }
 const SOFT = { sandik: 1, palet: 1, tahta: 1, metal: .8, sac: .8, varil: .7, lastik: .7 };
+/** İsabet iddiası olabilir mi: atan ile hedefin son yerleri [x, y, z, çömelme] arasında açık bir çizgi varsa 1, yalnız delinebilir engelden geçiliyorsa kalan hasar payı, yoksa 0. Gecikme için hedefin son 0,7, atanın son 0,2 saniyesine bakılır */
+export function fair(from, to, w) {
+  const g = GUNS[w]; if (!g || !from.length || !to.length) return 0; let best = 0; const pick = l => l.filter((_, i) => i % 2 === (l.length - 1) % 2), A = from.slice(-4), B = pick(to.slice(-14));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) { const a = A[i], b = B[j], d = hypot(a[0] - b[0], a[2] - b[2]); if (g.reach) { if (d < g.reach + 1.2 && Math.abs(a[1] - b[1]) < 2) return 1; continue; }
+    const k = d ? .26 / d : 0, sx = (b[2] - a[2]) * k, sz = (a[0] - b[0]) * k; for (const y of [lerp(1.6, 1.08, b[3]), .9, .25]) for (const q of [0, 1, -1]) { const o = [a[0], a[1] + lerp(1.63, 1.1, a[3]), a[2]], t = [b[0] + sx * q, b[1] + y, b[2] + sz * q], v = sub(t, o), l = len(v), n = unit(v), h = ray(o, n, l - .01); if (!h) return 1; if (g.pen && SOFT[h.box.m] && best < g.pen * SOFT[h.box.m]) { const x = leave(o, n, h.box); if (x.t - h.t <= 2 && (x.t >= l || !ray(add(o, n, x.t), n, l - x.t - .01, h.box))) best = g.pen * SOFT[h.box.m]; } } }
+  return best;
+}
 /** Mermileri dünyada izler; tahta, ince sac ve varil delinir, konteyner gibi kalın engel delinmez. foes: [{ id, s }]. Sonuç: uçlar ve hedef başına toplanmış isabetler */
 export function shoot(shot, foes) {
   const ends = [], sum = new Map(), g = GUNS[shot.w]; if (g.reach) return stab(shot, foes, g); for (const d of shot.dirs) {
