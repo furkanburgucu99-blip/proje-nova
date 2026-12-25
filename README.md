@@ -80,7 +80,7 @@ Oyun sunucusu yoktur. Telefonlar WebRTC ile birbirine doğrudan bağlanır, maç
 
 İsabeti ateş eden telefon hesaplar, kuran telefon can, atış hızı ve skoru uygular. Bu düzen arkadaş arası oyun içindir, hileye karşı koruma sağlamaz.
 
-Kullanılan kitaplıklar: [three.js](https://github.com/mrdoob/three.js) r180 (MIT, `saha/three-LISANS.txt`), [nostr-tools](https://github.com/nbd-wtf/nostr-tools) 2.26.1 (Unlicense). Görüş tepmesinin yay ve sönüm katsayıları Valve'ın açık [Source SDK 2013](https://github.com/ValveSoftware/source-sdk-2013) kodundaki değerlerdir.
+Kullanılan kitaplıklar: [three.js](https://github.com/mrdoob/three.js) r180 (MIT, `saha/three-LISANS.txt`), [nostr-tools](https://github.com/nbd-wtf/nostr-tools) 2.26.1 (Unlicense).
 
 Kullanılan kayıt ve modellerin hepsi kamu malıdır (CC0): silah sesleri [Free Firearm SFX Library](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary) (Ben Jaszczak), adım ve çarpma sesleri Kenney Impact Sounds, patlama ve bıçak sesleri Kenney Sci-Fi Sounds ve RPG Audio, savurma, sis ve martı sesleri OpenGameArt (düzenlenmiş hâlleri: [game-sfx](https://github.com/ChrisWu132/game-sfx)), bıçak ve bomba modelleri Kenney, ateşli silah modelleri Quaternius ([kaynak](https://github.com/Touhid-HZ/shooter-asset-library)), insan bedeni MakeHuman.
 

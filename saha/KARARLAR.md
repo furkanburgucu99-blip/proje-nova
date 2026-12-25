@@ -1,0 +1,32 @@
+# Kararlar
+
+Eski kararlar ve kaynakları [NOTLAR.md](NOTLAR.md) içinde (1–100). Burada yayın kalitesi çalışmasının kararları var. Etiketler: **[ölçüm]** kendi deneyimiz, **[kaynak]** [ARASTIRMA.md](ARASTIRMA.md), **[varsayım]** kanıtsız, oyuncu testinde sınanacak.
+
+## Oyunun tanımı
+
+- **Tür:** küçük alanda, kısa maçlı birinci şahıs nişancı (1v1–3v3).
+- **Kitle:** birbirini tanıyan küçük gruplar; çoğu nişancı oyunu ustası değil, molada tek maç oynuyor. [varsayım: kullanıcının anlattığı grup]
+- **Platform:** iPhone/Android tarayıcısı ve bilgisayar tarayıcısı; kurulum ve hesap yok.
+- **Çekirdek döngü:** linke dokun → 5 saniyede sahada → gör, vur ya da vurul (ortanca ömür 8–16 sn) → neyle öldüğünü öğren → 2,6 sn sonra dön → maç sonu tekrar ve unvanlar → “Bir daha!”.
+
+## Kararlar
+
+| # | Karar | Gerekçe |
+|---|---|---|
+| 1 | Yayın yalnız onayla. Çalışma `claude/saha-v5` dalında birikir. | Yapım talimatı |
+| 2 | Tek başına oynarken Duraklat dünyayı durdurur; telefonda uygulamadan çıkınca da durur. Arkadaşlarla maçta durmaz, bunu yazar. | Ölçüldü: 4 sn duraklatmada maç 4 sn ilerliyordu. [ölçüm] |
+| 3 | Ayrı eğitim ekranı yok; ilk maçta sırayla beş altı tek cümlelik adım, yapınca geçer, 14 sn'de kendiliğinden ilerler. | Yaparak öğrenme. [kaynak] Önceden telefonda hiç ipucu yoktu. |
+| 4 | Yeni oyuncuda “Dengeli” bot 0,8 yerine 0,3 ustalıkla başlar (0 Kolay, 1 Orta, 2 Zor). | Erken ölen geri dönmüyor. [kaynak] Doğru sayı 0,3 mü: [varsayım] |
+| 5 | Yeni oyuncuda varsayılan 2v2. Eskilerin seçimi korunur. | Bot maçında ölümler arası ortanca süre 1v1'de 7,1 sn, 2v2'de 2,9 sn (Liman). [ölçüm] Daha eğlenceli olduğu: [varsayım] |
+| 6 | Ayar kaydının her alanı tür ve aralık denetiminden geçer. | Bozuk kayıtla “Botlarla oyna” hiç başlamıyordu. [ölçüm] |
+| 7 | Lobi iki sütun, ayarlar ayrı sayfa ve dört grup. | Telefonda lobi 1617 noktaydı (4 ekran), 655'e indi. [ölçüm] |
+| 8 | Her dokunma alanı en az 44×44 nokta. | Silah düğmeleri 32, menü 38 noktaydı. [ölçüm] |
+| 9 | Göstergeler ve menü geniş ekranda orantılı büyür (en çok 2 kat). | 2560×1080'de yazılar 13 noktada kalıyordu. [ölçüm] |
+| 10 | “Sesleri göster” seçeneği; varsayılan kapalı. | Duymayan ya da sessiz oynayan için. Açıkken üstünlük sağlayabilir, bu yüzden herkese açık bir seçenektir. [varsayım] |
+| 11 | Haritada rakip beyaz çerçeveli baklava, arkadaş daire. | Kırmızı ile turuncu yeşil-körde Lab farkı 16; biçim renge bağlı değil. [ölçüm] Takım turuncusu ile mavisi her türde ≥ 108. |
+| 12 | “Herkes tek”te yazı renkleri asker renkleriyle aynı. | Asker pembeyken yazı yeşildi. |
+| 13 | Vuruş hissinin sayıları tek yerde (`HISLER`); `?his=b` ile ikinci takım denenir. Oyunu durduran duraksama (hit-stop) yok. | Çok kişili maçta zaman durdurulamaz; kamera ve ses kullanılır. [kaynak] Hangisi iyi: oyuncu testi karar verecek. |
+| 14 | Oyun kaydı yalnız cihazda; oyuncu kendisi kopyalar. | Sunucu yok, KVKK yükü yok. Oyuncu testi ölçülerini verir. |
+| 15 | Gizlilik sayfası ve “Kayıtlarımı sil”. | IP adresi kişisel veri sayılabilir ve doğrudan bağlantıda karşı tarafa ulaşır. [kaynak] |
+| 16 | Doğuşta bakış yönü yandaki duvarı da hesaba katar. | Bir doğma yerinde görüşün %38'i 3 m içindeki duvardı, en çok %24'e indi. [ölçüm] |
+| 17 | Gelir modeli: web portalında maç aralarında reklam payı. Ayrıntı [YAYIN.md](YAYIN.md). | [kaynak] |
