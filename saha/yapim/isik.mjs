@@ -7,10 +7,10 @@ const G = await import(pathToFileURL(join(tmp, 'oyun.mjs'))), MAP = isMainThread
 export const SUN = (v => { const l = Math.hypot(...v); return v.map(x => x / l); })([-22, 28, 18]);
 // yansıtma renkleri, doğrusal
 const RHO = { zemin: [.27, .265, .25], beton: [.42, .4, .36], duvar: [.36, .32, .26], sandik: [.3, .19, .1], palet: [.32, .22, .13], tahta: [.22, .15, .09], metal: [.3, .3, .28], direk: [.3, .3, .3], varil: [.12, .2, .14], lastik: [.04, .04, .04], jenerator: [.35, .3, .2], cuval: [.38, .33, .24] }, lin = c => [16, 8, 0].map(k => Math.pow((c >> k & 255) / 255, 2.2));
-const N = BOXES.length, A = new Float64Array(N * 6), rho = BOXES.map(q => q.s === 'bitki' ? [.09, .14, .05] : q.m === 'sac' ? lin(q.c).map(x => x * .9) : q.c ? lin(q.c).map(x => x * .62) : MAP && q.m === 'zemin' ? [.4, .4, .38] : RHO[q.m]); BOXES.forEach((q, i) => { A.set(q.a, i * 6); A.set(q.b, i * 6 + 3); });
+const N = BOXES.length, A = new Float64Array(N * 6), rho = BOXES.map(q => q.s === 'bitki' ? [.09, .14, .05] : q.s === 'gizli' ? [.26, .26, .26] : q.m === 'sac' ? lin(q.c).map(x => x * .9) : q.c ? lin(q.c).map(x => x * .62) : MAP && q.m === 'zemin' ? [.4, .4, .38] : RHO[q.m]); BOXES.forEach((q, i) => { A.set(q.a, i * 6); A.set(q.b, i * 6 + 3); });
 const SKY = d => { const h = Math.max(0, d[1]), t = Math.pow(h, .5), s = Math.max(0, d[0] * SUN[0] + d[1] * SUN[1] + d[2] * SUN[2]); return [.95 + (.36 - .95) * t + .9 * s ** 8, .82 + (.56 - .82) * t + .62 * s ** 8, .66 + (.86 - .66) * t + .3 * s ** 8]; }, SUNC = [3.1, 2.6, 1.95];
 // içinden geçilen konteynerlerdeki lambalar
-const LAMP = G.MAPS[MAP].lamba, LC = MAP ? [7, 7.2, 7] : [4.6, 3.6, 2.3];
+const LAMP = G.MAPS[MAP].lamba, LC = MAP ? [11.5, 11.2, 10.4] : [4.6, 3.6, 2.3];
 let hb = -1, hn = 0; function cast(ox, oy, oz, dx, dy, dz, far) {
   const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz; let best = far; hb = -1; for (let i = 0, k = 0; i < N; i++, k += 6) {
     let a = (A[k] - ox) * ix, b = (A[k + 3] - ox) * ix; let lo = a < b ? a : b, hi = a < b ? b : a, ax = 0; a = (A[k + 1] - oy) * iy; b = (A[k + 4] - oy) * iy; let l = a < b ? a : b, h = a < b ? b : a; if (l > lo) { lo = l; ax = 1; } if (h < hi) hi = h; if (lo > hi) continue; a = (A[k + 2] - oz) * iz; b = (A[k + 5] - oz) * iz; l = a < b ? a : b; h = a < b ? b : a; if (l > lo) { lo = l; ax = 2; } if (h < hi) hi = h;
@@ -35,7 +35,7 @@ if (!isMainThread) {
           R += al[0] * (I[o * 3] + SUNC[0] * sc); G += al[1] * (I[o * 3 + 1] + SUNC[1] * sc); B += al[2] * (I[o * 3 + 2] + SUNC[2] * sc);
         }
         const q = m * m; R /= q; G /= q; B /= q;
-        for (const L of LAMP) { const d = [L[0] - p[0], L[1] - p[1], L[2] - p[2]], l = Math.hypot(...d); if (l > 7) continue; const c = (d[0] * f.n[0] + d[1] * f.n[1] + d[2] * f.n[2]) / l; if (c <= 0) continue; const T = cast(p[0], p[1], p[2], d[0] / l || 1e-9, d[1] / l || 1e-9, d[2] / l || 1e-9, l); if (hb >= 0 && T < l - .15) continue; const k = c / (l * l + .4) * 1.1; R += LC[0] * k; G += LC[1] * k; B += LC[2] * k; }
+        for (const L of LAMP) { const d = [L[0] - p[0], L[1] - p[1], L[2] - p[2]], l = Math.hypot(...d); if (l > (MAP ? 11 : 7)) continue; const c = (d[0] * f.n[0] + d[1] * f.n[1] + d[2] * f.n[2]) / l; if (c <= 0) continue; const T = cast(p[0], p[1], p[2], d[0] / l || 1e-9, d[1] / l || 1e-9, d[2] / l || 1e-9, l); if (hb >= 0 && T < l - .15) continue; const k = c / (l * l + .4) * 1.1 * (L[3] ?? 1); R += LC[0] * k; G += LC[1] * k; B += LC[2] * k; }
         res[at] = R; res[at + 1] = G; res[at + 2] = B;
       }
       out.push([fi, res]);

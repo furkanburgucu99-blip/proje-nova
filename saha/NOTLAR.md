@@ -133,6 +133,8 @@ Bağlantı:
 78. İkinci harita: Fabrika. **Karar:** dış görünüş açık harita verisindeki bina izinden ve herkese açık tanıtım karelerinden esinlenir. İçerisi kurgusaldır, şirket adı ve logosu yazılmaz, uydu görüntüsü üzerinden çizim yapılmaz. [bizim]
 79. Tek cepheli bir bina 180° dönünce anlamını yitirir. **Karar:** Fabrika kuzey-güney ekseninde aynadır; iki takım da aynı yolu aynı uzaklıkta yürür. Doğuş yerinden rakip yarı hiç görünmez. [bizim]
 80. Haritayı odayı kuran seçer. Kurallar o anda, görüntü dokular inince değişir; kuran çıkarsa maç aynı haritada sürer. Yeni harita için `oyun.js` içindeki `MAPS` listesine kutular eklenir, `node saha/yapim/isik.mjs <klasör> 64 <harita no>` ile ışık hesaplanır, çıkan iki resim webp yapılıp `doku/` içine `isik2`, `gunes2` gibi sıra numarasıyla konur. [bizim]
+81. Fabrika'nın görünümü, tesisin herkese açık tanıtım filmi ile harita sitelerindeki ziyaretçi fotoğraflarına bakılarak elden geçirildi: iki katlı yeşil cam şeritler, yuvarlak pencereli kuleler, yelken gölgelik, raflar, pano sıraları, vinçler. **Karar:** görüntülerin kendisi kullanılmaz, her şey kodla çizilir. Kişi, ad, ekran içeriği ve gerçek üretim yerleşimi haritaya girmez. [bizim]
+82. Bitkiler yaprak kartlarıyla çizilir: az üçgenle gerçek ağaca en yakın sonuç. Normaller kümenin merkezinden dışa bakar, böylece ağaç hacimli görünür. [bizim]
 
 Denetim karnesi (10 üzerinden, kendi değerlendirmemiz; ölçü Counter-Strike 2, Valorant ve Krunker):
 

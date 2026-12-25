@@ -1,9 +1,9 @@
 // Saha: çatışma alanının görüntüsü. Kutular oyun.js'ten, dokular doku/ klasöründen, seken ışık isik.webp'ten gelir.
 // Süsler (vinç, gemi, lamba, yazı) yalnız görüntüdür; çarpışma kutusu dışına en çok 3 cm taşar.
 import * as T from './three.module.min.js';
-import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=8';
-import { FACES, SIZE, spot, lay } from './atlas.js?v=5';
-import { fabrika } from './fabrika.js?v=1';
+import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=9';
+import { FACES, SIZE, spot, lay } from './atlas.js?v=6';
+import { fabrika } from './fabrika.js?v=2';
 const A = {}, KINDS = ['zemin', 'beton', 'duvar', 'sac', 'tahta', 'sandik'], K = .44, SUNC = [2.75, 2.34, 1.8], SEK = 1.65, SUN = new T.Vector3(-22, 28, 18).normalize(), V = '?v=2';
 export const LIGHT = { dir: SUN, color: new T.Color(1, .85, .655), power: 2.75 * K * PI };
 /** Dokuları indirir; renkler sRGB, geri kalanı ham sayı */
@@ -14,7 +14,7 @@ export async function load() {
 const LIT = {};
 /** Seçili haritanın hazır ışığını indirir (bir kez) */
 export async function lights() {
-  const i = MAP, n = i ? i + 1 : '', L = new T.TextureLoader(); LIT[i] ||= Promise.all(['isik', 'gunes'].map(k => L.loadAsync(`saha/doku/${k}${n}.webp${V}`).then(t => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.channel = 1; return t; }))).catch(() => { delete LIT[i]; return [150, 255].map(c => { const t = new T.DataTexture(new Uint8Array([c, c, c, 255]), 1, 1); t.channel = 1; t.needsUpdate = true; return t; }); }); const [a, b] = await LIT[i]; if (i === MAP) { A.isik = a; A.gunes = b; }
+  const i = MAP, n = i ? i + 1 : '', L = new T.TextureLoader(); LIT[i] ||= Promise.all(['isik', 'gunes'].map(k => L.loadAsync(`saha/doku/${k}${n}.webp${n ? "?v=2" : V}`).then(t => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.channel = 1; return t; }))).catch(() => { delete LIT[i]; return [150, 255].map(c => { const t = new T.DataTexture(new Uint8Array([c, c, c, 255]), 1, 1); t.channel = 1; t.needsUpdate = true; return t; }); }); const [a, b] = await LIT[i]; if (i === MAP) { A.isik = a; A.gunes = b; }
 }
 // Kendi ışık haritamız kök alınmış (0..2) durur; ortam ışığının yerine geçer. Normalin z'si ve pürüzlülük "nr" resminden açılır.
 const NMAP = T.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.z = sqrt( max( .02, 1. - dot( mapN.xy, mapN.xy ) ) ); mapN.xy *= normalScale;'), ROUGH = T.ShaderChunk.roughnessmap_fragment.replace('texelRoughness.g', 'texelRoughness.b');
@@ -32,7 +32,7 @@ function lit(o, floor) {
   p.onBeforeCompile = s => { s.uniforms.gunes = { value: A.gunes }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float yuz; varying float vYuz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYuz = yuz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vYuz; uniform sampler2D gunes;').replace('#include <aomap_fragment>', `vec3 sek = texture2D( lightMap, vLightMapUv ).rgb; reflectedLight.indirectDiffuse = ( sek * sek * ${(2 * K * SEK).toFixed(3)} + vec3( ${SUNC.map(x => (x * K).toFixed(3)).join()} ) * vYuz * texture2D( gunes, vLightMapUv ).r );`); if (floor) ground(s, floor, true); };
   m.userData.plain = p; return m;
 }
-const TILE = { zemin: 4, beton: 2, duvar: 2.5, sac: 3, tahta: 1.5, boya: 2.4, yaprak: 1.1 }, ONE = /sandik/, SKIN = { metal: 'beton', direk: 'beton' }, kind = q => q.s === 'bitki' ? 'yaprak' : q.g === 'agac' ? 'beton' : q.s || SKIN[q.m] || q.m;
+const TILE = { zemin: 4, beton: 2, duvar: 2.5, sac: 3, tahta: 1.5, boya: 2.4, yaprak: 1.1, trapez: 1.6 }, ONE = /sandik/, SKIN = { metal: 'beton', direk: 'beton' }, kind = q => q.s === 'bitki' ? 'yaprak' : q.g === 'agac' ? 'beton' : q.s || SKIN[q.m] || q.m;
 function geo(list) {
   const pos = [], nor = [], uv = [], uv1 = [], col = [], yuz = [], idx = [], c = new T.Color(); for (const f of list) {
     const i = pos.length / 3, m = f.q.m, k = TILE[kind(f.q)] || 1, g = max(0, f.n[0] * SUN.x + f.n[1] * SUN.y + f.n[2] * SUN.z); c.set(f.q.s === 'bitki' ? 0xc6cdb4 : f.q.g === 'agac' ? 0x8d7358 : f.q.c && m !== 'sac' ? f.q.c : m === 'sac' ? f.q.c : m === 'metal' ? 0xc4c8c6 : m === 'direk' ? 0x8b9092 : m === 'sandik' ? 0xe6dccb : 0xffffff);
@@ -50,7 +50,7 @@ const rust = (g, w, h, n) => { g.globalCompositeOperation = 'destination-out'; f
 // Çarpışma kutularının kendisi: malzeme başına tek parça
 function shells(scene, by, F) {
   scene.userData.zemin = [F.paint, F.pool];   // malzemenin dışında kalan dokular; harita sökülürken silinir
-  for (const [k, list] of Object.entries(by)) { if (!list.length) continue; const own = k === 'zemin', m = new T.Mesh(geo(list), lit({ map: A[k], ...(A[k + '-nr'] && { normalMap: A[k + '-nr'], roughnessMap: A[k + '-nr'] }), roughness: k === 'boya' ? .5 : 1, metalness: k === 'sac' ? .12 : 0, envMapIntensity: k === 'sac' ? 1 : .55 }, own && F)); m.castShadow = !own; m.receiveShadow = true; scene.add(m); }
+  for (const [k, list] of Object.entries(by)) { if (!list.length || k === 'gizli') continue; const own = k === 'zemin', m = new T.Mesh(geo(list), lit({ map: A[k], ...(A[k + '-nr'] && { normalMap: A[k + '-nr'], roughnessMap: A[k + '-nr'] }), roughness: k === 'boya' || k === 'trapez' ? .5 : 1, metalness: k === 'sac' ? .12 : 0, envMapIntensity: k === 'sac' ? 1 : .55 }, own && F)); m.castShadow = !own; m.receiveShadow = true; scene.add(m); }
 }
 /** Sahayı kurar; her karede çağrılacak canlandırmayı döndürür */
 export function level(scene, weld) {

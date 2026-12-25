@@ -39,34 +39,34 @@ const liman = () => {
    herkese açık tanıtım karelerinden esinlenir, içerisi kurgusaldır. s: görünüş (yoksa malzemenin kendisi), g 'cit' ve 'yok': ışığı kesmeyen kutu */
 const fabrika = () => {
   const l = [], one = (x, z, w, d, h, m, y = 0, o) => l.push({ a: [x - w / 2, y, z - d / 2], b: [x + w / 2, y + h, z + d / 2], m, ...o }), two = (x, z, ...r) => { one(x, z, ...r); one(x, -z, ...r); };
-  const BEYAZ = { c: 0xdfe2de, s: 'boya' }, GRI = { c: 0xbfc6cb }, PANO = { c: 0xccd2d4, s: 'boya', g: 'pano' }, BITKI = { s: 'bitki' }, wall = (z0, z1, h, y = 0, o = BEYAZ) => { one(7.5, (z0 + z1) / 2, .3, z1 - z0, h, 'beton', y, o); if (z0 > 0) one(7.5, -(z0 + z1) / 2, .3, z1 - z0, h, 'beton', y, o); };
+  const BEYAZ = { c: 0xe0e1dc, s: 'boya' }, GRI = { c: 0xbfc0ba }, KULE = { c: 0x9eb0bf, s: 'boya' }, PANO = { c: 0xc2c8c9, s: 'boya', g: 'pano' }, BITKI = { s: 'bitki' }, SARI = { c: 0xcfae4a, s: 'boya' }, G = g => ({ s: 'gizli', g }), wall = (z0, z1, h, y = 0, o = BEYAZ) => { one(7.5, (z0 + z1) / 2, .3, z1 - z0, h, 'beton', y, o); if (z0 > 0) one(7.5, -(z0 + z1) / 2, .3, z1 - z0, h, 'beton', y, o); };
   l.push({ a: [-40, -1, -40], b: [40, 0, 40], m: 'zemin' });
-  one(18.5, 0, 1, 50, 5, 'duvar', 0, BEYAZ); two(12.7, 24.5, 10.7, 1, 5, 'duvar', 0, BEYAZ); one(-18.5, 0, 1, 50, 3, 'metal', 0, { g: 'cit' }); two(-5.4, 24.5, 25.5, 1, 3, 'metal', 0, { g: 'cit' });
-  // cephe: kapılar, ateş edilebilen pencereler, üstte boydan boya kuşak
-  wall(1.6, 5.2, 2.8); wall(5.2, 8.4, 1.1); wall(8.4, 12.6, 2.8); wall(15.4, 19.4, 2.8); wall(21.8, 24, 2.8); wall(-24, 24, 2.2, 2.8);
-  one(6.75, 0, 1.2, 9, 2.3, 'metal', 2.9, { g: 'yok' });
+  one(18.5, 0, 1, 50, 6.6, 'duvar', 0, BEYAZ); two(12.7, 24.5, 10.7, 1, 6.6, 'duvar', 0, BEYAZ); one(-18.5, 0, 1, 50, 3, 'metal', 0, { g: 'cit' }); two(-5.4, 24.5, 25.5, 1, 3, 'metal', 0, { g: 'cit' });
+  // cephe: kapılar, ateş edilebilen pencereler, üst kat; girişin iki yanında kule
+  wall(1.6, 5.2, 2.8); wall(5.2, 8.4, 1.1); wall(8.4, 12.6, 2.8); wall(15.4, 19.4, 2.8); wall(21.8, 24, 2.8); wall(-24, 24, 3.8, 2.8); two(7.2, 3.95, .3, 2.5, 2.8, 'beton', 0, KULE);
+  one(6.75, 0, 1.2, 5.4, 2.3, 'metal', 2.9, { g: 'yok' });
   // çatı: aradaki boşluklar ışıklık
-  one(12.7, 0, 10.7, 6.4, .14, 'sac', 5, { c: 0xd9dbd6, g: 'tavan' }); for (const [a, b] of [[4.8, 10.2], [11.8, 17.2], [18.8, 24.5]]) two(12.7, (a + b) / 2, 10.7, b - a, .14, 'sac', 5, { c: 0xd9dbd6, g: 'tavan' });
-  // üretim salonu
-  one(12.7, 0, 1.2, 9, .95, 'metal', 0, { c: 0xb4bcc0, s: 'boya', g: 'bant' }); two(16.6, 7.6, .9, 4.8, 2.2, 'sac', 0, PANO); two(10.6, 10.2, 2.4, .9, 2.2, 'sac', 0, PANO); two(15.4, 14.6, 3, .9, 2.2, 'sac', 0, PANO); two(12.6, 13, 1.3, 1.3, 1.15, 'sandik'); two(9.5, 4.2, 1.6, .8, .95, 'metal', 0, { c: 0x9fabb2, s: 'boya', g: 'tezgah' });
-  two(11.7, 17.6, 5.4, .9, 2.2, 'sac', 0, PANO); two(16.9, 17.6, 1.3, 1.3, 1.15, 'sandik'); two(16.9, 17.6, 1.3, 1.3, 1.15, 'sandik', 1.15);
-  // meydan: gölgeliğin altındaki yükselti
-  one(1, 0, 6, 5, 1.2, 'beton', 0, GRI); for (let i = 0; i < 3; i++) two(1, 2.7 + .4 * i, 3.4, .4, .9 - .3 * i, 'beton', 0, GRI); one(1, 0, 2.6, .8, .95, 'beton', 1.2, { ...BEYAZ, g: 'saksi' });
-  two(-.6, 10, 6, 2.4, 2.7, 'sac', 0, { c: 0xcdd4d3, s: 'boya', g: 'dolu' }); two(4.2, 7, 2.4, .8, 1.1, 'beton', 0, { ...BEYAZ, g: 'saksi' }); two(-4.6, 5.6, .8, 2.4, 1.1, 'beton', 0, { ...BEYAZ, g: 'saksi' }); two(4.3, 14.6, 2, 4.6, 2, 'sac', 0, { c: 0xd3dade, s: 'boya', g: 'arac' });
+  const CATI = { c: 0xe2d8c4, s: 'trapez', g: 'tavan' }; one(12.7, 0, 10.7, 6.4, .14, 'sac', 6.6, CATI); for (const [a, b] of [[4.8, 10.2], [11.8, 17.2], [18.8, 24.5]]) two(12.7, (a + b) / 2, 10.7, b - a, .14, 'sac', 6.6, CATI);
+  // üretim salonu: montaj hattı, raflar, pano sıraları, kolonlar
+  one(12.7, 0, 1.2, 9, .95, 'metal', 0, { c: 0x4a7fa8, s: 'boya', g: 'hat' }); two(12.7, 2.7, 1.1, 1.1, 1.25, 'sac', .95, G('acik')); two(16.6, 7.6, .9, 4.8, 2.2, 'sac', 0, G('raf')); two(10.6, 10.2, 2.4, .9, 2.2, 'sac', 0, PANO); two(12.15, 10.2, .7, .7, 6.6, 'beton', 0, { ...BEYAZ, g: 'kolon' }); two(15.4, 14.6, 3, .9, 2.2, 'sac', 0, PANO); two(12.6, 13, 1.3, 1.3, 1.15, 'sandik'); two(9.5, 4.2, 1.6, .8, .95, 'metal', 0, { c: 0x4a7fa8, s: 'boya', g: 'tezgah' });
+  two(11.7, 17.6, 5.4, .9, 2.2, 'sac', 0, G('raf')); two(16.9, 17.6, 1.3, 1.3, 1.15, 'sandik'); two(16.9, 17.6, 1.3, 1.3, 1.15, 'sandik', 1.15);
+  // meydan: gölgeliğin altındaki yükselti, kamyon, minibüs, forklift
+  one(1, 0, 6, 5, 1.2, 'beton', 0, GRI); for (let i = 0; i < 3; i++) two(1, 2.7 + .4 * i, 3.4, .4, .9 - .3 * i, 'beton', 0, GRI); one(1, 0, 2.6, .8, .3, 'beton', 1.2, SARI); one(1, 0, 2.5, .7, .65, 'tahta', 1.5, BITKI);
+  two(-.6, 10, 6, 2.4, 2.7, 'sac', 0, { c: 0xd9dcda, s: 'boya', g: 'kamyon' }); two(4.2, 7, 2.4, .8, .35, 'beton', 0, SARI); two(4.2, 7, 2.3, .7, .75, 'tahta', .35, BITKI); two(-4.6, 6, 1.2, 1.7, 1.15, 'metal', 0, G('forklift')); two(-4.6, 4.9, 1.2, .5, 2.1, 'metal', 0, G('direkler')); two(4.3, 14.6, 2, 4.6, 2, 'sac', 0, { c: 0xdfe2e2, s: 'boya', g: 'arac' }); two(6.9, 6.8, .8, 2.6, .9, 'tahta', 0, BITKI); two(6.9, 18, .8, 2, .9, 'tahta', 0, BITKI);
   // güvenlik binası: iki ucu açık, yan pencereli
-  for (const x of [-13.7, -9.1]) { two(x, 2.2, .3, 2, 2.7, 'beton', 0, BEYAZ); one(x, 0, .3, 2.4, 1.1, 'beton', 0, BEYAZ); } one(-11.4, 0, 5, 6.6, .2, 'beton', 2.7, { ...BEYAZ, g: 'dam' }); one(-7.9, 0, 1.6, 1.6, 6, 'beton', 0, { ...GRI, g: 'kule' });
-  // bahçe
-  two(-15.2, 8, 3, .8, 1.1, 'beton', 0, { ...BEYAZ, g: 'saksi' }); two(-8.6, 9.4, 1.1, 5, 1.7, 'tahta', 0, BITKI); two(-14.6, 12.6, 3.4, .8, 1.1, 'beton', 0, { ...BEYAZ, g: 'saksi' }); for (const [x, z] of [[-16.4, 4.4], [-11.6, 10.6], [-6.4, 13.2]]) two(x, z, .34, .34, 3.4, 'tahta', 0, { g: 'agac' });
+  for (const x of [-13.7, -9.1]) { two(x, 2.2, .3, 2, 2.7, 'beton', 0, BEYAZ); one(x, 0, .3, 2.4, 1.1, 'beton', 0, BEYAZ); } one(-11.4, 0, 5, 6.6, .2, 'beton', 2.7, { ...BEYAZ, g: 'dam' }); one(-7.9, 0, 1.6, 1.6, 6, 'beton', 0, { ...KULE, g: 'kule' });
+  // bahçe: yer adı harfleri, sarı bordürlü çitler, ağaçlar
+  two(-15.2, 8, 3.6, .5, 1.3, 'beton', 0, G('yazi')); two(-8.6, 9.4, 1.1, 5, 1.7, 'tahta', 0, BITKI); two(-14.6, 12.6, 3.4, .8, .35, 'beton', 0, SARI); two(-14.6, 12.6, 3.3, .7, .75, 'tahta', .35, BITKI); for (const [x, z] of [[-16.4, 4.4], [-11.6, 10.6], [-6.4, 13.2]]) two(x, z, .34, .34, 3.4, 'tahta', 0, { g: 'agac' });
   // doğma yerlerini saklayan sıra
   two(-15, 18.6, 6, 1.1, 2.3, 'tahta', 0, BITKI); two(-6.6, 18.6, 5.4, 1.1, 2.3, 'tahta', 0, BITKI); two(1.4, 18.6, 6, 1.1, 2.3, 'tahta', 0, BITKI);
   two(-2.4, 15.6, 4.4, 1, 2.3, 'tahta', 0, BITKI); two(-10.6, 16, 3.4, 1, 2.3, 'tahta', 0, BITKI);
   return l;
 };
 const ters = l => [l, l.map(([x, z]) => [-x, -z])], ayna = l => [l, l.map(([x, z]) => [x, -z])];
-/** alan: Bölge modunun yerleri [x, z, zemin]; hedef: atış alanındaki hedefler [x, z, tür]; lamba: hazır ışığa giren lambalar */
+/** alan: Bölge modunun yerleri [x, z, zemin]; hedef: atış alanındaki hedefler [x, z, tür]; lamba: hazır ışığa giren lambalar [x, y, z, güç] */
 export const MAPS = [
   { ad: 'Liman', not: 'Konteyner avlusu, üç koridor.', kutu: liman, dog: ters([[-12.5, 21.5], [-10, 21.6], [.5, 21.5], [3.5, 22], [14.5, 22], [12.3, 21.2]]), alan: [[0, 0, 1.25], [-11, 1.5, 0], [0, 0, 1.25], [11, -1.5, 0]], hedef: [[-12.5, 6, 1], [-11, 1, 2], [-13, -3, 1], [-12.5, -14.5, 2], [-3.5, 14.3, 2]], lamba: [[0, 3.6, 0], [8.6, 2.4, 11.5], [-8.6, 2.4, -11.5], [16, 4.6, 0], [-16, 4.6, 0]] },
-  { ad: 'Fabrika', not: 'Bahçe, cam cepheli giriş ve üretim salonu.', kutu: fabrika, dog: ayna([[-16, 21.5], [-12.5, 21.8], [-6, 21.6], [.5, 21.8], [10.5, 21.6], [15.5, 21.4]]), alan: [[1, 0, 1.25], [-11.4, 0, 0], [1, 0, 1.25], [12.7, 0, 0]], hedef: [[-16.5, 6, 1], [-11.4, 4.6, 2], [-15.5, -4.5, 1], [-11.4, -12, 2], [-3, 14.3, 2]], lamba: [[12.7, 4.6, 0], [12.7, 4.6, 7.5], [12.7, 4.6, -7.5], [12.7, 4.6, 14.5], [12.7, 4.6, -14.5], [12.7, 4.6, 21], [12.7, 4.6, -21], [-11.4, 2.4, 0]] }
+  { ad: 'Fabrika', not: 'Bahçe, cam cepheli giriş ve üretim salonu.', kutu: fabrika, dog: ayna([[-16, 21.5], [-12.5, 21.8], [-6, 21.6], [.5, 21.8], [10.5, 21.6], [15.5, 21.4]]), alan: [[1, 0, 1.25], [-11.4, 0, 0], [1, 0, 1.25], [12.7, 0, 0]], hedef: [[-16.5, 6, 1], [-11.4, 4.6, 2], [-15.5, -4.5, 1], [-11.4, -12, 2], [-3, 14.3, 2]], lamba: [[12.7, 5.9, 0], [12.7, 5.9, 7.5], [12.7, 5.9, -7.5], [12.7, 5.9, 14.5], [12.7, 5.9, -14.5], [12.7, 5.9, 21], [12.7, 5.9, -21], [-11.4, 2.4, 0, .16]] }
 ];
 export let MAP = 0, BOXES = [], SPAWNS = [], ZONES = []; let SOLID = BOXES, grid = null; const hazir = [];
 /** Haritayı değiştirir: bütün hesaplar bundan sonra yeni kutularla yürür */

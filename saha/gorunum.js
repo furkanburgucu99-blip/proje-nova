@@ -1,7 +1,7 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin (Quaternius, CC0), beden futbol/oyuncu.bin (MakeHuman, CC0). Oyun kuralı bilmez.
 import * as T from './three.module.min.js';
-import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=8';
-import { level, sky as dome, load as world, lights, LIGHT, FOG } from './sahne.js?v=6';
+import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=9';
+import { level, sky as dome, load as world, lights, LIGHT, FOG } from './sahne.js?v=7';
 vec.lerp = (a, b, k) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * k); const V = a => new T.Vector3(a[0], a[1], a[2]), UP = new T.Vector3(0, 1, 0);
 export const TEAM = [0xf08a2c, 0x3f9bf0, 0x58c46a, 0xc77bf0, 0xf2d13c, 0xf0605a];
 
@@ -130,7 +130,7 @@ export class View {
     const r = this.r = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.08; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.autoClear = false;
     const s = this.scene = new T.Scene(); s.fog = new T.Fog(FOG, 32, 170); this.cam = new T.PerspectiveCamera(60, 2, .05, 260); this.cam.rotation.order = 'YXZ';
     const sky = dome(); s.add(sky);
-    s.add(new T.HemisphereLight(0xcfe2f5, 0x8a7355, 1.35)); const sun = this.sun = new T.DirectionalLight(LIGHT.color, LIGHT.power); sun.position.copy(LIGHT.dir).multiplyScalar(40); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -31, right: 31, top: 27, bottom: -27, near: 5, far: 80 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; s.add(sun); this.build();
+    s.add(this.hemi = new T.HemisphereLight(0xcfe2f5, 0x8a7355, 1.35)); const sun = this.sun = new T.DirectionalLight(LIGHT.color, LIGHT.power); sun.position.copy(LIGHT.dir).multiplyScalar(40); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -31, right: 31, top: 27, bottom: -27, near: 5, far: 80 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; s.add(sun); this.build();
     { const pm = new T.PMREMGenerator(r), e = new T.Scene(); e.add(sky.clone()); const g = new T.Mesh(new T.CircleGeometry(120, 20), new T.MeshBasicMaterial({ color: 0x6b5f4e })); g.rotation.x = -PI / 2; g.position.y = -4; e.add(g); this.env = pm.fromScene(e, .03).texture; s.environment = this.env; s.environmentIntensity = .45; pm.dispose(); }
     this.flashLight = new T.PointLight(0xffc36b, 0, 9, 1.8); s.add(this.flashLight);
     // eldeki silah ayrı sahnede: duvara girmez
@@ -209,13 +209,13 @@ export class View {
   jolt(head) { this.nodV += head ? .95 : .5; this.rollV += (random() < .5 ? -1 : 1) * (head ? .8 : .45); }
   size(w, h, q) { this.r.setPixelRatio(min(devicePixelRatio || 1, q)); this.r.setSize(w, h, false); for (const c of [this.cam, this.hcam]) { c.aspect = w / h; c.updateProjectionMatrix(); } }
   build() {
-    const old = this.land; if (old) { this.scene.remove(old); for (const t of old.userData.zemin || []) t.dispose(); old.traverse(o => { if (!o.isMesh && !o.isSprite && !o.isInstancedMesh) return; o.geometry && o.geometry.dispose(); for (const m of new Set([o.material, o.userData.fine])) if (m) { const t = m.map; if (t && t.isCanvasTexture) t.dispose(); const x = flats.get(m); if (x) x.dispose(); m.dispose(); } }); }
-    this.land = new T.Group(); this.live2 = level(this.land, weld); this.scene.add(this.land); this.map = MAP;
+    const old = this.alan; if (old) { this.scene.remove(old); for (const t of old.userData.zemin || []) t.dispose(); old.traverse(o => { if (!o.isMesh && !o.isSprite && !o.isInstancedMesh) return; o.geometry && o.geometry.dispose(); for (const m of new Set([o.material, o.userData.fine])) if (m) { const t = m.map; if (t && t.isCanvasTexture) t.dispose(); const x = flats.get(m); if (x) x.dispose(); m.dispose(); } }); }
+    this.alan = new T.Group(); this.live2 = level(this.alan, weld); this.hemi.groundColor.setHex(MAP ? 0xb9b4aa : 0x8a7355); this.scene.add(this.alan); this.map = MAP;
   }
   /** Haritayı değiştirir. Kurallar hemen, görüntü ışığı inince geçer; arada bir daha değişirse eskisi kurulmaz */
   async change(i) {
     if (i !== MAP) pickMap(i); if (this.map === MAP) return; const want = MAP; await lights(); if (want !== MAP || this.map === MAP) return;
-    this.build(); if (this.plain) this.dress(this.land); if (this.holes) this.holes.count = 0; this.r.shadowMap.needsUpdate = true;
+    this.build(); if (this.plain) this.dress(this.alan); if (this.holes) this.holes.count = 0; this.r.shadowMap.needsUpdate = true;
   }
   /** Yük kademesi. 0 en iyi görüntü, 4 en hafif: küçük gölge, sonra durağan gölge, sonra düz malzeme */
   level(n) {
