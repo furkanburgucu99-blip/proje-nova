@@ -17,12 +17,14 @@ export function kur({ T, scene, lit, isi, gun, yon }) {
   kati.onBeforeCompile = s => { bas(s); s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRenk.a;').replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse = diffuseColor.rgb * vIsi.rgb; reflectedLight.indirectSpecular *= clamp( dot( vIsi.rgb, vec3( .8 ) ), 0., 1. );'); };
   kati.userData.plain = duz({ map: X.etiket }); const yaprak = duz({ map: X.yaprak, alphaTest: .4, side: T.DoubleSide });
   // uzaktaki bölüm sade listeyle çizilir: atılan ayrıntı ekranda bir buçuk noktadan küçüktür
+  const uzak = (c, a, b) => Math.hypot(...[0, 1, 2].map(i => Math.max(a[i] - c[12 + i], 0, c[12 + i] - b[i])));
+  const seyrek = (m, g, q) => { const [a, b] = q.kutu, n = q.t[0] / 6; m.onBeforeRender = (r, s, cam) => { const u = uzak(cam.matrixWorld.elements, a, b) * cam.projectionMatrix.elements[5] ** -1 * 1.73, ince = r.shadowMap.autoUpdate; g.setDrawRange(0, Math.ceil(n * (u > 22 ? (ince ? .6 : .42) : u > 9 ? (ince ? .8 : .6) : ince ? 1 : .8)) * 6); }; m.onBeforeShadow = () => g.setDrawRange(0, Math.ceil(n * .6) * 6); };
   const kademe = (m, g, q) => { const bas = q.t.map((_, i) => q.t.slice(0, i).reduce((a, b) => a + b, 0)), sec = i => { i = Math.min(i, q.t.length - 1); g.setDrawRange(bas[i], q.t[i]); }, [a, b] = q.kutu;
-    m.onBeforeRender = (r, s, cam) => { const c = cam.matrixWorld.elements, u = Math.hypot(...[0, 1, 2].map(i => Math.max(a[i] - c[12 + i], 0, c[12 + i] - b[i]))), nok = r.domElement.height * cam.projectionMatrix.elements[5] / 2 / Math.max(u, .01), pay = m.material === kati ? 1.5 : 2.2; let i = 0; while (i < H.sade.length && H.sade[i] * nok < pay) i++; sec(i); };
-    m.onBeforeShadow = () => sec(2); };
+    m.onBeforeRender = (r, s, cam) => { const c = cam.matrixWorld.elements, u = uzak(c, a, b), nok = r.domElement.height * cam.projectionMatrix.elements[5] / 2 / Math.max(u, .01), pay = m.material === kati ? 2 : 3.6; let i = 0; while (i < H.sade.length && H.sade[i] * nok < pay) i++; sec(i); };
+    m.onBeforeShadow = () => sec(3); };
   for (const q of H.par) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(al(Int16Array, q.n * 4), 4)); g.setAttribute('normal', new T.BufferAttribute(al(Int8Array, q.n * 4), 4, true)); g.setAttribute('uv', new T.BufferAttribute(al(Uint16Array, q.n * 2), 2, true)); g.setAttribute('renk', new T.BufferAttribute(al(Uint8Array, q.n * 4), 4, true)); g.setAttribute('isi', new T.BufferAttribute(al(Uint8Array, q.n * 4), 4, true)); g.setIndex(new T.BufferAttribute(al(q.n < 65536 ? Uint16Array : Uint32Array, q.t.reduce((a, b) => a + b)), 1));
-    const m = new T.Mesh(g, q.y ? yaprak : kati); m.position.set(...q.o); m.scale.setScalar(q.k); m.castShadow = !q.u; m.receiveShadow = !q.y; m.renderOrder = q.y ? 2 : q.u ? 1 : 0; if (q.t.length > 1) kademe(m, g, q); scene.add(m);
+    const m = new T.Mesh(g, q.y ? yaprak : kati); m.position.set(...q.o); m.scale.setScalar(q.k); m.castShadow = !q.u; m.receiveShadow = !q.y; m.renderOrder = q.y ? 2 : q.u ? 1 : 0; if (q.y) seyrek(m, g, q); else kademe(m, g, q); scene.add(m);
   }
   for (const [ad, k] of H.duz) {
     const a = al(Float32Array, k * 4 * 13), g = new T.BufferGeometry(), w = new T.InterleavedBuffer(a, 13), ix = [], yuz = new Float32Array(k * 4); if (!k) continue; for (const [s, c, o] of [['position', 3, 0], ['normal', 3, 3], ['uv', 2, 6], ['uv1', 2, 8], ['color', 3, 10]]) g.setAttribute(s, new T.InterleavedBufferAttribute(w, c, o));

@@ -24,7 +24,7 @@ def agac(x, z, h=3.4, r=1.7, renk=0x72854a, n=250):
     for i in range(5): a = q + i * 1.256; kume(x + math.cos(a) * r * .62, h + r * (.45 + .22 * (i % 2)), z + math.sin(a) * r * .62, r * .55, r * .46, r * .55, int(n * .13), r * .40, renk, (0, 0, .5, 1), -.8)
 def servi(x, z, h=5, r=.7, renk=0x4f6440, sik=1):
     boru([(x, 0, z), (x, .5, z)], .09, 0x6d5d4a, n=6); m = 4
-    for i in range(m): t = i / m; kume(x, h * (.16 + .75 * t), z, r * (1 - .72 * t), h * .2, r * (1 - .72 * t), int(34 * sik * (1.2 - t)), r * .95 * (1 - .45 * t), renk, (.5, 0, 1, 1), -.8, tuple(q * .45 for q in lin(renk)))
+    for i in range(m): t = i / m; kume(x, h * (.16 + .75 * t), z, r * (1 - .72 * t), h * .2, r * (1 - .72 * t), int(34 * sik * (1.2 - t)), r * .95 * (1 - .45 * t), renk, (.5, 0, 1, 1), -.8, tuple(q * .85 for q in lin(renk)))
 def cit(a, b, tel=True):
     """Alçak duvar üstünde yeşil panel çit; a, b: (x, z)"""
     (x0, z0), (x1, z1) = a, b; L = math.hypot(x1 - x0, z1 - z0); n = max(1, round(L / 2.5)); dx, dz = (x1 - x0) / L, (z1 - z0) / L
@@ -163,7 +163,7 @@ def yol():
     # cephe dibi: bodur çalılar, sivri iğneliler
     for s in IKI:
         cali(3.05, s * 3.0, 1.0, 1.0, .9, 0x6f8243); cali(3.05, s * 4.0, 1.0, 1.05, .82, 0x5f7747); [cali(3.05, s * z, 1.0, 1.05, h, c) for z, h, c in ((9.4, .86, 0x5f7747), (10.4, .92, 0x748443), (11.4, .82, 0x667b45))]
-        servi(3.13, s * 16.62, 2.35, .5, 0x4d6640, 2.6); servi(3.13, s * 17.4, 2.1, .48, 0x587044, 2.6)
+        servi(3.13, s * 16.62, 2.35, .5, 0x86a05e, 2.6); servi(3.13, s * 17.4, 2.1, .48, 0x8ca562, 2.6)
         with Y(3.33, 0, s * 14, -PI / 2): levha((-1.1, 2.82, 0), (2.2, 0, 0), (0, .3, 0), E_['sevk'])
         for a, b in ((12.4, 15.6), (19.6, 21.8)): [kutu(3.86, 0, s * z, .12, 2.8, .10, 0x6f8a7f, pah=.01) for z in (a + .05, b - .05)]; kutu(3.86, 2.62, s * (a + b) / 2, .3, .2, b - a, 0x9aa5a3, pah=.02)
         for z in (12.15, 15.85): boru([(3.0, 0, s * z), (3.0, 1.0, s * z), (3.0, 1.06, s * z)], .055, SARI, n=10)
@@ -204,7 +204,7 @@ def bahce():
         for cx, cz, w in ((-15.3, 18.4, 5.4), (-12.4, 15.4, 4.0)):
             blok((cx - w / 2 + .05, 0, s * cz - .5), (cx + w / 2 - .05, 2.14, s * cz + .5), 'cit', 'xXzZY', ppm=9); yaprakkutu(cx, s * cz, w, 1.06, 2.2, 0x7f9052)
         for x, z, h in ((-17.2, 11.5, .7), (-10.6, 7.2, .55), (-16.9, 15.2, .6), (-11, 2.9, .5), (-17.2, 2.8, .6)): cali(x, s * z, h * 1.5, h * 1.5, h, R.choice([0x71823f, 0x7d8a45, 0x66793f]), .28)
-        for x, z, h in ((-10.7, 9.4, 1.35), (-17.2, 9.6, 1.6), (-12.9, 13.4, 1.25)): servi(x, s * z, h, .46, 0x4d6640, 2)
+        for x, z, h in ((-10.7, 9.4, 1.35), (-17.2, 9.6, 1.6), (-12.9, 13.4, 1.25)): servi(x, s * z, h, .46, 0x6f8a55, 2)
         # toplanma tabelası
         boru([(-10.3, 0, s * 5.6), (-10.3, 2.5, s * 5.6)], .035, 0x2c3033, n=8)
         for r in (0, PI):
@@ -249,12 +249,12 @@ def cevre():
     # dış zemin
     yuz((-120, -.03, 140), (110.5, 0, 0), (0, 0, -280), 'cim', 0xdfe0d0, .5); yuz((-9.5, -.02, 140), (14, 0, 0), (0, 0, -115.8), 'yol', ppm=2); yuz((-9.5, -.02, -24.2), (14, 0, 0), (0, 0, -115.8), 'yol', ppm=2); yuz((4.5, -.03, 140), (120, 0, 0), (0, 0, -280), 'yol', 0xd8d4c8, .3); yuz((-31, -.01, 90), (8.5, 0, 0), (0, 0, -180), 'yol', 0xb9b6ae, 1)
     q = random.Random(9)
-    for i in range(12): z = -46 + i * 8.4 + q.uniform(-1.5, 1.5); (agac(-20.6 + q.uniform(-.5, .5), z, 2.6, 1.8 + q.random() * .5, q.choice([0x72854a, 0x687b46, 0x7c8b4e]), 110) if i % 3 else servi(-20.6, z, 6.5 + q.random(), 1.3, 0x46603c, 2.2))
+    for i in range(12): z = -46 + i * 8.4 + q.uniform(-1.5, 1.5); (agac(-20.6 + q.uniform(-.5, .5), z, 2.6, 1.8 + q.random() * .5, q.choice([0x72854a, 0x687b46, 0x7c8b4e]), 110) if i % 3 else servi(-20.6, z, 6.5 + q.random(), 1.3, 0x66804e, 2.2))
     for s in IKI:
         for i in range(5): servi(-11.3 - i * 1.7, s * 27.5, 4.6 + q.random(), .75)
         for z in (30, 38, 47): cali(2.7, s * z, 1.5, 3, 1.2, 0x647a46, .6, 9)
         agac(-13, s * 35, 3, 2.3, 0x72854a, 110)
-        for x, z in ((-11.4, 31), (-13.2, 32.2), (3.4, 27)): servi(x, s * z, 1.9, .7, 0x4d6640, 1.6)
+        for x, z in ((-11.4, 31), (-13.2, 32.2), (3.4, 27)): servi(x, s * z, 1.9, .7, 0x6f8a55, 1.6)
     for i, (z, c) in enumerate([(-12.6, 0xe4e3de), (-9.4, 0x6d7478), (3.5, 0xdcdcd7), (12.2, 0xaeb4b8)]):
         with Y(-24.6, 0, z, -PI / 2): otomobil(c)
     # sokak lambaları, bayrak direği
@@ -378,6 +378,14 @@ if len(sys.argv) > 2 and sys.argv[2] == 'yaz':   # python fabrika.py <doku> yaz 
         for a in (yan, mas):
             if q['h'] > 6: a[y0 - 2:y0 + 1] [:, x0 - 2:x1 + 2] = a[y0 + 1, x0 - 2:x1 + 2]; a[y1 - 1:y1 + 2][:, x0 - 2:x1 + 2] = a[y1 - 2, x0 - 2:x1 + 2]
             if q['w'] > 6: a[y0 - 2:y1 + 2, x0 - 2:x0 + 1] = a[y0 - 2:y1 + 2, x0 + 1:x0 + 2]; a[y0 - 2:y1 + 2, x1 - 1:x1 + 2] = a[y0 - 2:y1 + 2, x1 - 2:x1 - 1]
+    # parçaların arasındaki boş noktalar en yakın parçadan dolar; kenar yumuşatma oraya taşınca siyah nokta çıkmaz
+    dolu = np.zeros((BOY, BOY), bool)
+    for q in D: dolu[q['y']:q['y'] + q['h'], q['x']:q['x'] + q['w']] = 1
+    for _ in range(14):
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            kom = np.roll(dolu, (dy, dx), (0, 1)) & ~dolu
+            for a in (yan, mas): a[kom] = np.roll(a, (dy, dx), (0, 1))[kom]
+            dolu |= kom
     np.save(cik + '/isik.npy', (kok(yan[:YK][::-1]) * 255 + .5).astype('u1')); np.save(cik + '/gunes.npy', (mas[:YK][::-1] * 255 + .5).astype('u1'))
     # eşyaların ışığı; gövde içinde kalan karanlık köşeler komşusundan alır
     p, nr, c, u, f, mt = (np.array(K.P[k], float) if k != 'f' and k != 'm' else np.array(K.P[k]) for k in ('p', 'n', 'c', 'u', 'f', 'm')); Ph, Pg = Z['Ph'].astype(float), Z['Pg'].astype(float); assert len(Ph) == len(p), 'sahne pişirmeden sonra değişmiş'
@@ -387,7 +395,10 @@ if len(sys.argv) > 2 and sys.argv[2] == 'yaz':   # python fabrika.py <doku> yaz 
         for a, b in ((0, 1), (1, 0)): iyi = L[e[:, b]] > .02; np.add.at(t, e[iyi, a], yan[e[iyi, b]]); np.add.at(w, e[iyi, a], 1)
         ort = t / np.maximum(w, 1)[:, None]; kotu = (L < .32 * ort.mean(1)) & (w > 0); yan[kotu] = ort[kotu] * .75
     cs = np.clip(nr @ gun, 0, None); mk = np.where(cs > .03, np.clip(Pg[:, 0] / (G[0] * np.maximum(cs, .03)), 0, 1), 0); isi = np.c_[kok(yan), mk]; PUR = np.array([.55, .30, .08, .9, .6, 1.0]); vm = np.zeros(len(p), int); vm[f.ravel()] = np.repeat(mt, 3); uz = np.arange(len(p)) >= UZAK[0][0]
-    sab = (vm == MAT.index('isik')) | (uz & (vm == MAT.index('etiket'))); isi[sab] = [.62, .62, .62, 0]; nr[sab] = [0, -1, 0]; isi[vm == MAT.index('yaprak'), :3] = np.maximum(isi[vm == MAT.index('yaprak'), :3], .42); ak = E_['ak'][:2]; u[(vm != MAT.index('etiket')) & (vm != MAT.index('yaprak'))] = ak
+    sab = (vm == MAT.index('isik')) | (uz & (vm == MAT.index('etiket'))); isi[sab] = [.62, .62, .62, 0]; nr[sab] = [0, -1, 0]; isi[vm == MAT.index('yaprak'), :3] = np.maximum(isi[vm == MAT.index('yaprak'), :3], .42); yes = (c[:, 1] > c[:, 0] * 1.12) & (c[:, 1] > c[:, 2] * 1.5) & (vm == MAT.index('boya')) & (c.max(1) < .4); isi[yes, :3] = np.maximum(isi[yes, :3], .45); print('bitki içi', yes.sum()); ak = E_['ak'][:2]; u[(vm != MAT.index('etiket')) & (vm != MAT.index('yaprak'))] = ak
+    # bitişik sandıklar: tahta uçları komşunun karanlığında ölçülür, yüzün en aydınlık köşesine yaklaştırılır
+    yk = np.where((np.abs(np.abs(p[:, 2]) - 18.4) < .72) & (p[:, 0] > -4.4) & (p[:, 0] < 1.8) & (p[:, 1] < 2.4) & (vm == MAT.index('boya')) & (~uz))[0]; an = np.c_[np.sign(p[yk, 2]), nr[yk].round()]; _, kr = np.unique(an, axis=0, return_inverse=True); kr = kr.ravel()
+    for kan in range(4): tep = np.zeros(kr.max() + 1); tep[:] = [np.percentile(isi[yk, kan][kr == i], 80) for i in range(len(tep))]; isi[yk, kan] = np.maximum(isi[yk, kan], tep[kr] * (.92 if kan < 3 else 1))
     # bölümler: salon ve bahçe altışar dilim, çevre iki dilim. Her dilimde uzaklık için sadeleşen DUZEY kadar üçgen listesi vardır, köşeler ortaktır
     _, kn = np.unique(p.round(3), axis=0, return_inverse=True); kn = kn.ravel(); g = kn[f]; et = np.arange(kn.max() + 1)
     while True:
@@ -403,14 +414,15 @@ if len(sys.argv) > 2 and sys.argv[2] == 'yaz':   # python fabrika.py <doku> yaz 
         if not len(s): return s
         v = np.unique(s); w = vk[v]; ince = ust[w] - alt[w] < 3 * h; an = np.c_[w, np.where(ince, p[v] > (alt[w] + ust[w]) / 2, np.floor(p[v] / h + .5))].astype(int); _, kr = np.unique(an, axis=0, return_inverse=True); kr = kr.ravel(); es = {}; mr = np.zeros((kr.max() + 1, 3)); np.add.at(mr, kr, p[v]); mr /= np.bincount(kr)[:, None]
         uzk = np.linalg.norm(p[v] - mr[kr], axis=1); sr = np.lexsort((uzk, kr)); ilk = sr[np.r_[True, np.diff(kr[sr]) > 0]]; sec = kn[v[ilk]]; ortak = {}
-        for i, k in zip(v, kn[v]): ortak.setdefault(k, []).append(i)
-        for i, k in zip(v, kr): a = np.array(ortak[sec[k]]); es[i] = a[np.argmax(nr[a] @ nr[i] - 4 * np.abs(c[a] - c[i]).sum(1) - 9 * (vm[a] != vm[i]) - 9 * np.abs(u[a] - u[i]).sum(1) * (vm[i] == MAT.index('etiket')))]
+        for i, k in zip(v, kn[v]): ortak.setdefault((vk[i], k), []).append(i)
+        for i, k in zip(v, kr): a = np.array(ortak[vk[i], sec[k]]); es[i] = a[np.argmax(nr[a] @ nr[i] - 3 * np.abs(isi[a] - isi[i]).sum(1) - 4 * np.abs(c[a] - c[i]).sum(1) - 9 * (vm[a] != vm[i]) - 9 * np.abs(u[a] - u[i]).sum(1) * (vm[i] == MAT.index('etiket')))]
         t = np.vectorize(es.get)(s); q = kn[t]; t = t[(q[:, 0] != q[:, 1]) & (q[:, 1] != q[:, 2]) & (q[:, 0] != q[:, 2])]; d = t.argmin(1)[:, None]; _, tek = np.unique(np.take_along_axis(t, (d + [[0, 1, 2]]) % 3, 1), axis=0, return_index=True); return t[np.sort(tek)]
     def koy_(a): b = a.tobytes(); veri.append(b + b'\0' * (-len(b) & 3))
     for b in range(14):
         for y in (0, 1):
             s = f[(bol == b) & (yp == bool(y))]
             if not len(s): continue
+            if y: s = s.reshape(-1, 2, 3)[np.random.default_rng(b).permutation(len(s) // 2)].reshape(-1, 3)   # yapraklar karışık durur; uzakta listenin başı yeter
             k, ters = np.unique(s.ravel(), return_inverse=True); ters = ters.ravel()
             # köşe önbelleği ve küçük dosya için sıra ilk kullanıma göre
             ilk = np.full(len(k), 1 << 30); np.minimum.at(ilk, ters, np.arange(len(ters))); sr = np.argsort(ilk); yeni = np.empty(len(k), int); yeni[sr] = np.arange(len(k)); k = k[sr]; ters = yeni[ters]; P_k = p[k]; o = ((P_k.min(0) + P_k.max(0)) / 2).round(1); ol = np.abs(P_k - o).max() / 32700
@@ -420,7 +432,9 @@ if len(sys.argv) > 2 and sys.argv[2] == 'yaz':   # python fabrika.py <doku> yaz 
     # düz yüzeyler: yer, normal, doku, ışık yeri, renk
     duz = []
     for q in D:
-        n = np.cross(q['u'], q['v']); n /= np.linalg.norm(n); w, h = q['w'], q['h']; o, U, V = q['o'], q['u'], q['v']; e = V / np.linalg.norm(V) * (.006 if abs(n[1]) < .1 and q['t'] in ('siva', 'panel') else 0); o = o - e; V = V + 2 * e; e = U / np.linalg.norm(U) * (.006 if abs(n[1]) < .1 and q['t'] in ('siva', 'panel') else 0); o = o - e; U = U + 2 * e; L = [((q['x'] + a * w + (.5 - a)) / BOY, (q['y'] + b * h + (.5 - b)) / YK) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]; duz.append((q['t'], [o, o + U, o + U + V, o + V], n, dokuuv(q), L, q['c']))
+        n = np.cross(q['u'], q['v']); n /= np.linalg.norm(n); w, h = q['w'], q['h']; o, U, V = q['o'], q['u'], q['v']; e = V / np.linalg.norm(V) * (.006 if abs(n[1]) < .1 and q['t'] in ('siva', 'panel') else 0); o = o - e; V = V + 2 * e; e = U / np.linalg.norm(U) * (.006 if abs(n[1]) < .1 and q['t'] in ('siva', 'panel') else 0); o = o - e; U = U + 2 * e;
+        if n[1] < -.9 and q['t'] == 'siva': eu, ev = [.015 * x / np.linalg.norm(x) for x in (U, V)]; o = o + eu + ev; U = U - 2 * eu; V = V - 2 * ev   # alt yüzün karanlığı duvar kenarından sızmasın
+        L = [((q['x'] + a * w + (.5 - a)) / BOY, (q['y'] + b * h + (.5 - b)) / YK) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]; duz.append((q['t'], [o, o + U, o + U + V, o + V], n, dokuuv(q), L, q['c']))
     zem = [q for q in D if abs(q['o'][1]) < 1e-6 and q['u'][1] == 0 and q['v'][1] == 0 and q['k'] > 2]
     for x, z, w, d, cc, y in CIZ:
         q = next((q for q in zem if q['o'][0] - .01 <= x <= q['o'][0] + q['u'][0] + .01 and q['o'][2] + q['v'][2] - .01 <= z <= q['o'][2] + .01), None); assert q is not None, (x, z); kk = [(x - w / 2, y, z + d / 2), (x + w / 2, y, z + d / 2), (x + w / 2, y, z - d / 2), (x - w / 2, y, z - d / 2)]

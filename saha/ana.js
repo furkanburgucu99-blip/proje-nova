@@ -184,7 +184,7 @@ function heardShot(m) { const o = men.get(m.id); if (!o || o.id === ID || !GUNS[
 const roster = () => [...men.values()].map(m => ({ id: m.id, name: m.name, team: m.team, bot: !!m.bot, hp: Math.ceil(m.hp), alive: m.alive, wait: !!m.wait, k: m.k || 0, d: m.d || 0, y: m.y || 0, adim: m.adim || 0, gor: m.gor })), people = () => [...men.values()].filter(m => !m.bot);
 const share = to => { const m = { k: 'oda', phase, size, tur, harita: G.MAP, help, alan: match && tur === 'bolge' ? [match.zone, match.own] : null, score, left, l: roster(), son: phase === 'son' ? last : null, bot: set.bot }; if (!net) return; to ? net.send(to, m) : net.all(m); };
 // harita: kurallar o anda, görüntü dokular inince değişir
-function land(i) { if (i !== G.MAP) pings.clear(); view.change(i).catch(() => {}); }
+function land(i, n = 0) { if (i !== G.MAP) pings.clear(); view.change(i).catch(() => { if (n < 8) setTimeout(() => { if (i === G.MAP) land(i, n + 1); }, 2500); }); }
 function seat(id, nm) { const c = [0, 1].map(t => people().filter(m => m.team === t && m.id !== id).length); man({ id, name: nm, team: c[0] <= c[1] ? 0 : 1, bot: false }); }
 const NAMES = ['Kerem', 'Selin', 'Bora', 'Ece', 'Tuna', 'Mert'];
 function bots() { for (const m of [...men.values()]) if (m.bot) men.delete(m.id); let n = 0; for (const t of [0, 1]) for (let k = people().filter(m => m.team === t).length; k < size; k++) { const m = man({ id: 'bot' + n, name: 'Bot ' + NAMES[n], team: t, bot: true }); outfit(m); n++; } }
