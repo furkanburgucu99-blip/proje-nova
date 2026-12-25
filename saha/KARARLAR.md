@@ -98,3 +98,13 @@ Eski kararlar ve kaynakları [NOTLAR.md](NOTLAR.md) içinde (1–100). Burada ya
 - **İsabet bölgeleri aynı eklemlerden çıkar, ellere ayrı bölge eklendi.** Ölçüm: çizilen el köşelerinin 3 cm'den çok dışta kalanı %1 (bölge eklenmeden %38).
 - **Bıçağın sapı 6 cm'den 3 cm'ye indi.** Hiçbir el 6 cm'lik sapı kavrayamıyordu.
 - **Yeni silah eklenince** `coz.py` ve `yaz.py` çalıştırılır, bilek yerleri `oyun.js` içindeki `SAG`/`SOL` tablolarına yazılır.
+
+## 11. tur: bağlantı ve akıcılık
+
+- **Pakete gönderimin değil hesabın saati yazılır.** Oyun sabit adımla yürür; gönderim saati yazılınca konum ile zaman birbirini tutmuyor, rakip titriyordu.
+- **Rakibin saati hiç geri gitmez** (`hal.js`). Geciken bir paket eskiden rakibi geri sıçratıyordu; şimdi oynatma en çok %15 hızlanır, %12 yavaşlar.
+- **Her konum paketi bir öncekini de taşır, konumlar ikili biçimdedir.** Kayıp bir sonraki pakette dolar. Bedeli: üç kişide kuranın yüklemesi 58'den 64 KB/s'ye çıktı.
+- **Kesin olaylar (vuruş, ölüm, doğma) numaralı ve üç kopyadır:** biri kesin, ikisi hızlı kanaldan. İlk gelen işlenir, yinelenen atılır.
+- **Yol 1,2 saniye susarsa arkada yenisi açılır,** eskisi canlanırsa vazgeçilir. Karşıya vardığı bilinmeyen olaylar yeni yoldan yinelenir.
+- **Doğrudan yol 3,5 saniyede açılmazsa yedekten girilir** (eskiden 8), doğrudan yol arkada denenmeye devam eder.
+- **Varsayım:** ağ koşulları (ev, wifi, mobil, kötü) yapay kablodur; gerçek operatör ve şirket ağı ölçülmedi.

@@ -132,6 +132,22 @@ Her puanı ayrı bir eleştirmen verdi; ondalık farklar kesin bir ölçü sayı
 
 Durarak öldürme süresi (Tüfek/Makineli/Ağır): 4, 15 ve 25 metrede aynı; 8 metrede Tüfek +9 ms, Makineli +40 ms, Ağır +68 ms. Telefon ve ekran kartlı bilgisayarda denenmedi.
 
+## 11. tur: bağlantı ve akıcılık
+
+İki ayrı ağda gerçek tarayıcılar, araya gecikme ve kayıp koyan sanal kablo (`yapim/ag`), üç oyuncu.
+
+| Ölçüt | Önce | Şimdi |
+|---|---|---|
+| Geri giden rakip karesi, kötü ağ (%6 kayıp) | %1,5–2,2 | %0 |
+| Rakibin hız sapması, iyi ağ | %5–8 | %1–2 |
+| Rakibin ekrandaki gecikmesi, iyi ağ | 65 ms | 46 ms |
+| Kesin olay gidiş-dönüşü, kötü ağ, ortanca / %95 | 259–301 / 480–588 ms | 189–201 / 298–373 ms |
+| Yol kalıcı ölünce sessizlik | 5,5–6,1 sn | 1,7–1,9 sn |
+| Doğrudan yol kapalıyken odaya giriş | 9,3 sn | 4,3 sn |
+| Yedek yolda rakibin gecikmesi | 230 ms | 107 ms |
+
+Kötü ağda rakibin gecikmesi 10–20 ms arttı (akıcılığın bedeli; ayar sonra kısıldı, kötü ağda yeniden ölçülmedi). 1–8 saniyelik tam kesintiden dönüş iki sürümde de 0,3 saniyenin altındadır. Mobil taklidinde misafirin öbür misafiri görüşünde karelerin %0,7'si donuyor.
+
 ## Kalan riskler
 
 1. **Kuran denetlenmiyor.** Odayı kuran kişi hile yaparsa kimse durduramaz. Çözümü hakem sunucusudur, para ister.

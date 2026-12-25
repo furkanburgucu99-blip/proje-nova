@@ -237,6 +237,7 @@ Can kendiliğinden dolmaz, doğunca tamamlanır.|Health doesn't refill on its ow
 Fare serbest|Mouse released
 Oynamak için ekrana tıkla|Click the screen to play
 bağlantı yok|no connection
+bağlantı bekleniyor|waiting for connection
 Telefon hareket iznini vermedi. Sayfayı kapatıp yeniden açınca bir daha sorar.|The phone didn't allow motion access. Close and reopen the page to be asked again.
 Yürümek için sol tarafta parmağını sürükle|Drag on the left side to walk
 Bakmak için sağ tarafta parmağını sürükle|Drag on the right side to look
