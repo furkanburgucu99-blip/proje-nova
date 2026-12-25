@@ -282,7 +282,7 @@ export class Bot {
 }
 
 // Doğunca bakış önündeki konteynere değil, en yakın açıklığa döner
-function facing(x, z, yaw) { let best = yaw, far = -1; for (let i = -7; i <= 7; i++) { const a = yaw + i * .2, open = min(...[-.09, 0, .09].map(k => { const w = ray([x, 1.6, z], look(a + k, 0), 26); return w ? w.t : 26; })) - abs(i) * .5; if (open > far) { far = open; best = a; } } return wrap(best); }
+function facing(x, z, yaw) { let best = yaw, far = -1; for (let i = -7; i <= 7; i++) { const a = yaw + i * .2, open = min(...[-.09, 0, .09].map(k => { const w = ray([x, 1.6, z], look(a + k, 0), 26); return w ? w.t : 26; })) - abs(i) * .5 - 1.1 * [-.5, -.4, -.3, -.2, .2, .3, .4, .5].filter(k => { const w = ray([x, 1.6, z], look(a + k, 0), 3); return !!w; }).length; if (open > far) { far = open; best = a; } } return wrap(best); }
 
 // ---- Maç ---- yalnız maçı kuran telefonda çalışır; sonuçları olay olarak duyurur
 export const MODES = { 1: { ad: '1v1', goal: 10 }, 2: { ad: '2v2', goal: 25 }, 3: { ad: '3v3', goal: 40 } }, TIME = 300, BACK = 2.6, SAFE = 1.5, GOLD = 45;
