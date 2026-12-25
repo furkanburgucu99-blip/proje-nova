@@ -163,10 +163,10 @@ def masa():
 def noel():
     """Süslü yılbaşı ağacı: taban 1.3, boy 2.6"""
     torna([(.20, 0), (.26, .26), (.22, .26), (.001, .24)], 0x4f7d5a, n=14); boru([(0, .2, 0), (0, .5, 0)], .05, 0x5d4a38, n=6, kapak=False); q = random.Random(5)
-    for i in range(7): t = i / 6; r = .62 * (1 - t) + .10; kume(0, .46 + 1.86 * t, 0, r, .24, r, int(58 * (1 - .72 * t)), .34 * (1 - .45 * t), 0x4a6b3f, (.5, 0, 1, 1), -.75, tuple(x * .5 for x in lin(0x3c5633)))
+    for i in range(7): t = i / 6; r = .42 * (1 - t) + .08; kume(0, .46 + 1.86 * t, 0, r, .22, r, int(50 * (1 - .72 * t)), .26 * (1 - .4 * t), 0x4a6b3f, (.5, 0, 1, 1), -.75, tuple(x * .5 for x in lin(0x3c5633)))
     for i in range(30):
-        t = (i + .5) / 30; y = .42 + 1.95 * t; r = .66 * (1 - t) + .07; a = i * 2.4
-        with Yer(math.cos(a) * r, y, math.sin(a) * r): kure(.055, .055, .055, [0xc02a2a, 0xb3242c, 0xd8b24a][i % 3] if i % 5 else 0xe6dcc0, n=6, m=4, gur=0)
+        t = (i + .5) / 30; y = .42 + 1.95 * t; r = .48 * (1 - t) + .06; a = i * 2.4
+        with Yer(math.cos(a) * r, y, math.sin(a) * r): kure(.055, .055, .055, [0x9c3a3a, 0x9c3a3a, 0xc9ae62][i % 3] if i % 5 else 0xe6dcc0, n=6, m=4, gur=0)
     with Yer(0, 2.52, 0): kure(.07, .09, .07, 0xe0bd55, n=6, m=4, gur=0)
 def bolme():
     """1 × 1.3 × 2.3: yeşil bölme, iki yüzünde siyah raf ve saksılar"""
@@ -218,7 +218,7 @@ def bitki(h=.9, r=.42, renk=0x6d8f45, n=46, uv=(0, 0, .5, 1), s=.3):
 def saksi(yesil=0):
     """1.1 × 1.1 × 1.05: beyaz gövdeli yeşil kuşaklı iri saksı, içinde salon bitkisi"""
     torna([(.34, 0), (.37, .03), (.50, .84), (.53, .86), (.53, .96), (.49, .96), (.46, .88), (.001, .88)], 0xeeede8, n=22); torna([(.355, .02), (.392, .02), (.44, .36), (.43, .37)], CIM, n=22)
-    with Yer(0, .88, 0): bitki(1.15, .50, 0x5f8a42, 70, s=.40)
+    with Yer(0, .88, 0): bitki(.34, .40, 0x5f8a42, 60, s=.24)
 def kaide():
     """1.1 × 1.1 × 1.05: yeşil sergi kaidesi, üstünde şeffaf örtülü şalter"""
     kutu(0, 0, 0, 1.06, .74, 1.06, CIM, pah=.012); kutu(0, .74, 0, 1.08, .03, 1.08, 0xeeede8, pah=.006); kutu(0, .77, 0, .50, .24, .34, 0x3a3f42, pah=.02); [torna_kol(x) for x in (-.16, 0, .16)]
@@ -289,7 +289,7 @@ def yesilraf(L, d=.9, H=2.3, k=0):
         if j == 4: continue
         for i in range(n):
             for z in (-1, 1):
-                x = -L / 2 + (i + .5) * L / n; t = q.random()
+                x = -L / 2 + (i + .5) * L / n; t = q.random() + (.7 if j == 2 else 0)   # göz hizası boş: rakip düz yeşilin önünde görünür
                 if t < .45:
                     with Yer(x + q.uniform(-.15, .15), y + .03, z * (d / 4 + .03)): torna([(.09, 0), (.12, .16), (.10, .16), (.001, .14)], q.choice([0xeeede8, 0x7f9a74, 0xb07a5e]), n=9); kume(0, .27, 0, .18, .13, .16, 15, .2, 0x6b8f48, (0, 0, .5, 1), -.6)
                 elif t < .8: [kutu(x - .25 + a * .075, y + .03, z * (d / 4 + .03), .055, .22 + .05 * (q.random()), .22, q.choice([0x7d9a88, 0xd8d3c5, 0xa67862, 0x6d8497, 0xbfa873]), pah=0) for a in range(q.randint(3, 6))]
@@ -298,7 +298,7 @@ def adabitki():
     """1.8 × 1.6 × 1.15 ahşap kasalı ada, ortasında salon ağacı"""
     kutu(0, 0, 0, 1.78, .46, 1.58, 0x9c7748, pah=.02, adim=.6); [kutu(0, .10 + i * .12, 0, 1.80, .012, 1.60, 0x6f5232, pah=0) for i in range(3)]; kutu(0, .46, 0, 1.2, .10, 1.0, 0x4a3b2c, pah=.01)
     [kutu(0, .46, s * .66, 1.8, .05, .28, 0xb98f58, pah=.01) for s in (-1, 1)]; [kutu(s * .76, .46, 0, .28, .05, 1.04, 0xb98f58, pah=.01) for s in (-1, 1)]
-    kume(0, .78, 0, .56, .34, .46, 80, .32, 0x5f8a42, (0, 0, .5, 1), -.5, tuple(x * .8 for x in lin(0x4c7038))); boru([(0, .5, 0), (.05, 1.4, .03), (-.04, 2.5, 0), (.05, 3.1, .05)], .06, 0x7b6a55, n=7, r2=.03)
+    kume(0, .72, 0, .56, .26, .46, 80, .26, 0x5f8a42, (0, 0, .5, 1), -.5, tuple(x * .8 for x in lin(0x4c7038))); kutu(0, .5, 0, .34, 1.80, .34, 0x9c7748, pah=.02, adim=.6); boru([(0, 2.2, 0), (-.04, 2.7, 0), (.05, 3.1, .05)], .06, 0x7b6a55, n=7, r2=.03)
     kume(0, 3.2, 0, .95, .55, .95, 110, .50, 0x668a44, (0, 0, .5, 1), -.8)
 def tepsiarabasi():
     """1.1 × 1.5 × 1.15: paslanmaz tepsi arabası"""
@@ -308,10 +308,10 @@ def tepsiarabasi():
     for i in range(6): [kutu(0, .16 + i * .155, z, .98, .02, .66, 0xaeb3b5, 'metal', pah=.003) for z in (-.37, .37)]; [kutu(x, .18 + i * .155, z, .40, .035, .54, (0x8a5a3a, 0x6f7a4c, 0x8a5a3a)[(i + (x > 0)) % 3], pah=.008) for x in (-.24, .24) for z in (-.38, .38)]
 def otomat(k=0, L=1.3):
     """1 (x) × 1.3 (z) × 2.3: iki yüzü de camlı içecek dolabı"""
-    c = (0x963a38, 0x47698c, 0x4c7a63)[k % 3]; kutu(0, .06, 0, .94, 2.2, L - .02, c, pah=.02, adim=.7); kutu(0, 0, 0, .86, .07, L - .1, KOYU, pah=.004)
+    c = (0xd9d8d2, 0xc3c9c6, 0x7d9a88)[k % 3]; kutu(0, .06, 0, .94, 2.2, L - .02, c, pah=.02, adim=.7); kutu(0, 0, 0, .86, .07, L - .1, KOYU, pah=.004)
     for s in (-1, 1):
         kutu(s * .475, .28, 0, .02, 1.56, L - .16, 0x26302f, 'cam', pah=.003); kutu(s * .478, 1.90, 0, .02, .28, L - .10, 0xf0efe8, 'isik', pah=.004)
-        for y in (.36, .72, 1.08, 1.44): kutu(s * .487, y - .02, 0, .008, .018, L - .2, 0xd5d8d8, pah=0); [kutu(s * .488, y, -L / 2 + .16 + j * (L - .32) / 7, .008, .23, .075, [0xd1893a, 0xb3282c, 0x7fae52, 0xe3dfd2, 0x3f78ae][(j * 2 + int(y * 9) + k) % 5], pah=0) for j in range(8)]
+        for y in (.36, .72, 1.08, 1.44): kutu(s * .487, y - .02, 0, .008, .018, L - .2, 0xd5d8d8, pah=0); [kutu(s * .488, y, -L / 2 + .16 + j * (L - .32) / 7, .008, .23, .075, [0xa58f6e, 0x8a6a62, 0x8a9c7c, 0xd8d4c8, 0x84949c][(j * 2 + int(y * 9) + k) % 5], pah=0) for j in range(8)]
 # ---- Üretim ----
 UMAVI, USARI, UTUR, UGRI = 0x637985, 0xd0a746, 0xb0674c, 0xb9bdbd
 def modulpano(L=2.7, d=.98, H=2.3):

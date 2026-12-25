@@ -1,6 +1,6 @@
 // Saha: Fabrika haritasının görüntüsü. Modeller ve ışık yapim/fabrika.py ile (Blender, Cycles) hazırlanır, fabrika.bin'den okunur.
 // Eşyaların ışığı köşelerde, zemin ve duvarlarınki isik3/gunes3 dokusunda durur. Marka, kişi ve gerçek üretim yerleşimi yoktur.
-const DOKU = ['yol', 'salon', 'cim', 'siva', 'sac', 'panel', 'cakil', 'cam', 'tel', 'cit', 'yaprak', 'etiket'], V = '?v=2', X = {}; let bekle = null;
+const DOKU = ['yol', 'salon', 'cim', 'siva', 'sac', 'panel', 'cakil', 'cam', 'tel', 'cit', 'yaprak', 'etiket'], V = '?v=3', X = {}; let bekle = null;
 /** Modeli ve dokuları indirir (bir kez) */
 export const indir = T => bekle ||= (async () => {
   const L = new T.TextureLoader(), z = typeof DecompressionStream === 'function', al = async () => { const r = await fetch(`saha/doku/fabrika.bin${z ? '.gz' : ''}${V}`); if (!r.ok) throw new Error('fabrika.bin inmedi'); return z ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : r.arrayBuffer(); };

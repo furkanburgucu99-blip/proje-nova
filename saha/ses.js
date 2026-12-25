@@ -48,7 +48,13 @@ export function whiz(p) { if (!ok()) return; const { g, t } = place(p, 7); play(
 export function heart() { if (!ok()) return; const { g, t } = place(); tone(g, t, .1, 'sine', 70, 42, .5); tone(g, t + .17, .1, 'sine', 62, 38, .38); }
 const FOOT = m => /sandik|palet|tahta/.test(m) ? 'adimTahta' : /sac|metal|varil|jenerator/.test(m) ? 'adimMetal' : 'adimBeton';
 /** Adım. m: basılan malzeme, soft: çömelik, run: koşu */
-export function step(p, m, soft, wall, run) { if (!ok()) return; const { g, d, t } = place(p, 9, wall); if (d > 26) return; const k = (p ? 1.25 : .3) * (soft ? .3 : run ? 1.25 : 1), r = .92 + rand() * .16; if (!play(FOOT(m || ''), g, t, k, r)) hiss(g, t, .07, 'lowpass', 1100, 180, k); hiss(g, t + .004, .05, 'bandpass', 2300 * r, 1300, k * .13, .7); if (run) hiss(g, t + .06, .09, 'bandpass', 900, 500, k * .05, .6); }
+// Rakip adımı yakındaysa ortam sesi bir an geri çekilir; adım hiçbir odada örtülmez
+let yol = null, kisik = 0, fabrika = false; const arka = () => { if (!yol) { yol = A.createGain(); yol.connect(out); } return yol; };
+function cekil(t) { kisik = t; const q = arka().gain; q.cancelScheduledValues(t); q.setTargetAtTime(.3, t, .03); q.setTargetAtTime(1, t + .5, .5); }
+export function step(p, m, soft, wall, run) { if (!ok()) return; const { g, d, t } = place(p, 9, wall); if (d > 26) return; if (p && !soft && d < 18) cekil(t); const x = (p || pos)[0];
+  // fabrikada zemin yeri söyler: bahçede çim hışırtısı, içeride oda yankısı
+  if (fabrika && m === 'zemin' && x < -9.8) { const k = (p ? 1.25 : .3) * (soft ? .3 : run ? 1.25 : 1); play('adimBeton', g, t, k * .55, .72 + rand() * .1); hiss(g, t, .13, 'bandpass', 3400, 1900, k * .3, .6); return; }
+  if (fabrika && x > 4 && !wall) { const e = A.createGain(); e.gain.value = p ? .35 : .12; g.connect(e); e.connect(room); } const k = (p ? 1.25 : .3) * (soft ? .3 : run ? 1.25 : 1), r = .92 + rand() * .16; if (!play(FOOT(m || ''), g, t, k, r)) hiss(g, t, .07, 'lowpass', 1100, 180, k); hiss(g, t + .004, .05, 'bandpass', 2300 * r, 1300, k * .13, .7); if (run) hiss(g, t + .06, .09, 'bandpass', 900, 500, k * .05, .6); }
 export function land(p, v) { if (!ok()) return; const { g, t } = place(p, 8), k = Math.min(.8, v / 12); play('dus', g, t, k * .7); play('adimBeton', g, t, k, .8); play('adimBeton', g, t + .035, k * .7, .9); }
 export function slide(p) { if (ok()) { const { g, t } = place(p, 7); hiss(g, t, .5, 'bandpass', 1500, 500, p ? .45 : .28); hiss(g, t, .3, 'lowpass', 500, 160, .3); } }
 /** Merminin çarptığı yer */
@@ -82,18 +88,19 @@ export function medal(n) { if (!ok()) return; const { g, t } = place(), f = 440 
 export function cue(k) { if (!ok()) return; const { g, t } = place(); ({ on: [523, 698], geri: [440, 349], son: [587, 587, 880], alan: [494, 659], bas: [392, 587] }[k] || []).forEach((f, i) => tone(g, t + i * .13, .26, 'triangle', f, f, .13)); }
 // ---- Hava ve gerilim müziği ---- limanın uğultusu hep kısıktır; müzik yalnız maç kızışınca girer
 let air = null, gull = 0; export function ambience(on, fab) {
+  fabrika = !!fab;
   if (!ok()) return; if (!on) { if (air) { air.g.gain.setTargetAtTime(0, A.currentTime, .3); air.s.stop(A.currentTime + 2); air = null; } return; }
-  if (!air) { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), l = A.createOscillator(), a = A.createGain(); s.buffer = noise; s.loop = true; s.playbackRate.value = .7; f.type = 'lowpass'; f.frequency.value = 330; g.gain.value = 0; g.gain.setTargetAtTime(.055, A.currentTime, 1); l.frequency.value = .13; a.gain.value = .022; l.connect(a); a.connect(g.gain); s.connect(f); f.connect(g); g.connect(out); s.start(); l.start(); s.onended = () => l.stop(); air = { s, g }; gull = A.currentTime + 4; }
+  if (!air) { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), l = A.createOscillator(), a = A.createGain(); s.buffer = noise; s.loop = true; s.playbackRate.value = .7; f.type = 'lowpass'; f.frequency.value = 330; g.gain.value = 0; g.gain.setTargetAtTime(.055, A.currentTime, 1); l.frequency.value = .13; a.gain.value = .022; l.connect(a); a.connect(g.gain); s.connect(f); f.connect(g); g.connect(arka()); s.start(); l.start(); s.onended = () => l.stop(); air = { s, g }; gull = A.currentTime + 4; }
   // fabrika: her odanın kendi sesi vardır. Oyuncu gözü kapalı da nerede olduğunu bilir; hepsi ayak sesini örtmeyecek kadar kısıktır
   if (fab) {
     const now = A.currentTime, ic = pos[0] > 4, oda = !ic ? 0 : pos[2] > 6.45 ? 1 : pos[2] < -6.45 ? 2 : 3;   // dışarısı, yemekhane, üretim, lobi
     if (!air.f) {
-      const o = A.createOscillator(), o2 = A.createOscillator(), f = A.createBiquadFilter(), h = air.f = A.createGain(); o.type = o2.type = 'triangle'; o.frequency.value = 50; o2.frequency.value = 100.6; f.type = 'lowpass'; f.frequency.value = 170; h.gain.value = 0; o.connect(f); o2.connect(f); f.connect(h); h.connect(out); o.start(); o2.start();
-      const n = A.createBufferSource(), b = A.createBiquadFilter(), m = air.m = A.createGain(), t = A.createGain(), l = A.createOscillator(), la = A.createGain(); n.buffer = noise; n.loop = true; n.playbackRate.value = .55; b.type = 'bandpass'; b.frequency.value = 420; b.Q.value = 1.1; m.gain.value = 0; l.frequency.value = .37; la.gain.value = .35; l.connect(la); la.connect(t.gain); n.connect(b); b.connect(t); t.connect(m); m.connect(out); n.start(); l.start();
+      const o = A.createOscillator(), o2 = A.createOscillator(), f = A.createBiquadFilter(), h = air.f = A.createGain(); o.type = o2.type = 'triangle'; o.frequency.value = 50; o2.frequency.value = 100.6; f.type = 'lowpass'; f.frequency.value = 170; h.gain.value = 0; o.connect(f); o2.connect(f); f.connect(h); h.connect(arka()); o.start(); o2.start();
+      const n = A.createBufferSource(), b = A.createBiquadFilter(), m = air.m = A.createGain(), t = A.createGain(), l = A.createOscillator(), la = A.createGain(); n.buffer = noise; n.loop = true; n.playbackRate.value = .55; b.type = 'bandpass'; b.frequency.value = 420; b.Q.value = 1.1; m.gain.value = 0; l.frequency.value = .37; la.gain.value = .35; l.connect(la); la.connect(t.gain); n.connect(b); b.connect(t); t.connect(m); m.connect(arka()); n.start(); l.start();
       air.s.addEventListener('ended', () => { for (const x of [o, o2, n, l]) x.stop(); });
     }
     air.f.gain.setTargetAtTime([.01, .012, .05, .02][oda], now, .5); air.m.gain.setTargetAtTime([0, .03, .004, .010][oda], now, .5);
-    if (now > gull) {
+    if (now > gull && now - kisik > 1.5) {
       const k = rand(), n = 2 + rand() * 3 | 0; gull = now + (oda ? 4 + rand() * 7 : 3 + rand() * 6);
       if (!oda) { const { g, t } = place([-14 - rand() * 6, 5, pos[2] + (rand() - .5) * 26], 9); for (let i = 0; i < n + 2; i++) { const f = 3300 + rand() * 1100; tone(g, t + i * .13 + rand() * .04, .07, 'sine', f, f * (rand() < .5 ? .78 : 1.2), .05); } }   // serçe
       else if (oda === 1) { const { g, t } = place([6 + rand() * 10, 1, 9 + rand() * 12], 6); if (k < .7) for (let i = 0; i < n; i++) tone(g, t + i * (.09 + rand() * .2), .09, 'sine', 2700 + rand() * 1500, 2600, .035); else hiss(g, t, .9, 'bandpass', 3600, 2500, .05, .8); }   // çatal bıçak, kahve makinesi

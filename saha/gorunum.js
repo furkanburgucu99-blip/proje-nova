@@ -1,9 +1,10 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin (Quaternius, CC0), beden futbol/oyuncu.bin (MakeHuman, CC0). Oyun kuralı bilmez.
 import * as T from './three.module.min.js';
-import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=11';
-import { level, sky as dome, load as world, lights, LIGHT, FOG } from './sahne.js?v=9';
+import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=12';
+import { level, sky as dome, load as world, lights, LIGHT, FOG } from './sahne.js?v=10';
 vec.lerp = (a, b, k) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * k); const V = a => new T.Vector3(a[0], a[1], a[2]), UP = new T.Vector3(0, 1, 0);
-export const TEAM = [0xf08a2c, 0x3f9bf0, 0x58c46a, 0xc77bf0, 0xf2d13c, 0xf0605a];
+// yeşil yok: yaprakta ve fabrika duvarında kaybolur
+export const TEAM = [0xff7a1f, 0x3f9bf0, 0xff5fae, 0xb06cf5, 0xf2d13c, 0x25d0c0];
 
 // ---- Dokular ----
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -62,7 +63,8 @@ const fist = k => weld([[rod(.032), at(0, 0, 0, PI / 2 - .3).multiply(new T.Matr
 // ---- Asker ----
 const rod = (r, r2 = r) => { const g = new T.CapsuleGeometry(1, 1, 4, 10); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), up = y > 0, q = up ? r2 : r; p.setXYZ(i, p.getX(i) * q, up ? .5 + (y - .5) * q : -.5 + (y + .5) * q, p.getZ(i) * q); } return g; };
 // Kamuflaj: köşede boyalı parçalar için beyaz bir nokta kalır. Desen seçimi kişinin, renk ailesi takımındır
-const CAMO = [['#a08a66', '#7b6545', '#5b4b35', '#c0ab84'], ['#4a5a6b', '#33414f', '#242e39', '#6d7f90'], ['#5d7355', '#43573d', '#2c3b29', '#839a78'], ['#6d5f80', '#4f4460', '#352e43', '#9486a8'], ['#96875a', '#73683f', '#4d4629', '#bdb082'], ['#805a55', '#5f403c', '#402a28', '#a57f79']], camoTex = [];
+// Saklamaz, tanıtır: kumaş takım renginin koyusudur, desen o rengin yakın tonlarıyla kalır
+const ton = (c, k, d = 1) => { const x = new T.Color(c), h = {}; x.getHSL(h); return '#' + x.setHSL(h.h, min(1, h.s * d), h.l * k).getHexString(); }, CAMO = TEAM.map((c, i) => [ton(c, .42, .48), ton(c, .27, .42), ton(c, .15, .34), ton(c, .62, .5)]), camoTex = [];
 export const LOOKS = { d: ['Benekli', 'Dijital', 'Çizgili', 'Düz'], b: ['Miğfer', 'Bere', 'Kep'], y: ['Koyu gözlük', 'Açık gözlük', 'Gözlüksüz'] }, tidy = l => ({ d: clamp(l && l.d | 0, 0, 3) || 0, b: clamp(l && l.b | 0, 0, 2) || 0, y: clamp(l && l.y | 0, 0, 2) || 0 });
 const camo = (t, d = 0) => camoTex[t * 4 + d] ||= tex(canvas(512, 512, (g, w, h) => {
   const l = CAMO[t]; g.fillStyle = l[0]; g.fillRect(0, 0, w, h);
@@ -78,13 +80,13 @@ const HATS = [() => [[new T.SphereGeometry(.14, 20, 12, 0, 2 * PI, 0, 1.72), at(
 class Soldier {
   constructor(team, scene, look = {}) {
     look = tidy(look);
-    const m = (c, r = .85, k = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: k }), hue = new T.Color(TEAM[team]).multiplyScalar(.5).lerp(new T.Color(0x3a3a38), .3), cloth = new T.MeshStandardMaterial({ map: camo(team, look.d), vertexColors: true, roughness: .9 }), kit = m(hue, .82), dark = m(0x1f2226, .7), band = m(TEAM[team], .7), g = this.g = new T.Group(), add = (geo, mat, sh = true) => { const x = new T.Mesh(geo, mat); x.castShadow = sh; g.add(x); return x; };
+    const m = (c, r = .85, k = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: k }), hue = new T.Color(TEAM[team]).multiplyScalar(.85), cloth = new T.MeshStandardMaterial({ map: camo(team, look.d), vertexColors: true, roughness: .9 }), kit = m(hue, .82), dark = m(0x1f2226, .7), band = m(TEAM[team], .7), g = this.g = new T.Group(), add = (geo, mat, sh = true) => { const x = new T.Mesh(geo, mat); x.castShadow = sh; g.add(x); return x; };
     this.bones = body.names.map(() => new T.Bone()); this.bone = Object.fromEntries(body.names.map((k, i) => [k, this.bones[i]])); const k = this.mesh = new T.SkinnedMesh(body.geo, cloth); k.bind(new T.Skeleton(this.bones, body.inv), new T.Matrix4()); k.frustumCulled = false; k.castShadow = true; g.add(k);
     this.vest = add(weld([[R(.35, .37, .27, .05), at(0, .05, -.005)], [R(.29, .27, .05, .02), at(0, .05, -.135)], ...[-.1, 0, .1].map(x => [R(.082, .13, .055, .015), at(x, -.05, -.17)]), [R(.1, .06, .03, .01), at(-.08, .13, -.165)], [R(.28, .32, .11, .04), at(0, .06, .17)], [R(.2, .12, .06, .02), at(0, -.04, .235)], [R(.075, .06, .25, .02), at(-.125, .245, 0, 0, 0, .25)], [R(.075, .06, .25, .02), at(.125, .245, 0, 0, 0, -.25)]]), kit);
     this.belt = add(weld([[R(.36, .06, .27, .02), at(0, .02, 0)], [R(.08, .13, .09, .02), at(.19, -.04, 0)], [R(.07, .1, .08, .02), at(-.19, -.02, -.02)], [R(.13, .08, .06, .02), at(0, .01, .15)]]), dark, false);
     this.helm = add(weld(HATS[look.b]()), look.b === 1 ? band : kit); this.visor = add(weld([[R(.165, .055, .05, .02), at(0, .0, -.1)]]), look.y === 1 ? m(0xc9a659, .12, .5) : m(0x15181b, .18, .3), false); this.bare = look.y === 2; this.visor.visible = !this.bare;
     this.bands = [0, 1].map(() => add(C(.062, .055, 14, .06), band, false)); this.fists = [-1, 1].map(k => add(fist(k), dark, false)); this.pads = [0, 1].map(() => add(R(.115, .15, .07, .03), dark, false));
-    this.guns = GUN.map((_, w) => w).map(w => { const x = gun(w); x.visible = false; g.add(x); return x; }); scene.add(g); this.own = [cloth, kit, dark, band, this.visor.material]; this.qb = new T.Quaternion(); this.inv = new T.Quaternion();
+    this.guns = GUN.map((_, w) => w).map(w => { const x = gun(w); x.visible = false; g.add(x); return x; }); scene.add(g); this.own = [cloth, kit, dark, band, this.visor.material]; for (const m of [cloth, kit, band]) { m.userData.belir = TEAM[team]; belir(m, TEAM[team]); } this.qb = new T.Quaternion(); this.inv = new T.Quaternion();
   }
   span(m, a, b) { const p = V(a), q = V(b), d = q.clone().sub(p), l = d.length() || .001; m.position.copy(p.add(q).multiplyScalar(.5)); m.quaternion.setFromUnitVectors(UP, d.multiplyScalar(1 / l)); m.scale.set(1, l, 1); }
   frame(m, p, up, right) { const u = V(up).normalize(), r = V(right); r.addScaledVector(u, -r.dot(u)).normalize(); m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(r, u, r.clone().cross(u))); m.position.copy(V(p)); }
@@ -123,7 +125,9 @@ class Fall {
   }
 }
 
-const flats = new WeakMap(), flat = m => { if (m.userData.plain) return m.userData.plain; let x = flats.get(m); if (!x) { flats.set(m, x = new T.MeshLambertMaterial({ map: m.map, color: m.color, vertexColors: m.vertexColors, side: m.side })); x.emissive = m.emissive; } x.emissiveIntensity = m.emissiveIntensity; return x; };
+/** Rakip arka plandan ayrılır: kenarlarında takım renginde ince bir ışık vardır, uzakta güçlenir; gölgede de tamamen kararmaz */
+const belir = (m, c) => { m.fog = false; m.onBeforeCompile = s => { s.uniforms.belir = { value: new T.Color(c) }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 belir;').replace('#include <opaque_fragment>', `{ float ken = pow( 1. - clamp( dot( normalize( normal ), normalize( vViewPosition ) ), 0., 1. ), 2. ), uz = smoothstep( 5., 26., length( vViewPosition ) ); outgoingLight += belir * ( .02 + .09 * uz + ken * ( .12 + .62 * uz ) ); }\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'belir'; return m; };
+const flats = new WeakMap(), flat = m => { if (m.userData.plain) return m.userData.plain; let x = flats.get(m); if (!x) { flats.set(m, x = new T.MeshLambertMaterial({ map: m.map, color: m.color, vertexColors: m.vertexColors, side: m.side })); x.emissive = m.emissive; if (m.userData.belir !== undefined) belir(x, m.userData.belir); } x.emissiveIntensity = m.emissiveIntensity; return x; };
 // ---- Sahne ----
 export class View {
   constructor(cv) {
