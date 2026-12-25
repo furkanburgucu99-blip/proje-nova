@@ -1,7 +1,7 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin ve incesi silah2.bin (Quaternius, CC0; yapim/silah.py), askerler kisi.bin (MakeHuman bedeninden, CC0; yapim/kisi.py). Oyun kuralı bilmez.
 import * as T from './three.module.min.js';
-import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=17';
-import { level, sky as dome, load as world, lights, LIGHT, hava } from './sahne.js?v=15';
+import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=18';
+import { level, sky as dome, load as world, lights, LIGHT, hava } from './sahne.js?v=16';
 vec.lerp = (a, b, k) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * k); const V = a => new T.Vector3(a[0], a[1], a[2]), UP = new T.Vector3(0, 1, 0);
 // yeşil yok: yaprakta ve fabrika duvarında kaybolur
 export const TEAM = [0xff6a14, 0x3f9bf0, 0xff5fae, 0xb06cf5, 0xf2d13c, 0x25d0c0];
@@ -40,6 +40,7 @@ export async function load(guns, man) {
   const c = new T.Color(), silahlar = d => { const [H, cut] = open(d); return H.map(g => g.parca.map(q => {
     if (!q) return null; const [n, t] = q, P = Float32Array.from(cut(Int16Array, n * 3), x => x / 20000), N = Float32Array.from(cut(Int8Array, n * 3), x => x / 127), M = cut(Uint8Array, n), I = cut(Uint16Array, t * 3), uv = new Float32Array(n * 2), col = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { const [hex, k] = g.renk[M[i]], band = [0, 1, 2, 2][k] / 3, y = clamp((P[i * 3 + 1] + .14 + P[i * 3] * .8) / .32, .02, .98); uv[i * 2] = (.32 - P[i * 3 + 2]) / 1.25; uv[i * 2 + 1] = band + y / 3; c.setHex(hex); if (max(c.r, c.g, c.b) < .09) { const u = .034; c.r = c.r * 1.25 + u; c.g = c.g * 1.25 + u * 1.04; c.b = c.b * 1.25 + u * 1.12; } col.set([c.r, c.g, c.b], i * 3); }
+    if (g === H[5]) for (let i = 0; i < n; i++) if (P[i * 3 + 2] < -.24) { P[i * 3 + 1] -= .026; P[i * 3 + 2] -= .014; }   // bıçağın ucu sivri
     const o = new T.BufferGeometry(); o.setAttribute('position', new T.BufferAttribute(P, 3)); o.setAttribute('normal', new T.BufferAttribute(N, 3)); o.setAttribute('uv', new T.BufferAttribute(uv, 2)); o.setAttribute('color', new T.BufferAttribute(col, 3)); o.setIndex(new T.BufferAttribute(I, 1)); return o; })); }; gunGeo = silahlar(a); gunFine = ince ? silahlar(ince) : gunGeo;
   // askerler: yapim/kisi.py'nin yazdığı üniforma (kemikli), dört yüz ve dört teçhizat. Bayrak: 1 takım rengi, 2 kumaş
   const [D, al2] = open(m), oku = ([n, u], deri) => { const P = Float32Array.from(al2(Int16Array, n * 3), x => x / 32767 * D.olcek), N = Float32Array.from(al2(Int8Array, n * 3), x => x / 127), R = al2(Uint8Array, n * 4), g = new T.BufferGeometry(), uv = new Float32Array(n * 2), col = new Float32Array(n * 3), tk = new Uint8Array(n); if (deri) { g.setAttribute('skinIndex', new T.BufferAttribute(al2(Uint8Array, n * 4), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(al2(Uint8Array, n * 4), 4, true)); }
@@ -60,6 +61,7 @@ function gunSkin() {
   return gunMat = new T.MeshStandardMaterial({ map: tex(c), roughnessMap: t, metalnessMap: t, roughness: 1, metalness: 1, bumpMap: tex(c, false), bumpScale: .6, vertexColors: true });
 }
 const optic = () => weld([[R(.018, .016, .036, .002), at(0, .121, -.115), 0x2a2d31], [new T.TorusGeometry(.0235, .0017, 8, 32), at(0, .15, -.103), 0x1d1f22], [new T.TorusGeometry(.0235, .0017, 8, 32), at(0, .15, -.129), 0x1d1f22], [new T.CylinderGeometry(.0243, .0243, .026, 32, 1, true), at(0, .15, -.116, PI / 2), 0x24272a], [C(.005, .009, 10), at(.027, .15, -.116, 0, 0, PI / 2), 0x1d1f22]]);
+let arpaGeo = null, arpaMat = null;   // tabancalarda arpacık noktası
 let opticGeo = null; const opticMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .5, side: T.DoubleSide });
 // Yakından bakınca görünen işçilik: cıvata, kovan yuvası, emniyet mandalı, kayış halkası, dipçik tabanı
 let ekMat = null; const CELIK = 0x8b8f92, KOYU = 0x101214, civata = (x, y, z, r = .0032) => [[C(r, .003, 12), at(x, y, z, 0, 0, PI / 2), CELIK], [B(.0034, .0009, r * 1.5), at(x, y, z, .5), KOYU]], halka = (x, y, z) => [new T.TorusGeometry(.008, .0014, 8, 20), at(x, y, z, 0, PI / 2), CELIK];
@@ -72,7 +74,7 @@ const EK = [
   () => [...civata(.0215, .03, -.05), ...civata(.0215, .03, -.22), halka(-.02, .0, .16), [R(.05, .008, .03, .002), at(0, .03, -.5), KOYU]],
   () => [...civata(.0225, .04, -.03), ...civata(.0225, .04, -.17), [R(.018, .034, .04, .002), at(0, .1, -.115), KOYU], [R(.003, .006, .06, .001), at(.024, .062, -.09, .06), CELIK], halka(-.02, .05, .05)]
 ];
-function gun(w, geo = gunGeo) { const g = new T.Group(), l = geo[GEO(w)].map((x, i) => { if (!x) return null; const m = new T.Mesh(x, gunSkin()); m.castShadow = i === 0; g.add(m); return m; }); if (geo === gunFine && EK[w]) g.add(new T.Mesh(weld(EK[w]()), ekMat ||= new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .6 }))); if (w === 0 || w === 3 || w === 8) { const o = new T.Mesh(opticGeo ||= optic(), opticMat); if (w === 3) o.position.set(0, .03, .02); g.add(o); } g.mag = l[1]; g.move = l[2]; g.def = GUN[w]; return g; }
+function gun(w, geo = gunGeo) { const g = new T.Group(), l = geo[GEO(w)].map((x, i) => { if (!x) return null; const m = new T.Mesh(x, gunSkin()); m.castShadow = i === 0; g.add(m); return m; }); if (geo === gunFine && EK[w]) g.add(new T.Mesh(weld(EK[w]()), ekMat ||= new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .6 }))); if (geo === gunFine && (w === 4 || w === 9)) { const n = new T.Mesh(arpaGeo ||= new T.SphereGeometry(.0021, 10, 8), arpaMat ||= new T.MeshBasicMaterial({ color: 0xff8a3c })); n.position.set(0, ...w === 4 ? [.1062, -.1445] : [.0722, -.217]); g.add(n); } if (w === 0 || w === 3 || w === 8) { const o = new T.Mesh(opticGeo ||= optic(), opticMat); if (w === 3) o.position.set(0, .03, .02); g.add(o); } g.mag = l[1]; g.move = l[2]; g.def = GUN[w]; return g; }
 
 // Birinci şahıs eli: avuç, boğum koruması, ikişer boğumlu parmaklar, bilek kayışı. kabza: silahın kabzasını saran sağ el; yoksa alttan tutan sol el
 const KUMASI = 0x3a3c3d, DERI = 0x2a2724, KORUMA = 0x17191b, ara = (a, b, q, renk) => { const p = V(a), v = V(b).sub(p), l = v.length(); return [new T.CapsuleGeometry(q, l, 5, 12), new T.Matrix4().compose(p.addScaledVector(v, .5), new T.Quaternion().setFromUnitVectors(V([0, 1, 0]), v.clone().normalize()), V([1, 1, 1])), renk]; };

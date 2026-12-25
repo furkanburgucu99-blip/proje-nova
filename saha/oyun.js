@@ -27,12 +27,14 @@ const liman = () => {
   two(-9.5, 9, W, 6.2, 2.6, 'sac', 0, KOYU, 'dolu'); two(-9.5, 9, W, 6.2, 2.6, 'sac', 2.6, ACIK, 'dolu');
   for (const s of [-1, 1]) tunnel(8.6 * s, 11.5 * s, 0, s > 0 ? ACIK : KUM2);
   // siperler
-  two(0, 9.2, 5, .6, 1.3, 'beton', 0, 0, 'bariyer'); two(7.4, 5.2, .6, 4, 1.3, 'beton', 0, 0, 'bariyer'); two(12.9, 14.9, .6, 3, 1.3, 'beton', 0, 0, 'bariyer'); two(-13.4, 15.6, 3, .6, 1.3, 'beton', 0, 0, 'bariyer');
+  for (const y of [0, 1.15]) two(1.2, 9.6, 1.3, 1.3, 1.15, 'sandik', y); two(2.8, 9.4, 1.9, .6, 1.3, 'beton', 0, 0, 'bariyer'); two(7.4, 5.2, .6, 4, 1.3, 'beton', 0, 0, 'bariyer'); two(13.9, 12.6, W, 3, 2.6, 'sac', 0, KOYU, 'dolu'); two(-13.4, 15.6, 3, .6, 1.3, 'beton', 0, 0, 'bariyer');
   two(-3.6, 15.5, 1.3, 1.3, 1.15, 'sandik'); two(-2.3, 15.5, 1.3, 1.3, 1.15, 'sandik'); two(-2.95, 15.5, 1.3, 1.3, 1.15, 'sandik', 1.15);
   two(-9.5, 13.4, 1.3, 1.3, 1.15, 'sandik'); two(-7.6, 4.4, 1.3, 1.3, 1.15, 'sandik');
-  two(-5.6, 7, 2.6, .6, 1.3, 'beton', 0, 0, 'bariyer');
+  two(-5.2, 9.2, 6.2, W, 2.6, 'sac', 0, ACIK, 'dolu');
   // yan koridorların ortası: baştan başa görüşü keser, çatışma yakın ve iki yanından dolaşılır olur
   for (const x of [7.35, 8.65]) for (const y of [0, 1.15]) two(x, 1, 1.3, 1.3, 1.15, 'sandik', y);
+  for (const y of [0, 1.15]) { two(4.6, 14.2, 1.3, 1.3, 1.15, 'sandik', y); two(5.9, 14.2, 1.3, 1.3, 1.15, 'sandik', y); }
+  // rampadan doğma çıkışlarına bakışı keser: doğar doğmaz ölme payı ölçülerek yerleştirildi
   // doğma yerlerini rakip yarıdan saklayan sıra
   two(-10.6, 18.6, 6.2, W, 2.6, 'sac', 0, ACIK, 'dolu'); two(2.2, 18.6, 6.2, W, 2.6, 'sac', 0, KOYU, 'dolu'); two(2.2, 18.6, 6.2, W, 2.6, 'sac', 2.6, ACIK, 'dolu'); two(12.6, 18.6, 6.2, W, 2.6, 'sac', 0, ACIK, 'dolu');
   return l;
@@ -182,12 +184,15 @@ export const eye = s => [s.p[0], s.p[1] + lerp(1.63, 1.1, s.low), s.p[2]];
 
 // ---- Beden ---- çizilen iskelet ile isabet bölgeleri aynı eklemlerden çıkar; gördüğün yere ateş edersin
 const two = (a, c, l1, l2, pole) => { const d = sub(c, a), D = clamp(len(d), .05, l1 + l2 - .002), u = unit(d), x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = sqrt(max(0, l1 * l1 - x * x)), k = unit(add(pole, u, -dot(pole, u))); return add(add(a, u, x), k, h); };
+/** Sol elin silahtaki yeri: kabzadan sağa, yukarı, ileri (m). Kol boyunu (0,58) aşmaz, yoksa bilek kopuk görünür */
+const TUT = [[0, .005, .27], [0, -.02, .27], [0, -.013, .27], [0, .01, .25], [-.018, -.037, -.02], [0, 0, 0], [0, 0, 0], [0, -.005, .28], [0, .005, .28], [-.018, -.045, -.02]];
 export function bones(s) {
   const f = [-sin(s.yaw), 0, -cos(s.yaw)], r = [cos(s.yaw), 0, -sin(s.yaw)], U = [0, 1, 0], c = s.low, J = s.vur && s.vur.k > .02 ? s.vur : null, at = (x, y, z) => [s.p[0] + r[0] * x + f[0] * z, s.p[1] + y, s.p[2] + r[2] * x + f[2] * z];
   const sp = s.ground ? min(1, hypot(s.v[0], s.v[2]) / 6) : 0, fw = (s.v[0] * f[0] + s.v[2] * f[2]) / (hypot(s.v[0], s.v[2]) || 1), sd = (s.v[0] * r[0] + s.v[2] * r[2]) / (hypot(s.v[0], s.v[2]) || 1), slide = s.slide > 0 ? 1 : 0;
   const bob = abs(sin(s.step)) * .035 * sp, hy = lerp(.93, .38, c) - bob, lean = .05 + .1 * c + .07 * sp - .25 * slide, hip = at(0, hy, -.06 * c), jolt = (p, k) => J ? add(p, J.d, J.k * k) : p, chest = jolt(at(0, hy + .44, lean), .08), neck = jolt(at(0, hy + .57, lean + .02), .09), head = jolt(add(at(0, hy + .72, lean + .05), look(s.yaw, s.pitch), .02), J && J.kafa ? .19 : .07);
   const leg = k => { const w = sin(s.step + (k > 0 ? PI : 0)), up = max(0, cos(s.step + (k > 0 ? PI : 0))) * .2 * sp, air = s.ground ? 0 : 1, o = k * .11, a = at(o, hy - .02, -.06 * c), foot = slide ? at(o, .12, k > 0 ? .85 : .5) : at(o + sd * w * .32 * sp + k * .04, .07 + up + air * (k > 0 ? .22 : .1), fw * w * .4 * sp + c * (k > 0 ? -.3 : .22) + air * (k > 0 ? -.15 : .1)); return [a, two(a, foot, .45, .46, add(f, r, k * .25)), foot]; };
-  const aim = look(s.yaw, s.pitch), up = cross(r, aim), kisa = kisaMi(s.w), bicak = s.w === 5, grip = add(add(add(chest, aim, kisa ? .42 : bicak ? .3 : .32), r, bicak ? .2 : kisa ? .06 : .1), up, .1 + .07 * s.ads), fore = bicak ? add(add(add(chest, aim, .3), r, -.17), up, .02) : s.dol ? add(add(add(grip, aim, .1), up, -.17), r, -.03) : kisa ? add(add(grip, r, -.05), up, -.04) : add(add(grip, aim, .34), r, -.05), arm = (k, to) => { const a = add(add(chest, r, k * .2), U, .06); return [a, two(a, to, .29, .29, add([0, -1, 0], r, k * .6)), to]; };
+  const tut = TUT[s.w] || TUT[0];
+  const aim = look(s.yaw, s.pitch), up = cross(r, aim), kisa = kisaMi(s.w), bicak = s.w === 5, grip = add(add(add(chest, aim, kisa ? .38 : bicak ? .3 : .25), r, bicak ? .2 : kisa ? .04 : .08), up, .1 + .07 * s.ads), fore = bicak ? add(add(add(chest, aim, .3), r, -.17), up, .02) : s.dol ? add(add(add(grip, aim, .1), up, -.17), r, -.03) : add(add(add(grip, r, tut[0]), up, tut[1]), aim, tut[2]), arm = (k, to) => { const a = k < 0 && !bicak ? add(add(add(chest, r, -.18), U, .06), f, .06) : add(add(chest, r, k * .2), U, .06); return [a, two(a, to, .29, .29, add([0, -1, 0], r, k * .6)), to]; };
   return { hip, chest, neck, head, legs: [leg(-1), leg(1)], arms: [arm(-1, fore), arm(1, grip)], grip, aim, up, r };
 }
 const lerp3 = (a, b, k) => add(a, sub(b, a), k);
@@ -350,7 +355,9 @@ export class Bot {
 }
 
 // Doğunca bakış önündeki konteynere değil, en yakın açıklığa döner
-function facing(x, z, yaw) { let best = yaw, far = -1; for (let i = -7; i <= 7; i++) { const a = yaw + i * .2, open = min(...[-.09, 0, .09].map(k => { const w = ray([x, 1.6, z], look(a + k, 0), 26); return w ? w.t : 26; })) - abs(i) * .5 - 1.1 * [-.5, -.4, -.3, -.2, .2, .3, .4, .5].filter(k => { const w = ray([x, 1.6, z], look(a + k, 0), 3); return !!w; }).length; if (open > far) { far = open; best = a; } } return wrap(best); }
+/** Doğunca bakış: ortaya giden yolun gözle görülen en uzak köşesi. Duvara bakarak doğulmaz, yol kendiliğinden bulunur */
+export function yon(x, z) { const o = [x, 1.6, z]; let c = null; if (hypot(x, z) > 6) for (const [a, b] of route([x, 0, z], [0, 0, 0])) { if (hypot(a - x, b - z) > 1.5 && !sees(o, [a, 1.5, b])) break; c = [a, b]; } return c && hypot(c[0] - x, c[1] - z) > 3 ? facing(x, z, atan2(x - c[0], z - c[1]), 2) : facing(x, z, z > 0 ? 0 : PI); }
+function facing(x, z, yaw, en = 7) { let best = yaw, far = -1; for (let i = -en; i <= en; i++) { const a = yaw + i * .2, open = min(...[-.09, 0, .09].map(k => { const w = ray([x, 1.6, z], look(a + k, 0), 26); return w ? w.t : 26; })) - abs(i) * .5 - 1.1 * [-.5, -.4, -.3, -.2, .2, .3, .4, .5].filter(k => { const w = ray([x, 1.6, z], look(a + k, 0), 3); return !!w; }).length; if (open > far) { far = open; best = a; } } return wrap(best); }
 
 // ---- Maç ---- yalnız maçı kuran telefonda çalışır; sonuçları olay olarak duyurur
 export const MODES = { 1: { ad: '1v1', goal: 10 }, 2: { ad: '2v2', goal: 25 }, 3: { ad: '3v3', goal: 40 } }, TIME = 300, BACK = 2.6, SAFE = 1.5, GOLD = 45;
@@ -373,8 +380,17 @@ export class Match {
   join(id, name, team, bot = false) { const m = { id, name, team, bot, hp: 0, k: 0, d: 0, y: 0, adim: 0, kafa: 0, uzak: 0, run: 0, seri: 0, bomba: 0, bicak: 0, hasar: 0, alan: 0, oc: 0, kotu: 0, from: new Map(), foe: null, dead: true, wait: 0, safe: 0, away: false, deadT: -9, p: null }; this.men.set(id, m); return m; }
   spot(m) {
     // Tek başına oyunda rakip her yöndedir: sahanın her yerinden, kimsenin görmediği uzak bir yer aranır
-    if (this.solo) { const g = nav(), l = SPAWNS.flat(); for (let i = 0; i < 40; i++) { const c = g.ok[floor(random() * g.ok.length)]; if (g.y[c] < .1 && g.link[c].length > 5) l.push(spot(c)); } let best = null, en = -1e9; for (const [x, z] of l) { let v = random() * 2; for (const e of this.men.values()) if (e !== m && !e.dead && e.p) { const d = hypot(e.p[0] - x, e.p[2] - z); v -= 60 / max(2, d); if (d < 11) v -= (11 - d) * 1.5; if ([1.6, .8].some(y => sees([e.p[0], e.p[1] + 1.6, e.p[2]], [x, y, z]))) v -= 25; } if (v > en) { en = v; best = [x, z, facing(x, z, 0)]; } } return best; }
-    let best = null, score = -1e9; for (const team of [0, 1]) for (const [x, z] of SPAWNS[team]) { let d = 30, pal = 30; for (const e of this.men.values()) if (e !== m && !e.dead && e.p) { const l = hypot(e.p[0] - x, e.p[2] - z); if (e.team === m.team) pal = min(pal, l); else { d = min(d, l); if (sees([e.p[0], e.p[1] + 1.6, e.p[2]], [x, 1.6, z])) d = min(d, l * .55); } } const v = d + (!this.solo && team === m.team ? 4 : 0) - (pal < 2 ? 15 : 0) + random() * 2; if (v > score) { score = v; best = [x, z, facing(x, z, team ? PI : 0)]; } } return best; }
+    if (this.solo) { const g = nav(), l = SPAWNS.flat(); for (let i = 0; i < 40; i++) { const c = g.ok[floor(random() * g.ok.length)]; if (g.y[c] < .1 && g.link[c].length > 5) l.push(spot(c)); } let best = null, en = -1e9; for (const [x, z] of l) { let v = random() * 2; for (const e of this.men.values()) if (e !== m && !e.dead && e.p) { const d = hypot(e.p[0] - x, e.p[2] - z); v -= 60 / max(2, d); if (d < 11) v -= (11 - d) * 1.5; if ([1.6, .8].some(y => sees([e.p[0], e.p[1] + 1.6, e.p[2]], [x, y, z]))) v -= 25; } if (v > en) { en = v; best = [x, z]; } } return [...best, yon(best[0], best[1])]; }
+    // Takımda: kendi yarısı ve güvenli ara yerler. Rakibin şimdi gördüğü yer kadar, birkaç adım sonra göreceği yer de elenir
+    const g = nav(), l = SPAWNS.flatMap((s, t) => s.map(p => [...p, t === m.team ? 4 : 0])), foes = [], pals = [];
+    for (const e of this.men.values()) if (e !== m && !e.dead && e.p) (e.team === m.team ? pals : foes).push(e.p);
+    if (foes.length) for (let i = 0; i < 24; i++) { const c = g.ok[floor(random() * g.ok.length)]; if (g.y[c] < .1 && g.link[c].length > 5) l.push([...spot(c), 0]); }
+    const eyes = foes.map(p => { const o = [[p[0], p[1] + 1.6, p[2]]]; for (let k = 0; k < 8; k++) { const a = k * PI / 4, r = 5, q = [p[0] + sin(a) * r, p[1] + 1.6, p[2] + cos(a) * r]; if (sees(o[0], q)) o.push(q); } return o; });
+    let best = null, score = -1e9; for (const [x, z, own] of l) { let v = own + random() * 2, d = 30; for (const p of pals) if (hypot(p[0] - x, p[2] - z) < 2) v -= 15;
+      foes.forEach((p, i) => { const r = hypot(p[0] - x, p[2] - z), o = eyes[i]; d = min(d, r); if (r < 12) v -= (12 - r) * 1.5; if (sees(o[0], [x, 1.6, z]) || sees(o[0], [x, .8, z])) v -= 22; let n = 0; for (let k = 1; k < o.length; k++) if (sees(o[k], [x, 1.5, z])) n++; if (o.length > 1) v -= 14 * n / (o.length - 1); });
+      v += d; if (v > score) { score = v; best = [x, z]; } }
+    return [...best, yon(best[0], best[1])];
+  }
   /** Üst üste ölen biraz daha uzun korunur (en çok 2,5 sn) */
   spawn(m) { const at = m.yer || this.spot(m); m.hp = HP; m.dead = false; m.bom = null; m.safe = SAFE + min(1, max(0, m.kotu - 1) * .5); m.from.clear(); m.p = [at[0], 0, at[1]]; this.emit({ e: 'dogus', id: m.id, at, safe: m.safe, adim: m.adim }); }
   /** Denge yardımı: geride kalanın hasarı en çok beşte bir artar, ekranda yazar */

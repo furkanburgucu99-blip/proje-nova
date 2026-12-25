@@ -1,6 +1,6 @@
 // Saha: telefonlar arası bağlantı. Oyun sunucusu yoktur: telefonlar WebRTC ile doğrudan konuşur, herkese açık Nostr
 // aktarıcıları yalnız tanışma için kullanılır. Doğrudan yol kurulamazsa oyun seyrek paketlerle aktarıcıdan yürür (yedek).
-const N = window.NostrTools, RELAYS = window.RELAYS || ['wss://nos.lol', 'wss://relay.primal.net', 'wss://relay.damus.io'], SURUM = 12, STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }], KIND = 25051;
+const N = window.NostrTools, RELAYS = window.RELAYS || ['wss://nos.lol', 'wss://relay.primal.net', 'wss://relay.damus.io'], SURUM = 13, STUN = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }], KIND = 25051;
 const LET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', enc = new TextEncoder(), dec = new TextDecoder(), b64 = u => { let s = ''; for (const x of u) s += String.fromCharCode(x); return btoa(s); }, un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 export const newCode = () => [...crypto.getRandomValues(new Uint8Array(10))].map(x => LET[x % 32]).join('');
 export const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map(x => x.toString(16).padStart(2, '0')).join('');

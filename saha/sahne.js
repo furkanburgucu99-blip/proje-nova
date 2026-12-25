@@ -1,8 +1,8 @@
 // Saha: çatışma alanının görüntüsü. Kutular oyun.js'ten, dokular doku/ klasöründen, seken ışık isik.webp'ten gelir.
 // Süsler (vinç, gemi, lamba, yazı) yalnız görüntüdür; çarpışma kutusu dışına en çok 3 cm taşar.
 import * as T from './three.module.min.js';
-import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=17';
-import { FACES, SIZE, spot, lay } from './atlas.js?v=14';
+import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=18';
+import { FACES, SIZE, spot, lay } from './atlas.js?v=15';
 import { indir, kur } from './fabrika.js?v=8';
 import { kasaba } from './kasaba.js?v=3';
 import { gar } from './gar.js?v=1';
@@ -20,7 +20,7 @@ const get = (n, srgb, wrap = true) => { const L = new T.TextureLoader(); return 
 let KAS = null, GAR = null; const LIT = {};
 /** Seçili haritanın hazır ışığını indirir (bir kez) */
 export async function lights() {
-  const i = MAP, n = ['', 3, 4, 5][i], L = new T.TextureLoader(); LIT[i] ||= Promise.all(['isik', 'gunes'].map(k => L.loadAsync(`saha/doku/${k}${n}.webp${['?v=3', '?v=4', '?v=1', '?v=1'][i]}`).then(t => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.channel = 1; return t; }))).catch(() => { delete LIT[i]; return [150, 255].map(c => { const t = new T.DataTexture(new Uint8Array([c, c, c, 255]), 1, 1); t.channel = 1; t.needsUpdate = true; return t; }); }); const [[a, b]] = await Promise.all([LIT[i], i === 1 ? indir(T) : i === 2 ? KAS ||= Promise.all(['parke', 'siva', 'tas', 'kiremit'].flatMap(k => [get(k, true), get(k + '-nr')])).catch(e => { KAS = null; throw e; }) : i === 3 ? GAR ||= Promise.all([...['kar', 'vagon', 'siva', 'tas'].flatMap(k => [get(k, true), get(k + '-nr')]), get('gok3', true, false)]).then(() => { A.kar2 = A.kar; A['kar2-nr'] = A['kar-nr']; A.gok3.wrapS = T.RepeatWrapping; }).catch(e => { GAR = null; throw e; }) : 0]); if (i === MAP) { A.isik = a; A.gunes = b; }
+  const i = MAP, n = ['', 3, 4, 5][i], L = new T.TextureLoader(); LIT[i] ||= Promise.all(['isik', 'gunes'].map(k => L.loadAsync(`saha/doku/${k}${n}.webp${['?v=5', '?v=4', '?v=1', '?v=1'][i]}`).then(t => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.channel = 1; return t; }))).catch(() => { delete LIT[i]; return [150, 255].map(c => { const t = new T.DataTexture(new Uint8Array([c, c, c, 255]), 1, 1); t.channel = 1; t.needsUpdate = true; return t; }); }); const [[a, b]] = await Promise.all([LIT[i], i === 1 ? indir(T) : i === 2 ? KAS ||= Promise.all(['parke', 'siva', 'tas', 'kiremit'].flatMap(k => [get(k, true), get(k + '-nr')])).catch(e => { KAS = null; throw e; }) : i === 3 ? GAR ||= Promise.all([...['kar', 'vagon', 'siva', 'tas'].flatMap(k => [get(k, true), get(k + '-nr')]), get('gok3', true, false)]).then(() => { A.kar2 = A.kar; A['kar2-nr'] = A['kar-nr']; A.gok3.wrapS = T.RepeatWrapping; }).catch(e => { GAR = null; throw e; }) : 0]); if (i === MAP) { A.isik = a; A.gunes = b; }
 }
 // Kendi ışık haritamız kök alınmış (0..2) durur; ortam ışığının yerine geçer. Normalin z'si ve pürüzlülük "nr" resminden açılır.
 const NMAP = T.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.z = sqrt( max( .02, 1. - dot( mapN.xy, mapN.xy ) ) ); mapN.xy *= normalScale;'), ROUGH = T.ShaderChunk.roughnessmap_fragment.replace('texelRoughness.g', 'texelRoughness.b');
