@@ -5,7 +5,7 @@ import * as G from './oyun.js?v=1';
 import { View, TAKIM } from './gorunum.js?v=1';
 import * as O from './oyuncu.js?v=1';
 import { read } from './kare.js?v=1';
-import { Net, newCode, newId } from '../saha/ag.js?v=2';
+import { Net, newCode, newId } from '../saha/ag.js?v=3';
 import * as S from './ses.js?v=1';
 const $ = id => document.getElementById(id), { clamp, lerp, wrap, min, max, abs, hypot, PI } = G, now = () => performance.now() / 1000;
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -106,7 +106,7 @@ function page() {
   if (!net) { const a = make('a', 'Bütün oyunlar', box, 'geri'); a.href = './'; } make('h1', net && host ? net.way === 'yok' ? 'Odaya ulaşılamıyor' : 'Oda hazır' : 'Derbi', box).className = net ? '' : 'logo';
   if (net && !host) { const on = status in WAY; make('p', on ? `Odadasın, ${WAY[status]}. Maçı odayı kuran başlatacak.` : status === 'yedek' ? 'Doğrudan bağlantı kurulamadı, yedek yolu deniyorum…' : status === 'baglaniyor' ? 'Oda bulundu, telefonlar bağlanıyor…' : 'Oda aranıyor. Kuran kişinin sayfası açık olmalı.', box); if (status === 'yedek') make('p', 'Yedek yolda gecikme yüksektir. Aynı Wi-Fi’a girerseniz ya da biriniz telefonundan internet paylaşırsa doğrudan bağlanırsınız.', box); }
   else {
-    make('p', net ? 'Linki arkadaşlarına gönder. Bu sayfa açık kaldıkça girebilirler.' : 'Beşe beş halı saha maçı. Boş yerleri botlar doldurur.', box); if (net) { const i = make('input', undefined, box); i.type = 'text'; i.readOnly = true; i.value = LINK(); i.id = 'adres'; i.setAttribute('aria-label', 'Oda linki'); i.onfocus = () => i.select(); }
+    make('p', net ? 'Linki arkadaşlarına gönder, oyuna bu linkten girsinler. Oyunu kendileri açarlarsa seni göremezler. Bu sayfa açık kalmalı.' : 'Beşe beş halı saha maçı. Boş yerleri botlar doldurur.', box); if (net) { const i = make('input', undefined, box); i.type = 'text'; i.readOnly = true; i.value = LINK(); i.id = 'adres'; i.setAttribute('aria-label', 'Oda linki'); i.onfocus = () => i.select(); }
     const r = make('div', undefined, box, 'sira'); btn(net ? 'Maçı başlat' : 'Botlara karşı oyna', start, r, 'ana').id = 'basla'; if (!net) btn('Arkadaşlarla oda kur', () => { const c = newCode(); history.replaceState(null, '', '#' + c); open(c, true); page(); }, r, 'alt').id = 'kur'; else btn('Linki kopyala', () => { (navigator.clipboard ? navigator.clipboard.writeText(LINK()) : Promise.reject()).then(() => { $('kop').textContent = 'Link kopyalandı.'; }, () => { $('kop').textContent = LINK(); }); }, r, 'alt').id = 'link'; make('p', '', box).id = 'kop';
   }
   if (net && net.way === 'yok') make('p', 'Bu ağ odanın bağlantısını engelliyor, arkadaşların giremez. Şirket ya da okul ağındaysan telefonunun internetini paylaşıp yeniden dene.', box, 'uyari').setAttribute('role', 'alert'); else if (net && host && net.way !== 'var') make('p', 'Bağlantı açılıyor…', box);
@@ -154,6 +154,6 @@ function tune() { if (view.soft()) lighter(4); const f = () => idle(1e6, .016); 
 // ---- Açılış ----
 try { await Promise.all([O.load('futbol/oyuncu.bin?v=1'), document.fonts.load('800 20px Nova', 'Çığ').catch(() => {})]); view = new View($('cv')); view.level(level()); } catch (e) { $('ic').lastElementChild.textContent = e instanceof TypeError ? 'Oyun dosyaları inmedi. İnternetini kontrol edip sayfayı yenile.' : 'Bu tarayıcı 3B çizimi desteklemiyor.'; throw e; }
 fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); man({ id: ID, name: name(), team: 0 });
-const c0 = location.hash.slice(1).toUpperCase(); if (/^[A-Z2-9]{10}$/.test(c0)) open(c0, sessionStorage.getItem('nova-derbi-oda') === c0); addEventListener('hashchange', () => location.reload()); setInterval(() => { if (net && host) sessionStorage.setItem('nova-derbi-oda', code); }, 1000); addEventListener('pagehide', () => net && net.stop());
+const c0 = location.hash.slice(1).toUpperCase(); if (/^[A-Z2-9]{10}$/.test(c0)) open(c0, sessionStorage.getItem('nova-derbi-oda') === c0); addEventListener('hashchange', () => location.reload()); setInterval(() => { if (net && host) sessionStorage.setItem('nova-derbi-oda', code); }, 1000); addEventListener('pagehide', () => net && net.stop()); addEventListener('pageshow', e => e.persisted && location.reload());
 view.dress(room.kit, names); tune(); page(); requestAnimationFrame(frame);
 window.DERBI = { G, men, S, view, start, page, ID, press, stick, set, get phase() { return phase; }, get match() { return match; }, get net() { return net; }, get host() { return host; }, get shown() { return shown; }, get seats() { return seats; }, get fps() { return fps; }, get grade() { return grade; }, get status() { return status; }, get mode() { return mode; }, get hist() { return hist; }, get over() { return over; }, who };

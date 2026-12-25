@@ -8328,7 +8328,7 @@ const Deep = (() => {
 const $ = id => document.getElementById(id);
 const PREFIX = 'nova-';
 const NAMES = ['Beyaz', 'Siyah'];
-const VER = 24;                        // surum.json ile birlikte artırılır
+const VER = 25;                        // surum.json ile birlikte artırılır
 const RELAYS = window.RELAYS || ['wss://nos.lol', 'wss://relay.primal.net'];
 // lobbyOn: oyun bir lobinin içinde. chan: aktarma sunucusundaki kanal (lobi kodu), room: oyunun kendisi
 let lobbyOn = false, chan = '', solo = null, me = 0, isHost = false, watch = false, seats = true, crowd = [], room, state, selected = null, online = false, seen = 0, guest = null, token, pool;
@@ -9508,11 +9508,12 @@ const key = NostrTools.generateSecretKey();
 function send(msg) {
   if (solo || !pool || off) return;
   if (lobbyOn && !['lobi', 'have', 'log', 'sil'].includes(msg.type)) msg = { ...msg, r: room };
-  const ev = NostrTools.finalizeEvent({ kind: 25050, created_at: Math.floor(Date.now() / 1000), tags: [['t', 'nova-' + chan]], content: JSON.stringify(msg) }, key);
+  const ev = NostrTools.finalizeEvent({ kind: 25050, created_at: Math.floor((Date.now() + (drift || 0)) / 1000), tags: [['t', 'nova-' + chan]], content: JSON.stringify(msg) }, key);
   pool.publish(RELAYS, ev).forEach(p => p.catch(() => {}));
 }
+var drift;   // cihaz saatinin gerçek saate farkı (ms); aktarıcılar saati kaymış cihazın mesajını atar
 let onGame = null, heardAt = 0, life = [];
-const isStale = (ev, live) => !live && Date.now() / 1000 - ev.created_at > 8;
+const isStale = (ev, live) => !live && (Date.now() + (drift || 0)) / 1000 - ev.created_at > 8;
 const every = (fn, ms) => { const t = setInterval(fn, ms); life.push(t); return t; };
 function listen(fn) { onGame = fn; if (!lobbyOn) { chan = room; connect(); } }
 function connect() {
@@ -9850,7 +9851,7 @@ function killLobby(code, names, live) {
   if (!confirm(`${code} lobisi silinsin mi? ${live ? 'Süren maç da silinir. ' : ''}${names.length ? names.join(', ') + ' lobiden çıkarılır. ' : ''}Skorlar ve raporlar kalır.`)) return;
   const msg = { type: 'sil', token: myId(), pf: profile };
   if (lobbyOn) { send(msg); setTimeout(() => send(msg), 400); setTimeout(() => quit('Lobi silindi.', true), 900); return; }
-  if (look) for (const d of [0, 800, 2500]) setTimeout(() => { if (look) look.publish(RELAYS, NostrTools.finalizeEvent({ kind: 25050, created_at: Math.floor(Date.now() / 1000), tags: [['t', 'nova-' + code]], content: JSON.stringify(msg) }, key)).forEach(p => p.catch(() => {})); }, d);
+  if (look) for (const d of [0, 800, 2500]) setTimeout(() => { if (look) look.publish(RELAYS, NostrTools.finalizeEvent({ kind: 25050, created_at: Math.floor((Date.now() + (drift || 0)) / 1000), tags: [['t', 'nova-' + code]], content: JSON.stringify(msg) }, key)).forEach(p => p.catch(() => {})); }, d);
   forget(code); inside.delete(code); drawLobbies(true); net('Lobi silindi.');
 }
 // Aynı telefonda lobi ikinci bir sekmede açılırsa eskisi durur, yoksa iki sekme birbirinin "hazırım"ını bozar
@@ -10011,7 +10012,7 @@ sweep(); lobby();
 setTimeout(() => { for (const n of ['tahta-540', 'tahta-700', 'dama', 'satranc', 'taslar', 'pullar']) new Image().src = `gorsel/${n}.webp`; }, 800);   // maç başlarken tahta hazır olsun
 try { const t = sessionStorage.getItem(PREFIX + 'haber'); if (t) { sessionStorage.removeItem(PREFIX + 'haber'); net(t); } } catch {}
 let askedAt = 0;
-const askVersion = () => { if (!location.protocol.startsWith('http') || document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now(); fetch('surum.json?' + askedAt, { cache: 'no-store' }).then(r => r.json()).then(x => { if (x.v > VER) freshen(x.v); }).catch(() => {}); };
+const askVersion = () => { if (!location.protocol.startsWith('http') || document.hidden || Date.now() - askedAt < 6e4) return; askedAt = Date.now(); fetch('surum.json?' + askedAt, { cache: 'no-store' }).then(r => { const d = Date.parse(r.headers.get('date')) - Date.now(); drift = Math.abs(d) > 3000 ? d : 0; return r.json(); }).then(x => { if (x.v > VER) freshen(x.v); }).catch(() => {}); };
 askVersion(); document.addEventListener('visibilitychange', askVersion); setInterval(askVersion, 12e4);
 const m = location.hash.slice(1).match(/^(host-|izle-|oyun-)?([A-Z0-9]{6})$/);
 if (m) {
