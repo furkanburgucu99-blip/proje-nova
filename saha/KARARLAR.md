@@ -88,3 +88,13 @@ Eski kararlar ve kaynakları [NOTLAR.md](NOTLAR.md) içinde (1–100). Burada ya
 - **Takım renkleri ayarlanmıyor.** Turuncu ve mavi, renk körlüğünün yaygın türlerinde ayrılan bir çift; arkadaşların aynı takımdan aynı renkle söz etmesi de gerekiyor.
 - **Haftalık koşuda ödül kilidi, sayaç ya da kaçırma uyarısı yok.** Dönmek isteyene yeni bir parkur var, dönmeyen bir şey yitirmez.
 - **"Herkes tek" doğması değişmedi.** Altı kişi küçük sahada saniyeler arayla ölüyor; doğma puanını ağırlaştırmak erken ölümü azaltmadı.
+
+## 10. tur: eller ve beden
+
+- **Eller elle çizilmedi, gerçek insan modelinden alındı.** MakeHuman (CC0) elinin kendi parmak eklemleri var. `yapim/el/coz.py` parmakları silahın yüzeyine değene kadar kapatır; her silahın kendi kavraması vardır. Tüfek sol elde Ağır'ın kavramasını kullanır (aynı kundak).
+- **İşaret parmağı tetikte.** Ateşte sıkılır, beklerken gevşer. Bomba kavraması şarjör değiştirirken de kullanılır.
+- **Kol gerçek boyunda (0,53 m), bilek ayrı eklem.** Eskiden kol avucun içinde bitiyordu.
+- **Duruş yarım dönük:** sol omuz ve sol ayak önde, dipçik sağ omuzda, baş nişangâha eğik. Yürürken topuk basar, burun iter.
+- **İsabet bölgeleri aynı eklemlerden çıkar, ellere ayrı bölge eklendi.** Ölçüm: çizilen el köşelerinin 3 cm'den çok dışta kalanı %1 (bölge eklenmeden %38).
+- **Bıçağın sapı 6 cm'den 3 cm'ye indi.** Hiçbir el 6 cm'lik sapı kavrayamıyordu.
+- **Yeni silah eklenince** `coz.py` ve `yaz.py` çalıştırılır, bilek yerleri `oyun.js` içindeki `SAG`/`SOL` tablolarına yazılır.

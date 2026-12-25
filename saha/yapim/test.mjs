@@ -1,5 +1,5 @@
 // Saha: kural testleri. node saha/yapim/test.mjs   (tarayıcı gerekmez, birkaç saniye sürer; hata varsa çıkış kodu 1)
-import assert from 'node:assert/strict'; import * as G from '../oyun.js?v=20'; import * as K from '../kosu.js?v=2';
+import assert from 'node:assert/strict'; import * as G from '../oyun.js?v=21'; import * as K from '../kosu.js?v=2';
 let n = 0, kotu = 0; const dene = (ad, f) => { try { f(); n++; } catch (e) { kotu++; console.log('OLMADI', ad, '|', e.message.split('\n')[0]); } finally { G.kural(0); G.pickMap(0); } };
 const mac = (tur = 'takim', kural = 0, boy = 1) => { G.kural(kural); const olay = [], m = new G.Match(boy, e => olay.push(e), tur); m.join('a', 'a', 0); m.join('b', 'b', 1); for (const x of m.men.values()) { m.spawn(x); x.safe = 0; } return { m, olay, a: m.men.get('a'), b: m.men.get('b') }; };
 for (let h = 0; h < G.MAPS.length; h++) {
@@ -11,7 +11,7 @@ for (let h = 0; h < G.MAPS.length; h++) {
   for (const k of [0, 1, 5]) dene(`${ad}: ${G.KURAL[k].ad} kuralında saha dışına çıkılamaz`, kur(() => { G.kural(k); for (let i = 0; i < 25; i++) { const [x, y, z] = G.roam(), s = G.fresh(x, z, i); s.p[1] = y + .01; for (let j = 0; j < 500; j++) { G.move(s, { x: 0, z: 1, sprint: true, jump: j % 20 === 0, low: j % 200 < 40 }, 1 / 60); if (j % 80 === 0) s.yaw = i + j; assert(Math.abs(s.p[0]) < 18 && Math.abs(s.p[2]) < 24 && s.p[1] > -.1, s.p.join()); } } }));
 }
 dene('bomba hakkı kuranda sayılır', () => { const { m } = mac(); let c = 0; for (let t = 0; t < 10; t += .1) if (m.throws('a', 0, 100 + t)) c++; assert.equal(c, 1); });
-dene('sol kol hiçbir silahta boyunu aşmaz', () => { for (const w of [...G.SILAH, G.BICAK]) for (const low of [0, 1]) for (const p of [-.6, 0, .6]) { const s = G.fresh(0, 0, 0); s.w = w; s.low = low; s.pitch = p; for (const [a, , c] of G.bones(s).arms) { const l = Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]); assert(l < .585, `silah ${w} çömelme ${low} bakış ${p}: ${l.toFixed(2)}`); } } });
+dene('sol kol hiçbir silahta boyunu aşmaz', () => { for (const w of [...G.SILAH, G.BICAK]) for (const low of [0, 1]) for (const p of [-.6, 0, .6]) { const s = G.fresh(0, 0, 0); s.w = w; s.low = low; s.pitch = p; for (const [a, , c] of G.bones(s).arms) { const l = Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]); assert(l < .525, `silah ${w} çömelme ${low} bakış ${p}: ${l.toFixed(2)}`); } } });
 dene('duvara bakarak doğulmaz', () => { for (let h = 0; h < G.MAPS.length; h++) { G.pickMap(h); for (const [x, z] of G.SPAWNS.flat()) { const w = G.ray([x, 1.6, z], G.look(G.yon(x, z), 0), 40); assert(!w || w.t > 8, `${G.MAPS[h].ad} ${x},${z}: ${w && w.t}`); } } G.pickMap(0); });
 dene('Ağır dururken 15 ve 25 metrede Tüfek kadar az mermiyle, daha hızlı öldürür', () => { for (const d of [15, 25]) { const s = w => { const g = G.GUNS[w]; return (Math.ceil(100 / G.damage(w, 'govde', d) - 1e-6) - 1) * 60 / g.rate; }; assert(s(8) < s(0) * .9); } });
 dene('kafa avı', () => { const { m, b } = mac('takim', 2); m.hit('a', 'b', 0, 'govde', 28); assert(b.hp > 80); m.hit('a', 'b', 0, 'kafa', 60); assert(b.dead); });

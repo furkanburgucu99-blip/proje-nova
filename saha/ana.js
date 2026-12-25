@@ -1,9 +1,9 @@
 // Saha: girdi, lobi, ekran göstergeleri ve maçın akışı.
 // Konumlar: herkes kendi bedenini kendi telefonunda yürütür. İsabet: ateş edenin gördüğü geçerlidir, maçı kuran telefon
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
-import * as G from './oyun.js?v=20';
+import * as G from './oyun.js?v=21';
 import { parkur, yildiz, sn, izle, nerede, sar, ac } from './kosu.js?v=2';
-import { View, load as models, LOOKS, tidy } from './gorunum.js?v=22';
+import { View, load as models, LOOKS, tidy } from './gorunum.js?v=23';
 import { Net, newCode, newId } from './ag.js?v=16';
 import * as S from './ses.js?v=10';
 import * as K from './tus.js?v=3';
@@ -601,7 +601,7 @@ let padT = -9; const padWas = []; function poll(dt) {
 }
 
 // ---- Açılış ----
-if (G.MAPS[set.harita]) G.pickMap(set.harita); try { await models('saha/silah.bin?v=3', 'saha/kisi.bin?v=2'); view = new View($('cv')); view.gore = set.kan; view.level(level()); } catch (e) { if (e.message.includes('.bin')) { $('ic').lastElementChild.textContent = 'Dosyalar inmedi. Bağlantını denetleyip sayfayı yenile.'; throw e; } $('ic').lastElementChild.textContent = 'Bu tarayıcı 3B çizimi desteklemiyor.'; throw e; }
+if (G.MAPS[set.harita]) G.pickMap(set.harita); try { await models('saha/silah.bin?v=3', 'saha/kisi.bin?v=3'); view = new View($('cv')); view.gore = set.kan; view.level(level()); } catch (e) { if (e.message.includes('.bin')) { $('ic').lastElementChild.textContent = 'Dosyalar inmedi. Bağlantını denetleyip sayfayı yenile.'; throw e; } $('ic').lastElementChild.textContent = 'Bu tarayıcı 3B çizimi desteklemiyor.'; throw e; }
 S.volume(set.ses); S.music(set.muzik); S.ear3(set.kulak); S.load('saha/ses.bin?v=2').catch(() => {}); fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); man({ id: ID, name: name(), team: 0, bot: false, gor: set.gor });
 if (location.hash.startsWith('#kosu=')) { davet = ac(location.hash.slice(6), G.MAPS.length); history.replaceState(null, '', location.pathname + location.search); if (davet) { if (davet.h !== G.MAP) { set.harita = davet.h; G.pickMap(davet.h); land(davet.h); } sub = 'kosu'; } } const c0 = location.hash.slice(1).toUpperCase(), mineCode = sessionStorage.getItem('nova-saha-oda'); if (/^[A-Z2-9]{10}$/.test(c0)) { open(c0, false); if (mineCode === c0) net.hurry = true; } addEventListener('hashchange', () => location.reload()); setInterval(() => { if (net && host) sessionStorage.setItem('nova-saha-oda', code); elYaz(); }, 1000); addEventListener('pagehide', () => { elYaz(); if (net) net.stop(); }); addEventListener('pageshow', e => e.persisted && location.reload());
 tune(); page(); requestAnimationFrame(frame);

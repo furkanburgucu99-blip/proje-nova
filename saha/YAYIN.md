@@ -38,7 +38,7 @@ Kurallar: maç içinde, doğuş beklerken ve ölüm ekranında reklam yok. Zorla
 | Savurma, sis, martı | OpenGameArt (game-sfx deposu) | CC0 | evet; tek tek sayfalarından doğrulanmadı |
 | Silah modelleri | Quaternius | CC0 | evet |
 | Bıçak, bomba modeli | Kenney | CC0 | evet |
-| İnsan bedeni | MakeHuman | CC0 | evet |
+| İnsan bedeni ve eller | MakeHuman | CC0 | evet |
 | Yürüyüş hareketi (varsa) | CMU Mocap | serbest kullanım, veri olarak satılamaz | evet |
 | Fabrika yerleşimi | OpenStreetMap | ODbL | evet, ad yazmak şart: Ayarlar → Emeği geçenler |
 | Yazı tipleri | Sofia Sans, Saira Stencil One | OFL 1.1 | evet |

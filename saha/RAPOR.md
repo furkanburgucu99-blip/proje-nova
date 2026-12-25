@@ -118,6 +118,20 @@ Kare süresi değişmedi (ilk paket, yazılım ekran kartında 283 ve 281'e kar�
 
 Her puanı ayrı bir eleştirmen verdi; ondalık farklar kesin bir ölçü sayılmamalı. Hiçbiri kuranın misafiri göremediği hatayı fark etmedi. 6. eleştirmen bot hasarı hatasını buldu; yalnız o düzelirse puanı yaklaşık 7,8 olur dedi. Puan bir yapay zekâ eleştirmenindir, gerçek oyuncu puanı değildir.
 
+## 10. tur: eller ve beden
+
+| Ölçüt | Önce | Şimdi |
+|---|---|---|
+| El | kapsül parçalar, bütün tüfeklerde aynı | gerçek insan eli, 9 silaha ayrı kavrama |
+| Parmak uçlarının silaha uzaklığı | ölçülmedi | çoğu 0–3 mm, en çok 4 mm (Tüfek'in sol eli ve Menzilli bu sınırın dışında olabilir) |
+| Kol boyu | 0,58 m, bilek avucun içinde | 0,53 m, bilek ayrı |
+| Duruş | dik, ayaklar bitişik | diz kırık, sol ayak önde, gövde yarım dönük |
+| El köşelerinin isabet bölgesi dışında kalanı | %0 | %1 |
+| Kare süresi (yazılımla çizim, 5 bot) | 83 ms | 67–83 ms |
+| Ek indirme | | 190 KB |
+
+Durarak öldürme süresi (Tüfek/Makineli/Ağır): 4, 15 ve 25 metrede aynı; 8 metrede Tüfek +9 ms, Makineli +40 ms, Ağır +68 ms. Telefon ve ekran kartlı bilgisayarda denenmedi.
+
 ## Kalan riskler
 
 1. **Kuran denetlenmiyor.** Odayı kuran kişi hile yaparsa kimse durduramaz. Çözümü hakem sunucusudur, para ister.

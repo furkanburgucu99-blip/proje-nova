@@ -184,20 +184,32 @@ export const eye = s => [s.p[0], s.p[1] + lerp(1.63, 1.1, s.low), s.p[2]];
 
 // ---- Beden ---- çizilen iskelet ile isabet bölgeleri aynı eklemlerden çıkar; gördüğün yere ateş edersin
 const two = (a, c, l1, l2, pole) => { const d = sub(c, a), D = clamp(len(d), .05, l1 + l2 - .002), u = unit(d), x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = sqrt(max(0, l1 * l1 - x * x)), k = unit(add(pole, u, -dot(pole, u))); return add(add(a, u, x), k, h); };
-/** Sol elin silahtaki yeri: kabzadan sağa, yukarı, ileri (m). Kol boyunu (0,58) aşmaz, yoksa bilek kopuk görünür */
-const TUT = [[0, .005, .27], [0, -.02, .27], [0, -.013, .27], [0, .01, .25], [-.018, -.037, -.02], [0, 0, 0], [0, 0, 0], [0, -.005, .28], [0, .005, .28], [-.018, -.045, -.02]];
+/** Bileklerin kabzaya göre yeri: sağa, yukarı, ileri (m); yapim/el/yaz.py hesaplar. Kol 0,53 m'dir, bilek bunu aşmaz */
+const SAG = [[.039, -.015, -.082], [.043, .054, -.112], [.049, .035, -.126], [.03, -.025, -.076], [.031, -.012, -.074], [.015, .043, -.091], [0, 0, 0], [.033, .021, -.058], [.019, -.019, -.098], [.03, -.045, -.09]], SOL = [[-.069, .022, .251], [-.068, -.035, .276], [-.062, .024, .256], [-.076, .027, .201], [-.063, .003, -.058], [0, 0, 0], [0, 0, 0], [-.058, .017, .304], [-.069, .027, .261], [-.062, -.024, -.06]];
+/** Kabzanın göğüs üstündeki yüksekliği: nişangâh göz hizasına gelir */
+const KAB = [.095, .15, .135, .07, .13, .08, .1, .12, .095, .155];
+export const KOL = [.262, .27], yum = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export function bones(s) {
   const f = [-sin(s.yaw), 0, -cos(s.yaw)], r = [cos(s.yaw), 0, -sin(s.yaw)], U = [0, 1, 0], c = s.low, J = s.vur && s.vur.k > .02 ? s.vur : null, at = (x, y, z) => [s.p[0] + r[0] * x + f[0] * z, s.p[1] + y, s.p[2] + r[2] * x + f[2] * z];
-  const sp = s.ground ? min(1, hypot(s.v[0], s.v[2]) / 6) : 0, fw = (s.v[0] * f[0] + s.v[2] * f[2]) / (hypot(s.v[0], s.v[2]) || 1), sd = (s.v[0] * r[0] + s.v[2] * r[2]) / (hypot(s.v[0], s.v[2]) || 1), slide = s.slide > 0 ? 1 : 0;
-  const bob = abs(sin(s.step)) * .035 * sp, hy = lerp(.93, .38, c) - bob, lean = .05 + .1 * c + .07 * sp - .25 * slide, hip = at(0, hy, -.06 * c), jolt = (p, k) => J ? add(p, J.d, J.k * k) : p, chest = jolt(at(0, hy + .44, lean), .08), neck = jolt(at(0, hy + .57, lean + .02), .09), head = jolt(add(at(0, hy + .72, lean + .05), look(s.yaw, s.pitch), .02), J && J.kafa ? .19 : .07);
-  const leg = k => { const w = sin(s.step + (k > 0 ? PI : 0)), up = max(0, cos(s.step + (k > 0 ? PI : 0))) * .2 * sp, air = s.ground ? 0 : 1, o = k * .11, a = at(o, hy - .02, -.06 * c), foot = slide ? at(o, .12, k > 0 ? .85 : .5) : at(o + sd * w * .32 * sp + k * .04, .07 + up + air * (k > 0 ? .22 : .1), fw * w * .4 * sp + c * (k > 0 ? -.3 : .22) + air * (k > 0 ? -.15 : .1)); return [a, two(a, foot, .45, .46, add(f, r, k * .25)), foot]; };
-  const tut = TUT[s.w] || TUT[0];
-  const aim = look(s.yaw, s.pitch), up = cross(r, aim), kisa = kisaMi(s.w), bicak = s.w === 5, grip = add(add(add(chest, aim, kisa ? .38 : bicak ? .3 : .25), r, bicak ? .2 : kisa ? .04 : .08), up, .1 + .07 * s.ads), fore = bicak ? add(add(add(chest, aim, .3), r, -.17), up, .02) : s.dol ? add(add(add(grip, aim, .1), up, -.17), r, -.03) : add(add(add(grip, r, tut[0]), up, tut[1]), aim, tut[2]), arm = (k, to) => { const a = k < 0 && !bicak ? add(add(add(chest, r, -.18), U, .06), f, .06) : add(add(chest, r, k * .2), U, .06); return [a, two(a, to, .29, .29, add([0, -1, 0], r, k * .6)), to]; };
-  return { hip, chest, neck, head, legs: [leg(-1), leg(1)], arms: [arm(-1, fore), arm(1, grip)], grip, aim, up, r };
+  const sp = s.ground ? min(1, hypot(s.v[0], s.v[2]) / 6) : 0, fw = (s.v[0] * f[0] + s.v[2] * f[2]) / (hypot(s.v[0], s.v[2]) || 1), sd = (s.v[0] * r[0] + s.v[2] * r[2]) / (hypot(s.v[0], s.v[2]) || 1), slide = s.slide > 0 ? 1 : 0, kisa = kisaMi(s.w), bicak = s.w === 5;
+  // gövde atışa yarım dönük: sol omuz önde, dipçik sağ omuzda; kalça bunun yarısı kadar döner
+  const don = (kisa ? .16 : bicak ? .3 : .5) * (1 - .25 * sp), tr = unit(add(r, f, -Math.tan(don))), kr = unit(add(r, f, -Math.tan(don * .5 * (1 - sp))));
+  const bob = abs(sin(s.step)) * .035 * sp, hy = lerp(.905, .38, c) - bob, lean = .06 + .1 * c + .07 * sp - .25 * slide, hip = at(0, hy, -.05 - .02 * c), jolt = (p, k) => J ? add(p, J.d, J.k * k) : p, cy = lerp(.465, .44, c), chest = jolt(at(0, hy + cy, lean), .08), neck = jolt(at(.004, hy + cy + .13, lean + .025), .09), head = jolt(add(at(kisa || bicak ? .006 : .026, hy + cy + .275, lean + .06), look(s.yaw, s.pitch), .02), J && J.kafa ? .19 : .07);
+  // ayaklar: dururken sol ayak önde ve ayak uçları hafif dışa; yürürken topuk basar, burun iter
+  const ayak = [], leg = k => {
+    const ph = s.step + (k > 0 ? PI : 0), w = sin(ph), up = max(0, cos(ph)), air = s.ground ? 0 : 1, a = add(add(hip, kr, k * .105), U, -.015), dur = (1 - sp) * (1 - c), ite = yum(-.35, -1, w) * sp * (1 - c), top = yum(.55, 1, w) * sp * up;
+    const foot = slide ? at(k * .11, .12, k > 0 ? .85 : .5) : at(k * (.105 + .035 * dur) + sd * w * .32 * sp + k * .025, .075 + up * .17 * sp + ite * .075 + air * (k > 0 ? .22 : .1) + (k > 0 ? .05 * c * (1 - sp) : 0), fw * w * .4 * sp + (k > 0 ? -.15 : .13) * dur + c * (k > 0 ? -.3 : .22) + air * (k > 0 ? -.15 : .1));
+    ayak.push([slide ? .5 : (fw < -.3 ? 0 : -ite * .75 + top * .35) - air * .4 - (k > 0 ? .75 * c * (1 - sp) : 0), -k * (.16 + .16 * dur * (k > 0 ? 1 : .3))]); return [a, two(a, foot, .443, .452, add(f, r, k * .3)), foot];
+  };
+  const aim = look(s.yaw, s.pitch), up = cross(r, aim), gun = q => add(add(add(grip, r, q[0]), up, q[1]), aim, q[2]), grip = add(add(add(chest, aim, kisa ? .4 : bicak ? .3 : .25), r, bicak ? .2 : kisa ? .03 : .085), up, (KAB[s.w] ?? .1) - .03 * (1 - (s.ads || 0)));
+  const sag = gun(SAG[s.w] || SAG[0]), sol = bicak ? add(add(add(chest, aim, .27), r, -.15), up, .03) : s.dol ? gun([-.09, -.13, .03]) : gun(SOL[s.w] || SOL[0]);
+  const arm = (k, to) => { let a = add(add(chest, tr, k * .185), U, k > 0 ? .05 : .035); const d = sub(to, a), l = len(d), M = KOL[0] + KOL[1] - .012; if (l > M) a = add(a, d, (l - M) / l); return [a, two(a, to, KOL[0], KOL[1], add([0, -1, 0], r, k > 0 ? .5 : -.22)), to]; };
+  const kollar = [arm(-1, sol), arm(1, sag)], avuc = [bicak ? add(sol, unit(sub(sol, kollar[0][1])), .09) : s.dol ? add(sol, aim, .09) : kisa ? add(add(sol, aim, .085), r, .02) : add(add(sol, aim, .085), r, .07), add(grip, aim, .035)];
+  return { hip, chest, neck, head, legs: [leg(-1), leg(1)], arms: kollar, avuc, grip, aim, up, r, tr, kr, ayak, dol: !!s.dol && !bicak, egik: kisa || bicak ? .03 : .15 };
 }
 const lerp3 = (a, b, k) => add(a, sub(b, a), k);
 // bölge: [ad, a, b, yarıçap]
-export function shape(s) { const b = bones(s), l = [['kafa', b.neck, b.head, .13], ['govde', lerp3(b.hip, b.chest, .48), b.chest, .2], ['karin', b.hip, lerp3(b.hip, b.chest, .4), .185]]; for (const [a, k, c] of b.arms) l.push(['kol', a, k, .065], ['kol', k, c, .055]); for (const [a, k, c] of b.legs) l.push(['bacak', a, k, .09], ['bacak', k, c, .075]); return l; }
+export function shape(s) { const b = bones(s), l = [['kafa', b.neck, b.head, .13], ['govde', lerp3(b.hip, b.chest, .48), b.chest, .2], ['karin', b.hip, lerp3(b.hip, b.chest, .4), .185]]; for (const [a, k, c] of b.arms) l.push(['kol', a, k, .065], ['kol', k, c, .055]); b.arms.forEach((x, i) => l.push(['kol', x[2], b.avuc[i], .06])); for (const [a, k, c] of b.legs) l.push(['bacak', a, k, .09], ['bacak', k, c, .075]); return l; }
 export const PART = { kafa: 4, karin: 1.25, govde: 1, kol: 1, bacak: .75, sirt: 2 };
 function capsule(o, d, a, b, r) {
   const ba = sub(b, a), oa = sub(o, a), bb = dot(ba, ba), bd = dot(ba, d), bo = dot(ba, oa), od = dot(d, oa), oo = dot(oa, oa), A = bb - bd * bd, B = bb * od - bo * bd, C = bb * oo - bo * bo - r * r * bb, H = B * B - A * C;
