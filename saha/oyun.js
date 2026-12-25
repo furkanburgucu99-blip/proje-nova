@@ -161,7 +161,7 @@ export function bones(s) {
   const sp = s.ground ? min(1, hypot(s.v[0], s.v[2]) / 6) : 0, fw = (s.v[0] * f[0] + s.v[2] * f[2]) / (hypot(s.v[0], s.v[2]) || 1), sd = (s.v[0] * r[0] + s.v[2] * r[2]) / (hypot(s.v[0], s.v[2]) || 1), slide = s.slide > 0 ? 1 : 0;
   const bob = abs(sin(s.step)) * .035 * sp, hy = lerp(.93, .38, c) - bob, lean = .05 + .1 * c + .07 * sp - .25 * slide, hip = at(0, hy, -.06 * c), jolt = (p, k) => J ? add(p, J.d, J.k * k) : p, chest = jolt(at(0, hy + .44, lean), .08), neck = jolt(at(0, hy + .57, lean + .02), .09), head = jolt(add(at(0, hy + .72, lean + .05), look(s.yaw, s.pitch), .02), J && J.kafa ? .19 : .07);
   const leg = k => { const w = sin(s.step + (k > 0 ? PI : 0)), up = max(0, cos(s.step + (k > 0 ? PI : 0))) * .2 * sp, air = s.ground ? 0 : 1, o = k * .11, a = at(o, hy - .02, -.06 * c), foot = slide ? at(o, .12, k > 0 ? .85 : .5) : at(o + sd * w * .32 * sp + k * .04, .07 + up + air * (k > 0 ? .22 : .1), fw * w * .4 * sp + c * (k > 0 ? -.3 : .22) + air * (k > 0 ? -.15 : .1)); return [a, two(a, foot, .45, .46, add(f, r, k * .25)), foot]; };
-  const aim = look(s.yaw, s.pitch), up = cross(r, aim), kisa = s.w === 4, bicak = s.w === 5, grip = add(add(add(chest, aim, kisa ? .42 : bicak ? .3 : .32), r, bicak ? .2 : kisa ? .06 : .1), up, .1 + .07 * s.ads), fore = bicak ? add(add(add(chest, aim, .3), r, -.17), up, .02) : s.dol ? add(add(add(grip, aim, .1), up, -.17), r, -.03) : kisa ? add(add(grip, r, -.05), up, -.04) : add(add(grip, aim, .34), r, -.05), arm = (k, to) => { const a = add(add(chest, r, k * .2), U, .06); return [a, two(a, to, .29, .29, add([0, -1, 0], r, k * .6)), to]; };
+  const aim = look(s.yaw, s.pitch), up = cross(r, aim), kisa = kisaMi(s.w), bicak = s.w === 5, grip = add(add(add(chest, aim, kisa ? .42 : bicak ? .3 : .32), r, bicak ? .2 : kisa ? .06 : .1), up, .1 + .07 * s.ads), fore = bicak ? add(add(add(chest, aim, .3), r, -.17), up, .02) : s.dol ? add(add(add(grip, aim, .1), up, -.17), r, -.03) : kisa ? add(add(grip, r, -.05), up, -.04) : add(add(grip, aim, .34), r, -.05), arm = (k, to) => { const a = add(add(chest, r, k * .2), U, .06); return [a, two(a, to, .29, .29, add([0, -1, 0], r, k * .6)), to]; };
   return { hip, chest, neck, head, legs: [leg(-1), leg(1)], arms: [arm(-1, fore), arm(1, grip)], grip, aim, up, r };
 }
 const lerp3 = (a, b, k) => add(a, sub(b, a), k);
@@ -187,7 +187,15 @@ export const GUNS = [
   { ad: 'Makineli', dmg: 25, head: 2.6, mod: .76, near: 8, rate: 850, mag: 32, reload: 1.9, auto: true, aim: .15, hip: .8, ads: .25, bloom: .1, cool: 3.4, max: 1.5, run: 1.1, kick: [.4, .32], zoom: 1.2, hiz: 1.05, pen: .3, raise: .1, n: 1, draw: .38 },
   { ad: 'Tabanca', dmg: 30, head: 3.5, mod: .85, near: 25, rate: 380, mag: 13, reload: 1.45, auto: false, aim: .13, hip: .7, ads: .12, bloom: .55, cool: 4.5, max: 2, run: 1, kick: [1.05, .3], zoom: 1.2, hiz: 1.08, pen: .35, raise: .07, n: 1, draw: .25 },
   { ad: 'Bıçak', dmg: 34, back: 76, stab: 55, stabBack: 153, stabRate: 60, head: 1, mod: 1, near: 9, rate: 120, mag: 1, reload: 0, auto: true, aim: .15, hip: 0, ads: 0, bloom: 0, cool: 3, max: 0, run: 0, kick: [0, 0], zoom: 1, hiz: 1.14, pen: 0, raise: 0, n: 1, draw: .3, reach: 2 }
+  // 6 numara bombanındır (PATLAMA), burada boş kalır
 ];
+GUNS[7] = { ad: 'Menzilli', dmg: 51, head: 2.2, mod: .96, near: 32, rate: 205, mag: 12, reload: 2.6, auto: false, aim: .24, hip: 2.6, ads: .04, bloom: .5, cool: 2.4, max: 1.6, run: 3.4, kick: [1.5, .4], zoom: 2.4, hiz: .96, pen: .6, raise: .18, n: 1, draw: .6 };
+GUNS[8] = { ad: 'Ağır', dmg: 29, head: 3, mod: .88, near: 20, rate: 560, mag: 75, reload: 4.6, auto: true, aim: .33, hip: 2.1, ads: .16, bloom: .07, cool: 2.2, max: 1.2, run: 3.2, kick: [.5, .38], zoom: 1.3, hiz: .86, pen: .65, raise: .24, n: 1, draw: .85 };
+GUNS[9] = { ad: 'Magnum', dmg: 54, head: 2.4, mod: .8, near: 14, rate: 165, mag: 7, reload: 2.1, auto: false, aim: .17, hip: 1.2, ads: .1, bloom: .9, cool: 3.4, max: 2, run: 1.2, kick: [2.9, .5], zoom: 1.25, hiz: 1.03, pen: .5, raise: .1, n: 1, draw: .4 };
+/** Seçilebilen ateşli silahlar, sayfadaki sırayla. durbun: nişanda dürbün açılır, kurma: her atışta mekanizma çekilir, kisa: tek elle tutulan boy */
+export const SILAH = [0, 3, 8, 7, 2, 1, 9, 4], durbunlu = w => w === 2 || w === 7, kisaMi = w => w === 4 || w === 9;
+/** 0-1: hasarın yüzde yetmişe indiği uzaklık, 60 m ve üstü tam */
+export const menzil = w => { const g = GUNS[w]; return min(1, (g.near + 12.7 * Math.log(.7) / Math.log(g.mod)) / 60); };
 export const BICAK = 5, PATLAMA = 6, adi = w => w === PATLAMA ? 'Bomba' : GUNS[w].ad;
 export const HP = 100, times = (w, part) => part === 'kafa' ? GUNS[w].head : PART[part], damage = (w, part, dist) => { const g = GUNS[w]; return g.dmg * times(w, part) * Math.pow(g.mod, max(0, dist - g.near) / 12.7); };
 /** Tek atışın bir bedene verebileceği en yüksek hasar: kuran, gelen isabeti bununla sınırlar */
@@ -299,7 +307,7 @@ export class Bot {
     if (foe && this.vis) {
       this.saw += dt; const body = bones(foe.s), t = lerp3(body.hip, body.chest, .55), v = sub(t, me), l = len(v), grow = K.err * (.35 + Math.exp(-this.saw / K.calm)) * PI / 180, wy = atan2(-v[0], -v[2]) + this.off[0] * grow, wp = atan2(v[1], hypot(v[0], v[2])) + this.off[1] * grow * .6;
       if (random() < dt * 2.2) this.off = [(random() - .5) * 2, (random() - .5) * 2]; const dy = wrap(wy - s.yaw), dp = wp - s.pitch, m = K.turn * dt; s.yaw += clamp(dy * min(1, 14 * dt), -m, m); s.pitch += clamp(dp * min(1, 14 * dt), -m, m);
-      const want = l < 5.5 ? 1 : 0; if (a.w !== want && this.kit.includes(want) && !a.load) swap(a, want); q.ads = l > (a.w === 2 ? 4 : 9) && a.w !== 1 && a.w !== 5; this.flip -= dt; if (this.flip <= 0) { this.flip = .5 + random() * .9; this.side = random() < .5 ? -1 : 1; if (random() < .12 * K.move) this.hop = true; }
+      const want = l < 5.5 ? 1 : 0; if (a.w !== want && this.kit.includes(want) && !a.load) swap(a, want); q.ads = l > (durbunlu(a.w) ? 4 : 9) && a.w !== 1 && a.w !== 5; this.flip -= dt; if (this.flip <= 0) { this.flip = .5 + random() * .9; this.side = random() < .5 ? -1 : 1; if (random() < .12 * K.move) this.hop = true; }
       q.x = this.side * K.move; q.z = a.w === 1 && l > 4.5 ? .9 : l > 13 ? .7 : l < 4 ? -.5 : 0; if (a.w === 5) { q.x *= .25; q.z = 1; q.sprint = l > 4; this.stuck += dt; if (this.stuck > 1.2) { this.stuck = 0; q.jump = true; } } else if ((hp < 20 || a.load) && K.move > .8 && l > 4) { q.z = -.8; q.x *= .6; } q.jump = !!this.hop; this.hop = false;
       if (this.saw > K.see && abs(dy) < .07 + .25 / l && (a.w !== 5 || l < 1.9)) { if (this.rest > 0) this.rest -= dt; else { q.fire = GUNS[a.w].auto || !a.down; this.hold += dt; if (l > 7) q.x *= .15; if (this.hold > K.burst / 10) { this.hold = 0; this.rest = .18 + random() * .3; } } }
       this.path = [];
@@ -328,7 +336,7 @@ export const TUR = {
   bolge: { ad: 'Bölge', not: 'İşaretli alanda kalabalık olan takım saniyede bir sayı alır. Alan 40 saniyede bir taşınır.' },
   talim: { ad: 'Atış alanı', not: 'Ateş etmeyen hedefler.' }
 };
-export const RACE = [3, 3, 0, 0, 1, 1, 2, 2, 4, 4, 5], ZONE = { r: 3.6, t: 40 };
+export const RACE = [3, 3, 0, 8, 1, 1, 7, 2, 9, 4, 5], ZONE = { r: 3.6, t: 40 };
 export const goalOf = (tur, size) => tur === 'tek' ? [10, 15, 20][size - 1] : tur === 'yaris' ? RACE.length : tur === 'bolge' ? [40, 60, 60][size - 1] : tur === 'talim' ? Infinity : MODES[size].goal;
 const top = l => { const a = max(...l); return l.filter(x => x === a).length > 1 ? -1 : l.indexOf(a); };
 export class Match {

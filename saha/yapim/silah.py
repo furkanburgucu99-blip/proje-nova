@@ -49,7 +49,7 @@ for gi, g in enumerate(H):
     for q in g['parca']:
         if not q: parca.append(None); continue
         c, t = q; P = cut('<i2', c * 3).reshape(-1, 3); cut('i1', c * 3); M = cut('u1', c); I = cut('<u2', t * 3)
-        L, T = ince(P, M, I, renk, .6 if gi in (4, 5) else 1, gi == 2); assert len(L) < 65536; parca.append([len(L), len(T) // 3]); top += len(T) // 3; print(gi, 'üçgen', t, '->', len(T) // 3, 'nokta', len(L))
+        L, T = ince(P, M, I, renk, .6 if gi in (4, 5, 11) else 1, gi in (2, 9)); assert len(L) < 65536; parca.append([len(L), len(T) // 3]); top += len(T) // 3; print(gi, 'üçgen', t, '->', len(T) // 3, 'nokta', len(L))
         for a in (L[:, :3].astype('<i2'), L[:, 3:6].astype('i1'), L[:, 6].astype('u1'), T.astype('<u2')): x = a.tobytes(); D.append(x + b'\0' * (-len(x) % 4))
     out.append({**g, 'renk': renk + asin, 'parca': parca})
 h = json.dumps(out, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4); open(sys.argv[2], 'wb').write(struct.pack('<I', len(h)) + h + b''.join(D)); print('toplam', top)
