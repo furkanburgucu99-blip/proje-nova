@@ -128,6 +128,8 @@ class Soldier {
 this.sirt.position.copy(hip); this.sirt.quaternion.copy(Q); this.sirt.scale.set(1, fit, 1); this.yuz.position.copy(hp); this.yuz.quaternion.copy(qh); this.frame(this.visor, b.head, hu, b.r);
     this.guns.forEach((x, i) => { x.visible = i === w && !free; if (x.visible) { x.position.copy(V(b.grip)); this.frame(x, b.grip, b.up, b.r); } });
   }
+  /** Koşudaki hayalet: yarı saydam, gölgesiz */
+  soluk() { for (const m of this.own) { m.transparent = true; m.opacity = .32; m.depthWrite = false; } this.g.traverse(o => { o.castShadow = false; }); }
   /** Uzaktaki asker seyrek ağla çizilir; geçişte titremesin diye arada pay var */
   sik(d) { const u = this.uz ? d > 12 : d > 14; if (u === !!this.uz) return; this.uz = u; const k = u ? '2' : ''; this.mesh.geometry = body['geo' + k]; this.yuz.geometry = boyali('yuz' + k, this.no, this.team); this.sirt.geometry = boyali('sirt' + k, this.no, this.team); }
   /** Ölenin elinden düşen silah */
@@ -159,7 +161,7 @@ const belir = (m, c, kumas) => { m.fog = false; if (kumas) m.defines = { ...m.de
  kum = vMapUv.x > .97 ? .25 : 1.; float parlak = dot( outgoingLight, vec3( .3, .55, .15 ) ); outgoingLight = mix( outgoingLight, belir * ( .05 + parlak * 1.25 ), .88 * smoothstep( 4., 12., length( vViewPosition ) ) * kum );
 #endif
  outgoingLight += belir * kum * ( .015 + .095 * uz + ken * ( .1 + .64 * uz ) ); }\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'belir' + (kumas ? 1 : 0); return m; };
-const flats = new WeakMap(), flat = m => { if (m.userData.plain) return m.userData.plain; let x = flats.get(m); if (!x) { flats.set(m, x = new T.MeshLambertMaterial({ map: m.map, color: m.color, vertexColors: m.vertexColors, side: m.side })); x.emissive = m.emissive; if (m.userData.belir !== undefined) belir(x, m.userData.belir, m.userData.kumas); } x.emissiveIntensity = m.emissiveIntensity; return x; };
+const flats = new WeakMap(), flat = m => { if (m.userData.plain) return m.userData.plain; let x = flats.get(m); if (!x) { flats.set(m, x = new T.MeshLambertMaterial({ map: m.map, color: m.color, vertexColors: m.vertexColors, side: m.side })); x.emissive = m.emissive; if (m.transparent) { x.transparent = true; x.opacity = m.opacity; x.depthWrite = m.depthWrite; } if (m.userData.belir !== undefined) belir(x, m.userData.belir, m.userData.kumas); } x.emissiveIntensity = m.emissiveIntensity; return x; };
 // ---- Sahne ----
 export class View {
   constructor(cv) {
@@ -264,7 +266,7 @@ export class View {
   /** Bir kareyi bitene kadar ölçer (ms) */
   cost(f) { const g = this.r.getContext(), b = new Uint8Array(4), t = performance.now(); f(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); return performance.now() - t; }
   soft() { try { const g = this.r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|software|basic render/i.test(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { return false; } }
-  man(id, team, look) { const key = look ? `${look.d}${look.b}${look.y}` : ''; let m = this.men.get(id); if (m && (m.team !== team || m.key !== key)) { m.body.drop(this.scene); m = null; } if (!m) this.men.set(id, m = { team, key, body: new Soldier(team, this.scene, look), fall: null }); if (this.plain && !m.dressed) { m.dressed = true; this.dress(m.body.g); m.body.slim(true); } return m; }
+  man(id, team, look) { const key = look ? `${look.d}${look.b}${look.y}` : ''; let m = this.men.get(id); if (m && (m.team !== team || m.key !== key)) { m.body.drop(this.scene); m = null; } if (!m) this.men.set(id, m = { team, key, body: new Soldier(team, this.scene, look), fall: null }), id === 'hayalet' && m.body.soluk(); if (this.plain && !m.dressed) { m.dressed = true; this.dress(m.body.g); m.body.slim(true); } return m; }
   kill(id, s, push) { const m = this.men.get(id); if (m) m.fall = new Fall(bones(s), s.v, push, m.w || 0); }
   forget(id) { const m = this.men.get(id); if (m) { m.body.drop(this.scene); this.men.delete(id); } }
   /** men: [{ id, team, s, w, alive, safe }], me: { s, a, alive, team }, dead: ölünce bakılan beden */

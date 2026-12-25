@@ -134,14 +134,15 @@ export function move(s, q, dt) {
   if (q.low && !s.held && s.ground && sp > 5.6 && !s.slide && !s.rest) { s.slide = .65; s.v[0] *= RUN.slide / sp; s.v[2] *= RUN.slide / sp; }
   s.held = q.low; if (s.slide) { s.slide = max(0, s.slide - dt); if (!q.low || sp < 2.6) s.slide = 0; if (!s.slide) s.rest = .7; }
   const bent = q.low || s.slide > 0 || (s.low > .02 && hits(s.p[0], s.p[1], s.p[2], BODY.h)); s.low = clamp(s.low + (bent ? 1 : -1) * dt / .14, 0, 1); s.ads = clamp(s.ads + (q.ads ? 1 : -1) * dt / (q.aim || .18), 0, 1);
-  const run = q.sprint && q.z > .5 && s.low <= .5 && !q.ads, top = (s.low > .5 ? RUN.crouch : q.ads ? RUN.ads : run ? RUN.sprint : RUN.walk) * (q.hiz || 1) * (1 - .5 * s.tag);
+  const run = q.sprint && q.z > .5 && s.low <= .5 && !q.ads, top = (s.low > .5 ? RUN.crouch : q.ads ? RUN.ads : run ? RUN.sprint : RUN.walk) * (q.hiz || 1) * (KUR.hiz || 1) * (1 - .5 * s.tag);
   if (s.ground) { const drop = s.slide ? 1.2 * sp * dt : max(sp, 2) * 9 * dt, k = sp > 0 ? max(0, sp - drop) / sp : 0; s.v[0] *= k; s.v[2] *= k; }
   if (!s.slide) { const goal = top * m, now = s.v[0] * wx + s.v[2] * wz, gain = clamp(goal - now, 0, (s.ground ? run && sp > RUN.walk ? 11 : 13 : 2.4) * top * dt); s.v[0] += wx * gain; s.v[2] += wz * gain; }
   if (s.want && s.air < .1 && !s.leapt) { s.v[1] = RUN.jump; s.ground = false; s.want = 0; s.leapt = true; s.air = 1; s.slide = 0; }
-  s.v[1] = max(-30, s.v[1] - RUN.g * dt);
+  s.v[1] = max(-30, s.v[1] - RUN.g * (KUR.g || 1) * dt);
   const h = tall(s), was = s.ground; let q1;
   for (const i of [0, 2]) {
     const old = s.p[i], to = old + s.v[i] * dt, at = i ? [s.p[0], to] : [to, s.p[2]]; q1 = hits(at[0], s.p[1], at[1], h);
+    if (abs(to) > HALF[i ? 1 : 0] - .1 && abs(to) > abs(old)) { s.v[i] = 0; continue; }
     if (!q1) { s.p[i] = to; continue; }
     const up = q1.b[1] - s.p[1]; if (up > 0 && up <= (was ? BODY.step : BODY.vault) && s.v[1] < 4 && !hits(at[0], q1.b[1] + .001, at[1], h)) { s.dip += up; s.p[1] = q1.b[1] + .001; s.p[i] = to; continue; }
     s.p[i] = s.v[i] > 0 ? q1.a[i] - BODY.r - 1e-4 : q1.b[i] + BODY.r + 1e-4; s.v[i] = 0; if (hits(s.p[0], s.p[1], s.p[2], h)) s.p[i] = old;
@@ -272,7 +273,7 @@ export const clear = (a, b) => sees(a, b) && !hazy(a, b);
 
 // ---- Yol bulma ---- bir metrelik kareler, her karede basılabilen en yüksek yüzey
 const NX = 36, NZ = 48, cell = (x, z) => clamp(floor(x + 18), 0, NX - 1) + NX * clamp(floor(z + 24), 0, NZ - 1), spot = i => [i % NX - 17.5, floor(i / NX) - 23.5];
-function nav() {
+export function nav() {
   if (grid) return grid; const y = new Float32Array(NX * NZ).fill(99);
   for (let i = 0; i < y.length; i++) { const [x, z] = spot(i); const l = SOLID.filter(q => x + .34 > q.a[0] && x - .34 < q.b[0] && z + .34 > q.a[2] && z - .34 < q.b[2]); y[i] = [0, ...l.map(q => q.b[1])].sort((a, b) => a - b).find(t => !l.some(q => t + BODY.h > q.a[1] && t < q.b[1] - 1e-5 && q.b[1] > 0)) ?? 99; }
   // yalnız yürüyerek çıkılabilen yerler: komşu arası yükseklik basamaklar boyunca denenir
@@ -337,6 +338,9 @@ export const TUR = {
   talim: { ad: 'Atış alanı', not: 'Ateş etmeyen hedefler.' }
 };
 export const RACE = [3, 3, 0, 8, 1, 1, 7, 2, 9, 4, 5], ZONE = { r: 3.6, t: 40 };
+/** Maç kuralı: kuran seçer, herkeste aynı işler. Her hafta biri öne çıkar ama hepsi her zaman açıktır */
+export const KURAL = [{ ad: 'Olağan', not: 'Ek kural yok.' }, { ad: 'Ay yürüyüşü', not: 'Yerçekimi düşük: uzağa ve yükseğe zıplarsın.', g: .6 }, { ad: 'Kafa avı', not: 'Kafadan vuruş öldürür, gövdeye vuruş az can götürür.', kafa: true }, { ad: 'Cam gibi', not: 'Her isabet iki buçuk kat ağır.', guc: 2.5 }, { ad: 'Magnum gecesi', not: 'Herkeste yalnız Magnum ve bıçak var.', sil: 9 }, { ad: 'Hızlı ayak', not: 'Herkes dörtte bir daha hızlı koşar.', hiz: 1.25 }, { ad: 'Rastgele silah', not: 'Her doğuşta başka iki silah gelir.', zar: true }, { ad: 'Can çalan', not: 'Öldüren 50 can kazanır.', can: 50 }, { ad: 'Bomba yağmuru', not: 'Bomba dört saniyede yenilenir.', dolum: 4 }];
+export const haftaKurali = (t = Date.now()) => 1 + (floor((t / 864e5 + 3) / 7) % (KURAL.length - 1)); export let KUR = KURAL[0]; export const kural = i => { KUR = KURAL[i] || KURAL[0]; return KURAL.indexOf(KUR); };
 export const goalOf = (tur, size) => tur === 'tek' ? [10, 15, 20][size - 1] : tur === 'yaris' ? RACE.length : tur === 'bolge' ? [40, 60, 60][size - 1] : tur === 'talim' ? Infinity : MODES[size].goal;
 const top = l => { const a = max(...l); return l.filter(x => x === a).length > 1 ? -1 : l.indexOf(a); };
 export class Match {
@@ -347,7 +351,7 @@ export class Match {
     if (this.solo) { const g = nav(), l = SPAWNS.flat(); for (let i = 0; i < 40; i++) { const c = g.ok[floor(random() * g.ok.length)]; if (g.y[c] < .1 && g.link[c].length > 5) l.push(spot(c)); } let best = null, en = -1e9; for (const [x, z] of l) { let v = random() * 2; for (const e of this.men.values()) if (e !== m && !e.dead && e.p) { const d = hypot(e.p[0] - x, e.p[2] - z); v -= 60 / max(2, d); if (d < 11) v -= (11 - d) * 1.5; if ([1.6, .8].some(y => sees([e.p[0], e.p[1] + 1.6, e.p[2]], [x, y, z]))) v -= 25; } if (v > en) { en = v; best = [x, z, facing(x, z, 0)]; } } return best; }
     let best = null, score = -1e9; for (const team of [0, 1]) for (const [x, z] of SPAWNS[team]) { let d = 30, pal = 30; for (const e of this.men.values()) if (e !== m && !e.dead && e.p) { const l = hypot(e.p[0] - x, e.p[2] - z); if (e.team === m.team) pal = min(pal, l); else { d = min(d, l); if (sees([e.p[0], e.p[1] + 1.6, e.p[2]], [x, 1.6, z])) d = min(d, l * .55); } } const v = d + (!this.solo && team === m.team ? 4 : 0) - (pal < 2 ? 15 : 0) + random() * 2; if (v > score) { score = v; best = [x, z, facing(x, z, team ? PI : 0)]; } } return best; }
   /** Üst üste ölen biraz daha uzun korunur (en çok 2,5 sn) */
-  spawn(m) { const at = m.yer || this.spot(m); m.hp = HP; m.dead = false; m.safe = SAFE + min(1, max(0, m.kotu - 1) * .5); m.from.clear(); m.p = [at[0], 0, at[1]]; this.emit({ e: 'dogus', id: m.id, at, safe: m.safe, adim: m.adim }); }
+  spawn(m) { const at = m.yer || this.spot(m); m.hp = HP; m.dead = false; m.bom = null; m.safe = SAFE + min(1, max(0, m.kotu - 1) * .5); m.from.clear(); m.p = [at[0], 0, at[1]]; this.emit({ e: 'dogus', id: m.id, at, safe: m.safe, adim: m.adim }); }
   /** Denge yardımı: geride kalanın hasarı en çok beşte bir artar, ekranda yazar */
   aid(team) { if (!this.help) return 1; const l = this.score, gap = (max(...l) - l[team]) / (this.goal || 1); return 1 + clamp((gap - .15) * .7, 0, .2); }
   tick(dt) {
@@ -358,21 +362,22 @@ export class Match {
   }
   done(team) { if (!this.over && (this.score[team] >= this.goal || this.gold && top(this.score) >= 0)) this.end(); }
   /** Yarışta yalnız o basamağın silahı ya da bıçak geçerlidir; yolda olan son mermi için bir önceki de sayılır */
-  allowed(m, w) { return this.tur !== 'yaris' || w === BICAK || w === RACE[m.adim] || w === RACE[max(0, m.adim - 1)] || w === RACE[min(RACE.length - 1, m.adim + 1)]; }
+  allowed(m, w) { if (KUR.sil && this.tur !== 'yaris' && this.tur !== 'talim') return w === KUR.sil || w === BICAK; return this.tur !== 'yaris' || w === BICAK || w === RACE[m.adim] || w === RACE[max(0, m.adim - 1)] || w === RACE[min(RACE.length - 1, m.adim + 1)]; }
   /** Atıştan önce: atan canlı mı, silahın hızını aşıyor mu. Bağlantı takılınca biriken mermiler bir saniyelik pay içinde kabul edilir;
       ölmeden hemen önce sıkılan mermi de sayılır (yolda geçen süre atanın kusuru değildir) */
   fired(id, w, now) { const m = this.men.get(id), g = GUNS[w]; if (!m || m.dead && this.t - m.deadT > .2 || !g || this.over || !this.allowed(m, w)) return false; m.safe = 0; const gap = 60 / g.rate, next = (m.next || 0); if (now < next - .25) return false; m.next = max(now - 1, next) + gap * .9; return true; }
   /** Bomba atabilir mi: can başına hak, sonra bekleme */
-  throws(id, k, now) { const m = this.men.get(id); if (!m || m.dead || this.over || this.tur === 'yaris' || !BOMB[k] || now < (m.nadeT || 0)) return false; m.safe = 0; m.nadeT = now + .5; return true; }
+  throws(id, k, now) { const m = this.men.get(id); if (!m || m.dead || this.over || this.tur === 'yaris' || !BOMB[k] || now < (m.nadeT || 0)) return false; const b = m.bom ||= { n: BOMB[k].n, t: now }, sure = this.dolum() - 1; while (b.n < BOMB[k].n && now - b.t >= sure) { b.n++; b.t += sure + 1; } if (b.n < 1) return false; if (b.n >= BOMB[k].n) b.t = now; b.n--; m.safe = 0; m.nadeT = now + .5; return true; }
+  dolum() { return this.tur === 'talim' ? 2 : KUR.dolum || REFILL; }
   /** El bombası patladı */
   boom(id, p) { const l = []; for (const m of this.men.values()) if (!m.dead && m.p) { const d = blast(p, m.p, m.low || 0) * (m.id === id ? .6 : 1); if (d > 3) l.push([m.id, d]); } for (const [to, d] of l) this.hit(id, to, PATLAMA, 'govde', d); }
   hit(from, to, w, part, dmg) {
     const a = this.men.get(from), b = this.men.get(to), g = GUNS[w], self = from === to && w === PATLAMA; if (!a || !b || !g && w !== PATLAMA || this.over || b.dead || b.away || b.safe > 0 || a.team === b.team && !self || !(part in PART) || !(dmg > 0)) return false;
-    dmg = max(1, Math.round(min(dmg, g ? most(w, part) : 135) * (self ? 1 : this.aid(a.team)))); const lost = min(dmg, b.hp); b.hp -= dmg; if (!self) { b.from.set(from, (b.from.get(from) || 0) + lost); a.hasar += lost; }
+    dmg = max(1, Math.round(min(dmg, g ? most(w, part) : 135) * (self ? 1 : this.aid(a.team)) * (self ? 1 : KUR.guc || 1) * (KUR.kafa && g && !g.reach ? part === 'kafa' ? 4 : .4 : 1))); if (this.kosu) dmg = b.hp; const lost = min(dmg, b.hp); b.hp -= dmg; if (!self) { b.from.set(from, (b.from.get(from) || 0) + lost); a.hasar += lost; }
     if (b.hp > 0) { this.emit({ e: 'yara', id: to, by: from, hp: b.hp, part, dmg: lost, w }); return true; }
-    b.hp = 0; b.dead = true; b.deadT = this.t; b.wait = this.tur === 'talim' ? 1 : BACK; b.d++; b.run = 0; b.kotu++; let ast = null, big = 34; for (const [id, x] of b.from) if (id !== from && x > big && this.men.has(id)) { big = x; ast = id; } if (ast) this.men.get(ast).y++;
+    b.hp = 0; b.dead = true; b.deadT = this.t; b.wait = this.kosu ? 1e9 : this.tur === 'talim' ? 1 : BACK; b.d++; b.run = 0; b.kotu++; let ast = null, big = 34; for (const [id, x] of b.from) if (id !== from && x > big && this.men.has(id)) { big = x; ast = id; } if (ast) this.men.get(ast).y++;
     const far = a.p && b.p ? hypot(a.p[0] - b.p[0], a.p[2] - b.p[2]) : 0, back = a.foe === to;
-    if (!self) { a.k++; a.kotu = 0; a.run++; a.seri = max(a.seri, a.run); b.foe = from; if (back) { a.foe = null; a.oc++; } if (part === 'kafa') a.kafa++; if (w === PATLAMA) a.bomba++; else if (w === BICAK) a.bicak++; else a.uzak = max(a.uzak, Math.round(far)); }
+    if (!self) { a.k++; a.kotu = 0; a.run++; a.seri = max(a.seri, a.run); b.foe = from; if (back) { a.foe = null; a.oc++; } if (part === 'kafa') a.kafa++; if (w === PATLAMA) a.bomba++; else if (w === BICAK) a.bicak++; else a.uzak = max(a.uzak, Math.round(far)); if (KUR.can && !a.dead) { a.hp = min(HP, a.hp + KUR.can); this.emit({ e: 'can', id: from, hp: a.hp }); } }
     if (this.tur === 'yaris') { if (!self) { a.adim++; this.score[a.team] = a.adim; if (w === BICAK && b.adim) { b.adim--; this.score[b.team] = b.adim; } } } else if (this.tur !== 'bolge' && !self) this.score[a.team]++;
     this.emit({ e: 'olum', id: to, by: from, w, part, dmg: lost, score: this.score.slice(), hp: Math.ceil(max(0, a.hp)), al: b.from.get(from) || lost, ver: a.from.get(to) || 0, far: Math.round(far), ast, oc: back ? 1 : 0, seri: a.run, adim: [a.adim, b.adim] }); if (!self && this.tur !== 'bolge') this.done(a.team); return true;
   }
@@ -382,3 +387,5 @@ export class Match {
 // Maç sonunda herkes en öne çıktığı işle anılır; bir unvan bir kişiye gider
 const TITLES = [['kafa', 'Keskin göz', v => `${v} kafadan öldürme`, 2], ['alan', 'Nöbetçi', v => `alanda ${v} saniye`, 15], ['uzak', 'Uzak görüşlü', v => `${v} metreden öldürme`, 16], ['bicak', 'Sessiz', v => `${v} bıçakla öldürme`, 1], ['bomba', 'Bombacı', v => `${v} bombayla öldürme`, 1], ['y', 'Takım oyuncusu', v => `${v} yardım`, 2], ['seri', 'Durdurulamaz', v => `üst üste ${v} öldürme`, 3], ['oc', 'Rövanşçı', v => `${v} kez hesabı kapattı`, 2], ['hasar', 'Yorulmaz', v => `${v} hasar`, 1]];
 export function honours(men) { const out = new Map(), left = new Set(men.map(m => m.id)); for (const [k, ad, f, least] of TITLES) { const l = men.filter(m => left.has(m.id) && (m[k] || 0) >= least && m[k] === max(...men.map(x => x[k] || 0))); if (l.length === 1) { out.set(l[0].id, [ad, f(l[0][k])]); left.delete(l[0].id); } } for (const m of men) if (left.has(m.id) && (m.k || m.d)) { const [k, ad, f] = TITLES.filter(([k, , , n]) => (m[k] || 0) >= n).sort((a, b) => m[b[0]] / b[3] - m[a[0]] / a[3])[0] || (m.d ? ['d', 'Pes etmez', () => 'her seferinde geri döndü'] : ['d', 'Ele geçmez', () => 'hiç vurulmadı']); out.set(m.id, [k === 'd' ? ad : 'İyi iş', f(m[k])]); } return out; }
+
+export { spot };
