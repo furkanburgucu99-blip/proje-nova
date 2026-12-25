@@ -64,16 +64,40 @@ const fabrika = () => {
   two(-15.3, 18.4, 5.4, 1.1, 2.2, 'tahta', 'cit2'); two(-12.4, 15.4, 4, 1.1, 2.2, 'tahta', 'cit2');
   return l;
 };
+/* Kasaba: çeşmeli bir meydan, iki yanında dar sokaklar. Her yarıda içine girilen bir ev ve dolu bir ev vardır, öbür yarı onun yarım tur dönmüşüdür. Yakın
+   çatışma haritasıdır; Liman uzun bakışlı, Fabrika karışıktır. s: yüzeyin dokusu, g: çizimde eklenecek ayrıntı */
+const kasaba = () => {
+  const KREM = 0xe4dccb, TAS = 0xc9ccc6, KOYU = 0xc4c2ba, l = [], es = c => c === KREM ? TAS : c, one = (x, z, w, d, h, m, y = 0, c, g, s) => l.push({ a: [x - w / 2, y, z - d / 2], b: [x + w / 2, y + h, z + d / 2], m, c, g, s }), two = (x, z, w, d, h, m, y = 0, c, g, s) => { one(x, z, w, d, h, m, y, c, g, s); one(-x, -z, w, d, h, m, y, es(c), g, s); };
+  const wall = (x, z, w, d, h, y = 0, g, s = 'siva') => two(x, z, w, d, h, 'beton', y, s === 'tas' ? KOYU : KREM, g, s);
+  l.push({ a: [-40, -1, -40], b: [40, 0, 40], m: 'zemin', s: 'parke' }); two(18.5, 0, 1, 50, 5, 'duvar', 0, 0, 0, 'tas'); two(0, 24.5, 36, 1, 5, 'duvar', 0, 0, 0, 'tas');
+  // meydan: çeşme
+  one(0, 0, 4.4, 4.4, .55, 'beton', 0, KOYU, 'havuz', 'tas'); one(0, 0, 1.2, 1.2, 2.1, 'beton', .55, KOYU, 'cesme', 'tas');
+  // içine girilen ev: dört kapı, üç pencere; arka sokaktan meydana kestirme. [baş, son, tür] 0 duvar, 1 pencere, 2 kapı
+  const X0 = 7, X1 = 14, Z0 = 5, Z1 = 12, K = .3, run = (at, along, list) => { for (const [a, b, t] of list) { const m = (a + b) / 2, w = b - a, put = (h, y, g) => along ? wall(m, at, w, K, h, y, g) : wall(at, m, K, w, h, y, g); if (!t) put(3, 0); else if (t === 1) { put(1.05, 0); put(.85, 2.15, 'pencere'); } else put(.7, 2.3, 'kapi'); } };
+  run(X0 + K / 2, 0, [[Z0, 5.8, 0], [5.8, 7.6, 1], [7.6, 8.7, 0], [8.7, 10.3, 2], [10.3, Z1, 0]]); run(X1 - K / 2, 0, [[Z0, 6.7, 0], [6.7, 8.3, 2], [8.3, 9.7, 0], [9.7, 11.2, 1], [11.2, Z1, 0]]);
+  run(Z0 + K / 2, 1, [[X0 + K, 8.7, 0], [8.7, 10.3, 2], [10.3, 11.4, 0], [11.4, 13, 1], [13, X1 - K, 0]]); run(Z1 - K / 2, 1, [[X0 + K, 9.7, 0], [9.7, 11.3, 2], [11.3, X1 - K, 0]]);
+  two(10.5, 8.5, 7.5, 7.5, .3, 'beton', 3, KREM, 'dam', 'siva'); two(12.4, 10.5, 1.3, 1.3, 1.15, 'sandik'); two(11.6, 7.2, .8, 1.4, .78, 'tahta', 0, 0, 'masa');
+  // dolu ev ve doğma yerlerini saklayan sıra
+  wall(-10.2, 9, 7.6, 8, 5.2, 0, 'ev'); wall(-10, 17.6, 8, 2, 3.4, 0, 'dukkan'); wall(1.7, 17.6, 7.4, 2, 3.8, 0, 'dukkan'); wall(11.9, 17.6, 5.6, 2, 3.4, 0, 'dukkan');
+  // sokakları bölen kemerli geçitler: köşeden köşeye uzun bakış kalmaz
+  wall(14.85, 11.85, 1.7, .3, 3, 0, 'kemer'); wall(16.85, 11.85, 2.3, .3, .7, 2.3, 'kemer'); wall(-17.05, 5.6, 1.9, .3, 3, 0, 'kemer'); wall(-15.05, 5.6, 2.1, .3, .7, 2.3, 'kemer'); wall(6.4, 13.6, .3, 3.2, 2.6, 0, 'kemer', 'tas'); wall(-3.4, 14.9, .3, 3.4, 2.6, 0, 'kemer', 'tas');
+  // sokak uçlarında set: basamakla çıkılır, ortasındaki duvar boydan boya bakışı keser
+  two(15.4, 0, 5.2, 6, 1.2, 'beton', 0, KOYU, 'set', 'tas'); for (let i = 0; i < 3; i++) { two(16.2, 3.2 + .4 * i, 3.6, .4, .9 - .3 * i, 'beton', 0, KOYU, '', 'tas'); two(16.2, -3.2 - .4 * i, 3.6, .4, .9 - .3 * i, 'beton', 0, KOYU, '', 'tas'); } wall(15.6, 0, 2.6, .5, 2.3, 1.2, 'cami'); two(12.95, 1.7, .3, 2.6, .95, 'beton', 1.2, KOYU, '', 'tas');
+  // meydanın siperleri: tezgâh, saksı duvarı, yalak, sandıklar
+  two(-3.2, 8.4, 3, 1.1, 1.1, 'tahta', 0, 0, 'tezgah'); two(-3.2, 8.4, 3.4, 1.8, .06, 'tahta', 2.45, 0, 'tente'); wall(3.9, 6.6, .4, 4.4, 2.6, 0, 'kemer', 'tas'); wall(-3.4, 5, 3.2, .4, 2.6, 0, 'kemer', 'tas'); two(.6, 12.6, 3.6, .6, 1.3, 'beton', 0, KOYU, 'saksi', 'tas'); two(8.6, 1.4, 1.3, 1.3, 1.15, 'sandik'); two(8.6, .1, 1.3, 1.3, 1.15, 'sandik'); two(8.6, 1.4, 1.3, 1.3, 1.15, 'sandik', 1.15); two(-16.9, 9.4, 1.3, 1.3, 1.15, 'sandik'); two(-15, 13.6, .6, 2.4, 1.3, 'beton', 0, KOYU, 'saksi', 'tas'); two(9.6, 15.2, 1.3, 1.3, 1.15, 'sandik');
+  return l;
+};
 const ters = l => [l, l.map(([x, z]) => [-x, -z])], ayna = l => [l, l.map(([x, z]) => [x, -z])];
 /** alan: Bölge modunun yerleri [x, z, zemin]; hedef: atış alanındaki hedefler [x, z, tür]; lamba: hazır ışığa giren lambalar [x, y, z, güç] */
 export const MAPS = [
   { ad: 'Liman', not: 'Konteyner avlusu, üç koridor.', kutu: liman, dog: ters([[-12.5, 21.5], [-10, 21.6], [.5, 21.5], [3.5, 22], [14.5, 22], [12.3, 21.2]]), alan: [[0, 0, 1.25], [-11, 1.5, 0], [0, 0, 1.25], [11, -1.5, 0]], hedef: [[-12.5, 6, 1], [-11, 1, 2], [-13, -3, 1], [-12.5, -14.5, 2], [-3.5, 14.3, 2]], lamba: [[0, 3.6, 0], [8.6, 2.4, 11.5], [-8.6, 2.4, -11.5], [16, 4.6, 0], [-16, 4.6, 0]] },
-  { ad: 'Fabrika', not: 'Bahçe, cephe yolu, galerili lobi, yemekhane ve üretim.', kutu: fabrika, ic: .8, dog: ayna([[-15.6, 21.5], [-10.6, 21.8], [-2.2, 21.8], [.6, 21.8], [10.4, 21.6], [14.6, 21.4]]), alan: [[-.5, 0, 0], [15.9, 0, 2.15], [-12.2, 0, 0], [7.6, 0, 0]], hedef: [[-16.6, 9.6, 1], [-6.6, 8.6, 2], [-13, -4.5, 1], [-6.6, -9, 2], [-1.4, 13.6, 2]], lamba: [] }
+  { ad: 'Fabrika', not: 'Bahçe, cephe yolu, galerili lobi, yemekhane ve üretim.', kutu: fabrika, ic: .8, dog: ayna([[-15.6, 21.5], [-10.6, 21.8], [-2.2, 21.8], [.6, 21.8], [10.4, 21.6], [14.6, 21.4]]), alan: [[-.5, 0, 0], [15.9, 0, 2.15], [-12.2, 0, 0], [7.6, 0, 0]], hedef: [[-16.6, 9.6, 1], [-6.6, 8.6, 2], [-13, -4.5, 1], [-6.6, -9, 2], [-1.4, 13.6, 2]], lamba: [] },
+  { ad: 'Kasaba', not: 'Çeşmeli meydan, dar sokaklar, içine girilen evler. Yakın çatışma.', kutu: kasaba, dog: ters([[-12.5, 21.5], [-8, 21.8], [.5, 21.6], [3.8, 21.9], [14.4, 21.8], [11.2, 21.4]]), alan: [[0, 0, .6], [-14, 6.5, 0], [0, 0, .6], [14, -6.5, 0]], hedef: [[-16, 5, 1], [-3.2, 11, 2], [4.5, -3, 1], [-2, -11, 2], [5.4, 9, 2]], lamba: [[10.5, 2.7, 8.5], [-10.5, 2.7, -8.5]] }
 ];
 export let MAP = 0, BOXES = [], SPAWNS = [], ZONES = []; let SOLID = BOXES, grid = null; const hazir = [];
 /** Haritayı değiştirir: bütün hesaplar bundan sonra yeni kutularla yürür */
 // Oda adları: [ad, x1, z1, x2, z2]
-export const ROOMS = [[['Ambar', 13.8, -6, 18, 6], ['Ambar', -18, -6, -13.8, 6], ['Doğu koridoru', 6, -24, 18, 24], ['Batı koridoru', -18, -24, -6, 24], ['Orta avlu', -6, -24, 6, 24]], [['Yemekhane', 4, 6.45, 18, 24], ['Üretim', 4, -24, 18, -6.45], ['Lobi', 4, -6.45, 18, 6.45], ['Cephe yolu', -9.6, -24, 4, 24], ['Bahçe', -18, -24, -9.6, 24]]];
+export const ROOMS = [[['Ambar', 13.8, -6, 18, 6], ['Ambar', -18, -6, -13.8, 6], ['Doğu koridoru', 6, -24, 18, 24], ['Batı koridoru', -18, -24, -6, 24], ['Orta avlu', -6, -24, 6, 24]], [['Yemekhane', 4, 6.45, 18, 24], ['Üretim', 4, -24, 18, -6.45], ['Lobi', 4, -6.45, 18, 6.45], ['Cephe yolu', -9.6, -24, 4, 24], ['Bahçe', -18, -24, -9.6, 24]], [['Doğu evi', 7, 5, 14, 12], ['Batı evi', -14, -12, -7, -5], ['Çeşme meydanı', -6.4, -13, 6.4, 13], ['Doğu seti', 12.8, -4.2, 18, 4.2], ['Batı seti', -18, -4.2, -12.8, 4.2], ['Güney sokağı', -18, 13, 18, 24], ['Kuzey sokağı', -18, -24, 18, -13], ['Doğu sokağı', 6.4, -24, 18, 24], ['Batı sokağı', -18, -24, -6.4, 24]]];
 export const place = p => (ROOMS[MAP].find(([, a, b, c, d]) => p[0] >= a && p[0] <= c && p[2] >= b && p[2] <= d) || [''])[0];
 export function pickMap(i) { i = MAPS[i] ? i : 0; const m = MAPS[i]; MAP = i; SOLID = BOXES = hazir[i] ||= m.kutu(); SPAWNS = m.dog; ZONES = m.alan; grid = null; }
 pickMap(0);
@@ -158,7 +182,7 @@ export function strike(o, d, s, far) { const c = [s.p[0], s.p[1] + .9, s.p[2]], 
 // hiz taşıyanın yürüyüşü, pen tahta ya da ince sacın arkasında kalan pay, raise koşudan sonra silahı doğrultma süresi
 export const GUNS = [
   { ad: 'Tüfek', dmg: 28, head: 4, mod: .98, near: 0, rate: 600, mag: 30, reload: 2.4, auto: true, aim: .19, hip: .95, ads: .08, bloom: .16, cool: 3.2, max: 1.8, run: 2.3, kick: [.58, .3], zoom: 1.35, hiz: 1, pen: .5, raise: .15, n: 1, draw: .5 },
-  { ad: 'Pompalı', dmg: 13, head: 2, mod: .6, near: 6, rate: 68, mag: 6, reload: 0, shell: .5, auto: false, aim: .17, hip: 2.3, ads: 1.9, bloom: 0, cool: 3, max: 0, run: .8, kick: [2.8, .35], zoom: 1.15, hiz: 1, pen: 0, raise: .17, n: 9, draw: .6 },
+  { ad: 'Pompalı', dmg: 13, head: 2, mod: .7, near: 6.5, rate: 68, mag: 6, reload: 0, shell: .5, auto: false, aim: .17, hip: 2.3, ads: 1.9, bloom: 0, cool: 3, max: 0, run: .8, kick: [2.8, .35], zoom: 1.15, hiz: 1.05, pen: 0, raise: .17, n: 9, draw: .6 },
   { ad: 'Keskin', dmg: 112, head: 4, mod: .99, near: 0, rate: 41, mag: 5, reload: 3.6, auto: false, aim: .28, hip: 4.6, ads: .02, bloom: 0, cool: 3, max: 0, run: 6, kick: [3.2, .35], zoom: 4, hiz: .92, pen: .75, raise: .2, n: 1, draw: .75 },
   { ad: 'Makineli', dmg: 21, head: 3, mod: .87, near: 8, rate: 850, mag: 32, reload: 1.9, auto: true, aim: .15, hip: .8, ads: .25, bloom: .1, cool: 3.4, max: 1.5, run: 1.1, kick: [.4, .32], zoom: 1.2, hiz: 1.05, pen: .3, raise: .1, n: 1, draw: .38 },
   { ad: 'Tabanca', dmg: 30, head: 3.5, mod: .85, near: 25, rate: 380, mag: 13, reload: 1.45, auto: false, aim: .13, hip: .7, ads: .12, bloom: .55, cool: 4.5, max: 2, run: 1, kick: [1.05, .3], zoom: 1.2, hiz: 1.08, pen: .35, raise: .07, n: 1, draw: .25 },
@@ -276,7 +300,7 @@ export class Bot {
       this.saw += dt; const body = bones(foe.s), t = lerp3(body.hip, body.chest, .55), v = sub(t, me), l = len(v), grow = K.err * (.35 + Math.exp(-this.saw / K.calm)) * PI / 180, wy = atan2(-v[0], -v[2]) + this.off[0] * grow, wp = atan2(v[1], hypot(v[0], v[2])) + this.off[1] * grow * .6;
       if (random() < dt * 2.2) this.off = [(random() - .5) * 2, (random() - .5) * 2]; const dy = wrap(wy - s.yaw), dp = wp - s.pitch, m = K.turn * dt; s.yaw += clamp(dy * min(1, 14 * dt), -m, m); s.pitch += clamp(dp * min(1, 14 * dt), -m, m);
       const want = l < 5.5 ? 1 : 0; if (a.w !== want && this.kit.includes(want) && !a.load) swap(a, want); q.ads = l > (a.w === 2 ? 4 : 9) && a.w !== 1 && a.w !== 5; this.flip -= dt; if (this.flip <= 0) { this.flip = .5 + random() * .9; this.side = random() < .5 ? -1 : 1; if (random() < .12 * K.move) this.hop = true; }
-      q.x = this.side * K.move; q.z = l > 13 ? .7 : l < 4 ? -.5 : 0; if (a.w === 5) { q.x *= .25; q.z = 1; q.sprint = l > 4; this.stuck += dt; if (this.stuck > 1.2) { this.stuck = 0; q.jump = true; } } else if ((hp < 20 || a.load) && K.move > .8 && l > 4) { q.z = -.8; q.x *= .6; } q.jump = !!this.hop; this.hop = false;
+      q.x = this.side * K.move; q.z = a.w === 1 && l > 4.5 ? .9 : l > 13 ? .7 : l < 4 ? -.5 : 0; if (a.w === 5) { q.x *= .25; q.z = 1; q.sprint = l > 4; this.stuck += dt; if (this.stuck > 1.2) { this.stuck = 0; q.jump = true; } } else if ((hp < 20 || a.load) && K.move > .8 && l > 4) { q.z = -.8; q.x *= .6; } q.jump = !!this.hop; this.hop = false;
       if (this.saw > K.see && abs(dy) < .07 + .25 / l && (a.w !== 5 || l < 1.9)) { if (this.rest > 0) this.rest -= dt; else { q.fire = GUNS[a.w].auto || !a.down; this.hold += dt; if (l > 7) q.x *= .15; if (this.hold > K.burst / 10) { this.hold = 0; this.rest = .18 + random() * .3; } } }
       this.path = [];
     } else {

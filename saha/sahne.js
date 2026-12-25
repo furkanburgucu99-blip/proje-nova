@@ -1,20 +1,22 @@
 // Saha: çatışma alanının görüntüsü. Kutular oyun.js'ten, dokular doku/ klasöründen, seken ışık isik.webp'ten gelir.
 // Süsler (vinç, gemi, lamba, yazı) yalnız görüntüdür; çarpışma kutusu dışına en çok 3 cm taşar.
 import * as T from './three.module.min.js';
-import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=13';
-import { FACES, SIZE, spot, lay } from './atlas.js?v=10';
+import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=14';
+import { FACES, SIZE, spot, lay } from './atlas.js?v=11';
 import { indir, kur } from './fabrika.js?v=6';
+import { kasaba } from './kasaba.js?v=1';
 const A = {}, KINDS = ['zemin', 'beton', 'duvar', 'sac', 'tahta', 'sandik'], K = .44, SUNC = [2.75, 2.34, 1.8], SEK = 1.65, SUN = new T.Vector3(-22, 28, 18).normalize(), V = '?v=2';
 export const LIGHT = { dir: SUN, color: new T.Color(1, .85, .655), power: 2.75 * K * PI };
 /** Dokuları indirir; renkler sRGB, geri kalanı ham sayı */
 export async function load() {
-  const L = new T.TextureLoader(), get = (n, srgb, wrap = true) => L.loadAsync(`saha/doku/${n}.webp${V}`).then(t => { if (srgb) t.colorSpace = T.SRGBColorSpace; if (wrap) { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; } else { t.generateMipmaps = false; t.minFilter = T.LinearFilter; } A[n] = t; }, () => { throw new Error(n + '.bin inmedi'); });
   await Promise.all([...KINDS.flatMap(k => [get(k, true), get(k + '-nr')]), get('gok', true, false)]); A.gok.wrapS = T.RepeatWrapping; await lights();
 }
-const LIT = {};
+const get = (n, srgb, wrap = true) => { const L = new T.TextureLoader(); return L.loadAsync(`saha/doku/${n}.webp${V}`).then(t => { if (srgb) t.colorSpace = T.SRGBColorSpace; if (wrap) { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; } else { t.generateMipmaps = false; t.minFilter = T.LinearFilter; } A[n] = t; }, () => { throw new Error(n + '.bin inmedi'); });
+ };
+let KAS = null; const LIT = {};
 /** Seçili haritanın hazır ışığını indirir (bir kez) */
 export async function lights() {
-  const i = MAP, n = i ? 3 : '', L = new T.TextureLoader(); LIT[i] ||= Promise.all(['isik', 'gunes'].map(k => L.loadAsync(`saha/doku/${k}${n}.webp${n ? '?v=4' : '?v=3'}`).then(t => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.channel = 1; return t; }))).catch(() => { delete LIT[i]; return [150, 255].map(c => { const t = new T.DataTexture(new Uint8Array([c, c, c, 255]), 1, 1); t.channel = 1; t.needsUpdate = true; return t; }); }); const [[a, b]] = await Promise.all([LIT[i], i ? indir(T) : 0]); if (i === MAP) { A.isik = a; A.gunes = b; }
+  const i = MAP, n = ['', 3, 4][i], L = new T.TextureLoader(); LIT[i] ||= Promise.all(['isik', 'gunes'].map(k => L.loadAsync(`saha/doku/${k}${n}.webp${['?v=3', '?v=4', '?v=1'][i]}`).then(t => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.channel = 1; return t; }))).catch(() => { delete LIT[i]; return [150, 255].map(c => { const t = new T.DataTexture(new Uint8Array([c, c, c, 255]), 1, 1); t.channel = 1; t.needsUpdate = true; return t; }); }); const [[a, b]] = await Promise.all([LIT[i], i === 1 ? indir(T) : i === 2 ? KAS ||= Promise.all(['parke', 'siva', 'tas', 'kiremit'].flatMap(k => [get(k, true), get(k + '-nr')])).catch(e => { KAS = null; throw e; }) : 0]); if (i === MAP) { A.isik = a; A.gunes = b; }
 }
 // Kendi ışık haritamız kök alınmış (0..2) durur; ortam ışığının yerine geçer. Normalin z'si ve pürüzlülük "nr" resminden açılır.
 const NMAP = T.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.z = sqrt( max( .02, 1. - dot( mapN.xy, mapN.xy ) ) ); mapN.xy *= normalScale;'), ROUGH = T.ShaderChunk.roughnessmap_fragment.replace('texelRoughness.g', 'texelRoughness.b');
@@ -34,13 +36,19 @@ function lit(o, floor) {
   p.onBeforeCompile = s => { LM(s); s.uniforms.gunes = { value: A.gunes }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float yuz; varying float vYuz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYuz = yuz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vYuz; uniform sampler2D gunes;').replace('#include <aomap_fragment>', `vec3 sek = texture2D( lightMap, vLm ).rgb; reflectedLight.indirectDiffuse = ( sek * sek * ${(2 * K * SEK).toFixed(3)} + vec3( ${SUNC.map(x => (x * K).toFixed(3)).join()} ) * vYuz * texture2D( gunes, vLm ).r );`); if (floor) ground(s, floor, true); };
   m.userData.plain = p; return m;
 }
-const TILE = { zemin: 4, beton: 2, duvar: 2.5, sac: 3, tahta: 1.5, boya: 2.4, yaprak: 1.1, trapez: 1.6 }, ONE = /sandik/, SKIN = { metal: 'beton', direk: 'beton' }, kind = q => q.s === 'bitki' ? 'yaprak' : q.g === 'agac' ? 'beton' : q.s || SKIN[q.m] || q.m;
+const TILE = { parke: 4, siva: 3, tas: 2, zemin: 4, beton: 2, duvar: 2.5, sac: 3, tahta: 1.5, boya: 2.4, yaprak: 1.1, trapez: 1.6 }, ONE = /sandik/, SKIN = { metal: 'beton', direk: 'beton' }, kind = q => q.s === 'bitki' ? 'yaprak' : q.g === 'agac' ? 'beton' : q.s || SKIN[q.m] || q.m;
+// Yüzün başka kutularla örtülen yeri çizilmez: çizilirse birleşme yerinden ince karanlık çizgi sızar. Açık kalan dikdörtgenleri [s0, t0, s1, t1] döndürür
+function acik(f) {
+  const ax = f.n.findIndex(x => x), a = f.u.findIndex(x => x), b = f.v.findIndex(x => x), p = f.o[ax] + f.n[ax] * .01, l = []; for (const q of BOXES) if (q !== f.q && p > q.a[ax] && p < q.b[ax]) { const s = [q.a[a], q.b[a]].map(x => (x - f.o[a]) / f.u[a]).sort((x, y) => x - y), t = [q.a[b], q.b[b]].map(x => (x - f.o[b]) / f.v[b]).sort((x, y) => x - y); if (s[1] > .001 && s[0] < .999 && t[1] > .001 && t[0] < .999) l.push([s[0], t[0], s[1], t[1]]); }
+  if (!l.length) return [[0, 0, 1, 1]]; const cut = i => [0, ...l.flatMap(q => [q[i], q[i + 2]]).filter(x => x > .001 && x < .999), 1].sort((x, y) => x - y).filter((x, k, m) => !k || x - m[k - 1] > 1e-4), S = cut(0), R = cut(1), out = [];
+  for (let j = 1; j < R.length; j++) for (let i = 1; i < S.length; i++) { const x = (S[i] + S[i - 1]) / 2, y = (R[j] + R[j - 1]) / 2; if (!l.some(q => x > q[0] && x < q[2] && y > q[1] && y < q[3])) out.push([S[i - 1], R[j - 1], S[i], R[j]]); } return out;
+}
 function geo(list) {
   const pos = [], nor = [], uv = [], uv1 = [], col = [], yuz = [], idx = [], c = new T.Color(); for (const f of list) {
-    const i = pos.length / 3, m = f.q.m, k = TILE[kind(f.q)] || 1, g = max(0, f.n[0] * SUN.x + f.n[1] * SUN.y + f.n[2] * SUN.z); c.set(f.q.s === 'bitki' ? 0xc6cdb4 : f.q.g === 'agac' ? 0x8d7358 : f.q.c && m !== 'sac' ? f.q.c : m === 'sac' ? f.q.c : m === 'metal' ? 0xc4c8c6 : m === 'direk' ? 0x8b9092 : m === 'sandik' ? 0xe6dccb : 0xffffff);
-    const a = f.u.findIndex(x => x), b = f.v.findIndex(x => x), at = [[0, 0], [1, 0], [1, 1], [0, 1]];
-    for (const [s, t] of at) { const p = [0, 1, 2].map(j => f.o[j] + f.u[j] * s + f.v[j] * t); pos.push(...p); nor.push(...f.n); const [x, y] = spot(f, s, t); uv1.push(x / SIZE, 1 - y / SIZE); if (ONE.test(m)) uv.push(s, t); else uv.push(Math.sign(f.u[a]) * p[a] / k, Math.sign(f.v[b]) * p[b] / k); col.push(c.r, c.g, c.b); yuz.push(g); }
-    idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
+    const m = f.q.m, k = TILE[kind(f.q)] || 1, g = max(0, f.n[0] * SUN.x + f.n[1] * SUN.y + f.n[2] * SUN.z); c.set(f.q.s === 'bitki' ? 0xc6cdb4 : f.q.g === 'agac' ? 0x8d7358 : f.q.c && m !== 'sac' ? f.q.c : m === 'sac' ? f.q.c : m === 'metal' ? 0xc4c8c6 : m === 'direk' ? 0x8b9092 : m === 'sandik' ? 0xe6dccb : 0xffffff);
+    const a = f.u.findIndex(x => x), b = f.v.findIndex(x => x), parca = f.q.m === 'zemin' ? [[0, 0, 1, 1]] : acik(f);
+    for (const [s0, t0, s1, t1] of parca) { const i = pos.length / 3; for (const [s, t] of [[s0, t0], [s1, t0], [s1, t1], [s0, t1]]) { const p = [0, 1, 2].map(j => f.o[j] + f.u[j] * s + f.v[j] * t); pos.push(...p); nor.push(...f.n); const [x, y] = spot(f, s, t); uv1.push(x / SIZE, 1 - y / SIZE); if (ONE.test(m)) uv.push(s, t); else uv.push(Math.sign(f.u[a]) * p[a] / k, Math.sign(f.v[b]) * p[b] / k); col.push(c.r, c.g, c.b); yuz.push(g); }
+    idx.push(i, i + 1, i + 2, i, i + 2, i + 3); }
   }
   const g = new T.BufferGeometry(); for (const [n, l, s] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['uv1', uv1, 2], ['color', col, 3], ['yuz', yuz, 1]]) g.setAttribute(n, new T.Float32BufferAttribute(l, s)); g.setIndex(idx); return g;
 }
@@ -52,12 +60,13 @@ const rust = (g, w, h, n) => { g.globalCompositeOperation = 'destination-out'; f
 // Çarpışma kutularının kendisi: malzeme başına tek parça
 function shells(scene, by, F) {
   scene.userData.zemin = [F.paint, F.pool];   // malzemenin dışında kalan dokular; harita sökülürken silinir
-  for (const [k, list] of Object.entries(by)) { if (!list.length || k === 'gizli') continue; const own = k === 'zemin', m = new T.Mesh(geo(list), lit({ map: A[k], ...(A[k + '-nr'] && { normalMap: A[k + '-nr'], roughnessMap: A[k + '-nr'] }), roughness: k === 'boya' || k === 'trapez' ? .5 : 1, metalness: k === 'sac' ? .12 : 0, envMapIntensity: k === 'sac' ? 1 : .55 }, own && F)); m.castShadow = !own; m.receiveShadow = true; scene.add(m); }
+  for (const [k, list] of Object.entries(by)) { if (!list.length || k === 'gizli') continue; const own = k === 'zemin' || k === 'parke', m = new T.Mesh(geo(list), lit({ map: A[k], ...(A[k + '-nr'] && { normalMap: A[k + '-nr'], roughnessMap: A[k + '-nr'] }), roughness: k === 'boya' || k === 'trapez' ? .5 : 1, metalness: k === 'sac' ? .12 : 0, envMapIntensity: k === 'sac' ? 1 : .55 }, own && F)); m.castShadow = !own; m.receiveShadow = true; scene.add(m); }
 }
+const signer = scene => (t, w, h, x, y, z, ry, c = '#e9e5d8', size = .7, note) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({ map: draw(Math.round(w * 110), Math.round(h * 110), (g, W, H) => { g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${H * size}px sans-serif`; g.fillText(t, W / 2, note ? H * .4 : H / 2, W * .96); if (note) { g.font = `600 ${H * .17}px sans-serif`; g.fillText(note, W / 2, H * .86, W); } rust(g, W, H, W * H / 90); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; m.renderOrder = 2; scene.add(m); };
 /** Sahayı kurar; her karede çağrılacak canlandırmayı döndürür */
 export function level(scene, weld) {
   if (MAP === 1) return kur({ T, scene, lit, isi: 2 * K * SEK, gun: SUNC.map(x => x * K), yon: SUN });
-  lay(); seed = 5; const by = {}; for (const f of FACES) (by[kind(f.q)] ||= []).push(f);
+  lay(); seed = 5; if (MAP === 2) { const by = {}; for (const f of FACES) (by[kind(f.q)] ||= []).push(f); return kasaba({ T, scene, weld, draw, B, C, at, shells, by, BOXES, A, sign: signer(scene), rust, rnd }); } const by = {}; for (const f of FACES) (by[kind(f.q)] ||= []).push(f);
 
   // ---- Zemin boyası ---- şeritler, taramalar, tekerlek izleri, yağ lekeleri, sayılar
   const px = 34, paint = draw(36 * px, 48 * px, (g, W, H) => {
@@ -92,7 +101,7 @@ export function level(scene, weld) {
   const bits = new T.Mesh(weld(p), new T.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: .1 })); bits.castShadow = bits.receiveShadow = true; scene.add(bits); scene.add(new T.Mesh(weld(glow), new T.MeshBasicMaterial({ color: new T.Color(2.2, 1.75, 1.15), vertexColors: true })));
 
   // ---- Yazılar ---- konteyner numaraları, duvar işaretleri
-  const sign = (t, w, h, x, y, z, ry, c = '#e9e5d8', size = .7, note) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({ map: draw(Math.round(w * 110), Math.round(h * 110), (g, W, H) => { g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${H * size}px sans-serif`; g.fillText(t, W / 2, note ? H * .4 : H / 2, W * .96); if (note) { g.font = `600 ${H * .17}px sans-serif`; g.fillText(note, W / 2, H * .86, W); } rust(g, W, H, W * H / 90); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; m.renderOrder = 2; scene.add(m); };
+  const sign = signer(scene);
   for (const s of [-1, 1]) { const r = s > 0 ? 0 : PI; sign('NOVA', 2.6, 1.3, s * -9.5 + s * 1.235, 1.45, s * 9, r + PI / 2, '#e9e5d8', .62); sign(s > 0 ? 'B' : 'A', 2.6, 2.6, s * 17.985, 2.6, s * 15, s > 0 ? -PI / 2 : PI / 2, '#e9e5d8', .95); }
 
   // ---- Uzak ---- istifler, köprü vinçler, gemi, ambar, bacalar
@@ -106,7 +115,7 @@ export function level(scene, weld) {
   const town = [], panes = draw(128, 128, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = ['#d2d2cc', '#d8d6ce', '#cccdc9', '#dcd8cc'][Math.floor(rnd() * 4)]; g.fillRect(x * 32 + 7, y * 32 + 8, 18, 15); g.fillStyle = '#e8e4da'; g.fillRect(x * 32 + 5, y * 32 + 24, 22, 2); } }); panes.wrapS = panes.wrapT = T.RepeatWrapping;
   for (let i = 0; i < 26; i++) { const a = i / 26 * 2 * PI + rnd() * .2, d = 118 + rnd() * 34, w = 11 + rnd() * 13, h = 9 + rnd() * rnd() * 34, g = B(w, h, 12), u = g.attributes.uv; for (let j = 0; j < 24; j++) u.setXY(j, j > 7 && j < 16 ? .01 : u.getX(j) * Math.round(w / 11), j > 7 && j < 16 ? .01 : u.getY(j) * h / 12); town.push([g, at(sin(a) * d, h / 2 - .3, cos(a) * d, 0, a + (rnd() - .5) * .5), [0xb3a794, 0xa89a88, 0xbdb3a2, 0x9f9a92][i % 4]]); } scene.add(new T.Mesh(weld(town), new T.MeshLambertMaterial({ vertexColors: true, map: panes })));
   scene.add(new T.Mesh(weld(far), new T.MeshLambertMaterial({ vertexColors: true }))); scene.add(new T.Mesh(weld(sacs), new T.MeshLambertMaterial({ vertexColors: true, map: A.sac })));
-  const ground = new T.Mesh(new T.CircleGeometry(185, 32).rotateX(-PI / 2), new T.MeshLambertMaterial({ color: 0x7d776a })); ground.position.y = -.3; scene.add(ground);
+  const ground = new T.Mesh(new T.CircleGeometry(185, 32).rotateX(-PI / 2), new T.MeshLambertMaterial({ color: 0x7d776a })); ground.position.set(.37, -.3, .23); scene.add(ground);
 
   // ---- Canlı ---- martılar, baca dumanı, lamba haleleri
   const wing = new T.BufferGeometry(); wing.setAttribute('position', new T.Float32BufferAttribute([0, 0, -.1, 0, 0, .13, .5, .1, .05, 0, 0, -.1, .5, .1, .05, .55, .1, -.05, .5, .1, .05, 1.15, .02, .12, .55, .1, -.05], 3)); const wm = new T.MeshBasicMaterial({ color: 0x8d9aa5, side: T.DoubleSide }), gulls = Array.from({ length: 3 }, (_, i) => { const g = new T.Group(), l = new T.Mesh(wing, wm), r = new T.Mesh(wing, wm); r.scale.x = -1; g.add(l, r); scene.add(g); return { g, l, r, a: i * 1.1, d: 34 + i * 7, y: 26 + i % 3 * 5, s: .13 + i % 2 * .04 }; });
