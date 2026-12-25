@@ -49,6 +49,7 @@ const rust = (g, w, h, n) => { g.globalCompositeOperation = 'destination-out'; f
 
 // Çarpışma kutularının kendisi: malzeme başına tek parça
 function shells(scene, by, F) {
+  scene.userData.zemin = [F.paint, F.pool];   // malzemenin dışında kalan dokular; harita sökülürken silinir
   for (const [k, list] of Object.entries(by)) { if (!list.length) continue; const own = k === 'zemin', m = new T.Mesh(geo(list), lit({ map: A[k], ...(A[k + '-nr'] && { normalMap: A[k + '-nr'], roughnessMap: A[k + '-nr'] }), roughness: k === 'boya' ? .5 : 1, metalness: k === 'sac' ? .12 : 0, envMapIntensity: k === 'sac' ? 1 : .55 }, own && F)); m.castShadow = !own; m.receiveShadow = true; scene.add(m); }
 }
 /** Sahayı kurar; her karede çağrılacak canlandırmayı döndürür */

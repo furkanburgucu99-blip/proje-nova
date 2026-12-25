@@ -2,7 +2,7 @@
 // Konumlar: herkes kendi bedenini kendi telefonunda yürütür. İsabet: ateş edenin gördüğü geçerlidir, maçı kuran telefon
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
 import * as G from './oyun.js?v=8';
-import { View, load as models, LOOKS, tidy } from './gorunum.js?v=8';
+import { View, load as models, LOOKS, tidy } from './gorunum.js?v=9';
 import { Net, newCode, newId } from './ag.js?v=6';
 import * as S from './ses.js?v=5';
 import * as K from './tus.js?v=3';
