@@ -242,6 +242,8 @@ def yol():
         with Y(-6.6, 0, s * 3.75, 0 if s > 0 else PI): direk()
         with Y(-4.6, 0, s * 12.2, 0 if s > 0 else PI): minibus(0xe9e9e6 if s > 0 else 0xc9ced1)
         with Y(-1.4, 0, s * 6.8, 0 if s > 0 else PI): sandik(1.5, 1.15, 1.2, 0)
+        for y in (0, 1.15):   # yolun ortasını bölen sevk sandıkları
+            with Y(-.5, y, s * 3.3, 0 if s > 0 else PI): sandik(2.6, 1.15, 1.6, 1 if y else 2)
         for i in range(3):
             with Y(-3.25 + i * 1.95, 0, s * 18.4): sandik(1.88, 1.15, 1.3, i)
             with Y(-3.25 + i * 1.95, 1.15, s * 18.4): sandik(1.88, 1.15, 1.3, i + 1)

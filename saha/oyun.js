@@ -55,7 +55,7 @@ const fabrika = () => {
   two(8.9, 9.35, 1, 2.7, 2.3, 'sac', 'hucre'); two(4.75, 11.4, 1.2, 1, 2.3, 'sac', 'dolap'); two(11.9, 10.2, 1.3, 4.2, .95, 'metal', 'hat'); two(17.1, 9.9, .8, 3.6, 2.1, 'sac', 'raf'); two(14.9, 12.9, 1, 2.2, .95, 'metal', 'tezgah'); two(9.2, 14.4, 1.8, 1.6, 1.15, 'metal', 'robot'); two(9.2, 14.4, .36, .36, 1.15, 'metal', 'yok', 1.15); two(11.6, 14.4, .7, .7, 7, 'beton', 'kolon'); two(13.1, 15.2, 1.3, 1, 2.3, 'sac', 'pano'); two(6.9, 12.2, 1.1, 1.5, 1.15, 'sandik', 'palet');
   two(9.1, 17.8, 5.2, .9, 2.3, 'sac', 'uzunraf'); two(15, 17.8, 3.8, .9, 2.3, 'sac', 'uzunraf'); one(11.075, 15.3, 13.85, 17.4, .2, 'sac', 'tavan', 4.6);   // yemekhanenin asma tavanı
   // yol: forklift ve minibüs, sevk sandıkları, güvenlik kulübeleri, cephe dibindeki bitkiler
-  one(-3.8, 0, 1.6, 2.6, 2.3, 'sandik', 'sandikC'); two(-6.6, 4.9, 1.2, 1.9, 1.15, 'metal', 'forklift'); two(-6.6, 3.7, 1.2, .5, 2.1, 'metal', 'direk'); two(-1.4, 6.8, 1.5, 1.2, 1.15, 'sandik', 'sandikA'); two(-4.6, 12.2, 2, 4.8, 2, 'sac', 'minibus');
+  one(-3.8, 0, 1.6, 2.6, 2.3, 'sandik', 'sandikC'); two(-6.6, 4.9, 1.2, 1.9, 1.15, 'metal', 'forklift'); two(-6.6, 3.7, 1.2, .5, 2.1, 'metal', 'direk'); two(-1.4, 6.8, 1.5, 1.2, 1.15, 'sandik', 'sandikA'); two(-.5, 3.3, 2.6, 1.6, 2.3, 'sandik', 'sandikD'); two(-4.6, 12.2, 2, 4.8, 2, 'sac', 'minibus');
   two(3.05, 3.5, 1, 2, .9, 'tahta', 'cali'); two(3.05, 10.4, 1, 3, .9, 'tahta', 'cali'); two(3.15, 17, .9, 1.6, 2.3, 'tahta', 'calib');
   two(-8, 18.4, 5, 2.6, 2.8, 'beton', 'kulube'); two(-1.3, 18.4, 5.8, 1.3, 2.3, 'sandik', 'sandikB');
   // bahçe: kamelya, alçak duvar, üstü örtülü oturma yerleri (bir yanda ahşap tavan, öbür yanda çardak), ağaçlar, budanmış çitler

@@ -1,9 +1,9 @@
 // Saha: çatışma alanının görüntüsü. Kutular oyun.js'ten, dokular doku/ klasöründen, seken ışık isik.webp'ten gelir.
 // Süsler (vinç, gemi, lamba, yazı) yalnız görüntüdür; çarpışma kutusu dışına en çok 3 cm taşar.
 import * as T from './three.module.min.js';
-import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=12';
-import { FACES, SIZE, spot, lay } from './atlas.js?v=9';
-import { indir, kur } from './fabrika.js?v=5';
+import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=13';
+import { FACES, SIZE, spot, lay } from './atlas.js?v=10';
+import { indir, kur } from './fabrika.js?v=6';
 const A = {}, KINDS = ['zemin', 'beton', 'duvar', 'sac', 'tahta', 'sandik'], K = .44, SUNC = [2.75, 2.34, 1.8], SEK = 1.65, SUN = new T.Vector3(-22, 28, 18).normalize(), V = '?v=2';
 export const LIGHT = { dir: SUN, color: new T.Color(1, .85, .655), power: 2.75 * K * PI };
 /** Dokuları indirir; renkler sRGB, geri kalanı ham sayı */
@@ -14,7 +14,7 @@ export async function load() {
 const LIT = {};
 /** Seçili haritanın hazır ışığını indirir (bir kez) */
 export async function lights() {
-  const i = MAP, n = i ? 3 : '', L = new T.TextureLoader(); LIT[i] ||= Promise.all(['isik', 'gunes'].map(k => L.loadAsync(`saha/doku/${k}${n}.webp${'?v=3'}`).then(t => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.channel = 1; return t; }))).catch(() => { delete LIT[i]; return [150, 255].map(c => { const t = new T.DataTexture(new Uint8Array([c, c, c, 255]), 1, 1); t.channel = 1; t.needsUpdate = true; return t; }); }); const [[a, b]] = await Promise.all([LIT[i], i ? indir(T) : 0]); if (i === MAP) { A.isik = a; A.gunes = b; }
+  const i = MAP, n = i ? 3 : '', L = new T.TextureLoader(); LIT[i] ||= Promise.all(['isik', 'gunes'].map(k => L.loadAsync(`saha/doku/${k}${n}.webp${n ? '?v=4' : '?v=3'}`).then(t => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.channel = 1; return t; }))).catch(() => { delete LIT[i]; return [150, 255].map(c => { const t = new T.DataTexture(new Uint8Array([c, c, c, 255]), 1, 1); t.channel = 1; t.needsUpdate = true; return t; }); }); const [[a, b]] = await Promise.all([LIT[i], i ? indir(T) : 0]); if (i === MAP) { A.isik = a; A.gunes = b; }
 }
 // Kendi ışık haritamız kök alınmış (0..2) durur; ortam ışığının yerine geçer. Normalin z'si ve pürüzlülük "nr" resminden açılır.
 const NMAP = T.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.z = sqrt( max( .02, 1. - dot( mapN.xy, mapN.xy ) ) ); mapN.xy *= normalScale;'), ROUGH = T.ShaderChunk.roughnessmap_fragment.replace('texelRoughness.g', 'texelRoughness.b');

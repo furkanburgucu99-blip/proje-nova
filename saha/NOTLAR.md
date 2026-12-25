@@ -149,6 +149,10 @@ Bağlantı:
 94. **Görüntüde kapalı, kuralda açık yer bırakma.** Fabrika lobisindeki iri saksı bitkisi ve geniş ağaç, kurşunun geçtiği yerde rakibi örtüyordu. Bitki alçaldı, ağaç inceldi, robotun direği iki yanda da çarpışma kutusu oldu. Süs eklerken yaprak kutunun dışına taşmasın.
 95. **Göz hizası sakin.** Yemekhane raflarının 1.15–1.70 arası boş yeşil pano; içecek dolapları beyaz ve gri, şişeler soluk. Mavi ve turuncu yalnız takımlarındır.
 96. **Adım sesi önceliklidir.** Yakında adım varken ortam sesi bir an kısılır, rastgele oda sesleri bekler. Bahçede çim hışırtısı, içeride hafif yankı: yer kulaktan anlaşılır.
+97. **Fabrika yolu ortadan bölündü** (sevk sandıkları, x −0.5, z ±3.3, boy 2.3). Bot maçlarında ölümlerin %60'ı yoldaydı, %44'e indi; lobi, yemekhane ve üretimin payı arttı. Yoldan görünen alan %29'dan %23'e, doğar doğmaz ölüm %5'ten %2'ye indi. 40 yer tarandı; ikinci bir çift belirgin bir şey katmadığı için konmadı. Bahçe hâlâ az kullanılır (bulunma %10): dolaşma yolu olarak kaldı. [ölçüm]
+98. **Her engel hesaba girdi.** Her kutunun tek başına kestiği görüş ölçüldü; hiçbir şey kesmeyenler yalnız basamaklar ve duvar dibi eşyasıdır. İki haritada da çıkmaz köşe yok: her yerin en az iki çıkışı var. Küçük haritada iki halka ve ortada kesişme, çıkmaz olmaması genel kabul gören ilkedir. [ölçüm] [Good FPS map design](https://critpoints.net/2018/02/18/good-fps-map-design/)
+99. **Adım sesi ölçüldü** (300–4000 Hz, ortam sesine göre). Koşan rakip 18 metrede her odada ortamın en az 9 dB üstündedir; bahçede 3 dB idi, ortam kısıldı ve çim adımı güçlendi. Ses değişince bu ölçüm yinelenir. [ölçüm]
+100. Mirage ve eski CS haritalarından alınan: orta alan iki yanı bağlar ve herkes orada karşılaşır (Fabrika'da yol, Liman'da rampa); az ama belirgin sandık. Kaynakların çoğu oyuncu rehberi ve blogdur, bilimsel kanıt değildir. [Mirage rehberi](https://csdb.gg/maps/mirage/)
 
 Denetim karnesi (10 üzerinden, kendi değerlendirmemiz; ölçü Counter-Strike 2, Valorant ve Krunker):
 

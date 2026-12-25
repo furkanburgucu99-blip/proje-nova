@@ -5,7 +5,7 @@ import * as G from './oyun.js?v=1';
 import { View, TAKIM } from './gorunum.js?v=1';
 import * as O from './oyuncu.js?v=1';
 import { read } from './kare.js?v=1';
-import { Net, newCode, newId } from '../saha/ag.js?v=10';
+import { Net, newCode, newId } from '../saha/ag.js?v=11';
 import * as S from './ses.js?v=1';
 const $ = id => document.getElementById(id), { clamp, lerp, wrap, min, max, abs, hypot, PI } = G, now = () => performance.now() / 1000;
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
