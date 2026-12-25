@@ -37,3 +37,16 @@ Eski kararlar ve kaynakları [NOTLAR.md](NOTLAR.md) içinde (1–100). Burada ya
 - **Asker yakından doğal, uzaktan takım renginde.** Yalnız doğal kumaş denendi: Fabrika'da zor seçilen görüşler %10'dan %35'e çıktı. [ölçüm] Kumaş 4–12 metre arasında takım rengine döner.
 - **“Vuruş” yerine “Öldürme”.** Birbirini görmeyen iki eleştirmen de sözü isabetle karıştırdı. [deney]
 - **Kalite kendiliğinden geri çıkar.** Kademe düşürmek kareyi hızlandırmıyorsa sorun ekran kartı değildir; bulanıklık boşuna olur. [ölçüm]
+
+## 3. tur
+
+- **Üçüncü harita: Kasaba.** İkinci eleştirmen iki haritanın birkaç akşamda tükeneceğini yazdı. Yakın çatışma boşluğunu doldurur; yerleşimi ve görüntüsü özgündür. Ölçüt: rakip yarıdan görünen doğma %0, bakış ortancası en çok 11,5 m, çıkmaz yok. İlk çizim ölçütü tutmadı (14,0 m, %2,3), kemerli duvarlarla bölündü. [ölçüm] 10,7 m, %0.
+- **Kapılar 1 m'lik yol karesinin ortasında.** Botlar kapı kareye denk gelmeyince eve hiç girmiyordu. [ölçüm] Evlerde bulunma %0 → %5.
+- **Pompalı.** Eşit botlarla her haritada en zayıftı. Menzil düşüşü yumuşadı (0,6 → 0,7), tam hasar 6,5 m'ye çıktı, yürüyüş %5 hızlandı; bot artık yaklaşır. Liman'da hâlâ zayıf (0,57): uzun bakışlı haritada böyle olması beklenir, ikinci silahla taşınır. [ölçüm]
+- **Asker giydirildi.** Bacak ve kol en az kumaş kalınlığında, bot ve saç ayrı, yelek dokuma ve cepli. İsabet kutuları değişmedi.
+- **Lobide kendi askerin durur, harita resimle seçilir.** Tek kare çizilir, pil harcamaz.
+- **Üçüncü eleştirmenin (7,4) bulguları kapatıldı.** Ad ve işaretler düğmelerin üstüne binmez [ölçüm: 32.000 yerleşimde çakışma 0]; menüde klavye odağı kaybolmaz [14 seçimde 0]; menü büyütülebilir; yazı karşıtlığı en az 6,3:1.
+- **Makineli yakının silahı.** Hasar 21 → 25, düşüş 0,87 → 0,76. [benzetim] 3–8 m'de tüfekten %16–26 hızlı öldürür, 10 m'den sonra yavaştır.
+- **Kuran donarsa devir.** Maçta kopma eşiği 9 → 5 sn, bekleme 3 → 1,8 sn. [ölçüm] 7,9 sn. Eleştirmenin 6 sn'lik ölçütü tutmadı: daha kısa eşik telefon ağındaki kısa takılmaları kopma sayar. [varsayım]
+- **Kafa isabeti iddiası.** Mermi ucu hedefin kafasına yakın değilse gövde sayılır. Yeri de uyduran birini durdurmaz; bunun için sunucu gerekir.
+- **Ustalık ve sekiz hedef.** Ödülü, süresi ve kilidi yoktur; bütün silahlar açık kalır. Günlük görev eklenmedi: geri dönmeye zorlayan düzenek istemiyoruz.

@@ -1,6 +1,6 @@
 # Saha: yapımcı raporu
 
-Bütün iş `claude/saha-v5` dalında. **Yayındaki oyun değişmedi.** Kararların gerekçesi [KARARLAR.md](KARARLAR.md), araştırma [ARASTIRMA.md](ARASTIRMA.md), sorun listesi [ELESTIRI.md](ELESTIRI.md), gelir, hukuk ve oyuncu testi planı [YAYIN.md](YAYIN.md).
+Bütün iş `claude/saha-v5` dalında. İlk paket (`13a661e`) yayında ve canlı sitede iki cihazla sınandı. Aşağıdaki 3. tur işleri dalda, **henüz yayında değil**. Kararların gerekçesi [KARARLAR.md](KARARLAR.md), araştırma [ARASTIRMA.md](ARASTIRMA.md), sorun listesi [ELESTIRI.md](ELESTIRI.md), gelir, hukuk ve oyuncu testi planı [YAYIN.md](YAYIN.md).
 
 ## Yapılanlar, önce ve sonra
 
@@ -23,7 +23,18 @@ Görüntüler: [1](belge/once-sonra.webp), [2](belge/once-sonra-2.webp).
 
 Ayrıca: donanım ölene dek değişmiyor; odada ad alanı ve aynı ada numara; Android'de tam ekran; nişangâh rengi ve boyu; Sesleri göster ve Titreşim ayarları; Gizlilik ve Emeği geçenler sayfaları; yerel test kaydı; vuruş hissi için A/B ayarı (`?his=b`).
 
-Kare süresi değişmedi (yazılım ekran kartında 283 ve 281'e karşı 287 ve 275 ms).
+### 3. tur: üçüncü harita, asker, lobi
+
+| Ölçü | Önce | Sonra |
+|---|---|---|
+| Harita sayısı | 2 | 3 (Kasaba) |
+| Kasaba: bakış uzunluğu ortancası (Liman 13,3 m, Fabrika 11,3 m) | ilk çizim 14,0 m | 10,7 m |
+| Kasaba: rakip yarıdan görünen doğma yeri | ilk çizim %2,3 | %0 |
+| Kasaba: askerin arka plandan ayrılması / zor seçilen | — | 1,93 / %7 |
+| Makineli'nin ekranda kapladığı alan (844x390) | %9,8 | %6,4 |
+| Pompalı öldürme/ölüm, eşit botlarla (Liman / Fabrika / Kasaba) | 0,46 / 0,80 / 0,61 | 0,57 / 0,87 / 0,73 |
+
+Kare süresi değişmedi (ilk paket, yazılım ekran kartında 283 ve 281'e karşı 287 ve 275 ms).
 
 ## Bağımsız eleştirmen
 

@@ -1,6 +1,6 @@
 # Yayın dosyası
 
-Hiçbir şey yayınlanmadı ve hiçbir siteye başvurulmadı. Bu dosya hazırlıktır; yayın, hesap açma ve ödeme kararı oyun sahibinindir. Hukuk bölümü bir avukat görüşü değildir.
+Oyun sahibinin onayıyla ilk paket kendi GitHub Pages adresinde yayında. Hiçbir oyun sitesine başvurulmadı, hesap açılmadı, para harcanmadı. Bu dosya hazırlıktır; yayın, hesap açma ve ödeme kararı oyun sahibinindir. Hukuk bölümü bir avukat görüşü değildir.
 
 ## 1. Gelir modeli
 
