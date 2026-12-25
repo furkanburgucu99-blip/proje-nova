@@ -23,12 +23,23 @@ Görüntüler: [1](belge/once-sonra.webp), [2](belge/once-sonra-2.webp).
 
 Ayrıca: donanım ölene dek değişmiyor; odada ad alanı ve aynı ada numara; Android'de tam ekran; nişangâh rengi ve boyu; Sesleri göster ve Titreşim ayarları; Gizlilik ve Emeği geçenler sayfaları; yerel test kaydı; vuruş hissi için A/B ayarı (`?his=b`).
 
+### 7. tur: 6. eleştirmenin bulguları
+
+| Konu | Önce | Sonra | Ölçüm |
+|---|---|---|---|
+| Liman'da doğar doğmaz ölüm | Çıkışlar ortadaki rampadan görülüyordu | Rampanın bakışını kesen siperler; doğma yeri rakibin birkaç adım sonra göreceği yere göre de seçilir | İlk 4 saniyede ölüm payı bot maçında %15,6'dan %8,9'a indi. Eleştirmenin %8 hedefine ulaşılmadı |
+| Sol el | Silahın altında boşlukta, bilek sivri | Her silahta tutuş yerinde | Omuz–el arası en çok 0,54 m, kol 0,58 m; test eklendi |
+| Doğuşta bakış | Çoğu kez duvar | Ortaya giden yola bakar | Önündeki açıklık bütün doğma yerlerinde 3 m'den fazla |
+| Oda serisi | yok | İlk 2, 3 ya da 5 galibiyet, şampiyon ilanı | İki cihazla denendi |
+| Dil | Türkçe | Türkçe ya da İngilizce; varsayılan Türkçe | Telefon ve bilgisayar boyunda sayfalar gezildi, çevrilmemiş yazı kalmadı |
+| Küçükler | | Ölüm yazısı düğmeye binmez, devirden sonra ad değişmez, ilk maça kadar sade lobi, bıçak ucu, arpacık noktası, telefonda gösterge boyu | |
+
 ### 6. tur: büyük paketler
 
 | Konu | Önce | Sonra | Ölçüm |
 |---|---|---|---|
 | Misafirin konumu | Kuran, misafirin doğduğu yeri yanlış kaydediyor ve sonraki konum paketlerini "ışınlanma" sayıp atıyordu; misafir görünmüyor, vurulamıyordu. `13a661e` sürümünde vardı, `909b485` ile yayında düzeldi | Doğma yeri doğru kaydedilir | Kuranın konumu bildiği an: önce 0/14, sonra 14/14 |
-| Tek başına oyunda bot hasarı | Odasız maçta botların mermisi kimseye hasar vermiyordu; isabet denetimi `3a99da1` ile geldiğinden beri. **`909b485` yayınında da var, düzeltmesi dalda** | Konum izi odasız maçta da tutulur; yükselmiş bot zorluğu bir kez sıfırlanır | 45 saniyede skor: önce 0-0, sonra dört haritada 10–14 öldürme (`yapim/bothasar.cjs`) |
+| Tek başına oyunda bot hasarı | Odasız maçta botların mermisi kimseye hasar vermiyordu; isabet denetimi `3a99da1` ile geldiğinden beri. `fefc074` ile yayında düzeldi | Konum izi odasız maçta da tutulur; yükselmiş bot zorluğu bir kez sıfırlanır | 45 saniyede skor: önce 0-0, sonra dört haritada 10–14 öldürme (`yapim/bothasar.cjs`) |
 | Harita | 3 | 4: **Gar** (kar, vagonlar, bekleme salonu) | Doğma yerleri birbirini görmez 0/36, çıkmaz 0, takımlar 512-519 vuruş (14 bot maçı) |
 | Silah | 5 ateşli | 8: Menzilli, Ağır, Magnum; resimli kıyas kartları | Liman ve Gar'da öldürme/ölüm 0,68–1,30; en zayıfı Liman'da Pompalı |
 | Asker | 3 benzer | 4 belirgin asker, uzakta seyrek ağ | Fabrika'da en ağır kare 342 bin üçgen |
