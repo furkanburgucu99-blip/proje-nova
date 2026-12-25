@@ -84,6 +84,8 @@ Kullanılan kitaplıklar: [three.js](https://github.com/mrdoob/three.js) r180 (M
 
 Kullanılan kayıt ve modellerin hepsi kamu malıdır (CC0): silah sesleri [Free Firearm SFX Library](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary) (Ben Jaszczak), adım ve çarpma sesleri Kenney Impact Sounds, patlama ve bıçak sesleri Kenney Sci-Fi Sounds ve RPG Audio, savurma, sis ve martı sesleri OpenGameArt (düzenlenmiş hâlleri: [game-sfx](https://github.com/ChrisWu132/game-sfx)), bıçak ve bomba modelleri Kenney, ateşli silah modelleri Quaternius ([kaynak](https://github.com/Touhid-HZ/shooter-asset-library)), insan bedeni MakeHuman.
 
+İki harita vardır: Liman ve Fabrika. Fabrika'nın dış yerleşimi [OpenStreetMap](https://www.openstreetmap.org/copyright) verisinden esinlenir (© OpenStreetMap katkıcıları, ODbL; veri [Overture Maps](https://overturemaps.org) üzerinden alındı). İçerisi kurgusaldır.
+
 ## Derbi
 
 `derbi.html`, beşe beş halı saha maçıdır. 1–8 kişi iki takıma dağılır, boş yerleri ve kalecileri botlar oynar. Bağlantı düzeni Saha ile aynıdır (`saha/ag.js`): maçı odayı kuran telefon yürütür, ötekilere saniyede 30 kez yollar.

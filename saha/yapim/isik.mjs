@@ -1,16 +1,16 @@
 // Saha: ışık haritasını hesaplar. Harita (oyun.js BOXES) değişince yeniden çalıştırılır:
-//   node saha/yapim/isik.mjs <çıktı klasörü>   → isik.ppm (seken ışık), gunes.pgm (güneş gölgesi)
+//   node saha/yapim/isik.mjs <çıktı klasörü> [ışın] [harita no]   → isik.ppm (seken ışık), gunes.pgm (güneş gölgesi)
 // Sonra ikisi webp yapılıp saha/ içine konur. Işınlar oyunun kendi kutularına atılır.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'; import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs'; import { tmpdir, cpus } from 'node:os'; import { join, dirname } from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), tmp = isMainThread ? mkdtempSync(join(tmpdir(), 'isik-')) : workerData.tmp; if (isMainThread) for (const f of ['oyun.js', 'atlas.js']) writeFileSync(join(tmp, f.replace('.js', '.mjs')), readFileSync(join(here, '..', f), 'utf8').replace(/\.js\?v=\d+/g, '.mjs'));
-const { BOXES } = await import(pathToFileURL(join(tmp, 'oyun.mjs'))), { FACES, SIZE } = await import(pathToFileURL(join(tmp, 'atlas.mjs')));
+const G = await import(pathToFileURL(join(tmp, 'oyun.mjs'))), MAP = isMainThread ? +(process.argv[4] || 0) : workerData.map; G.pickMap(MAP); const BOXES = G.BOXES.filter(q => q.g !== 'cit' && q.g !== 'yok'), { lay, SIZE } = await import(pathToFileURL(join(tmp, 'atlas.mjs'))), FACES = lay();
 export const SUN = (v => { const l = Math.hypot(...v); return v.map(x => x / l); })([-22, 28, 18]);
 // yansıtma renkleri, doğrusal
 const RHO = { zemin: [.27, .265, .25], beton: [.42, .4, .36], duvar: [.36, .32, .26], sandik: [.3, .19, .1], palet: [.32, .22, .13], tahta: [.22, .15, .09], metal: [.3, .3, .28], direk: [.3, .3, .3], varil: [.12, .2, .14], lastik: [.04, .04, .04], jenerator: [.35, .3, .2], cuval: [.38, .33, .24] }, lin = c => [16, 8, 0].map(k => Math.pow((c >> k & 255) / 255, 2.2));
-const N = BOXES.length, A = new Float64Array(N * 6), rho = BOXES.map(q => q.m === 'sac' ? lin(q.c).map(x => x * .9) : RHO[q.m]); BOXES.forEach((q, i) => { A.set(q.a, i * 6); A.set(q.b, i * 6 + 3); });
+const N = BOXES.length, A = new Float64Array(N * 6), rho = BOXES.map(q => q.s === 'bitki' ? [.09, .14, .05] : q.m === 'sac' ? lin(q.c).map(x => x * .9) : q.c ? lin(q.c).map(x => x * .62) : MAP && q.m === 'zemin' ? [.4, .4, .38] : RHO[q.m]); BOXES.forEach((q, i) => { A.set(q.a, i * 6); A.set(q.b, i * 6 + 3); });
 const SKY = d => { const h = Math.max(0, d[1]), t = Math.pow(h, .5), s = Math.max(0, d[0] * SUN[0] + d[1] * SUN[1] + d[2] * SUN[2]); return [.95 + (.36 - .95) * t + .9 * s ** 8, .82 + (.56 - .82) * t + .62 * s ** 8, .66 + (.86 - .66) * t + .3 * s ** 8]; }, SUNC = [3.1, 2.6, 1.95];
 // içinden geçilen konteynerlerdeki lambalar
-const LAMP = [[0, 3.6, 0], [8.6, 2.4, 11.5], [-8.6, 2.4, -11.5], [16, 4.6, 0], [-16, 4.6, 0]], LC = [4.6, 3.6, 2.3];
+const LAMP = G.MAPS[MAP].lamba, LC = MAP ? [7, 7.2, 7] : [4.6, 3.6, 2.3];
 let hb = -1, hn = 0; function cast(ox, oy, oz, dx, dy, dz, far) {
   const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz; let best = far; hb = -1; for (let i = 0, k = 0; i < N; i++, k += 6) {
     let a = (A[k] - ox) * ix, b = (A[k + 3] - ox) * ix; let lo = a < b ? a : b, hi = a < b ? b : a, ax = 0; a = (A[k + 1] - oy) * iy; b = (A[k + 4] - oy) * iy; let l = a < b ? a : b, h = a < b ? b : a; if (l > lo) { lo = l; ax = 1; } if (h < hi) hi = h; if (lo > hi) continue; a = (A[k + 2] - oz) * iz; b = (A[k + 5] - oz) * iz; l = a < b ? a : b; h = a < b ? b : a; if (l > lo) { lo = l; ax = 2; } if (h < hi) hi = h;
@@ -42,7 +42,7 @@ if (!isMainThread) {
     } parentPort.postMessage(out);
   });
 } else {
-  let n = 0; for (const f of FACES) { f.at = n; n += f.pw * f.ph; } console.log('yüz', FACES.length, 'nokta', n); const ind = new SharedArrayBuffer(n * 12), sun = new SharedArrayBuffer(n * 4), I = new Float32Array(ind), S = new Float32Array(sun), W = Math.min(8, cpus().length), ws = Array.from({ length: W }, (_, i) => new Worker(fileURLToPath(import.meta.url), { workerData: { ind, sun, from: i, step: W, tmp } }));
+  let n = 0; for (const f of FACES) { f.at = n; n += f.pw * f.ph; } console.log('yüz', FACES.length, 'nokta', n); const ind = new SharedArrayBuffer(n * 12), sun = new SharedArrayBuffer(n * 4), I = new Float32Array(ind), S = new Float32Array(sun), W = Math.min(8, cpus().length), ws = Array.from({ length: W }, (_, i) => new Worker(fileURLToPath(import.meta.url), { workerData: { map: MAP, ind, sun, from: i, step: W, tmp } }));
   const run = (pass, rays) => Promise.all(ws.map(w => new Promise((ok, no) => { w.once('message', ok); w.once('error', no); w.postMessage({ pass, rays }); }))).then(l => l.flat());
   // yüz içinde yumuşatma: örnekleme gürültüsünü siler, kenardan taşmaz
   const soft = (r, w, h, R) => { for (const [dx, dy] of [[1, 0], [0, 1]]) { const o = r.slice(); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) { let s = 0, k = 0; for (let i = -R; i <= R; i++) { const X = x + dx * i, Y = y + dy * i; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const g = Math.exp(-i * i / (R * R * .5)); s += g * o[3 * (Y * w + X) + c]; k += g; } r[3 * (y * w + x) + c] = s / k; } } return r; };

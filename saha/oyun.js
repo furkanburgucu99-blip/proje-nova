@@ -6,10 +6,10 @@ const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
 export const vec = { add, sub, dot, len, unit, cross };
 export const look = (yaw, pitch) => [-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch)];
 
-// ---- Harita ---- iki yarısı birbirinin 180° dönmüş hâli: iki takım da aynı sahayı görür
+// ---- Haritalar ---- Liman'ın iki yarısı birbirinin 180° dönmüş hâli, Fabrika'nınki aynadaki görüntüsü: iki takım da eşit saha görür
 export const HALF = [18, 24];
 // kutu: { a, b, m: malzeme, c: boya rengi, g: çizim türü }. Sac kutular boyalı konteyner parçalarıdır.
-export const BOXES = (() => {
+const liman = () => {
   const l = [], one = (x, z, w, d, h, m, y = 0, c, g) => l.push({ a: [x - w / 2, y, z - d / 2], b: [x + w / 2, y + h, z + d / 2], m, c, g }), two = (x, z, ...r) => { one(x, z, ...r); one(-x, -z, r[0], r[1], r[2], r[3], r[4], IKI[r[5]] || r[5], r[6]); };
   // iki yarı iki ayrı renktir: oyuncu nerede olduğunu konteynerden anlar. Turuncu ve mavi yalnız takımlarındır
   const KOYU = 0x7f9186, ACIK = 0x94a398, KUM = 0xb3a78f, KUM2 = 0xc0b6a2, GRI = 0xa3a8a7, IKI = { [KOYU]: KUM, [ACIK]: KUM2 }, W = 2.44, T = .08;
@@ -34,9 +34,44 @@ export const BOXES = (() => {
   // doğma yerlerini rakip yarıdan saklayan sıra
   two(-10.6, 18.6, 6.2, W, 2.6, 'sac', 0, ACIK, 'dolu'); two(2.2, 18.6, 6.2, W, 2.6, 'sac', 0, KOYU, 'dolu'); two(2.2, 18.6, 6.2, W, 2.6, 'sac', 2.6, ACIK, 'dolu'); two(12.6, 18.6, 6.2, W, 2.6, 'sac', 0, ACIK, 'dolu');
   return l;
-})();
-const SOLID = BOXES;
-export const SPAWNS = (l => [l, l.map(([x, z]) => [-x, -z])])([[-12.5, 21.5], [-10, 21.6], [.5, 21.5], [3.5, 22], [14.5, 22], [12.3, 21.2]]);
+};
+/* Fabrika: doğuda cam cepheli üretim binası, ortada giriş meydanı, batıda bahçe ve güvenlik binası. Dış görünüş OpenStreetMap'teki bina izinden ve
+   herkese açık tanıtım karelerinden esinlenir, içerisi kurgusaldır. s: görünüş (yoksa malzemenin kendisi), g 'cit' ve 'yok': ışığı kesmeyen kutu */
+const fabrika = () => {
+  const l = [], one = (x, z, w, d, h, m, y = 0, o) => l.push({ a: [x - w / 2, y, z - d / 2], b: [x + w / 2, y + h, z + d / 2], m, ...o }), two = (x, z, ...r) => { one(x, z, ...r); one(x, -z, ...r); };
+  const BEYAZ = { c: 0xdfe2de, s: 'boya' }, GRI = { c: 0xbfc6cb }, PANO = { c: 0xccd2d4, s: 'boya', g: 'pano' }, BITKI = { s: 'bitki' }, wall = (z0, z1, h, y = 0, o = BEYAZ) => { one(7.5, (z0 + z1) / 2, .3, z1 - z0, h, 'beton', y, o); if (z0 > 0) one(7.5, -(z0 + z1) / 2, .3, z1 - z0, h, 'beton', y, o); };
+  l.push({ a: [-40, -1, -40], b: [40, 0, 40], m: 'zemin' });
+  one(18.5, 0, 1, 50, 5, 'duvar', 0, BEYAZ); two(12.7, 24.5, 10.7, 1, 5, 'duvar', 0, BEYAZ); one(-18.5, 0, 1, 50, 3, 'metal', 0, { g: 'cit' }); two(-5.4, 24.5, 25.5, 1, 3, 'metal', 0, { g: 'cit' });
+  // cephe: kapılar, ateş edilebilen pencereler, üstte boydan boya kuşak
+  wall(1.6, 5.2, 2.8); wall(5.2, 8.4, 1.1); wall(8.4, 12.6, 2.8); wall(15.4, 19.4, 2.8); wall(21.8, 24, 2.8); wall(-24, 24, 2.2, 2.8);
+  one(6.75, 0, 1.2, 9, 2.3, 'metal', 2.9, { g: 'yok' });
+  // çatı: aradaki boşluklar ışıklık
+  one(12.7, 0, 10.7, 6.4, .14, 'sac', 5, { c: 0xd9dbd6, g: 'tavan' }); for (const [a, b] of [[4.8, 10.2], [11.8, 17.2], [18.8, 24.5]]) two(12.7, (a + b) / 2, 10.7, b - a, .14, 'sac', 5, { c: 0xd9dbd6, g: 'tavan' });
+  // üretim salonu
+  one(12.7, 0, 1.2, 9, .95, 'metal', 0, { c: 0xb4bcc0, s: 'boya', g: 'bant' }); two(16.6, 7.6, .9, 4.8, 2.2, 'sac', 0, PANO); two(10.6, 10.2, 2.4, .9, 2.2, 'sac', 0, PANO); two(15.4, 14.6, 3, .9, 2.2, 'sac', 0, PANO); two(12.6, 13, 1.3, 1.3, 1.15, 'sandik'); two(9.5, 4.2, 1.6, .8, .95, 'metal', 0, { c: 0x9fabb2, s: 'boya', g: 'tezgah' });
+  two(11.7, 17.6, 5.4, .9, 2.2, 'sac', 0, PANO); two(16.9, 17.6, 1.3, 1.3, 1.15, 'sandik'); two(16.9, 17.6, 1.3, 1.3, 1.15, 'sandik', 1.15);
+  // meydan: gölgeliğin altındaki yükselti
+  one(1, 0, 6, 5, 1.2, 'beton', 0, GRI); for (let i = 0; i < 3; i++) two(1, 2.7 + .4 * i, 3.4, .4, .9 - .3 * i, 'beton', 0, GRI); one(1, 0, 2.6, .8, .95, 'beton', 1.2, { ...BEYAZ, g: 'saksi' });
+  two(-.6, 10, 6, 2.4, 2.7, 'sac', 0, { c: 0xcdd4d3, s: 'boya', g: 'dolu' }); two(4.2, 7, 2.4, .8, 1.1, 'beton', 0, { ...BEYAZ, g: 'saksi' }); two(-4.6, 5.6, .8, 2.4, 1.1, 'beton', 0, { ...BEYAZ, g: 'saksi' }); two(4.3, 14.6, 2, 4.6, 2, 'sac', 0, { c: 0xd3dade, s: 'boya', g: 'arac' });
+  // güvenlik binası: iki ucu açık, yan pencereli
+  for (const x of [-13.7, -9.1]) { two(x, 2.2, .3, 2, 2.7, 'beton', 0, BEYAZ); one(x, 0, .3, 2.4, 1.1, 'beton', 0, BEYAZ); } one(-11.4, 0, 5, 6.6, .2, 'beton', 2.7, { ...BEYAZ, g: 'dam' }); one(-7.9, 0, 1.6, 1.6, 6, 'beton', 0, { ...GRI, g: 'kule' });
+  // bahçe
+  two(-15.2, 8, 3, .8, 1.1, 'beton', 0, { ...BEYAZ, g: 'saksi' }); two(-8.6, 9.4, 1.1, 5, 1.7, 'tahta', 0, BITKI); two(-14.6, 12.6, 3.4, .8, 1.1, 'beton', 0, { ...BEYAZ, g: 'saksi' }); for (const [x, z] of [[-16.4, 4.4], [-11.6, 10.6], [-6.4, 13.2]]) two(x, z, .34, .34, 3.4, 'tahta', 0, { g: 'agac' });
+  // doğma yerlerini saklayan sıra
+  two(-15, 18.6, 6, 1.1, 2.3, 'tahta', 0, BITKI); two(-6.6, 18.6, 5.4, 1.1, 2.3, 'tahta', 0, BITKI); two(1.4, 18.6, 6, 1.1, 2.3, 'tahta', 0, BITKI);
+  two(-2.4, 15.6, 4.4, 1, 2.3, 'tahta', 0, BITKI); two(-10.6, 16, 3.4, 1, 2.3, 'tahta', 0, BITKI);
+  return l;
+};
+const ters = l => [l, l.map(([x, z]) => [-x, -z])], ayna = l => [l, l.map(([x, z]) => [x, -z])];
+/** alan: Bölge modunun yerleri [x, z, zemin]; hedef: atış alanındaki hedefler [x, z, tür]; lamba: hazır ışığa giren lambalar */
+export const MAPS = [
+  { ad: 'Liman', not: 'Konteyner avlusu, üç koridor.', kutu: liman, dog: ters([[-12.5, 21.5], [-10, 21.6], [.5, 21.5], [3.5, 22], [14.5, 22], [12.3, 21.2]]), alan: [[0, 0, 1.25], [-11, 1.5, 0], [0, 0, 1.25], [11, -1.5, 0]], hedef: [[-12.5, 6, 1], [-11, 1, 2], [-13, -3, 1], [-12.5, -14.5, 2], [-3.5, 14.3, 2]], lamba: [[0, 3.6, 0], [8.6, 2.4, 11.5], [-8.6, 2.4, -11.5], [16, 4.6, 0], [-16, 4.6, 0]] },
+  { ad: 'Fabrika', not: 'Bahçe, cam cepheli giriş ve üretim salonu.', kutu: fabrika, dog: ayna([[-16, 21.5], [-12.5, 21.8], [-6, 21.6], [.5, 21.8], [10.5, 21.6], [15.5, 21.4]]), alan: [[1, 0, 1.25], [-11.4, 0, 0], [1, 0, 1.25], [12.7, 0, 0]], hedef: [[-16.5, 6, 1], [-11.4, 4.6, 2], [-15.5, -4.5, 1], [-11.4, -12, 2], [-3, 14.3, 2]], lamba: [[12.7, 4.6, 0], [12.7, 4.6, 7.5], [12.7, 4.6, -7.5], [12.7, 4.6, 14.5], [12.7, 4.6, -14.5], [12.7, 4.6, 21], [12.7, 4.6, -21], [-11.4, 2.4, 0]] }
+];
+export let MAP = 0, BOXES = [], SPAWNS = [], ZONES = []; let SOLID = BOXES, grid = null; const hazir = [];
+/** Haritayı değiştirir: bütün hesaplar bundan sonra yeni kutularla yürür */
+export function pickMap(i) { i = MAPS[i] ? i : 0; const m = MAPS[i]; MAP = i; SOLID = BOXES = hazir[i] ||= m.kutu(); SPAWNS = m.dog; ZONES = m.alan; grid = null; }
+pickMap(0);
 
 /** Işının kutulara ilk çarptığı yer: { t, n, box } ya da null */
 export function ray(o, d, far = 200, skip = null) {
@@ -193,7 +228,6 @@ export const clear = (a, b) => sees(a, b) && !hazy(a, b);
 
 // ---- Yol bulma ---- bir metrelik kareler, her karede basılabilen en yüksek yüzey
 const NX = 36, NZ = 48, cell = (x, z) => clamp(floor(x + 18), 0, NX - 1) + NX * clamp(floor(z + 24), 0, NZ - 1), spot = i => [i % NX - 17.5, floor(i / NX) - 23.5];
-let grid = null;
 function nav() {
   if (grid) return grid; const y = new Float32Array(NX * NZ).fill(99);
   for (let i = 0; i < y.length; i++) { const [x, z] = spot(i); const l = SOLID.filter(q => x + .34 > q.a[0] && x - .34 < q.b[0] && z + .34 > q.a[2] && z - .34 < q.b[2]); y[i] = [0, ...l.map(q => q.b[1])].sort((a, b) => a - b).find(t => !l.some(q => t + BODY.h > q.a[1] && t < q.b[1] - 1e-5 && q.b[1] > 0)) ?? 99; }
@@ -257,7 +291,7 @@ export const TUR = {
   bolge: { ad: 'Bölge', not: 'İşaretli alanda kalabalık olan takım saniyede bir sayı alır. Alan 40 saniyede bir taşınır.' },
   talim: { ad: 'Atış alanı', not: 'Ateş etmeyen hedefler.' }
 };
-export const RACE = [3, 3, 0, 0, 1, 1, 2, 2, 4, 4, 5], ZONES = [[0, 0], [-11, 1.5], [0, 0], [11, -1.5]], ZONE = { r: 3.6, t: 40 };
+export const RACE = [3, 3, 0, 0, 1, 1, 2, 2, 4, 4, 5], ZONE = { r: 3.6, t: 40 };
 export const goalOf = (tur, size) => tur === 'tek' ? [10, 15, 20][size - 1] : tur === 'yaris' ? RACE.length : tur === 'bolge' ? [40, 60, 60][size - 1] : tur === 'talim' ? Infinity : MODES[size].goal;
 const top = l => { const a = max(...l); return l.filter(x => x === a).length > 1 ? -1 : l.indexOf(a); };
 export class Match {

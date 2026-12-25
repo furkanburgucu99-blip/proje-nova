@@ -130,6 +130,9 @@ Bağlantı:
 75. Sunucu olmadığı için maç kuranın sayfasında yürür. **Karar:** kuran çıkarsa oda, içeridekilerden birine aynı skorla geçer. Kopan oyuncunun yeri 12 saniye tutulur ve bu sürede vurulmaz. Linke ilk giren, kuran yoksa on saniye sonra odayı devralır; iki kuran olursa maçı olan kalır. [bizim]
 76. Doğrudan yol en düşük gecikmedir. **Karar:** kurulamazsa oyun aktarıcıdan yürür, arkada doğrudan yol denenmeye devam eder ve açılınca maç kesilmeden geçilir. Tanışma için üç aktarıcı kullanılır, biri yeterlidir. Kendi aktarma sunucumuz (TURN) yok: bazı şirket ağlarında oyun yalnız yedek yoldan yürür. [bizim]
 77. Kuran sekmeyi arkaya alınca tarayıcı çizimi durdurur. **Karar:** bilgisayarda kurallar ayrı bir zamanlayıcıyla yürümeye devam eder. Telefon arkadaki sayfayı tümüyle durdurabilir, o zaman oda devredilir. [bizim]
+78. İkinci harita: Fabrika. **Karar:** dış görünüş açık harita verisindeki bina izinden ve herkese açık tanıtım karelerinden esinlenir. İçerisi kurgusaldır, şirket adı ve logosu yazılmaz, uydu görüntüsü üzerinden çizim yapılmaz. [bizim]
+79. Tek cepheli bir bina 180° dönünce anlamını yitirir. **Karar:** Fabrika kuzey-güney ekseninde aynadır; iki takım da aynı yolu aynı uzaklıkta yürür. Doğuş yerinden rakip yarı hiç görünmez. [bizim]
+80. Haritayı odayı kuran seçer. Kurallar o anda, görüntü dokular inince değişir; kuran çıkarsa maç aynı haritada sürer. Yeni harita için `oyun.js` içindeki `MAPS` listesine kutular eklenir, `node saha/yapim/isik.mjs <klasör> 64 <harita no>` ile ışık hesaplanır, çıkan iki resim webp yapılıp `doku/` içine `isik2`, `gunes2` gibi sıra numarasıyla konur. [bizim]
 
 Denetim karnesi (10 üzerinden, kendi değerlendirmemiz; ölçü Counter-Strike 2, Valorant ve Krunker):
 
