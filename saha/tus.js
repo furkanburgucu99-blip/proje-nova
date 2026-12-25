@@ -2,14 +2,14 @@
 // Her işin iki yeri vardır; fare düğmeleri Mouse0..4, tekerlek WheelUp/WheelDown adıyla tutulur.
 export const ACTS = [
   ['Hareket', [['ileri', 'İleri', 'KeyW', 'ArrowUp'], ['geri', 'Geri', 'KeyS', 'ArrowDown'], ['sol', 'Sola', 'KeyA', 'ArrowLeft'], ['sag', 'Sağa', 'KeyD', 'ArrowRight'], ['kos', 'Koş', 'ShiftLeft'], ['zipla', 'Zıpla', 'Space'], ['cok', 'Çömel (aç/kapat), koşarken kay', 'KeyC'], ['cokTut', 'Çömel (basılı tut)', 'ControlLeft']]],
-  ['Çatışma', [['ates', 'Ateş', 'Mouse0'], ['nisan', 'Nişan al', 'Mouse2'], ['doldur', 'Doldur', 'KeyR'], ['isaret', 'Takıma yer işaretle', 'Mouse1', 'KeyZ']]],
-  ['Silahlar', [['s0', 'Tüfek', 'Digit1'], ['s1', 'Pompalı', 'Digit2'], ['s2', 'Dürbünlü', 'Digit3'], ['son', 'Son silaha dön', 'KeyQ'], ['sonraki', 'Sonraki silah', 'WheelDown'], ['onceki', 'Önceki silah', 'WheelUp'], ['incele', 'Silahı incele', 'KeyF']]],
+  ['Çatışma', [['ates', 'Ateş', 'Mouse0'], ['nisan', 'Nişan al', 'Mouse2'], ['doldur', 'Doldur', 'KeyR'], ['bomba', 'Bomba (basılı tut, bırakınca at)', 'KeyG', 'Digit4'], ['isaret', 'Takıma yer işaretle', 'Mouse1', 'KeyZ']]],
+  ['Silahlar', [['s0', 'Birinci silah', 'Digit1'], ['s1', 'İkinci silah', 'Digit2'], ['s2', 'Bıçak', 'Digit3', 'KeyV'], ['son', 'Son silaha dön', 'KeyQ'], ['sonraki', 'Sonraki silah', 'WheelDown'], ['onceki', 'Önceki silah', 'WheelUp'], ['incele', 'Silahı incele', 'KeyF']]],
   ['Diğer', [['tablo', 'Skor tablosu (basılı tut)', 'Tab'], ['menu', 'Duraklat', 'KeyM']]]
 ];
 const LIST = ACTS.flatMap(g => g[1]), IDS = new Set(LIST.map(a => a[0])), held = new Set(); let map = {}, layout = null;
 export const defaults = () => Object.fromEntries(LIST.map(([id, , a, b]) => [id, [a, b || '']]));
 /** Kayıtlı atamaları yükler; tanınmayan ya da eksik olanlar varsayılana döner */
-export function use(saved) { map = defaults(); if (saved && typeof saved === 'object') for (const k in saved) if (IDS.has(k) && Array.isArray(saved[k])) map[k] = [0, 1].map(i => typeof saved[k][i] === 'string' ? saved[k][i] : ''); held.clear(); return map; }
+export function use(saved) { map = defaults(); if (saved && typeof saved === 'object') for (const k in saved) if (IDS.has(k) && Array.isArray(saved[k])) map[k] = [0, 1].map(i => typeof saved[k][i] === 'string' ? saved[k][i] : ''); for (const k in map) if (!(saved && saved[k])) map[k] = map[k].map(c => c && Object.keys(saved || {}).some(j => IDS.has(j) && Array.isArray(saved[j]) && saved[j].includes(c)) ? '' : c); held.clear(); return map; }
 export const of = code => { for (const k in map) if (map[k].includes(code)) return k; return null; };
 export const is = id => map[id].some(c => c && held.has(c));
 export const down = code => held.add(code), up = code => held.delete(code), release = () => held.clear();

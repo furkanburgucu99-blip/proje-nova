@@ -8328,7 +8328,7 @@ const Deep = (() => {
 const $ = id => document.getElementById(id);
 const PREFIX = 'nova-';
 const NAMES = ['Beyaz', 'Siyah'];
-const VER = 23;                        // surum.json ile birlikte artırılır
+const VER = 24;                        // surum.json ile birlikte artırılır
 const RELAYS = window.RELAYS || ['wss://nos.lol', 'wss://relay.primal.net'];
 // lobbyOn: oyun bir lobinin içinde. chan: aktarma sunucusundaki kanal (lobi kodu), room: oyunun kendisi
 let lobbyOn = false, chan = '', solo = null, me = 0, isHost = false, watch = false, seats = true, crowd = [], room, state, selected = null, online = false, seen = 0, guest = null, token, pool;
@@ -8643,7 +8643,7 @@ const VITRIN = {
   tavla: ['Tavla', '5 puana ilk ulaşan maçı alır. Katlama zarını açarsan her el daha pahalıya oynanır.', '2 oyuncu, diğerleri izler ya da sıra bekler'],
   dama: ['Dama', 'Türk daması. Alabiliyorsan almak zorundasın, en çok taş alan yolu bulan kazanır.', '2 oyuncu, diğerleri izler ya da sıra bekler'],
   satranc: ['Satranç', 'Her oyun bir maç. Kazanan masada kalır, kaybeden yerini sıradakine bırakır.', '2 oyuncu, diğerleri izler ya da sıra bekler'],
-  saha: ['Saha', 'Takım çatışması: 1v1, 2v2 ya da 3v3. Boş yerleri botlar doldurur.', '1–6 oyuncu, telefon ve bilgisayar birlikte'],
+  saha: ['Saha', 'Takım, herkes tek, silah yarışı ve bölge modları. Boş yerleri botlar doldurur.', '1–6 oyuncu, telefon ve bilgisayar birlikte'],
   derbi: ['Derbi', 'Beşe beş halı saha maçı. İster aynı takımda ister karşı karşıya.', '1–8 oyuncu, telefon ve bilgisayar birlikte'],
 };
 const SAYFA = { saha: 'saha.html', derbi: 'derbi.html' };   // kendi sayfası ve kendi odası olan oyunlar

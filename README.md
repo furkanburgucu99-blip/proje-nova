@@ -65,16 +65,16 @@ Damada en alt iki ayar bu ölçüyle ayrılmıyor, bu yüzden tek düzey sayıl�
 
 ## Saha
 
-`saha.html`, 1v1, 2v2 ve 3v3 oynanan küçük bir FPS'tir. Ana sayfadaki oyun listesinden açılır, diğer oyunlardan ayrı bir sayfadır ve kendi oda linkini kullanır. Boş yerleri botlar doldurur.
+`saha.html`, 1v1, 2v2 ve 3v3 oynanan küçük bir FPS'tir. Ana sayfadaki oyun listesinden açılır, diğer oyunlardan ayrı bir sayfadır ve kendi oda linkini kullanır. Boş yerleri botlar doldurur. Dört modu vardır: Takım, Herkes tek, Silah yarışı, Bölge; tek başına atış alanı da var.
 
-- `saha/oyun.js`: harita, hareket, isabet bölgeleri, silahlar, botlar, maç kuralları. Çizim ve ağ bilmez, node içinde çalışır.
+- `saha/oyun.js`: harita, hareket, isabet bölgeleri, silahlar, bombalar, botlar, modlar ve maç kuralları. Çizim ve ağ bilmez, node içinde çalışır.
 - `saha/sahne.js`: çatışma alanının görüntüsü. Dokular ve hazır ışık `saha/doku/` içindedir. `saha/atlas.js` her yüzün ışık resmindeki yerini söyler.
 - `saha/yapim/`: bu resimleri üreten araçlar, sayfa bunları yüklemez. `oyun.js` içindeki `BOXES` değişirse ışık yeniden hesaplanmalı: `node saha/yapim/isik.mjs <klasör> 100` (`isik.ppm` ve `gunes.pgm` yazar, webp'ye çevrilip `saha/doku/` içine konur). Dokular: `python saha/yapim/doku.py saha/doku`.
 - `saha/tus.js`: klavye ve fare atamaları, varsayılanlar.
 - `saha/gorunum.js`: askerler, silahlar, efektler ve kamera. Silahlar `saha/silah.bin`, asker bedeni `futbol/oyuncu.bin` dosyasından gelir.
 - `saha/ses.js`: ses. Kayıtlar `saha/ses.bin` içindedir; mesafe, duvar ve yankı çalışırken eklenir.
 - `saha/NOTLAR.md`: oyun taramalarının maddeleri (silah, tuşlar, harita); hangi kararın nereden geldiği.
-- `saha/ag.js`: telefonlar arası bağlantı. `saha/ana.js`: kontroller, lobi, göstergeler ve maç akışı.
+- `saha/ag.js`: telefonlar arası bağlantı. `saha/ana.js`: kontroller (dokunma, klavye, oyun kolu), lobi, göstergeler, son vuruş tekrarı, karne ve maç akışı.
 
 Oyun sunucusu yoktur. Telefonlar WebRTC ile birbirine doğrudan bağlanır, maçı odayı kuran telefon yönetir. Tanışma mesajları herkese açık Nostr aktarıcılarından, oda koduyla şifrelenmiş olarak geçer; adres öğrenmek için Google ve Cloudflare'in açık STUN sunucuları kullanılır. Doğrudan bağlantı kurulamazsa oyun aktarıcılar üzerinden sürer, gecikme belirgin biçimde artar. Doğrudan bağlanan telefonlar birbirinin IP adresini görür.
 
@@ -82,7 +82,7 @@ Oyun sunucusu yoktur. Telefonlar WebRTC ile birbirine doğrudan bağlanır, maç
 
 Kullanılan kitaplıklar: [three.js](https://github.com/mrdoob/three.js) r180 (MIT, `saha/three-LISANS.txt`), [nostr-tools](https://github.com/nbd-wtf/nostr-tools) 2.26.1 (Unlicense). Görüş tepmesinin yay ve sönüm katsayıları Valve'ın açık [Source SDK 2013](https://github.com/ValveSoftware/source-sdk-2013) kodundaki değerlerdir.
 
-Kullanılan kayıt ve modellerin hepsi kamu malıdır (CC0): silah sesleri [Free Firearm SFX Library](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary) (Ben Jaszczak), adım ve çarpma sesleri Kenney Impact Sounds, silah modelleri Quaternius ([kaynak](https://github.com/Touhid-HZ/shooter-asset-library)), insan bedeni MakeHuman.
+Kullanılan kayıt ve modellerin hepsi kamu malıdır (CC0): silah sesleri [Free Firearm SFX Library](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary) (Ben Jaszczak), adım ve çarpma sesleri Kenney Impact Sounds, patlama ve bıçak sesleri Kenney Sci-Fi Sounds ve RPG Audio, savurma, sis ve martı sesleri OpenGameArt (düzenlenmiş hâlleri: [game-sfx](https://github.com/ChrisWu132/game-sfx)), bıçak ve bomba modelleri Kenney, ateşli silah modelleri Quaternius ([kaynak](https://github.com/Touhid-HZ/shooter-asset-library)), insan bedeni MakeHuman.
 
 ## Derbi
 

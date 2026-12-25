@@ -1,6 +1,6 @@
 # Saha için çalışma notları
 
-Aralık 2026'da PUBG, Call of Duty ve Counter-Strike 2 üzerine yapılan taramanın maddeleri. Her madde üç şey söyler: **ne öğrendik**, **bizim kararımız** ve **nereden**.
+Aralık 2026'da PUBG, Call of Duty ve Counter-Strike 2 üzerine yapılan taramanın ve oyuncu psikolojisi çalışmalarının maddeleri. Her madde üç şey söyler: **ne öğrendik**, **bizim kararımız** ve **nereden**.
 
 Kanıtın türü köşeli parantezde yazar:
 
@@ -77,8 +77,41 @@ Bu bölümün ve 7. bölümün kaynakları yalnız arama özetinden okundu.
 42. Yön bulmak için uzaktan görünen işaret gerekir. **Karar:** kuzeyde kırmızı vinçler, batıda gemi, doğuda bacalar; duvarlarda A, B ve rıhtım yazıları. [görüş] [akış yazısı](https://www.gamedeveloper.com/design/deathmatch-map-design-the-architecture-of-flow)\*
 43. Gerçekçiliğin büyük kısmı ışıktan gelir. **Karar:** seken ışık önceden hesaplanıp resme yazıldı, telefon yalnız okur. Zayıf bilgisayar güneş gölgesini de aynı resimden alır. [bizim]
 
-## 8. Değiştirmeyeceğimiz ilkeler
+## 8. Oyuncu ruh hâli ve topluluk: neden keyif alınıyor
+
+Bu bölümün kaynakları deneysel çalışmalar ağırlıklıdır. Hepsi arama özetinden okundu, makalelerin tamamı açılmadı; örneklem sayıları özetlerde yazdığı gibidir. Bizim kararlarımızın keyfi artırdığı **ölçülmedi**, yalnız bu bulgulara dayanır.
+
+44. Keyfi en iyi açıklayan üç ihtiyaç: seçebilmek, becerebilmek, birileriyle bağ kurmak. **Karar:** iki silahı, bombayı ve görünümü herkes serbestçe seçer; ilerleme becerinin kendisidir; sonuç ekranında herkes iyi yaptığı bir işle anılır. [ölçüm] [21](https://link.springer.com/content/pdf/10.1007%2Fs11031-006-9051-8.pdf)\*
+45. Dereceli ve okunur geri bildirim iyi gelir, aşırısı beceri hissini bozar. **Karar:** vuruş, kafa ve öldürme ayrı kalır; övgü tek satırdır, en çok iki söz gösterir. [ölçüm] [22](https://spiral.imperial.ac.uk/entities/publication/253c32f5-d124-4a23-88b5-9aaaf114608d)\*
+46. Gerilim FPS keyfini artırır (n=63); orta zorluk en çok sevilendir (n=74). **Karar:** son 30 saniye ve maç sayısı müzikle gerilir, eşitlikte “altın vuruş” oynanır. [ölçüm] [23](https://madoc.bib.uni-mannheim.de/49692/)\* [24](https://link.springer.com/content/pdf/10.1007/978-3-642-04052-8_1.pdf)\*
+47. Başa baş biten maç farklı bitenden keyifli; az farkla kazananların %69’u yeniden oynamak istedi (n=72). **Karar:** “Dengeli” botlar sayı farkına göre kolaylaşır ya da zorlaşır, varsayılan budur. [ölçüm] [25](https://www.eurekalert.org/news-releases/511802)\*
+48. Activision denemesinde seviyeye göre eşleştirme gevşetilince oyuncuların %90’ı oyuna daha az döndü. **Karar:** üç kişilik arkadaş grubunda eşleştirme olmaz; yerine isteğe bağlı “Denge yardımı” var: geride kalanın hasarı en çok %20 artar. [veri] [26](https://www.videogameschronicle.com/news/removing-skill-based-matchmaking-leads-to-a-drop-in-players-activision-study-suggests/)\*
+49. Yardım açıkça söylenince oyuncular kabul ediyor. **Karar:** denge yardımı kapalı gelir, odayı kuran açar, açıkken yüzdesi ekranda yazar. Gizli yardım yok. [ölçüm] [27](https://prism.ucalgary.ca/handle/1880/50672)\*
+50. Ölümün ne olduğunu anlamak adil hissettirir. **Karar:** ölüm ekranı silahı, mesafeyi, senin verdiğin hasarı ve karşındakinin kalan canını söyler. [ölçüm] [28](https://mspace.lib.umanitoba.ca/items/19babee3-45fd-491a-afdc-3ad394193fa6)\*
+51. Arkadaşa karşı oynamak yabancıya, yabancıya karşı oynamak bilgisayara karşı oynamaktan daha güçlü duygu verir. **Karar:** karnede arkadaşlarınla aranızdaki sayı tutulur; hesabı kapatmak ayrı söylenir. [ölçüm] [29](https://typeset.io/pdf/spatial-presence-and-emotions-during-video-game-playing-does-35sqtvw8iy.pdf)\*
+52. Ses, deneyimin ölçülen bütün boyutlarını etkiledi. Müziğin tek başına etkisi belirsiz; güçlü müzik gerilimi ve risk almayı artırıyor. **Karar:** müzik yalnız gergin anlarda çalar, ayrı düzeyi vardır, kapatılabilir. [ölçüm] [30](https://uwaterloo.ca/scholar/lnacke/node/1495)\* [31](https://unbscholar.lib.unb.ca/handle/1882/37590)\*
+53. Kendi karakterini biçimlendiren kişi onunla özdeşleşir, daha istekli oynar. **Karar:** başlık, kamuflaj ve gözlük seçimi; hepsi baştan açıktır, isabet alanını değiştirmez. [ölçüm] [32](https://researchr.org/publication/BirkABM16)\*
+54. Eğitim bölümü yalnız karmaşık oyunlarda işe yarıyor. **Karar:** zorunlu eğitim yok; ilk maçlarda tek satır ipucu ve isteyene atış alanı var. [ölçüm] [33](https://grail.cs.washington.edu/projects/game-abtesting/chi2012/)\*
+55. Puan ve seviye daha çok iş yaptırır, içten gelen isteği artırmaz. **Karar:** seviye ve kilit yok; karne yalnız bilgi verir. [ölçüm] [34](https://glassmanlab.seas.harvard.edu/annotated_works/mekler17.pdf)\*
+56. Günlük görevler ve kaçırma korkusu angarya olarak yaşanabiliyor; incelenen 1.496 mobil oyunun yalnız yaklaşık onda birinde karanlık desen yoktu. **Karar:** günlük görev, seri baskısı, sandık, satış ve geri çağırma bildirimi yok. [ölçüm] [35](https://arxiv.org/abs/2412.05039)\* [36](https://research-portal.uu.nl/en/publications/daily-quests-or-daily-pests-the-benefits-and-pitfalls-of-engageme/)\*
+57. Sesli sohbet kırıcı davranışın başlıca yollarından biri. **Karar:** sohbet yok; maç sonunda üç hazır olumlu söz var, iki saniyede birden sık yollanmaz. [ölçüm] [37](https://arxiv.org/html/2410.00978v2)\*
+58. Turuncu-kırmızıya yakın takım rengi bir çalışmada maçların %55’ini kazandı (1.347 maç); sıcak ışık daha iyi oynattı. **Karar:** sıcak akşam ışığı kaldı. Takımların rengi değişmedi, ama yeni bir rakip rengi seçilirken bu akılda tutulur. [ölçüm] [38](https://www.nbcnews.com/id/wbna25129927)\* [39](https://pubmed.ncbi.nlm.nih.gov/18422403/)\*
+
+## 9. En sevilen oyunlarla karşılaştırma
+
+59. Halo’nun “altın üçgeni” silah, bomba ve yakın dövüştür; hepsi her an elinin altındadır. **Karar:** iki silah, tek tuşla bomba ve bıçak. Bomba 22 saniyede yenilenir, para ya da toplama istemez. [görüş] [40](https://www.halopedia.org/Weapons_(gameplay))\*
+60. Counter-Strike ve Valorant’ta sis ve flaş, vurmadan alan kazandırır. **Karar:** üç bomba: el bombası, sis, flaş. Sis botların da görüşünü keser; flaşa arkasını dönen kurtulur. [bizim]
+61. Call of Duty’de takım ölüm maçı temel, silah yarışı en sevilenlerden. **Karar:** Takım, Herkes tek, Silah yarışı ve Bölge. [görüş] [41](https://www.thegamer.com/call-of-duty-modern-warfare-best-game-modes-ranked/)\*
+62. Son vuruşun tekrarı kaldırılınca oyuncular geri istedi. **Karar:** maçı bitiren vuruş vuranın gözünden ağır çekimle gösterilir, dokununca geçilir. [görüş] [42](https://www.charlieintel.com/black-ops-cold-war/cold-war-players-want-best-play-scrapped-and-final-killcam-to-return-96883/)\*
+63. Valorant kafadan vuruş yazısını ekranı sadeleştirmek için kaldırdı, itiraz geldi; değişen kafa sesi bir günde geri alındı. **Karar:** kafa sesi olduğu gibi kaldı, yazısı küçük ve kısa. [görüş] [43](https://dotesports.com/valorant/news/why-was-the-valorant-headshot-banner-removed)\* [44](https://kotaku.com/players-disliked-valorants-new-headshot-sound-so-much-t-1843183562)\*
+64. Krunker kurulum istemediği, hareketi derin olduğu ve görünümler dengeyi bozmadığı için seviliyor. **Karar:** linkle giriş, kayma ve siper tırmanma sürüyor; görünüm yalnız görünümdür. [görüş] [45](https://dinogame.gg/blog/krunker-io-review/)\*
+65. Nişancı oyunu sevenler en çok yıkım, heyecan ve topluluk arıyor. **Karar:** heyecan ve topluluk işlendi. **Yıkılan harita yok:** hazır ışık ve telefon hızı buna elvermiyor. [ölçüm] [46](https://quanticfoundry.com/2016/09/08/design-rubric-map-of-shooter-games/)\*
+
+## 10. Değiştirmeyeceğimiz ilkeler
 
 - Takım rengi uzaktan okunur kalır; gerçekçilik rakibi görünmez yapmaz.
-- Silahların üçü de herkese açıktır, satın alma ve gizli avantaj yok.
+- Bütün silahlar, bombalar ve görünümler herkese açıktır, satın alma ve gizli avantaj yok.
 - Zayıf bilgisayar ve telefonda önce süs azalır, isabet ve hareket hesabı aynı kalır.
+- Oyuna geri çağırmak için baskı kurulmaz: günlük görev, seri, süreli ödül, şans kutusu yok.
+- Oyunu değiştiren her yardım ekranda yazar.
+- Serbest yazı ve sesli sohbet yok.
