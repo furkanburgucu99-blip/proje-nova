@@ -52,11 +52,13 @@ export class Net {
   }
   async offer() { if (this.dead || !this.hostId) return; const p = this.make(this.hostId, newId()); this.on.state('baglaniyor'); try { if (window.YEDEK) throw 0; this.wire(p); await p.pc.setLocalDescription(await p.pc.createOffer()); this.call({ k: 'teklif', sid: p.sid, d: p.pc.localDescription }, p.id); } catch { this.tries = 1; p.born -= 8000; } }
   async answer(m) { const old = this.peers.get(m.f); if (old && old.sid === m.sid) return; const p = this.make(m.f, m.sid); try { this.wire(p); await p.pc.setRemoteDescription(m.d); await p.pc.setLocalDescription(await p.pc.createAnswer()); this.call({ k: 'cevap', sid: p.sid, d: p.pc.localDescription }, p.id); this.drain(p); } catch {} }
-  fallback(p) { if (p.pc) { p.pc.onconnectionstatechange = null; p.pc.close(); p.pc = null; } p.open = true; p.kind = 'yedek'; p.last = performance.now(); this.on.open(p.id, p.kind); }
-  shut(p) { const was = p.open; p.open = false; this.peers.delete(p.id); if (p.pc) { p.pc.onconnectionstatechange = null; try { p.pc.close(); } catch {} } if (was && !this.dead) this.on.close(p.id); }
+  /** Doğrudan yolu sessizce bırakır: kapanan eski kanal, yeni açılan yedek yolu “koptu” saymasın */
+  drop(p) { if (!p.pc) return; p.pc.onconnectionstatechange = p.pc.onicecandidate = null; for (const c of [p.a, p.b]) if (c) c.onopen = c.onclose = c.onmessage = null; try { p.pc.close(); } catch {} p.pc = null; }
+  fallback(p) { this.drop(p); p.open = true; p.kind = 'yedek'; p.last = performance.now(); this.on.open(p.id, p.kind); }
+  shut(p) { const was = p.open; p.open = false; this.peers.delete(p.id); this.drop(p); if (was && !this.dead) this.on.close(p.id); }
   lost(p) { this.shut(p); if (!this.host && !this.dead) { this.hostId = null; this.on.state('araniyor'); } }
   pulse() {
-    this.watch(); const t = performance.now(); for (const p of [...this.peers.values()]) { if (p.open) { if (t - p.last > (p.kind === 'yedek' ? 15000 : 9000)) this.lost(p); else this.send(p.id, { k: 'ping', t }); } else if (!this.host && t - p.born > 8000) { if (++this.tries >= 2) { this.on.state('yedek'); this.call({ k: 'yedek' }, p.id); p.born = t - 4000; if (this.tries > 6) { this.tries = 0; this.lost(p); } } else this.offer(); } else if (this.host && t - p.born > 20000) this.shut(p); }
+    this.watch(); const t = performance.now(); for (const p of [...this.peers.values()]) { if (p.open) { if (t - p.last > (p.kind === 'yedek' ? 15000 : 9000)) this.lost(p); else this.send(p.id, { k: 'ping', t }); } else if (!this.host && t - p.born > 8000) { if (++this.tries >= 1) { this.on.state('yedek'); this.call({ k: 'yedek' }, p.id); p.born = t - 4000; if (this.tries > 6) { this.tries = 0; this.lost(p); } } else this.offer(); } else if (this.host && t - p.born > 20000) this.shut(p); }
     if (!this.host && !this.hostId) this.call({ k: 'gel' });
   }
   got(p, m) { if (m.k === 'ping') this.send(p.id, { k: 'pong', t: m.t }); else if (m.k === 'pong') { const r = performance.now() - m.t; p.rtt = p.rtt ? p.rtt * .7 + r * .3 : r; } else if (p.open) this.on.msg(p.id, m); }
