@@ -81,9 +81,12 @@ export function medal(n) { if (!ok()) return; const { g, t } = place(), f = 440 
 /** Öne geçme, geriye düşme, son saniyeler */
 export function cue(k) { if (!ok()) return; const { g, t } = place(); ({ on: [523, 698], geri: [440, 349], son: [587, 587, 880], alan: [494, 659], bas: [392, 587] }[k] || []).forEach((f, i) => tone(g, t + i * .13, .26, 'triangle', f, f, .13)); }
 // ---- Hava ve gerilim müziği ---- limanın uğultusu hep kısıktır; müzik yalnız maç kızışınca girer
-let air = null, gull = 0; export function ambience(on) {
+let air = null, gull = 0; export function ambience(on, fab) {
   if (!ok()) return; if (!on) { if (air) { air.g.gain.setTargetAtTime(0, A.currentTime, .3); air.s.stop(A.currentTime + 2); air = null; } return; }
   if (!air) { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), l = A.createOscillator(), a = A.createGain(); s.buffer = noise; s.loop = true; s.playbackRate.value = .7; f.type = 'lowpass'; f.frequency.value = 330; g.gain.value = 0; g.gain.setTargetAtTime(.055, A.currentTime, 1); l.frequency.value = .13; a.gain.value = .022; l.connect(a); a.connect(g.gain); s.connect(f); f.connect(g); g.connect(out); s.start(); l.start(); s.onended = () => l.stop(); air = { s, g }; gull = A.currentTime + 4; }
+  // fabrika: salondan gelen uğultu, havalı tabanca, uzak metal sesi, vinç motoru; ayak sesini örtmeyecek kadar kısık
+  if (fab) { if (!air.f) { const o = A.createOscillator(), o2 = A.createOscillator(), f = A.createBiquadFilter(), h = air.f = A.createGain(); o.type = o2.type = 'triangle'; o.frequency.value = 50; o2.frequency.value = 100.6; f.type = 'lowpass'; f.frequency.value = 170; h.gain.value = 0; o.connect(f); o2.connect(f); f.connect(h); h.connect(out); o.start(); o2.start(); air.s.addEventListener('ended', () => { o.stop(); o2.stop(); }); } air.f.gain.setTargetAtTime(pos[0] > 4 ? .05 : .014, A.currentTime, .5);
+    if (A.currentTime > gull) { gull = A.currentTime + 6 + rand() * 11; const { g, t } = place([8 + rand() * 9, 3, (rand() < .5 ? -1 : 1) * (10 + rand() * 12)], 7), k = rand(); if (k < .4) for (let i = 0, n = 2 + rand() * 3 | 0; i < n; i++) hiss(g, t + i * .34, .2, 'bandpass', 2300, 1700, .13, 5); else if (k < .75) play('metal', g, t, .24, .5 + rand() * .3); else { tone(g, t, 1.5, 'triangle', 150, 176, .05); hiss(g, t, 1.5, 'bandpass', 620, 760, .05, 4); } } return; }
   if (A.currentTime > gull) { gull = A.currentTime + 11 + rand() * 16; const { g, t } = place([pos[0] + (rand() - .5) * 60, 22, pos[2] + (rand() - .5) * 60], 16); play('marti', g, t, .32, .92 + rand() * .16); }
 }
 let tune = null, beat = 0, stepN = 0, muz = .6; export const music = v => { muz = v; if (tune) tune.gain.value = v; };

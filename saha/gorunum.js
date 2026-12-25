@@ -1,7 +1,7 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin (Quaternius, CC0), beden futbol/oyuncu.bin (MakeHuman, CC0). Oyun kuralı bilmez.
 import * as T from './three.module.min.js';
-import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=9';
-import { level, sky as dome, load as world, lights, LIGHT, FOG } from './sahne.js?v=7';
+import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=10';
+import { level, sky as dome, load as world, lights, LIGHT, FOG } from './sahne.js?v=8';
 vec.lerp = (a, b, k) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * k); const V = a => new T.Vector3(a[0], a[1], a[2]), UP = new T.Vector3(0, 1, 0);
 export const TEAM = [0xf08a2c, 0x3f9bf0, 0x58c46a, 0xc77bf0, 0xf2d13c, 0xf0605a];
 
@@ -129,7 +129,7 @@ export class View {
   constructor(cv) {
     const r = this.r = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.08; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.autoClear = false;
     const s = this.scene = new T.Scene(); s.fog = new T.Fog(FOG, 32, 170); this.cam = new T.PerspectiveCamera(60, 2, .05, 260); this.cam.rotation.order = 'YXZ';
-    const sky = dome(); s.add(sky);
+    const sky = dome(); sky.renderOrder = 5; s.add(sky);
     s.add(this.hemi = new T.HemisphereLight(0xcfe2f5, 0x8a7355, 1.35)); const sun = this.sun = new T.DirectionalLight(LIGHT.color, LIGHT.power); sun.position.copy(LIGHT.dir).multiplyScalar(40); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -31, right: 31, top: 27, bottom: -27, near: 5, far: 80 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; s.add(sun); this.build();
     { const pm = new T.PMREMGenerator(r), e = new T.Scene(); e.add(sky.clone()); const g = new T.Mesh(new T.CircleGeometry(120, 20), new T.MeshBasicMaterial({ color: 0x6b5f4e })); g.rotation.x = -PI / 2; g.position.y = -4; e.add(g); this.env = pm.fromScene(e, .03).texture; s.environment = this.env; s.environmentIntensity = .45; pm.dispose(); }
     this.flashLight = new T.PointLight(0xffc36b, 0, 9, 1.8); s.add(this.flashLight);

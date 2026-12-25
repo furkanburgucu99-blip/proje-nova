@@ -1,10 +1,10 @@
 // Saha: girdi, lobi, ekran göstergeleri ve maçın akışı.
 // Konumlar: herkes kendi bedenini kendi telefonunda yürütür. İsabet: ateş edenin gördüğü geçerlidir, maçı kuran telefon
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
-import * as G from './oyun.js?v=9';
-import { View, load as models, LOOKS, tidy } from './gorunum.js?v=10';
-import { Net, newCode, newId } from './ag.js?v=7';
-import * as S from './ses.js?v=5';
+import * as G from './oyun.js?v=10';
+import { View, load as models, LOOKS, tidy } from './gorunum.js?v=11';
+import { Net, newCode, newId } from './ag.js?v=8';
+import * as S from './ses.js?v=6';
 import * as K from './tus.js?v=3';
 const $ = id => document.getElementById(id), { clamp, lerp, wrap, min, max, abs, hypot, PI, GUNS, MODES, TUR, RACE, BOMB } = G, now = () => performance.now() / 1000;
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -368,7 +368,7 @@ function scores(m) {
   if (help && m && !golden) { const gap = max(...score) - (score[m.team] || 0), k = clamp((gap / G.goalOf(tur, size) - .15) * .7, 0, .2); if (k > .005) s += `${s ? ', ' : ''}denge yardımı: hasarın %${Math.round(k * 100)} fazla`; } txt($('durum'), s);
   const u = $('bomba'), k = BOMB[set.bomba]; u.hidden = race(); $('bom').hidden = race(); u.classList.toggle('elde', hand); txt(u, hand ? `${k.ad}: sol tık atar, sağ tık yakına bırakır` : nade.n ? `${k.ad}${k.n > 1 ? ' ' + nade.n : ''}` : `${k.ad} ${Math.ceil((tur === 'talim' ? 2 : G.REFILL) - nade.t)} sn`); u.classList.toggle('yok', !nade.n); txt($('bom').querySelector('b'), nade.n || ''); $('bom').classList.toggle('yok', !nade.n); $('ust').classList.toggle('son', phase === 'mac' && left < 30 && tur !== 'talim');
 }
-function mood() { if (phase !== 'mac') return; S.ambience(true); const goal = G.goalOf(tur, size), top = max(...score), near = goal - top <= (tur === 'bolge' ? 6 : tur === 'yaris' ? 1 : 2), l = left; S.tense(tur === 'talim' || paused ? 0 : golden ? 1 : l < 30 ? .45 + .55 * (1 - l / 30) : near ? .5 : 0); if (l < 30 && !warned && tur !== 'talim' && !golden) { warned = true; S.cue('son'); say('Son 30 saniye', 2); } }
+function mood() { if (phase !== 'mac') return; S.ambience(true, G.MAP === 1); const goal = G.goalOf(tur, size), top = max(...score), near = goal - top <= (tur === 'bolge' ? 6 : tur === 'yaris' ? 1 : 2), l = left; S.tense(tur === 'talim' || paused ? 0 : golden ? 1 : l < 30 ? .45 + .55 * (1 - l / 30) : near ? .5 : 0); if (l < 30 && !warned && tur !== 'talim' && !golden) { warned = true; S.cue('son'); say('Son 30 saniye', 2); } }
 const arms = () => { const l = kit(), key = l.join(), s = $('silah'); if (s.dataset.v === key) return; s.dataset.v = key; s.textContent = ''; l.forEach((w, i) => { const b = make('button', GUNS[w].ad, s); b.dataset.w = w; if (!touch) make('kbd', K.show(w === G.BICAK ? 's2' : 's' + i), b).dataset.t = w === G.BICAK ? 's2' : 's' + i; }); };
 
 // ---- Son vuruşun tekrarı ---- son saniyeler hafızada tutulur, bitirişi vuranın gözünden gösterilir

@@ -1,9 +1,9 @@
 // Saha: çatışma alanının görüntüsü. Kutular oyun.js'ten, dokular doku/ klasöründen, seken ışık isik.webp'ten gelir.
 // Süsler (vinç, gemi, lamba, yazı) yalnız görüntüdür; çarpışma kutusu dışına en çok 3 cm taşar.
 import * as T from './three.module.min.js';
-import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=9';
-import { FACES, SIZE, spot, lay } from './atlas.js?v=6';
-import { fabrika } from './fabrika.js?v=2';
+import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=10';
+import { FACES, SIZE, spot, lay } from './atlas.js?v=7';
+import { indir, kur } from './fabrika.js?v=3';
 const A = {}, KINDS = ['zemin', 'beton', 'duvar', 'sac', 'tahta', 'sandik'], K = .44, SUNC = [2.75, 2.34, 1.8], SEK = 1.65, SUN = new T.Vector3(-22, 28, 18).normalize(), V = '?v=2';
 export const LIGHT = { dir: SUN, color: new T.Color(1, .85, .655), power: 2.75 * K * PI };
 /** Dokuları indirir; renkler sRGB, geri kalanı ham sayı */
@@ -14,7 +14,7 @@ export async function load() {
 const LIT = {};
 /** Seçili haritanın hazır ışığını indirir (bir kez) */
 export async function lights() {
-  const i = MAP, n = i ? i + 1 : '', L = new T.TextureLoader(); LIT[i] ||= Promise.all(['isik', 'gunes'].map(k => L.loadAsync(`saha/doku/${k}${n}.webp${n ? "?v=2" : V}`).then(t => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.channel = 1; return t; }))).catch(() => { delete LIT[i]; return [150, 255].map(c => { const t = new T.DataTexture(new Uint8Array([c, c, c, 255]), 1, 1); t.channel = 1; t.needsUpdate = true; return t; }); }); const [a, b] = await LIT[i]; if (i === MAP) { A.isik = a; A.gunes = b; }
+  const i = MAP, n = i ? 3 : '', L = new T.TextureLoader(); LIT[i] ||= Promise.all(['isik', 'gunes'].map(k => L.loadAsync(`saha/doku/${k}${n}.webp${n ? "?v=1" : V}`).then(t => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.channel = 1; return t; }))).catch(() => { delete LIT[i]; return [150, 255].map(c => { const t = new T.DataTexture(new Uint8Array([c, c, c, 255]), 1, 1); t.channel = 1; t.needsUpdate = true; return t; }); }); const [[a, b]] = await Promise.all([LIT[i], i ? indir(T) : 0]); if (i === MAP) { A.isik = a; A.gunes = b; }
 }
 // Kendi ışık haritamız kök alınmış (0..2) durur; ortam ışığının yerine geçer. Normalin z'si ve pürüzlülük "nr" resminden açılır.
 const NMAP = T.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.z = sqrt( max( .02, 1. - dot( mapN.xy, mapN.xy ) ) ); mapN.xy *= normalScale;'), ROUGH = T.ShaderChunk.roughnessmap_fragment.replace('texelRoughness.g', 'texelRoughness.b');
@@ -54,8 +54,8 @@ function shells(scene, by, F) {
 }
 /** Sahayı kurar; her karede çağrılacak canlandırmayı döndürür */
 export function level(scene, weld) {
+  if (MAP === 1) return kur({ T, scene, lit, isi: 2 * K * SEK, gun: SUNC.map(x => x * K), yon: SUN });
   lay(); seed = 5; const by = {}; for (const f of FACES) (by[kind(f.q)] ||= []).push(f);
-  if (MAP === 1) { fabrika.skins(A, { T, draw, rnd }); const kit = { T, A, B, C, at, draw, rnd, weld, scene, BOXES }, F = fabrika.floor(kit); shells(scene, by, F); return fabrika.build(kit); }
 
   // ---- Zemin boyası ---- şeritler, taramalar, tekerlek izleri, yağ lekeleri, sayılar
   const px = 34, paint = draw(36 * px, 48 * px, (g, W, H) => {
