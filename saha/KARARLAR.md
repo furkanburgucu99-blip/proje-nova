@@ -108,3 +108,12 @@ Eski kararlar ve kaynakları [NOTLAR.md](NOTLAR.md) içinde (1–100). Burada ya
 - **Yol 1,2 saniye susarsa arkada yenisi açılır,** eskisi canlanırsa vazgeçilir. Karşıya vardığı bilinmeyen olaylar yeni yoldan yinelenir.
 - **Doğrudan yol 3,5 saniyede açılmazsa yedekten girilir** (eskiden 8), doğrudan yol arkada denenmeye devam eder.
 - **Varsayım:** ağ koşulları (ev, wifi, mobil, kötü) yapay kablodur; gerçek operatör ve şirket ağı ölçülmedi.
+
+## 12. tur: vuruş, hasar, tepme
+
+- **Atış hızı yazan hızdır.** Bekleme 1/60 saniyelik adıma yuvarlanıyordu (Tüfek 600 yerine 514, Makineli 850 yerine 720). Artık süre sonraki mermiye sayılır.
+- **İsabet bölgeleri çizilen askere sayısal olarak oturtuldu.** 4 görünüş, 5 duruş, 8 yön. Görülüp vurulamayan yere, boşlukta vurulan yerden 1,7 kat ağırlık verildi. Bölgeler görünüşe göre değişmez, çanta da herkeste aynıdır.
+- **Kamera vurulunca yukarı aşağı oynamaz,** yana yatar ve silah sarsılır. Nişangâh her an merminin yönünü gösterir; kırmızı nokta da silah tepse bile o yönde kalır.
+- **Tepme deseni şarjörle baştan başlar,** tetik basılı kalsa da bakış şarjör değişirken geri iner.
+- **Silah değiştirip dönmek kurma süresini kısaltmaz.** Keskin 0,73 saniyede bir ateş edebiliyordu.
+- **Köşe isabetinde hedefin 0,7 saniyelik izi gerçekten kullanılır.** Eskiden insan oyuncuda 0,3 saniyeye düşüyordu.

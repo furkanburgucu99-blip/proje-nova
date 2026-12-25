@@ -148,6 +148,23 @@ Durarak öldürme süresi (Tüfek/Makineli/Ağır): 4, 15 ve 25 metrede aynı; 8
 
 Kötü ağda rakibin gecikmesi 10–20 ms arttı (akıcılığın bedeli; ayar sonra kısıldı, kötü ağda yeniden ölçülmedi). 1–8 saniyelik tam kesintiden dönüş iki sürümde de 0,3 saniyenin altındadır. Mobil taklidinde misafirin öbür misafiri görüşünde karelerin %0,7'si donuyor.
 
+## 12. tur: vuruş, hasar, tepme
+
+Kalıcı deneme: `yapim/mekanik/dene.mjs` (hız, tepme, silah değiştirme, 160 hasar durumu), `goruntu.cjs` (beden, nişangâh), `kabul.cjs` (iki oyuncu).
+
+| Ölçüt | Önce | Şimdi |
+|---|---|---|
+| Atış hızının yazandan sapması | %15'e kadar | %0,1 |
+| Görünür ama vurulamayan beden | %6–11 | %3–6 |
+| Boşlukta vurulan alan (çanta bölgesi eklenmeden) | %9–16 | %8–10 |
+| Vurulunca nişangâhın mermiden sapması | 1,1–2,1° | 0° |
+| Seride kırmızı noktanın mermiden sapması | 0,5° | 0° |
+| 450 ms gecikmede köşede görülen isabetin kabulü | %79–86 | %99,5–100 |
+| Hiç görülmeyen hedefe iddianın kabulü | ölçülmedi | %0,5–1,4 |
+| İki oyunculu denemede misafirin isabetinin sayılması | ölçülmedi | 267 / 267 |
+
+Öldürme süresi hız düzelince kısaldı (10 m, ilk mermiden): Tüfek 350 → 283 ms, Makineli 333 → 267, Ağır 300 → 250, Tabanca 500 → 467. Silahların sırası değişmedi. Çanta bölgesi arkada %3,5'e kadar boşluk ekler. Vuruş hissi (ses, titreşim, sarsıntı) insan oyuncuyla denenmedi.
+
 ## Kalan riskler
 
 1. **Kuran denetlenmiyor.** Odayı kuran kişi hile yaparsa kimse durduramaz. Çözümü hakem sunucusudur, para ister.

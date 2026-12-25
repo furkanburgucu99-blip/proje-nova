@@ -209,7 +209,15 @@ export function bones(s) {
 }
 const lerp3 = (a, b, k) => add(a, sub(b, a), k);
 // bölge: [ad, a, b, yarıçap]
-export function shape(s) { const b = bones(s), l = [['kafa', b.neck, b.head, .13], ['govde', lerp3(b.hip, b.chest, .48), b.chest, .2], ['karin', b.hip, lerp3(b.hip, b.chest, .4), .185]]; for (const [a, k, c] of b.arms) l.push(['kol', a, k, .065], ['kol', k, c, .055]); b.arms.forEach((x, i) => l.push(['kol', x[2], b.avuc[i], .06])); for (const [a, k, c] of b.legs) l.push(['bacak', a, k, .09], ['bacak', k, c, .075]); return l; }
+// Ölçüler çizilen askerin silüetine sayısal olarak oturtuldu (yapim/mekanik/oturt.mjs): görünen yer vurulur, boşluk vurulmaz
+export function shape(s) {
+  const b = bones(s), U = [0, 1, 0], y = (p, h) => [p[0], p[1] + h, p[2]], on = cross(U, b.r), orta = lerp3(b.hip, b.chest, .5), bel = lerp3(b.hip, b.chest, .45), l = [['kafa', y(b.neck, -.01), lerp3(b.neck, b.head, .5), .054], ['kafa', y(b.head, -.056), y(b.head, .004), .117], ['govde', y(add(b.chest, b.tr, -.104), .03), y(add(b.chest, b.tr, .104), .03), .122], ['karin', add(b.hip, b.kr, -.07), add(b.hip, b.kr, .07), .115]];
+  for (const k of [-1, 1]) l.push(['govde', add(orta, b.tr, k * .038), add(b.chest, b.tr, k * .038), .116], ['karin', add(b.hip, b.kr, k * .043), add(bel, b.tr, k * .043), .113]);
+  // sırt çantası: bütün görünüşlerde aynı, görünüş isabeti değiştirmez
+  { const g = add(b.chest, cross(U, b.tr), -.158); for (const k of [-1, 1]) l.push(['govde', y(add(g, b.tr, k * .079), -.206), y(add(g, b.tr, k * .079), -.019), .123]); }
+  b.arms.forEach(([a, k, c], i) => l.push(['kol', a, k, .053], ['kol', k, c, .048], ['kol', c, b.avuc[i], .045]));
+  for (const [a, k, c] of b.legs) { const o = lerp3(a, k, .5); l.push(['bacak', a, o, .113], ['bacak', o, k, .098], ['bacak', k, c, .087], ['bacak', c, y(add(c, on, .173), -.03), .042]); } return l;
+}
 export const PART = { kafa: 4, karin: 1.25, govde: 1, kol: 1, bacak: .75, sirt: 2 };
 function capsule(o, d, a, b, r) {
   const ba = sub(b, a), oa = sub(o, a), bb = dot(ba, ba), bd = dot(ba, d), bo = dot(ba, oa), od = dot(d, oa), oo = dot(oa, oa), A = bb - bd * bd, B = bb * od - bo * bd, C = bb * oo - bo * bo - r * r * bb, H = B * B - A * C;
@@ -243,8 +251,9 @@ export const BICAK = 5, PATLAMA = 6, adi = w => w === PATLAMA ? 'Bomba' : GUNS[w
 export const HP = 100, times = (w, part) => part === 'kafa' ? GUNS[w].head : PART[part], damage = (w, part, dist) => { const g = GUNS[w]; return g.dmg * times(w, part) * Math.pow(g.mod, max(0, dist - g.near) / 12.7); };
 /** Tek atışın bir bedene verebileceği en yüksek hasar: kuran, gelen isabeti bununla sınırlar */
 export const most = (w, part) => { const g = GUNS[w]; return g.reach ? part === 'sirt' ? g.stabBack : g.stab : g.dmg * g.n * (part === 'kafa' ? g.head : 1.25); };
-export const arm = () => ({ w: 0, ammo: GUNS.map(g => g.reach ? Infinity : g.mag), wait: 0, load: 0, bloom: 0, back: [0, 0], push: [0, 0], ease: 1, shots: 0, down: false, raise: 0, all: 1 });
-export function swap(a, w) { if (a.w === w || !GUNS[w]) return false; a.w = w; a.load = 0; a.wait = GUNS[w].draw; a.bloom = 0; a.shots = 0; return true; }
+export const arm = () => ({ w: 0, ammo: GUNS.map(g => g.reach ? Infinity : g.mag), wait: 0, load: 0, bloom: 0, back: [0, 0], push: [0, 0], ease: 1, shots: 0, seri: 0, t: 0, hz: {}, down: false, raise: 0, all: 1 });
+/** Silah değiştirip dönmek kurma süresini kısaltmaz: hz, her silahın yeniden hazır olacağı an */
+export function swap(a, w) { if (a.w === w || !GUNS[w]) return false; a.w = w; a.load = 0; a.wait = max(GUNS[w].draw, (a.hz[w] || 0) - a.t); a.bloom = 0; a.shots = a.seri = 0; return true; }
 // Geri tepme deseni: her seride aynıdır, öğrenilip karşılanabilir. Önce yukarı, sonra sağa sola. Derece döndürür.
 // Tüfek: ilk dokuz mermi hızlanarak yükselir, sonra geniş bir sağ-sol salınıma geçer.
 export const pattern = (w, n) => { const [v, h] = GUNS[w].kick; return !GUNS[w].auto ? [v, h * (n % 2 ? 1 : -1)] : [v * (n < 1 ? .55 : n < 2 ? .8 : n < 9 ? 1.08 : .2), h * (n < 3 ? .15 : sin((n - 3) * .42))]; };
@@ -252,23 +261,23 @@ export const pattern = (w, n) => { const [v, h] = GUNS[w].kick; return !GUNS[w].
 export function hold(a, dyaw, dpitch) { const b = a.back; if (dpitch < 0) b[0] = max(0, b[0] + dpitch); if (dyaw * b[1] < 0) b[1] = abs(dyaw) >= abs(b[1]) ? 0 : b[1] + dyaw; }
 // Saçılma: durunca ilk mermi nişangâha gider. Yürüme hızının üçte birine kadar ceza yoktur, üstünde hızla açılır; havada tutturulmaz
 const wander = (a, s) => { if (GUNS[a.w].reach) return .4; const g = GUNS[a.w], v = hypot(s.v[0], s.v[2]), mv = clamp((v - .34 * RUN.walk) / (.66 * RUN.walk), 0, 1.5), z = lerp(1, .35, s.ads); return (lerp(g.hip, g.ads, s.ads) + a.bloom * z + (s.ground ? g.run * mv : 2 + g.run) * z) * (s.low > .5 && s.ground ? .75 : 1); };
-const refill = a => { const g = GUNS[a.w]; a.load = a.all = g.shell ? g.shell + .2 : g.reload; a.ev = 'doldur'; };
+const refill = a => { const g = GUNS[a.w]; a.load = a.all = g.shell ? g.shell + .2 : g.reload; a.seri = 0; a.ev = 'doldur'; };
 /** Tetik, şarjör, saçılma ve geri tepme. Ateş edilirse mermi yönlerini döndürür. */
 export function trigger(a, s, q, dt) {
-  const g = GUNS[a.w]; a.wait = max(0, a.wait - dt); a.raise = q.sprint ? g.raise : max(0, a.raise - dt); a.bloom = max(0, a.bloom - g.cool * dt); a.ev = '';
-  // geri tepmenin bir kısmı kendiliğinden geri gelir
-  const b = a.back, u0 = a.push, j = 1 - Math.exp(-48 * dt), dp = u0[0] * j, dy = u0[1] * j; s.pitch = clamp(s.pitch + dp, -1.5, 1.5); s.yaw += dy; b[0] += dp; b[1] += dy; u0[0] -= dp; u0[1] -= dy;
-  if (!q.fire || !g.auto) { const k = 1 - Math.exp(-7 * dt), h = 1 - Math.exp(-10 * dt); s.pitch -= b[0] * k; s.yaw -= b[1] * h; b[0] *= 1 - k; b[1] *= 1 - h; if (!q.fire && a.wait <= 0) a.shots = max(0, a.shots - 30 * dt); }
+  const g = GUNS[a.w]; a.t += dt; a.wait = max(-dt, a.wait - dt); if (abs(a.wait) < 1e-6) a.wait = 0; a.raise = q.sprint ? g.raise : max(0, a.raise - dt); a.bloom = max(0, a.bloom - g.cool * dt); a.ev = '';
+  // adım arasına düşen artık süre sonraki mermiye sayılır, yoksa hız 1/60 saniyeye yuvarlanır. Geri tepmenin bir kısmı kendiliğinden geri gelir
+  const b = a.back, u0 = a.push, j = 1 - Math.exp(-48 * dt), dp = u0[0] * j, dy = u0[1] * j, p0 = s.pitch; s.pitch = clamp(p0 + dp, -1.5, 1.5); s.yaw += dy; b[0] += s.pitch - p0; b[1] += dy; u0[0] -= dp; u0[1] -= dy;
+  if (!q.fire || !g.auto || a.load) { const k = 1 - Math.exp(-7 * dt), h = 1 - Math.exp(-10 * dt); s.pitch -= b[0] * k; s.yaw -= b[1] * h; b[0] *= 1 - k; b[1] *= 1 - h; if (!q.fire && a.wait <= 0) { a.shots = max(0, a.shots - 30 * dt); a.seri = max(0, a.seri - 30 * dt); } }
   if (a.load) {
     if (g.shell && q.fire && !a.down && a.ammo[a.w]) { a.load = 0; a.wait = .18; a.ev = 'kes'; }  // fişek fişek dolan silah yarıda kesilip ateşlenebilir
     else { a.load = max(0, a.load - dt); if (!a.load) { if (!g.shell) { a.ammo[a.w] = g.mag; a.ev = 'doldu'; } else if (++a.ammo[a.w] < g.mag) { a.load = a.all = g.shell; a.ev = 'fisek'; } else { a.wait = .4; a.ev = 'kapat'; } } }
-  } else if (!a.ammo[a.w] && !a.wait) refill(a);
+  } else if (!a.ammo[a.w] && a.wait <= 0) refill(a);
   if (q.reload && !a.load && a.ammo[a.w] < g.mag) refill(a);
-  const agir = !!g.reach && !!q.stab, pull = agir || q.fire && (g.auto || !a.down); if (!pull || a.wait || a.load || a.raise) { if (!q.fire) a.down = false; return null; }
+  const agir = !!g.reach && !!q.stab, pull = agir || q.fire && (g.auto || !a.down); if (!pull || a.wait > 0 || a.load || a.raise) { if (!q.fire) a.down = false; if (!pull || a.load || a.raise) a.wait = max(0, a.wait); return null; }
   a.down = true; if (!a.ammo[a.w]) { refill(a); return null; }
-  a.ammo[a.w]--; a.wait = a.span = 60 / (agir ? g.stabRate : g.rate); const wide = wander(a, s) * PI / 180, o = eye(s), dirs = [], f = look(s.yaw, s.pitch), r = [cos(s.yaw), 0, -sin(s.yaw)], u = cross(r, f);
+  a.ammo[a.w]--; a.span = 60 / (agir ? g.stabRate : g.rate); a.wait += a.span; a.hz[a.w] = a.t + a.wait; const wide = wander(a, s) * PI / 180, o = eye(s), dirs = [], f = look(s.yaw, s.pitch), r = [cos(s.yaw), 0, -sin(s.yaw)], u = cross(r, f);
   for (let i = 0; i < g.n; i++) { const t = 2 * PI * random(), m = wide * sqrt(random()); dirs.push(unit(add(add(f, r, cos(t) * m), u, sin(t) * m))); }
-  a.bloom = min(g.max, a.bloom + g.bloom); const [kp, ky] = pattern(a.w, floor(a.shots)), kk = a.ease * lerp(1, .85, s.ads) * (s.low > .5 ? .85 : 1) * PI / 180; a.shots++; a.agir = agir; u0[0] += kp * kk; u0[1] += ky * kk; return { w: a.w, o, dirs, agir };
+  a.bloom = min(g.max, a.bloom + g.bloom); const [kp, ky] = pattern(a.w, floor(a.seri)), kk = a.ease * lerp(1, .85, s.ads) * (s.low > .5 ? .85 : 1) * PI / 180; a.shots++; a.seri++; a.agir = agir; u0[0] += kp * kk; u0[1] += ky * kk; return { w: a.w, o, dirs, agir };
 }
 export const spread = wander;
 // Bıçak: önündeki dar bir yelpazede en yakın rakip. Hızlı kesik ya da ağır saplama; arkadan çok daha sert
@@ -277,7 +286,7 @@ function stab(shot, foes, g) {
   if (!who) return { ends: wall ? [{ p: add(shot.o, d, wall.t), n: wall.n, m: wall.box.m }] : [], hits: [] }; const f = look(who.s.yaw, 0), part = f[0] * d[0] + f[2] * d[2] > .4 ? 'sirt' : 'govde'; return { ends: [{ p: add(shot.o, best.u, best.t), n: null, m: 'et' }], hits: [{ id: who.id, dmg: part === 'sirt' ? shot.agir ? g.stabBack : g.back : shot.agir ? g.stab : g.dmg, part, dist: best.t, wall: 0 }] };
 }
 const SOFT = { sandik: 1, palet: 1, tahta: 1, metal: .8, sac: .8, varil: .7, lastik: .7 };
-/** İsabet iddiası olabilir mi: atan ile hedefin son yerleri [x, y, z, çömelme] arasında açık bir çizgi varsa 1, yalnız delinebilir engelden geçiliyorsa kalan hasar payı, yoksa 0. Gecikme için hedefin son 0,7, atanın son 0,2 saniyesine bakılır */
+/** İsabet iddiası olabilir mi: atan ile hedefin son yerleri [x, y, z, çömelme] arasında açık bir çizgi varsa 1, yalnız delinebilir engelden geçiliyorsa kalan hasar payı, yoksa 0. Gecikme için hedefin son 0,7 saniyesindeki, atanın son dört yerine bakılır */
 export function fair(from, to, w) {
   const g = GUNS[w]; if (!g || !from.length || !to.length) return 0; let best = 0; const pick = l => l.filter((_, i) => i % 2 === (l.length - 1) % 2), A = from.slice(-4), B = pick(to.slice(-14));
   for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) { const a = A[i], b = B[j], d = hypot(a[0] - b[0], a[2] - b[2]); if (g.reach) { if (d < g.reach + 1.2 && Math.abs(a[1] - b[1]) < 2) return 1; continue; }

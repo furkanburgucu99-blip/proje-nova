@@ -1,11 +1,11 @@
 // Saha: girdi, lobi, ekran göstergeleri ve maçın akışı.
 // Konumlar: herkes kendi bedenini kendi telefonunda yürütür. İsabet: ateş edenin gördüğü geçerlidir, maçı kuran telefon
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
-import * as G from './oyun.js?v=21';
+import * as G from './oyun.js?v=22';
 import { parkur, yildiz, sn, izle, nerede, sar, ac } from './kosu.js?v=2';
-import { View, load as models, LOOKS, tidy } from './gorunum.js?v=23';
+import { View, load as models, LOOKS, tidy } from './gorunum.js?v=24';
 import { Net, newCode, newId } from './ag.js?v=17';
-import * as KON from './hal.js?v=1';
+import * as KON from './hal.js?v=2';
 import * as S from './ses.js?v=10';
 import * as K from './tus.js?v=3';
 const $ = id => document.getElementById(id), { clamp, lerp, wrap, min, max, abs, hypot, PI, GUNS, MODES, TUR, RACE, BOMB } = G, now = () => performance.now() / 1000;
@@ -201,9 +201,9 @@ let tuneT = 0; function tuneBots(dt) { if (set.bot !== 3 || tur === 'talim' || (
 /** Maç bitince botların temel ustalığı sonuca göre az oynar */
 function learn(e) { if (set.bot !== 3 || tur === 'talim') return; const h = people().filter(m => !m.wait), g = match.goal; let d; if (solo()) d = max(...h.map(m => e.score[m.team])) - max(0, ...[...men.values()].filter(m => m.bot).map(m => e.score[m.team])); else { const t = [0, 1].filter(t => h.some(m => m.team === t)); if (t.length !== 1) return; d = e.score[t[0]] - e.score[1 - t[0]]; } set.usta = clamp(set.usta + clamp(d / g, -1, 1) * .3, 0, 2); keep(); }
 
-function rule(id, m) { if (!match || !match.fired(id, m.w, now())) return; net && net.all({ k: 'ates', id, w: m.w, u: m.u }, false, id); for (let [to, part, dmg] of m.h) { const iz = id === ID ? null : trail(to), k = iz ? G.fair(trail(id), iz, m.w) : 1; if (iz && part === 'kafa' && !(Array.isArray(m.u) && m.u.some(e => e[4] & 2 && iz.some(q => hypot(e[0] - q[0], e[1] - q[1] - lerp(1.6, 1.08, q[3]), e[2] - q[2]) < .55)))) { part = 'govde'; dmg = min(dmg, GUNS[m.w].reach ? G.most(m.w, part) : GUNS[m.w].dmg * GUNS[m.w].n); odd++; } if (k && Number.isFinite(dmg)) match.hit(id, to, m.w, part, k < 1 ? min(dmg, G.most(m.w, part) * k) : dmg); else odd++; } }
+function rule(id, m) { if (!match || !match.fired(id, m.w, now())) return; net && net.all({ k: 'ates', id, w: m.w, u: m.u }, false, id); for (let [to, part, dmg] of m.h) { const iz = id === ID ? null : trail(to), k = iz ? G.fair(trail(id, true), iz, m.w) : 1; if (iz && part === 'kafa' && !(Array.isArray(m.u) && m.u.some(e => e[4] & 2 && iz.some(q => hypot(e[0] - q[0], e[1] - q[1] - lerp(1.6, 1.08, q[3]), e[2] - q[2]) < .55)))) { part = 'govde'; dmg = min(dmg, GUNS[m.w].reach ? G.most(m.w, part) : GUNS[m.w].dmg * GUNS[m.w].n); odd++; } if (k && Number.isFinite(dmg)) match.hit(id, to, m.w, part, k < 1 ? min(dmg, G.most(m.w, part) * k) : dmg); else odd++; } }
 /** Son bir saniyenin yerleri. Misafirin isabeti bunlarla tutarlı değilse sayılmaz; gecikme payı içindedir */
-let odd = 0, trailT = 0; const trail = id => { const m = men.get(id); if (!m) return []; const l = (m.iz || []).slice(); if (id === ID) l.push([...body.p, body.low]); else for (const a of m.buf.slice(-12)) l.push([a[1], a[2], a[3], a[9]]); return l; };
+let odd = 0, trailT = 0; /** Son yerler: 0,05 sn aralıklı iz (hedef için), ağdan gelen en yeni anlar (atan için) */ const trail = (id, atan) => { const m = men.get(id); if (!m) return []; const l = (m.iz || []).slice(); if (id === ID) l.push([...body.p, body.low]); else if (m.buf.length) for (const i of atan ? [10, 7, 4, 1] : [1]) { const a = m.buf[max(0, m.buf.length - i)]; l.push([a[1], a[2], a[3], a[9]]); } return l; };
 function trace() { const T = now(); if (T - trailT < .05) return; trailT = T; for (const m of men.values()) if (m.alive) { const x = m.id === ID ? body : m.s; (m.iz ||= []).push([...x.p, x.low]); if (m.iz.length > 20) m.iz.shift(); } }
 /** Misafirin yürüyüşü: hızı aşan yer değişikliği kabul edilmez. Bağlantı takılıp birikmiş yerler gelince ara verdiği süre kadar hakkı olur */
 /** Maçta sayfasını yenileyen misafir: yerini kuran söyler, elindekini kendi sekmesinden okur */

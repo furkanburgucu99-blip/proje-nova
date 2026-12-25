@@ -1,5 +1,5 @@
 // Saha: kural testleri. node saha/yapim/test.mjs   (tarayıcı gerekmez, birkaç saniye sürer; hata varsa çıkış kodu 1)
-import assert from 'node:assert/strict'; import * as G from '../oyun.js?v=21'; import * as K from '../kosu.js?v=2';
+import assert from 'node:assert/strict'; import * as G from '../oyun.js?v=22'; import * as K from '../kosu.js?v=2';
 let n = 0, kotu = 0; const dene = (ad, f) => { try { f(); n++; } catch (e) { kotu++; console.log('OLMADI', ad, '|', e.message.split('\n')[0]); } finally { G.kural(0); G.pickMap(0); } };
 const mac = (tur = 'takim', kural = 0, boy = 1) => { G.kural(kural); const olay = [], m = new G.Match(boy, e => olay.push(e), tur); m.join('a', 'a', 0); m.join('b', 'b', 1); for (const x of m.men.values()) { m.spawn(x); x.safe = 0; } return { m, olay, a: m.men.get('a'), b: m.men.get('b') }; };
 for (let h = 0; h < G.MAPS.length; h++) {
