@@ -221,7 +221,7 @@ export const GUNS = [
   // 6 numara bombanındır (PATLAMA), burada boş kalır
 ];
 GUNS[7] = { ad: 'Menzilli', dmg: 51, head: 2.2, mod: .96, near: 32, rate: 205, mag: 12, reload: 2.6, auto: false, aim: .24, hip: 2.6, ads: .04, bloom: .5, cool: 2.4, max: 1.6, run: 3.4, kick: [1.5, .4], zoom: 2.4, hiz: .96, pen: .6, raise: .18, n: 1, draw: .6 };
-GUNS[8] = { ad: 'Ağır', dmg: 29, head: 3, mod: .88, near: 20, rate: 560, mag: 75, reload: 4.6, auto: true, aim: .33, hip: 2.1, ads: .16, bloom: .07, cool: 2.2, max: 1.2, run: 3.2, kick: [.5, .38], zoom: 1.3, hiz: .86, pen: .65, raise: .24, n: 1, draw: .85 };
+GUNS[8] = { ad: 'Ağır', dmg: 29, head: 3, mod: .88, near: 20, rate: 680, mag: 75, reload: 4.6, auto: true, aim: .33, hip: 2.1, ads: .16, bloom: .07, cool: 2.2, max: 1.2, run: 3.2, kick: [.5, .38], zoom: 1.3, hiz: .86, pen: .65, raise: .24, n: 1, draw: .85 };
 GUNS[9] = { ad: 'Magnum', dmg: 54, head: 2.4, mod: .8, near: 14, rate: 165, mag: 7, reload: 2.1, auto: false, aim: .17, hip: 1.2, ads: .1, bloom: .9, cool: 3.4, max: 2, run: 1.2, kick: [2.9, .5], zoom: 1.25, hiz: 1.03, pen: .5, raise: .1, n: 1, draw: .4 };
 /** Seçilebilen ateşli silahlar, sayfadaki sırayla. durbun: nişanda dürbün açılır, kurma: her atışta mekanizma çekilir, kisa: tek elle tutulan boy */
 export const SILAH = [0, 3, 8, 7, 2, 1, 9, 4], durbunlu = w => w === 2 || w === 7, kisaMi = w => w === 4 || w === 9;
@@ -327,7 +327,7 @@ export class Bot {
   constructor(level = 1, base = 1) { this.tune(level === 3 ? base : level); this.kit = [0, 1]; this.reset(); }
   /** Ustalık 0 (kolay) ile 2 (zor) arasında sürekli ayarlanır */
   tune(v) { this.k = mix(v); }
-  reset() { this.path = []; this.mark = null; this.saw = 0; this.lost = 0; this.side = 1; this.flip = 0; this.off = [0, 0]; this.hold = 0; this.rest = 0; this.stuck = 0; this.think = 0; this.last = null; this.blind = 0; this.nade = 1; this.wary = 2 + random() * 5; }
+  reset() { this.path = []; this.mark = null; this.saw = 0; this.lost = 0; this.side = 1; this.flip = 0; this.off = [0, 0]; this.hold = 0; this.rest = 0; this.stuck = 0; this.think = 0; this.last = null; this.blind = 0; this.bekle = 0; this.nade = 1; this.wary = 2 + random() * 5; }
   /** s bedeni, a silahı, foes görünen dünyadaki rakipler; komutları döndürür */
   drive(s, a, foes, dt, hp = 100) {
     const K = this.k, me = eye(s), q = { x: 0, z: 0, sprint: false, jump: false, low: false, ads: false, fire: false, reload: false }; this.think -= dt; this.wary -= dt;
@@ -345,10 +345,13 @@ export class Bot {
     } else {
       this.lost += dt; this.saw = 0; if (this.lost > 5) { this.mark = null; this.last = null; } if (a.ammo[a.w] < GUNS[a.w].mag * .5) q.reload = true;
       // köşeye çekilen rakibin son görüldüğü yere bomba
-      if (this.last) this.seen = this.last; if (this.nade && this.wary <= 0 && this.seen && this.lost > .5 && this.lost < 2.5) { this.wary = 3; const v = sub(this.seen, me), L = hypot(v[0], v[2]), yaw = atan2(-v[0], -v[2]); if (L > 8 && L < 21 && random() < .3 + .3 * K.move) for (let p = -.1; p < .9; p += .05) { const t = L / (15.5 * cos(p)); if ((15.5 * sin(p) + 2.6) * t - 7 * t * t > v[1] - .3) { if (!ray(me, look(yaw, p), 4)) { this.nade--; q.bomb = { yaw, pitch: p }; } break; } } }
+      if (this.last) this.seen = this.last; if (this.nade && this.wary <= 0 && this.seen && this.lost > .5 && this.lost < 2.5) { this.wary = 3; const v = sub(this.seen, me), L = hypot(v[0], v[2]), yaw = atan2(-v[0], -v[2]); if (L > 8 && L < 21 && random() < .3 + .3 * K.move) for (let p = -.1; p < .9; p += .05) if (!ray(me, look(yaw, p), 4)) {
+        // bombanın uçuşu önce hesaplanır: hedefe yakın, kendinden patlama boyundan uzak duracaksa atılır
+        const b = toss({ ...s, yaw, pitch: p }), n = Math.ceil(BOMB[0].fuse * 60); for (let i = 0; i < n; i++) fly(b); if (hypot(b.p[0] - this.seen[0], b.p[2] - this.seen[2]) < 3.5 && hypot(b.p[0] - s.p[0], b.p[2] - s.p[2]) > BLAST + .5) { this.nade--; q.bomb = { yaw, pitch: p }; this.bekle = 2.3; break; }
+      } }
       const w = this.want; if (w && hypot(w[0] - s.p[0], w[2] - s.p[2]) < 2.2) { this.path = []; this.flip -= dt; if (this.flip <= 0) { this.flip = .8 + random() * 1.4; this.side = random() < .5 ? -1 : 1; } s.yaw += this.side * dt * 1.3; q.low = K.move > .8; q.hiz = GUNS[a.w].hiz; return q; }
       if (!this.path.length) { this.path = route(s.p, w || this.last || roam()); this.last = null; }
-      const n = this.path[0]; if (n) { const x = n[0] - s.p[0], z = n[1] - s.p[2]; if (hypot(x, z) < .45) { this.path.shift(); this.stuck = 0; } const yaw = atan2(-x, -z), far = this.path[min(3, this.path.length - 1)] || n, g = atan2(-(far[0] - s.p[0]), -(far[1] - s.p[2])), m = K.turn * dt; s.yaw += clamp(wrap(g - s.yaw) * min(1, 9 * dt), -m, m); s.pitch *= 1 - min(1, 5 * dt); const e = yaw - s.yaw; q.x = -sin(e); q.z = cos(e); q.sprint = K.move > .6 && this.path.length > 4; this.stuck += dt; if (this.stuck > .9) { q.jump = true; if (this.stuck > 1.6) { this.path = []; this.stuck = 0; } } }
+      const n = this.path[0]; if (n) { const x = n[0] - s.p[0], z = n[1] - s.p[2]; if (hypot(x, z) < .45) { this.path.shift(); this.stuck = 0; } const yaw = atan2(-x, -z), far = this.path[min(3, this.path.length - 1)] || n, g = atan2(-(far[0] - s.p[0]), -(far[1] - s.p[2])), m = K.turn * dt; s.yaw += clamp(wrap(g - s.yaw) * min(1, 9 * dt), -m, m); s.pitch *= 1 - min(1, 5 * dt); const e = yaw - s.yaw; q.x = -sin(e); q.z = cos(e); q.sprint = K.move > .6 && this.path.length > 4; if ((this.bekle -= dt) > 0) { q.x = q.z = 0; q.sprint = false; q.low = true; return q; } this.stuck += dt; if (this.stuck > .9) { q.jump = true; if (this.stuck > 1.6) { this.path = []; this.stuck = 0; } } }
     }
     q.hiz = GUNS[a.w].hiz; return q;
   }
@@ -356,7 +359,7 @@ export class Bot {
 
 // Doğunca bakış önündeki konteynere değil, en yakın açıklığa döner
 /** Doğunca bakış: ortaya giden yolun gözle görülen en uzak köşesi. Duvara bakarak doğulmaz, yol kendiliğinden bulunur */
-export function yon(x, z) { const o = [x, 1.6, z]; let c = null; if (hypot(x, z) > 6) for (const [a, b] of route([x, 0, z], [0, 0, 0])) { if (hypot(a - x, b - z) > 1.5 && !sees(o, [a, 1.5, b])) break; c = [a, b]; } return facing(x, z, c ? atan2(x - c[0], z - c[1]) : z > 0 ? 0 : PI, c && hypot(c[0] - x, c[1] - z) > 5 ? 2 : c ? 5 : 7); }
+export function yon(x, z) { const o = [x, 1.6, z]; let c = null; if (hypot(x, z) > 6) for (const [a, b] of route([x, 0, z], [0, 0, 0])) { if (hypot(a - x, b - z) > 1.5 && !sees(o, [a, 1.5, b])) break; c = [a, b]; } const y = c ? atan2(x - c[0], z - c[1]) : z > 0 ? 0 : PI, son = facing(x, z, y, c && hypot(c[0] - x, c[1] - z) > 5 ? 2 : c ? 5 : 7), w = ray(o, look(son, 0), 9); return w ? facing(x, z, y, 11) : son; }
 function facing(x, z, yaw, en = 7) { let best = yaw, far = -1; for (let i = -en; i <= en; i++) { const a = yaw + i * .2, open = min(...[-.09, 0, .09].map(k => { const w = ray([x, 1.6, z], look(a + k, 0), 26); return w ? w.t : 26; })) - abs(i) * .5 - 1.1 * [-.5, -.4, -.3, -.2, .2, .3, .4, .5].filter(k => { const w = ray([x, 1.6, z], look(a + k, 0), 3); return !!w; }).length; if (open > far) { far = open; best = a; } } return wrap(best); }
 
 // ---- Maç ---- yalnız maçı kuran telefonda çalışır; sonuçları olay olarak duyurur

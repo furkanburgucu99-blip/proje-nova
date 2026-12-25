@@ -1,11 +1,12 @@
 // Saha: çatışma alanının görüntüsü. Kutular oyun.js'ten, dokular doku/ klasöründen, seken ışık isik.webp'ten gelir.
 // Süsler (vinç, gemi, lamba, yazı) yalnız görüntüdür; çarpışma kutusu dışına en çok 3 cm taşar.
 import * as T from './three.module.min.js';
-import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=18';
-import { FACES, SIZE, spot, lay } from './atlas.js?v=15';
+import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=19';
+import { FACES, SIZE, spot, lay } from './atlas.js?v=16';
 import { indir, kur } from './fabrika.js?v=8';
 import { kasaba } from './kasaba.js?v=3';
 import { gar } from './gar.js?v=1';
+import { duvarlar } from './duvar.js?v=1';
 const A = {}, KINDS = ['zemin', 'beton', 'duvar', 'sac', 'tahta', 'sandik'], K = .44, SUNC = [2.75, 2.34, 1.8], SEK = 1.65, SUN = new T.Vector3(-22, 28, 18).normalize(), V = '?v=2';
 export const LIGHT = { dir: SUN };
 // Haritanın havası: güneşin rengi (c), sis, gök, yerden seken renk. Gar'da soluk kış güneşi, ötekilerde ikindi
@@ -70,7 +71,7 @@ const signer = scene => (t, w, h, x, y, z, ry, c = '#e9e5d8', size = .7, note) =
 /** Sahayı kurar; her karede çağrılacak canlandırmayı döndürür */
 export function level(scene, weld) {
   if (MAP === 1) return kur({ T, scene, lit, isi: 2 * K * SEK, gun: SUNC.map(x => x * K), yon: SUN });
-  lay(); seed = 5; if (MAP > 1) { const by = {}; for (const f of FACES) (by[kind(f.q)] ||= []).push(f); return (MAP === 3 ? gar : kasaba)({ T, scene, weld, draw, B, C, at, shells, by, BOXES, A, sign: signer(scene), rust, rnd }); } const by = {}; for (const f of FACES) (by[kind(f.q)] ||= []).push(f);
+  lay(); seed = 5; if (MAP > 1) { const by = {}; for (const f of FACES) (by[kind(f.q)] ||= []).push(f); duvarlar({ T, scene, draw }, MAP); return (MAP === 3 ? gar : kasaba)({ T, scene, weld, draw, B, C, at, shells, by, BOXES, A, sign: signer(scene), rust, rnd }); } const by = {}; for (const f of FACES) (by[kind(f.q)] ||= []).push(f);
 
   // ---- Zemin boyası ---- şeritler, taramalar, tekerlek izleri, yağ lekeleri, sayılar
   const px = 34, paint = draw(36 * px, 48 * px, (g, W, H) => {

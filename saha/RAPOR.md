@@ -23,6 +23,21 @@ Görüntüler: [1](belge/once-sonra.webp), [2](belge/once-sonra-2.webp).
 
 Ayrıca: donanım ölene dek değişmiyor; odada ad alanı ve aynı ada numara; Android'de tam ekran; nişangâh rengi ve boyu; Sesleri göster ve Titreşim ayarları; Gizlilik ve Emeği geçenler sayfaları; yerel test kaydı; vuruş hissi için A/B ayarı (`?his=b`).
 
+### 8. tur: 7. eleştirmen (7,8) ve denetimde bulunan iki hata
+
+| Konu | Önce | Sonra | Ölçüm |
+|---|---|---|---|
+| **Kritik, denetimde bulundu:** Menzilli, Ağır ve Magnum ateşlenince ekran kararıyordu | Görüntü tablolarında yeni silahların değeri yoktu, kamera sayıları bozuluyordu | Değerler eklendi | `yapim/atesle.cjs` 9 silahı ateşler; canlıda da geçti |
+| Bot kendi bombasıyla ölüyor | 2.317 bombada 111 kez | 1.025 bombada 7 kez; önce uçuşu hesaplar, atınca bekler | `yapim/bomba.mjs`, dört harita; bomba başına rakip öldürme %3,8'den %7,1'e çıktı |
+| Çoğaltılan sekme | İki sekme de kuran oluyordu | İkinci oyuncu olarak girer; yenileyince kimlik kalır | İki sekmeyle denendi |
+| 667×375 | Doldur düğmesi can kutusuna, uzun yer adı ateş düğmesine biniyor, maç sonunda harita kartları örtülüyor | Çakışma yok, dört kart kaydırmadan görünür | 667×375 ve 844×390, dört haritanın bütün yer adları |
+| Yön adları | Mavi takımda küçük harita ters dönüyor, adlar dönmüyordu | Harita iki takımda da aynı yönde | Kod |
+| Ağır silah | Tüfek'ten hızlı değildi | Nişanda duran atıcıda 15 ve 25 m'de 317 ms, Tüfek 367 ms | Benzetim, 400 deneme |
+| Nişanda duman | Kırmızı noktayı örtüyordu | Nişan alırken kendi dumanı beşte bir | Ekran görüntüsü |
+| Fabrika içinde silah | Neredeyse siyah | Gölgedeki silah ışığı artırıldı | Ekran görüntüsü |
+| Kasaba ve Gar çevre duvarları | Çıplak ve birbirinin aynı | 19 ayrı soluk duvar resmi, köşeye göre değişir | Çizim sayısı en çok 14 artar |
+| Doğuşta bakış | Bazı yerlerde 3,7 m önü kapalı | Bütün doğma noktalarında en az 11 m açık | Test |
+
 ### 7. tur: 6. eleştirmenin bulguları
 
 | Konu | Önce | Sonra | Ölçüm |

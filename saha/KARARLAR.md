@@ -75,3 +75,10 @@ Eski kararlar ve kaynakları [NOTLAR.md](NOTLAR.md) içinde (1–100). Burada ya
 - **İngilizce ayrı dosyada (`en.js`), yalnız seçilince iner.** Oyunun kodu Türkçe metinle çalışır, çeviri ekrana yazılırken yapılır. Tarayıcı diline göre kendiliğinden değişmez: iş bilgisayarları çoğu kez İngilizcedir.
 - **Doğuş koruması 1,5 saniyede kaldı.** 2 saniye denendi, erken ölümü azaltmadı; siper azalttı.
 - **Yeni hareket (tırmanma, duvardan sekme) eklenmedi.** Haritaların siper ve yükseklikleri bugünkü zıplamaya göre ölçüldü; konteynere çıkılması bu dengeyi bozar.
+
+## 8. tur
+
+- **Küçük harita iki takımda da aynı yönde.** Yer adları yön söylüyor (Doğu, Batı); arkadaşlar arasında aynı ad aynı yeri göstermeli.
+- **Ağır hızlandırıldı (dakikada 560 yerine 680 mermi), hasarı artırılmadı.** Hasar 34 olsaydı üç mermide öldürür ve bütün silahları geçerdi. Yavaş taşınması ve geç nişan alması bedeli olarak kaldı.
+- **Duvar resimleri soluk ve yarı saydam.** Önünde duran asker seçilmeli.
+- **Yeni silah eklenince `yapim/atesle.cjs` çalıştırılır.** Kural testleri görüntü tablolarındaki eksik değeri göremez.
