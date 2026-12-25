@@ -28,32 +28,39 @@ const SOLID = BOXES;
 export const SPAWNS = [[[-12, 21.5], [-6, 22], [0, 21.5], [6, 22], [13.5, 21.5], [-16, 15.5]], [[12, -21.5], [6, -22], [0, -21.5], [-6, -22], [-13.5, -21.5], [16, -15.5]]];
 
 /** Işının kutulara ilk çarptığı yer: { t, n, box } ya da null */
-export function ray(o, d, far = 200) {
+export function ray(o, d, far = 200, skip = null) {
   let best = null, t = far;
   for (const q of SOLID) {
-    let lo = 0, hi = t, ax = -1; for (let i = 0; i < 3; i++) { if (abs(d[i]) < 1e-9) { if (o[i] < q.a[i] || o[i] > q.b[i]) { lo = 1; hi = 0; break; } continue; } let x = (q.a[i] - o[i]) / d[i], y = (q.b[i] - o[i]) / d[i]; if (x > y) [x, y] = [y, x]; if (x > lo) { lo = x; ax = i; } if (y < hi) hi = y; if (lo > hi) break; }
+    if (q === skip) continue; let lo = 0, hi = t, ax = -1; for (let i = 0; i < 3; i++) { if (abs(d[i]) < 1e-9) { if (o[i] < q.a[i] || o[i] > q.b[i]) { lo = 1; hi = 0; break; } continue; } let x = (q.a[i] - o[i]) / d[i], y = (q.b[i] - o[i]) / d[i]; if (x > y) [x, y] = [y, x]; if (x > lo) { lo = x; ax = i; } if (y < hi) hi = y; if (lo > hi) break; }
     if (lo <= hi && ax >= 0 && lo < t) { t = lo; const n = [0, 0, 0]; n[ax] = d[ax] > 0 ? -1 : 1; best = { t, n, box: q }; }
   }
   return best;
 }
 export const sees = (a, b) => { const d = sub(b, a), l = len(d); return !ray(a, unit(d), l - .01); };
 
+// Işının bir kutudan çıktığı yer
+function leave(o, d, q) { let hi = 1e9, ax = 0; for (let i = 0; i < 3; i++) { if (abs(d[i]) < 1e-9) continue; const y = max((q.a[i] - o[i]) / d[i], (q.b[i] - o[i]) / d[i]); if (y < hi) { hi = y; ax = i; } } const n = [0, 0, 0]; n[ax] = d[ax] > 0 ? 1 : -1; return { t: hi, n }; }
+/** Bir noktadaki yüzeyin malzemesi: ayak sesi ve mermi izi buna göre seçilir */
+export function stuff(p, n = [0, 1, 0]) { const x = p[0] - n[0] * .03, y = p[1] - n[1] * .03, z = p[2] - n[2] * .03; for (let i = SOLID.length - 1; i >= 0; i--) { const q = SOLID[i]; if (x > q.a[0] && x < q.b[0] && y > q.a[1] && y < q.b[1] && z > q.a[2] && z < q.b[2]) return q.m; } return 'zemin'; }
+
 // ---- Hareket ----
 export const BODY = { r: .3, h: 1.8, low: 1.2, step: .42, vault: .36 }, RUN = { walk: 5, sprint: 7, crouch: 2.5, ads: 3.2, slide: 9.4, jump: 6.95, g: 19 };
 const tall = s => lerp(BODY.h, BODY.low, s.low);
 function hits(x, y, z, h) { for (const q of SOLID) if (x + BODY.r > q.a[0] && x - BODY.r < q.b[0] && z + BODY.r > q.a[2] && z - BODY.r < q.b[2] && y + h > q.a[1] + 1e-5 && y < q.b[1] - 1e-5) return q; return null; }
-export const fresh = (x, z, yaw) => ({ p: [x, 0, z], v: [0, 0, 0], yaw, pitch: 0, low: 0, ground: true, air: 0, want: 0, slide: 0, rest: 0, step: 0, ads: 0, dip: 0 });
-/** Bir oyuncuyu dt kadar ilerletir. q: { x, z (−1..1, yerel), sprint, jump, low, ads } */
+export const fresh = (x, z, yaw) => ({ p: [x, 0, z], v: [0, 0, 0], yaw, pitch: 0, low: 0, ground: true, air: 0, want: 0, slide: 0, rest: 0, step: 0, ads: 0, dip: 0, tag: 0, vur: null });
+/** Vurulan yavaşlar: ani fren ve kısa süren ağırlık */
+export function stagger(s, k = 1) { s.tag = max(s.tag, k); s.v[0] *= 1 - .45 * k; s.v[2] *= 1 - .45 * k; }
+/** Bir oyuncuyu dt kadar ilerletir. q: { x, z (−1..1, yerel), sprint, jump, low, ads, hiz (silahın ağırlığı) } */
 export function move(s, q, dt) {
   const f = [-sin(s.yaw), -cos(s.yaw)], r = [cos(s.yaw), -sin(s.yaw)], m = min(1, hypot(q.x, q.z)), n = hypot(q.x, q.z) || 1, wx = (r[0] * q.x + f[0] * q.z) / n, wz = (r[1] * q.x + f[1] * q.z) / n, sp = hypot(s.v[0], s.v[2]);
-  s.rest = max(0, s.rest - dt); s.want = q.jump ? .12 : max(0, s.want - dt); s.air = s.ground ? 0 : s.air + dt;
+  s.rest = max(0, s.rest - dt); s.want = q.jump ? .12 : max(0, s.want - dt); s.air = s.ground ? 0 : s.air + dt; s.tag = max(0, s.tag - dt * 1.8);
   // koşarken çömelince kayma
   if (q.low && !s.held && s.ground && sp > 5.6 && !s.slide && !s.rest) { s.slide = .65; s.v[0] *= RUN.slide / sp; s.v[2] *= RUN.slide / sp; }
   s.held = q.low; if (s.slide) { s.slide = max(0, s.slide - dt); if (!q.low || sp < 2.6) s.slide = 0; if (!s.slide) s.rest = .7; }
   const bent = q.low || s.slide > 0 || (s.low > .02 && hits(s.p[0], s.p[1], s.p[2], BODY.h)); s.low = clamp(s.low + (bent ? 1 : -1) * dt / .14, 0, 1); s.ads = clamp(s.ads + (q.ads ? 1 : -1) * dt / (q.aim || .18), 0, 1);
-  const top = s.low > .5 ? RUN.crouch : q.ads ? RUN.ads : q.sprint && q.z > .5 ? RUN.sprint : RUN.walk;
+  const run = q.sprint && q.z > .5 && s.low <= .5 && !q.ads, top = (s.low > .5 ? RUN.crouch : q.ads ? RUN.ads : run ? RUN.sprint : RUN.walk) * (q.hiz || 1) * (1 - .5 * s.tag);
   if (s.ground) { const drop = s.slide ? 1.2 * sp * dt : max(sp, 2) * 9 * dt, k = sp > 0 ? max(0, sp - drop) / sp : 0; s.v[0] *= k; s.v[2] *= k; }
-  if (!s.slide) { const goal = top * m, now = s.v[0] * wx + s.v[2] * wz, gain = clamp(goal - now, 0, (s.ground ? 13 : 2.4) * top * dt); s.v[0] += wx * gain; s.v[2] += wz * gain; }
+  if (!s.slide) { const goal = top * m, now = s.v[0] * wx + s.v[2] * wz, gain = clamp(goal - now, 0, (s.ground ? run && sp > RUN.walk ? 11 : 13 : 2.4) * top * dt); s.v[0] += wx * gain; s.v[2] += wz * gain; }
   if (s.want && s.air < .1 && !s.leapt) { s.v[1] = RUN.jump; s.ground = false; s.want = 0; s.leapt = true; s.air = 1; s.slide = 0; }
   s.v[1] = max(-30, s.v[1] - RUN.g * dt);
   const h = tall(s), was = s.ground; let q1;
@@ -64,7 +71,7 @@ export function move(s, q, dt) {
     s.p[i] = s.v[i] > 0 ? q1.a[i] - BODY.r - 1e-4 : q1.b[i] + BODY.r + 1e-4; s.v[i] = 0; if (hits(s.p[0], s.p[1], s.p[2], h)) s.p[i] = clamp(to - s.v[i] * dt, -HALF[i / 2] + .3, HALF[i / 2] - .3);
   }
   const y = s.p[1] + s.v[1] * dt; q1 = hits(s.p[0], y, s.p[2], h); s.ground = false; s.land = 0;
-  if (q1) { if (s.v[1] <= 0) { if (!was) s.land = -s.v[1]; s.p[1] = q1.b[1]; s.ground = true; s.leapt = false; } else s.p[1] = q1.a[1] - h - 1e-4; s.v[1] = 0; }
+  if (q1) { if (s.v[1] <= 0) { if (!was) { s.land = -s.v[1]; if (s.land > 5) { const k = clamp(1.25 - s.land * .06, .45, 1); s.v[0] *= k; s.v[2] *= k; } } s.p[1] = q1.b[1]; s.ground = true; s.leapt = false; } else s.p[1] = q1.a[1] - h - 1e-4; s.v[1] = 0; }
   else { s.p[1] = y; if (was && s.v[1] <= 0) { const d = hits(s.p[0], y - BODY.step, s.p[2], h); if (d) { s.dip -= max(0, s.p[1] - d.b[1]); s.p[1] = d.b[1]; s.v[1] = 0; s.ground = true; } } }
   s.dip = s.dip * Math.exp(-14 * dt); if (s.ground && !s.slide) s.step += hypot(s.v[0], s.v[2]) * dt * 2.1;
   return s;
@@ -74,16 +81,17 @@ export const eye = s => [s.p[0], s.p[1] + lerp(1.63, 1.1, s.low), s.p[2]];
 // ---- Beden ---- çizilen iskelet ile isabet bölgeleri aynı eklemlerden çıkar; gördüğün yere ateş edersin
 const two = (a, c, l1, l2, pole) => { const d = sub(c, a), D = clamp(len(d), .05, l1 + l2 - .002), u = unit(d), x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = sqrt(max(0, l1 * l1 - x * x)), k = unit(add(pole, u, -dot(pole, u))); return add(add(a, u, x), k, h); };
 export function bones(s) {
-  const f = [-sin(s.yaw), 0, -cos(s.yaw)], r = [cos(s.yaw), 0, -sin(s.yaw)], U = [0, 1, 0], c = s.low, at = (x, y, z) => [s.p[0] + r[0] * x + f[0] * z, s.p[1] + y, s.p[2] + r[2] * x + f[2] * z];
+  const f = [-sin(s.yaw), 0, -cos(s.yaw)], r = [cos(s.yaw), 0, -sin(s.yaw)], U = [0, 1, 0], c = s.low, J = s.vur && s.vur.k > .02 ? s.vur : null, at = (x, y, z) => [s.p[0] + r[0] * x + f[0] * z, s.p[1] + y, s.p[2] + r[2] * x + f[2] * z];
   const sp = s.ground ? min(1, hypot(s.v[0], s.v[2]) / 6) : 0, fw = (s.v[0] * f[0] + s.v[2] * f[2]) / (hypot(s.v[0], s.v[2]) || 1), sd = (s.v[0] * r[0] + s.v[2] * r[2]) / (hypot(s.v[0], s.v[2]) || 1), slide = s.slide > 0 ? 1 : 0;
-  const bob = abs(sin(s.step)) * .035 * sp, hy = lerp(.93, .38, c) - bob, lean = .05 + .1 * c + .07 * sp - .25 * slide, hip = at(0, hy, -.06 * c), chest = at(0, hy + .44, lean), neck = at(0, hy + .57, lean + .02), head = add(at(0, hy + .72, lean + .05), look(s.yaw, s.pitch), .02);
+  const bob = abs(sin(s.step)) * .035 * sp, hy = lerp(.93, .38, c) - bob, lean = .05 + .1 * c + .07 * sp - .25 * slide, hip = at(0, hy, -.06 * c), jolt = (p, k) => J ? add(p, J.d, J.k * k) : p, chest = jolt(at(0, hy + .44, lean), .08), neck = jolt(at(0, hy + .57, lean + .02), .09), head = jolt(add(at(0, hy + .72, lean + .05), look(s.yaw, s.pitch), .02), J && J.kafa ? .19 : .07);
   const leg = k => { const w = sin(s.step + (k > 0 ? PI : 0)), up = max(0, cos(s.step + (k > 0 ? PI : 0))) * .2 * sp, air = s.ground ? 0 : 1, o = k * .11, a = at(o, hy - .02, -.06 * c), foot = slide ? at(o, .12, k > 0 ? .85 : .5) : at(o + sd * w * .32 * sp + k * .04, .07 + up + air * (k > 0 ? .22 : .1), fw * w * .4 * sp + c * (k > 0 ? -.3 : .22) + air * (k > 0 ? -.15 : .1)); return [a, two(a, foot, .45, .46, add(f, r, k * .25)), foot]; };
-  const aim = look(s.yaw, s.pitch), up = cross(r, aim), grip = add(add(add(chest, aim, .36), r, .1), up, .1 + .07 * s.ads), fore = add(add(grip, aim, .34), r, -.05), arm = (k, to) => { const a = add(add(chest, r, k * .2), U, .06); return [a, two(a, to, .29, .29, add([0, -1, 0], r, k * .6)), to]; };
+  const aim = look(s.yaw, s.pitch), up = cross(r, aim), grip = add(add(add(chest, aim, .32), r, .1), up, .1 + .07 * s.ads), fore = add(add(grip, aim, .34), r, -.05), arm = (k, to) => { const a = add(add(chest, r, k * .2), U, .06); return [a, two(a, to, .29, .29, add([0, -1, 0], r, k * .6)), to]; };
   return { hip, chest, neck, head, legs: [leg(-1), leg(1)], arms: [arm(-1, fore), arm(1, grip)], grip, aim, up, r };
 }
+const lerp3 = (a, b, k) => add(a, sub(b, a), k);
 // bölge: [ad, a, b, yarıçap]
-export function shape(s) { const b = bones(s), l = [['kafa', b.neck, b.head, .13], ['govde', b.hip, b.chest, .2]]; for (const [a, k, c] of b.arms) l.push(['kol', a, k, .065], ['kol', k, c, .055]); for (const [a, k, c] of b.legs) l.push(['bacak', a, k, .09], ['bacak', k, c, .075]); return l; }
-export const PART = { kafa: 1.9, govde: 1, kol: .85, bacak: .75 };
+export function shape(s) { const b = bones(s), l = [['kafa', b.neck, b.head, .13], ['govde', lerp3(b.hip, b.chest, .48), b.chest, .2], ['karin', b.hip, lerp3(b.hip, b.chest, .4), .185]]; for (const [a, k, c] of b.arms) l.push(['kol', a, k, .065], ['kol', k, c, .055]); for (const [a, k, c] of b.legs) l.push(['bacak', a, k, .09], ['bacak', k, c, .075]); return l; }
+export const PART = { kafa: 4, karin: 1.25, govde: 1, kol: .85, bacak: .75 };
 function capsule(o, d, a, b, r) {
   const ba = sub(b, a), oa = sub(o, a), bb = dot(ba, ba), bd = dot(ba, d), bo = dot(ba, oa), od = dot(d, oa), oo = dot(oa, oa), A = bb - bd * bd, B = bb * od - bo * bd, C = bb * oo - bo * bo - r * r * bb, H = B * B - A * C;
   if (H >= 0 && A > 1e-9) { const t = (-B - sqrt(H)) / A, y = bo + t * bd; if (y > 0 && y < bb) return t; const oc = y <= 0 ? oa : sub(o, b), e = dot(d, oc), h = e * e - dot(oc, oc) + r * r; return h > 0 ? -e - sqrt(h) : -1; }
@@ -93,38 +101,53 @@ function capsule(o, d, a, b, r) {
 export function strike(o, d, s, far) { const c = [s.p[0], s.p[1] + .9, s.p[2]], oc = sub(c, o), t = dot(oc, d); if (t < -1.3 || len(sub(oc, [d[0] * t, d[1] * t, d[2] * t])) > 1.3) return null; let best = null; for (const [part, a, b, r] of shape(s)) { const t = capsule(o, d, a, b, r); if (t > 0 && t < far && (!best || t < best.t)) best = { t, part }; } return best; }
 
 // ---- Silahlar ----
+// dmg yelekli gövdeye verilen hasar, head kafa çarpanı, mod her 12,7 metrede kalan pay (Counter-Strike 2'nin 500 birimi), run yürürken açılan saçılma,
+// hiz taşıyanın yürüyüşü, pen tahta ya da ince sacın arkasında kalan pay, raise koşudan sonra silahı doğrultma süresi
 export const GUNS = [
-  { ad: 'Tüfek', dmg: 28, rate: 600, mag: 30, reload: 1.9, auto: true, aim: .18, hip: 1.5, ads: .1, bloom: .16, cool: 3.2, max: 1.8, kick: [.55, .34], zoom: 1.35, near: 18, far: 42, low: .65, n: 1, draw: .4 },
-  { ad: 'Pompalı', dmg: 13, rate: 75, mag: 6, reload: 2.4, auto: false, aim: .15, hip: 3.1, ads: 2.3, bloom: 0, cool: 3, max: 0, kick: [2.6, .3], zoom: 1.15, near: 6, far: 17, low: .2, n: 9, draw: .5 },
-  { ad: 'Keskin', dmg: 88, rate: 48, mag: 5, reload: 2.7, auto: false, aim: .26, hip: 5, ads: .02, bloom: 0, cool: 3, max: 0, kick: [3, .3], zoom: 4, near: 99, far: 100, low: 1, n: 1, draw: .6 }
+  { ad: 'Tüfek', dmg: 28, head: 4, mod: .98, near: 0, rate: 600, mag: 30, reload: 2.3, auto: true, aim: .19, hip: .95, ads: .08, bloom: .16, cool: 3.2, max: 1.8, run: 2.3, kick: [.58, .3], zoom: 1.35, hiz: 1, pen: .5, raise: .15, n: 1, draw: .5 },
+  { ad: 'Pompalı', dmg: 13, head: 2, mod: .6, near: 6, rate: 68, mag: 6, reload: 0, shell: .5, auto: false, aim: .17, hip: 2.3, ads: 1.9, bloom: 0, cool: 3, max: 0, run: .8, kick: [2.8, .35], zoom: 1.15, hiz: 1, pen: 0, raise: .17, n: 9, draw: .6 },
+  { ad: 'Keskin', dmg: 112, head: 2.5, mod: .99, near: 0, rate: 44, mag: 5, reload: 3.2, auto: false, aim: .28, hip: 4.6, ads: .02, bloom: 0, cool: 3, max: 0, run: 6, kick: [3.2, .35], zoom: 4, hiz: .92, pen: .75, raise: .2, n: 1, draw: .75 }
 ];
-export const HP = 100, damage = (w, part, dist) => { const g = GUNS[w]; return g.dmg * PART[part] * lerp(1, g.low, clamp((dist - g.near) / (g.far - g.near), 0, 1)); };
-export const arm = () => ({ w: 0, ammo: GUNS.map(g => g.mag), wait: 0, load: 0, bloom: 0, back: [0, 0], push: [0, 0], ease: 1, shots: 0, down: false });
+export const HP = 100, times = (w, part) => part === 'kafa' ? GUNS[w].head : PART[part], damage = (w, part, dist) => { const g = GUNS[w]; return g.dmg * times(w, part) * Math.pow(g.mod, max(0, dist - g.near) / 12.7); };
+export const arm = () => ({ w: 0, ammo: GUNS.map(g => g.mag), wait: 0, load: 0, bloom: 0, back: [0, 0], push: [0, 0], ease: 1, shots: 0, down: false, raise: 0, all: 1 });
 export function swap(a, w) { if (a.w === w || !GUNS[w]) return false; a.w = w; a.load = 0; a.wait = GUNS[w].draw; a.bloom = 0; a.shots = 0; return true; }
 // Geri tepme deseni: her seride aynıdır, öğrenilip karşılanabilir. Önce yukarı, sonra sağa sola. Derece döndürür.
-export const pattern = (w, n) => { const [v, h] = GUNS[w].kick; return w ? [v, h * (n % 2 ? 1 : -1)] : [v * (n < 2 ? .6 : n < 9 ? 1 : .22), h * (n < 3 ? .15 : sin((n - 3) * .55))]; };
+// Tüfek: ilk dokuz mermi hızlanarak yükselir, sonra geniş bir sağ-sol salınıma geçer.
+export const pattern = (w, n) => { const [v, h] = GUNS[w].kick; return w ? [v, h * (n % 2 ? 1 : -1)] : [v * (n < 1 ? .55 : n < 2 ? .8 : n < 9 ? 1.08 : .2), h * (n < 3 ? .15 : sin((n - 3) * .42))]; };
 /** Oyuncu tepmeyi eliyle karşıladıysa o pay sonradan bir daha geri alınmaz */
 export function hold(a, dyaw, dpitch) { const b = a.back; if (dpitch < 0) b[0] = max(0, b[0] + dpitch); if (dyaw * b[1] < 0) b[1] = abs(dyaw) >= abs(b[1]) ? 0 : b[1] + dyaw; }
-const wander = (a, s) => { const g = GUNS[a.w]; return (lerp(g.hip, g.ads, s.ads) + a.bloom * lerp(1, .35, s.ads) + (s.ground ? max(0, hypot(s.v[0], s.v[2]) - .6) * .17 : 2.4) * lerp(1, .35, s.ads)) * (s.low > .5 && s.ground ? .75 : 1); };
+// Saçılma: durunca ilk mermi nişangâha gider. Yürüme hızının üçte birine kadar ceza yoktur, üstünde hızla açılır; havada tutturulmaz
+const wander = (a, s) => { const g = GUNS[a.w], v = hypot(s.v[0], s.v[2]), mv = clamp((v - .34 * RUN.walk) / (.66 * RUN.walk), 0, 1.5), z = lerp(1, .35, s.ads); return (lerp(g.hip, g.ads, s.ads) + a.bloom * z + (s.ground ? g.run * mv : 2 + g.run) * z) * (s.low > .5 && s.ground ? .75 : 1); };
+const refill = a => { const g = GUNS[a.w]; a.load = a.all = g.shell ? g.shell + .2 : g.reload; a.ev = 'doldur'; };
 /** Tetik, şarjör, saçılma ve geri tepme. Ateş edilirse mermi yönlerini döndürür. */
 export function trigger(a, s, q, dt) {
-  const g = GUNS[a.w]; a.wait = max(0, a.wait - dt); a.bloom = max(0, a.bloom - g.cool * dt); a.ev = '';
+  const g = GUNS[a.w]; a.wait = max(0, a.wait - dt); a.raise = q.sprint ? g.raise : max(0, a.raise - dt); a.bloom = max(0, a.bloom - g.cool * dt); a.ev = '';
   // geri tepmenin bir kısmı kendiliğinden geri gelir
   const b = a.back, u0 = a.push, j = 1 - Math.exp(-48 * dt), dp = u0[0] * j, dy = u0[1] * j; s.pitch = clamp(s.pitch + dp, -1.5, 1.5); s.yaw += dy; b[0] += dp; b[1] += dy; u0[0] -= dp; u0[1] -= dy;
   if (!q.fire || !g.auto) { const k = 1 - Math.exp(-7 * dt), h = 1 - Math.exp(-10 * dt); s.pitch -= b[0] * k; s.yaw -= b[1] * h; b[0] *= 1 - k; b[1] *= 1 - h; if (!q.fire && a.wait <= 0) a.shots = max(0, a.shots - 30 * dt); }
-  if (a.load) { a.load = max(0, a.load - dt); if (!a.load) { a.ammo[a.w] = g.mag; a.ev = 'doldu'; } } else if (!a.ammo[a.w] && !a.wait) { a.load = g.reload; a.ev = 'doldur'; }
-  if (q.reload && !a.load && a.ammo[a.w] < g.mag) { a.load = g.reload; a.ev = 'doldur'; }
-  const pull = q.fire && (g.auto || !a.down); if (!pull || a.wait || a.load) { if (!q.fire) a.down = false; return null; }
-  a.down = true; if (!a.ammo[a.w]) { a.load = g.reload; a.ev = 'doldur'; return null; }
+  if (a.load) {
+    if (g.shell && q.fire && !a.down && a.ammo[a.w]) { a.load = 0; a.wait = .18; a.ev = 'kes'; }  // fişek fişek dolan silah yarıda kesilip ateşlenebilir
+    else { a.load = max(0, a.load - dt); if (!a.load) { if (!g.shell) { a.ammo[a.w] = g.mag; a.ev = 'doldu'; } else if (++a.ammo[a.w] < g.mag) { a.load = a.all = g.shell; a.ev = 'fisek'; } else { a.wait = .4; a.ev = 'kapat'; } } }
+  } else if (!a.ammo[a.w] && !a.wait) refill(a);
+  if (q.reload && !a.load && a.ammo[a.w] < g.mag) refill(a);
+  const pull = q.fire && (g.auto || !a.down); if (!pull || a.wait || a.load || a.raise) { if (!q.fire) a.down = false; return null; }
+  a.down = true; if (!a.ammo[a.w]) { refill(a); return null; }
   a.ammo[a.w]--; a.wait = 60 / g.rate; const wide = wander(a, s) * PI / 180, o = eye(s), dirs = [], f = look(s.yaw, s.pitch), r = [cos(s.yaw), 0, -sin(s.yaw)], u = cross(r, f);
   for (let i = 0; i < g.n; i++) { const t = 2 * PI * random(), m = wide * sqrt(random()); dirs.push(unit(add(add(f, r, cos(t) * m), u, sin(t) * m))); }
   a.bloom = min(g.max, a.bloom + g.bloom); const [kp, ky] = pattern(a.w, floor(a.shots)), kk = a.ease * lerp(1, .85, s.ads) * (s.low > .5 ? .85 : 1) * PI / 180; a.shots++; u0[0] += kp * kk; u0[1] += ky * kk; return { w: a.w, o, dirs };
 }
 export const spread = wander;
-/** Mermileri dünyada izler. foes: [{ id, s }]. Sonuç: uçlar ve hedef başına toplanmış isabetler */
+const SOFT = { sandik: 1, metal: .8, varil: .7 };
+/** Mermileri dünyada izler; tahta, ince sac ve varil delinir, konteyner gibi kalın engel delinmez. foes: [{ id, s }]. Sonuç: uçlar ve hedef başına toplanmış isabetler */
 export function shoot(shot, foes) {
-  const ends = [], sum = new Map(); for (const d of shot.dirs) { const wall = ray(shot.o, d, 120); let t = wall ? wall.t : 120, who = null, part = ''; for (const e of foes) { const h = strike(shot.o, d, e.s, t); if (h) { t = h.t; who = e; part = h.part; } }
-    ends.push({ p: add(shot.o, d, t), n: who ? null : wall && wall.n, m: who ? 'et' : wall ? wall.box.m : '' }); if (who) { const x = sum.get(who.id) || { id: who.id, dmg: 0, part: 'bacak', dist: t }; x.dmg += damage(shot.w, part, t); if (PART[part] > PART[x.part]) x.part = part; sum.set(who.id, x); } }
+  const ends = [], sum = new Map(), g = GUNS[shot.w]; for (const d of shot.dirs) {
+    let o = shot.o, gone = 0, k = 1, skip = null; for (let j = 0; j < 2; j++) {
+      const wall = ray(o, d, 120 - gone, skip); let t = wall ? wall.t : 120 - gone, who = null, part = ''; for (const e of foes) { const h = strike(o, d, e.s, t); if (h) { t = h.t; who = e; part = h.part; } }
+      const end = { p: add(o, d, t), n: who ? null : wall && wall.n, m: who ? 'et' : wall ? wall.box.m : '' }; ends.push(end);
+      if (who) { end.kafa = part === 'kafa'; const x = sum.get(who.id) || { id: who.id, dmg: 0, part: 'bacak', dist: gone + t, wall: j }; x.dmg += damage(shot.w, part, gone + t) * k; if (PART[part] > PART[x.part]) x.part = part; sum.set(who.id, x); break; }
+      if (j || !wall || !g.pen || !SOFT[wall.box.m]) break; const out = leave(o, d, wall.box); if (out.t - t > 2) break; end.x = 1; ends.push({ p: add(o, d, out.t), n: out.n, m: wall.box.m, x: 1 }); o = add(o, d, out.t); gone += out.t; k = g.pen * SOFT[wall.box.m]; skip = wall.box;
+    }
+  }
   return { ends, hits: [...sum.values()] };
 }
 
@@ -158,18 +181,18 @@ export class Bot {
     if (this.think <= 0) { this.think = .1; let best = null, d = 1e9; for (const e of foes) { const h = eye(e.s), v = sub(h, me), l = len(v), front = dot(unit(v), look(s.yaw, s.pitch)) > .25 || l < 5 || this.mark === e.id; if (front && l < d && sees(me, h)) { d = l; best = e; } } if (best) { if (this.mark !== best.id) { this.mark = best.id; this.saw = 0; this.off = [(random() - .5) * 2, (random() - .5) * 2]; } this.lost = 0; this.last = best.s.p.slice(); this.vis = true; } else this.vis = false; }
     const foe = foes.find(e => e.id === this.mark);
     if (foe && this.vis) {
-      this.saw += dt; const body = shape(foe.s)[1], t = [lerp(body[1][0], body[2][0], .8), lerp(body[1][1], body[2][1], .9), lerp(body[1][2], body[2][2], .8)], v = sub(t, me), l = len(v), grow = K.err * (.35 + Math.exp(-this.saw / K.calm)) * PI / 180, wy = atan2(-v[0], -v[2]) + this.off[0] * grow, wp = atan2(v[1], hypot(v[0], v[2])) + this.off[1] * grow * .6;
+      this.saw += dt; const body = bones(foe.s), t = lerp3(body.hip, body.chest, .55), v = sub(t, me), l = len(v), grow = K.err * (.35 + Math.exp(-this.saw / K.calm)) * PI / 180, wy = atan2(-v[0], -v[2]) + this.off[0] * grow, wp = atan2(v[1], hypot(v[0], v[2])) + this.off[1] * grow * .6;
       if (random() < dt * 2.2) this.off = [(random() - .5) * 2, (random() - .5) * 2]; const dy = wrap(wy - s.yaw), dp = wp - s.pitch, m = K.turn * dt; s.yaw += clamp(dy * min(1, 14 * dt), -m, m); s.pitch += clamp(dp * min(1, 14 * dt), -m, m);
       const want = l < 5.5 ? 1 : 0; if (a.w !== want && a.w !== 2 && !a.load) swap(a, want); q.ads = l > 9 && a.w !== 1; this.flip -= dt; if (this.flip <= 0) { this.flip = .5 + random() * .9; this.side = random() < .5 ? -1 : 1; if (random() < .12 * K.move) this.hop = true; }
       q.x = this.side * K.move; q.z = l > 13 ? .7 : l < 4 ? -.5 : 0; q.jump = !!this.hop; this.hop = false;
-      if (this.saw > K.see && abs(dy) < .07 + .25 / l) { if (this.rest > 0) this.rest -= dt; else { q.fire = GUNS[a.w].auto || !a.down; this.hold += dt; if (this.hold > K.burst / 10) { this.hold = 0; this.rest = .18 + random() * .3; } } }
+      if (this.saw > K.see && abs(dy) < .07 + .25 / l) { if (this.rest > 0) this.rest -= dt; else { q.fire = GUNS[a.w].auto || !a.down; this.hold += dt; if (l > 7) q.x *= .15; if (this.hold > K.burst / 10) { this.hold = 0; this.rest = .18 + random() * .3; } } }
       this.path = [];
     } else {
       this.lost += dt; this.saw = 0; if (this.lost > 5) { this.mark = null; this.last = null; } if (a.ammo[a.w] < GUNS[a.w].mag * .5) q.reload = true;
       if (!this.path.length) { this.path = route(s.p, this.last || roam()); this.last = null; }
       const n = this.path[0]; if (n) { const x = n[0] - s.p[0], z = n[1] - s.p[2]; if (hypot(x, z) < .45) { this.path.shift(); this.stuck = 0; } const yaw = atan2(-x, -z), far = this.path[min(3, this.path.length - 1)] || n, g = atan2(-(far[0] - s.p[0]), -(far[1] - s.p[2])), m = K.turn * dt; s.yaw += clamp(wrap(g - s.yaw) * min(1, 9 * dt), -m, m); s.pitch *= 1 - min(1, 5 * dt); const e = yaw - s.yaw; q.x = -sin(e); q.z = cos(e); q.sprint = K.move > .6 && this.path.length > 4; this.stuck += dt; if (this.stuck > .9) { q.jump = true; if (this.stuck > 1.6) { this.path = []; this.stuck = 0; } } }
     }
-    return q;
+    q.hiz = GUNS[a.w].hiz; return q;
   }
 }
 
@@ -184,7 +207,7 @@ export class Match {
   /** Atıştan önce: atan canlı mı, silahın hızını aşıyor mu */
   fired(id, w, now) { const m = this.men.get(id), g = GUNS[w]; if (!m || m.dead || !g || this.over) return false; m.safe = 0; const gap = 60 / g.rate, next = (m.next || 0); if (now < next - .25) return false; m.next = max(now, next) + gap * .9; return true; }
   hit(from, to, w, part, dmg) {
-    const a = this.men.get(from), b = this.men.get(to), g = GUNS[w]; if (!a || !b || !g || this.over || b.dead || b.safe > 0 || a.team === b.team || !(part in PART) || !(dmg > 0)) return false; dmg = min(dmg, g.dmg * g.n * PART.kafa); b.hp -= dmg; b.hurt = 0;
+    const a = this.men.get(from), b = this.men.get(to), g = GUNS[w]; if (!a || !b || !g || this.over || b.dead || b.safe > 0 || a.team === b.team || !(part in PART) || !(dmg > 0)) return false; dmg = min(dmg, g.dmg * g.n * g.head); b.hp -= dmg; b.hurt = 0;
     if (b.hp > 0) { this.emit({ e: 'yara', id: to, by: from, hp: Math.ceil(b.hp), part, dmg: Math.round(dmg) }); return true; }
     b.hp = 0; b.dead = true; b.wait = BACK; b.d++; a.k++; this.score[a.team]++; this.emit({ e: 'olum', id: to, by: from, w, part, dmg: Math.round(dmg), score: this.score.slice() }); if (this.score[a.team] >= this.goal) this.end(); return true;
   }
