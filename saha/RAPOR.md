@@ -1,0 +1,58 @@
+# Saha: yapımcı raporu
+
+Bütün iş `claude/saha-v5` dalında. **Yayındaki oyun değişmedi.** Kararların gerekçesi [KARARLAR.md](KARARLAR.md), araştırma [ARASTIRMA.md](ARASTIRMA.md), sorun listesi [ELESTIRI.md](ELESTIRI.md), gelir, hukuk ve oyuncu testi planı [YAYIN.md](YAYIN.md).
+
+## Yapılanlar, önce ve sonra
+
+Görüntüler: [1](belge/once-sonra.webp), [2](belge/once-sonra-2.webp).
+
+| Ölçü | Önce | Sonra |
+|---|---|---|
+| Duraklatınca 4 saniyede ilerleyen maç süresi (botlarla) | 4,0 sn | 0 |
+| 14 alanı bozuk ayar kaydıyla açılış | maç başlamıyor | başlıyor |
+| Telefonda ilk maç ipucu | yok | 5 adım, yaptıkça ilerliyor |
+| Telefonda lobi boyu (390 noktalık ekranda) | 1617 | 655 |
+| Telefonda 44 noktadan küçük düğme | silah 32, menü 38 | yok |
+| Maç sonunda “Yeniden oyna” (6 kişi, telefon) | ekranın altında | kaydırmadan görünür |
+| Acemi gibi oynayan botun vuruş/ölüm oranı | 0,33 | 0,60 |
+| Doğuşta bakışı en çok kapatan yakın duvar payı | %38 | %24 |
+| Askerin arka plandan ayrılması (Liman / Fabrika, 2 örnek) | 1,66 / 1,24 ve 1,17 | 1,84 / 1,35 ve 1,36 |
+| Misafirin duvar arkasından uydurduğu isabet | 3/3 sayılıyor | sayılmıyor |
+| 150 ve 300 ms gecikmede haksız elenen dürüst isabet | — | 0 |
+
+Ayrıca: donanım ölene dek değişmiyor; odada ad alanı ve aynı ada numara; Android'de tam ekran; nişangâh rengi ve boyu; Sesleri göster ve Titreşim ayarları; Gizlilik ve Emeği geçenler sayfaları; yerel test kaydı; vuruş hissi için A/B ayarı (`?his=b`).
+
+Kare süresi değişmedi (yazılım ekran kartında 283 ve 281'e karşı 287 ve 275 ms).
+
+## Bağımsız eleştirmen
+
+| Tur | Puan | Kritik | Yüksek |
+|---|---|---|---|
+| 1 | 6,8 | 0 | 1 (düzeltildi) |
+| 2 | sürüyor | | |
+
+## Kalan riskler
+
+1. **Kuran denetlenmiyor.** Odayı kuran kişi hile yaparsa kimse durduramaz. Çözümü hakem sunucusudur, para ister.
+2. **Yabancılarla eşleşme yok.** Portal oyuncusu yalnız gelir, botlarla kalır. Gelir hedefinin önündeki en büyük engel budur.
+3. **Fabrika gerçek bir tesisten esinli.** Gelirli yayından önce yazılı izin ya da haritanın çıkarılması gerekir.
+4. **Kısıtlı ağlar.** Yedek yolda gecikme yüksektir; bazı şirket ağları bağlantıyı tümden keser.
+5. **Gizlilik sayfasında veri sorumlusunun adı ve iletişimi eksik.**
+
+## Doğrulanmamış varsayımlar
+
+- Gerçek iPhone, Android ve ekran kartlı bilgisayarda hiçbir deneme yapılmadı. Telefon denemeleri tarayıcı taklididir.
+- Sesler kulakla dinlenmedi; yalnız hata vermeden çaldığı denendi.
+- Bot ölçümleri insan davranışı değildir. Zorluk, denge ve maç uzunluğu gerçek oyuncuyla doğrulanmalı.
+- Araştırmadaki mağaza ve inceleme bilgileri arama özetlerinden gelir, sayfalar açılamadı.
+- `?his=b` ayarının daha iyi olup olmadığı bilinmiyor.
+
+## Elle denenecekler
+
+1. iPhone'da linkle gir: ses geliyor mu, ipuçları parmakla ilerliyor mu, yazılar çentiğin altında kalıyor mu?
+2. iPhone'da “Linki gönder” WhatsApp'ı açıyor mu?
+3. Android'de maç tam ekran ve yatay açılıyor mu, çıkınca düzeliyor mu?
+4. Bilgisayarda tam ekran, Esc ve fare kilidi: maçtan çık, geri dön.
+5. İki ayrı ağdan üç kişi, iki haritada birer maç: isabetler sayılıyor mu, “vurdum ama saymadı” diyen var mı?
+6. Kulaklıkla: rakip adımının yönü doğru mu, tüfek sesi iyi mi?
+7. Normal adres ile `?his=b`: hangisinde vurduğunu daha çok hissediyorsun?
