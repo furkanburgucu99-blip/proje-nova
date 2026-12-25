@@ -46,13 +46,13 @@ export function shot(w, p, wall) {
 /** Yakından geçen mermi: ses hızını aşan merminin çatlağı ve arkasından ıslığı */
 export function whiz(p) { if (!ok()) return; const { g, t } = place(p, 7); play('catlak', g, t, 1, .95 + rand() * .2); hiss(g, t + .008, .13, 'bandpass', 4200, 900, .3, 2.5); }
 export function heart() { if (!ok()) return; const { g, t } = place(); tone(g, t, .1, 'sine', 70, 42, .5); tone(g, t + .17, .1, 'sine', 62, 38, .38); }
-const FOOT = m => /sandik/.test(m) ? 'adimTahta' : /kont|metal|varil/.test(m) ? 'adimMetal' : 'adimBeton';
+const FOOT = m => /sandik|palet|tahta/.test(m) ? 'adimTahta' : /sac|metal|varil|jenerator/.test(m) ? 'adimMetal' : 'adimBeton';
 /** Adım. m: basılan malzeme, soft: çömelik, run: koşu */
 export function step(p, m, soft, wall, run) { if (!ok()) return; const { g, d, t } = place(p, 9, wall); if (d > 26) return; const k = (p ? 1.25 : .3) * (soft ? .3 : run ? 1.25 : 1), r = .92 + rand() * .16; if (!play(FOOT(m || ''), g, t, k, r)) hiss(g, t, .07, 'lowpass', 1100, 180, k); hiss(g, t + .004, .05, 'bandpass', 2300 * r, 1300, k * .13, .7); if (run) hiss(g, t + .06, .09, 'bandpass', 900, 500, k * .05, .6); }
 export function land(p, v) { if (!ok()) return; const { g, t } = place(p, 8), k = Math.min(.8, v / 12); play('dus', g, t, k * .7); play('adimBeton', g, t, k, .8); play('adimBeton', g, t + .035, k * .7, .9); }
 export function slide(p) { if (ok()) { const { g, t } = place(p, 7); hiss(g, t, .5, 'bandpass', 1500, 500, p ? .45 : .28); hiss(g, t, .3, 'lowpass', 500, 160, .3); } }
 /** Merminin çarptığı yer */
-export function impact(p, m) { if (!ok()) return; const { g, d, t } = place(p, 6); if (d > 30) return; play(m === 'sandik' ? 'tahta' : /kont|metal|varil/.test(m) ? 'metal' : 'tas', g, t, .7, .9 + rand() * .25); hiss(g, t, .03, 'highpass', 4000, 2600, .25); if (/kont|metal|varil|beton|duvar/.test(m) && rand() < .22) tone(g, t + .01, .25, 'sine', 3400 + rand() * 1500, 1300, .06); }
+export function impact(p, m) { if (!ok()) return; const { g, d, t } = place(p, 6); if (d > 30) return; play(/sandik|palet|tahta/.test(m) ? 'tahta' : /sac|metal|varil|direk|jenerator/.test(m) ? 'metal' : 'tas', g, t, .7, .9 + rand() * .25); hiss(g, t, .03, 'highpass', 4000, 2600, .25); if (/sac|metal|varil|beton|duvar/.test(m) && rand() < .22) tone(g, t + .01, .25, 'sine', 3400 + rand() * 1500, 1300, .06); }
 /** Kendi isabetinin duyurusu: gövdede ıslak tok ses, kafada miğferin çınlaması, öldürmede ağır vuruş */
 export function hit(part, kill) { if (!ok()) return; const { g, t } = place(); if (part === 'kafa') { play('migfer', g, t, .75, 1.05); tone(g, t, .22, 'sine', 2750, 2600, .12); play('et', g, t, .5); } else { play('et', g, t, .8, .95 + rand() * .15); hiss(g, t, .018, 'highpass', 3800, 3000, .22); } if (kill) { play('etAgir', g, t + .03, 1, .85); tone(g, t + .03, .16, 'sine', 150, 55, .55); } }
 /** Başkasına gelen mermi, uzaktan */
@@ -63,5 +63,5 @@ export function shell(p, w) { if (!ok()) return; const { g, t } = place(p, 5); p
 // Doldurma: gerçek mekanizma kayıtları animasyonun anlarına dizilir. Silah değişirse yarıda susar
 let work = []; export function hush() { for (const n of work) try { n.s.stop(); } catch {} work = []; }
 export function reload(w, all) { if (!ok()) return; hush(); const { g, t } = place(), q = (k, at, v = .7, r) => { const n = play(k, g, t + all * at, v, r); if (n) work.push(n); }; if (w === 2) { q('sarjorCikK', .14, .7); q('sarjorTakK', .5, .8); q('mekanizma', .68, .6, 1.1); } else { q('sarjorCik', .13, .75); q('sarjorTak', .5, .8); q('kurmaGeri', .72, .6, 1.1); q('kurmaIleri', .83, .65); } }
-export function click(n) { if (!ok()) return; const { g, t } = place(); const l = { fisek: ['fisek', .75], kapat: ['pompaCek', .7], sec: ['hazir', .6], bos: ['tetikBos', .7], nisan: ['ayar', .16] }[n]; if (l && !play(l[0], g, t, l[1])) hiss(g, t, .045, 'bandpass', 1800, 1400, .35, 4); }
+export function click(n) { if (!ok()) return; const { g, t } = place(); if (n === 'isaret') { tone(g, t, .09, 'sine', 940, 940, .16); tone(g, t + .08, .14, 'sine', 1250, 1250, .14); return; } const l = { fisek: ['fisek', .75], kapat: ['pompaCek', .7], sec: ['hazir', .6], bos: ['tetikBos', .7], nisan: ['ayar', .16] }[n]; if (l && !play(l[0], g, t, l[1])) hiss(g, t, .045, 'bandpass', 1800, 1400, .35, 4); }
 export function horn(win) { if (!ok()) return; const { g, t } = place(); (win ? [392, 494, 587, 784] : [392, 370, 330, 262]).forEach((f, i) => tone(g, t + i * .15, .4, 'triangle', f, f, .22)); }

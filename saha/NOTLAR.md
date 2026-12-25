@@ -14,7 +14,7 @@ Yıldızlı (\*) kaynakların sayfası bu ortamdan açılamadı, yalnız arama �
 ## 1. Silah sesi
 
 1. Modern Warfare'de silah sesi tek dosya değildir: parçalara ayrılır ve duruma göre yeniden birleşir, aynı atış iki kez duyulmaz. **Karar:** her atış yakın kayıt, orta mesafe kaydı ve yankıdan kurulur; kayıt, perde ve düzey her seferinde biraz değişir. [veri] [1](https://www.asoundeffect.com/call-of-duty-modern-warfare-sound/)\* [2](https://blog.activision.com/call-of-duty/2019-07/Modern-Warfare-Initial-Intel-Creating-an-Orchestra-of-Incredible-Audio-Effects-Weapon-Sounds-in-Call-of-Duty-Modern-Warfare)
-2. Aynı oyunda yankı, bulunulan yere göre değişir. **Karar:** avlunun duvarlarına göre hesaplanmış tek bir yankı var. Mekâna göre değişen yankı almadık, haritada kapalı alan yok. [veri] [1](https://www.asoundeffect.com/call-of-duty-modern-warfare-sound/)\*
+2. Aynı oyunda yankı, bulunulan yere göre değişir. **Karar:** avlunun duvarlarına göre hesaplanmış tek bir yankı var. Mekâna göre değişen yankı almadık, haritada kapalı yer olarak yalnız kısa konteyner geçişleri var. [veri] [1](https://www.asoundeffect.com/call-of-duty-modern-warfare-sound/)\*
 3. Gerçek silah kaydı, koddan üretilen sesten açık farkla inandırıcı. **Karar:** eski yapay seslerin yerine kamu malı gerçek kayıtlar geldi (AK-47, Benelli Nova, Tikka T3). [veri] [3](https://github.com/buddingmonkey/FreeFirearmsSFXLibrary)
 4. "Güçlü silah" hissi yalnız bastan değil, mekanizmanın metal sesinden de gelir. **Karar:** her atışta sürgü sesi, boş şarjörde tetik sesi, şarjör ve kurma kolunun ayrı sesleri var. [görüş] [4](https://gamedev.net/forums/topic/657954-making-a-weapon-feel-powerful/) [5](https://violetrecording.com/how-to-design-weapon-sounds/)
 5. Telefon hoparlörü derin bası çalamaz. İlk denememizde sesin onda dokuzu 150 Hz'in altındaydı. **Karar:** orta ve tiz katman güçlendirildi, enerji 150 Hz üstüne yayıldı. [bizim]
@@ -54,7 +54,30 @@ Yıldızlı (\*) kaynakların sayfası bu ortamdan açılamadı, yalnız arama �
 27. Mermi taşta, tahtada ve metalde ayrı iz bırakır. **Karar:** her malzemenin kendi parçası, izi ve sesi var. [bizim]
 28. Çizilen beden isabet bölgelerinin tam üstüne oturmalı, yoksa "vurdum ama saymadı" olur. **Karar:** beden doğrudan isabet iskeletine bağlıdır. [bizim]
 
-## 6. Değiştirmeyeceğimiz ilkeler
+## 6. Klavye ve fare
+
+Bu bölümün ve 7. bölümün kaynakları yalnız arama özetinden okundu.
+
+29. Ortak düzen: WASD, Boşluk zıpla, R doldur, sol tık ateş, sağ tık nişan, 1-2-3 ve tekerlek silah. İncelenen oyunların hepsinde aynı ya da çok yakın. **Karar:** varsayılan bu. [veri] [CS2](https://www.bisecthosting.com/blog/counter-strike-2-cs2-controls-mouse-keyboard-pc)\* [PUBG](https://support.pubg.com/hc/en-us/articles/360002074913-What-are-the-basic-game-commands)\* [Apex](https://help.ea.com/en/articles/apex-legends/pc-and-controller-settings/)\*
+30. Shift iki ailede farklıdır: Call of Duty, Apex ve PUBG'de koşar, CS2 ve Valorant'ta sessiz yürür. **Karar:** Saha'da koşma ve kayma olduğu için Shift koşar. [veri] [CoD](https://www.xfire.com/warzone-pc-controls-guide)\* [Valorant](https://shacknews.com/article/117434/valorant-pc-controls-and-keybindings)\*
+31. Çömelme C ya da Ctrl'dedir, Apex ikisini birden verir: C aç/kapat, Ctrl basılı tut. **Karar:** ikisi de var. Koşarken basınca kayar, Shift basılıysa kayma bitince koşu sürer. [veri] [Apex](https://help.ea.com/en/articles/apex-legends/pc-and-controller-settings/)\*
+32. CS2'de Q son silah, F inceleme, Tab skor, orta tık işaret. **Karar:** dördü de aynı. İşaret telefonda küçük haritaya dokununca verilir. [veri] [CS2](https://www.yekbot.com/cs-go-pc-keyboard-controls/)\*
+33. Oyuncuların en çok değiştirdiği yer farenin yan tuşları, bazıları zıplamayı tekerleğe alır. Krunker her işe iki tuş verir. **Karar:** her iş iki tuş alır; yan tuşlar ve tekerlek atanabilir. [görüş] [Valorant](https://www.setup.gg/guides/valorant-keybinds/)\* [Krunker](https://krunker.io/guides/controls)\*
+34. Basılı tutmak herkes için kolay değildir, erişilebilirlik rehberi aç/kapat seçeneği ister. **Karar:** koşma ve nişan aç/kapat yapılabilir. [görüş] [rehber](https://gameaccessibilityguidelines.com/?p=3198)\*
+35. CS2'de hassasiyet 1 iken fare sayımı başına 0,022 derece dönülür; profesyoneller 360 dereceyi 45-60 cm'de alır. Bizim eski değer 800 DPI'da 9,5 cm'ydi, aşırı hızlıydı. **Karar:** ölçek CS2 ile aynı, varsayılan 2. [ölçüm] [oyuncu verisi](https://csdb.gg/data/pro-player-settings/)\* [Liquipedia](https://liquipedia.net/counterstrike/Mouse_Settings)\*
+36. İşletim sisteminin fare ivmesi nişan alışkanlığını bozar. **Karar:** ham giriş varsayılan açık, desteklemeyen tarayıcıda olağan girişe döner. [veri] [web.dev](https://web.dev/articles/disable-mouse-acceleration)\*
+37. Ctrl ile çömelirken W'ye basmak tarayıcıda sekmeyi kapatır. Chrome ve Edge tam ekranda bu tuşları oyuna verebilir, Firefox ve Safari veremez. **Karar:** maç tam ekran açılır ve tuşlar kilitlenir; öteki tarayıcılarda kapanmadan önce onay sorulur. [veri] [Chrome](https://developer.chrome.com/docs/capabilities/web-apis/keyboard-lock)\*
+
+## 7. Çatışma alanı
+
+38. Call of Duty oyuncuları üç koridorlu, okunaklı haritaları ister; kalabalık ve kafanın ucunu gösteren siper sevilmez. **Karar:** orta platform, iki yan koridor, aralarında geçişler. [görüş] [GamesRadar](https://www.gamesradar.com/how-to-build-a-great-call-of-duty-multiplayer-map-according-to-the-players-that-know-the-game-best)\*
+39. Küçük haritaların asıl derdi rakibin görüşünde doğmaktır. **Karar:** doğuş noktalarının hiçbiri rakip yarı alandan görünmez; doğan oyuncu duvara değil açıklığa bakar. [görüş] [PC Gamer](https://pcgamer.com/the-worst-map-in-all-of-videogames-is-coming-back)\*
+40. Yeni Dust 2'nin hedefi oyuncunun arka plandan ayrılmasıydı. **Karar:** duvarlar açık ve sade, konteyner renkleri soluk; turuncu ve mavi yalnız takımlarındır. [veri] [PC Gamer](https://www.pcgamer.com/new-dust-2-map/)\*
+41. İçinden geçilen konteyner ve ortadaki yüksek nokta Shipment ile Rust'ın akılda kalan yanıdır. **Karar:** iki tünel konteyner, ortada içine girilen bir konteyner, iki yanda sundurmalı rampa. [görüş] [Shipment](https://blog.activision.com/call-of-duty/2019-12/Modern-Warfare-Tactical-Map-Intel-Shipment)\*
+42. Yön bulmak için uzaktan görünen işaret gerekir. **Karar:** kuzeyde kırmızı vinçler, batıda gemi, doğuda bacalar; duvarlarda A, B ve rıhtım yazıları. [görüş] [akış yazısı](https://www.gamedeveloper.com/design/deathmatch-map-design-the-architecture-of-flow)\*
+43. Gerçekçiliğin büyük kısmı ışıktan gelir. **Karar:** seken ışık önceden hesaplanıp resme yazıldı, telefon yalnız okur. Zayıf bilgisayar güneş gölgesini de aynı resimden alır. [bizim]
+
+## 8. Değiştirmeyeceğimiz ilkeler
 
 - Takım rengi uzaktan okunur kalır; gerçekçilik rakibi görünmez yapmaz.
 - Silahların üçü de herkese açıktır, satın alma ve gizli avantaj yok.

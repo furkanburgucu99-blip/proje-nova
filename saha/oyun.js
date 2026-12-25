@@ -8,24 +8,36 @@ export const look = (yaw, pitch) => [-sin(yaw) * cos(pitch), sin(pitch), -cos(ya
 
 // ---- Harita ---- iki yarısı birbirinin 180° dönmüş hâli: iki takım da aynı sahayı görür
 export const HALF = [18, 24];
+// kutu: { a, b, m: malzeme, c: boya rengi, g: çizim türü }. Sac kutular boyalı konteyner parçalarıdır.
 export const BOXES = (() => {
-  const l = [], one = (x, z, w, d, h, m, y = 0) => l.push({ a: [x - w / 2, y, z - d / 2], b: [x + w / 2, y + h, z + d / 2], m }), two = (x, z, ...r) => { one(x, z, ...r); one(-x, -z, ...r); };
+  const l = [], one = (x, z, w, d, h, m, y = 0, c, g) => l.push({ a: [x - w / 2, y, z - d / 2], b: [x + w / 2, y + h, z + d / 2], m, c, g }), two = (x, z, ...r) => { one(x, z, ...r); one(-x, -z, ...r); };
+  const KIZIL = 0x98594c, YESIL = 0x678372, KUM = 0xb3a88e, GRI = 0x8f979b, W = 2.44, T = .08;
+  // içinden geçilen konteyner: iki yan sac, çatı, tahta taban
+  const tunnel = (x, z, y, c, gap) => { one(x, z, 6.2, W, .1, 'sac', y + 2.5, c, 'cati'); one(x, z, 6.2, W - 2 * T, .05, 'tahta', y); for (const s of [-1, 1]) { const q = z + s * (W - T) / 2; if (!gap) one(x, q, 6.2, T, 2.5, 'sac', y, c); else { one(x - s * 1.4, q, 3.4, T, 2.5, 'sac', y, c); one(x + s * 2.6, q, 1, T, 2.5, 'sac', y, c); } } };
   l.push({ a: [-40, -1, -40], b: [40, 0, 40], m: 'zemin' });
   two(18.5, 0, 1, 50, 5, 'duvar'); two(0, 24.5, 36, 1, 5, 'duvar');
-  one(0, 0, 8, 5, 1.2, 'beton');                                                   // orta platform
-  for (let i = 0; i < 3; i++) two(4.2 + .4 * i, 0, .4, 3, .9 - .3 * i, 'beton');    // basamaklar
-  one(0, 0, 1.3, 1.3, 1.15, 'sandik', 1.2);
-  two(16, 0, 4, 12, 1.8, 'beton');                                                  // yan yükselti
-  for (let i = 0; i < 5; i++) two(16, 6.2 + .4 * i, 2.6, .4, 1.5 - .3 * i, 'beton');
-  two(14.1, 1.5, .2, 5, .95, 'metal', 1.8);                                         // korkuluk siper
-  two(-9.5, 9, 2.4, 6.2, 2.6, 'konteynerA'); two(8.6, 11.5, 6.2, 2.4, 2.6, 'konteynerB');
-  two(0, 9.2, 5, .6, 1.3, 'beton'); two(-3.6, 15.5, 1.3, 1.3, 1.15, 'sandik'); two(-2.3, 15.5, 1.3, 1.3, 1.15, 'sandik'); two(-2.95, 15.5, 1.3, 1.3, 1.15, 'sandik', 1.15);
-  two(-9.5, 13.2, 1.3, 1.3, 1.15, 'sandik'); two(-8.2, 4.6, 1.3, 1.3, 1.15, 'sandik'); two(7.4, 5.2, .6, 4, 1.3, 'beton'); two(-14.6, 12.5, .8, .8, 1.1, 'varil'); two(-15.5, 12.1, .8, .8, 1.1, 'varil');
-  two(12, 16.8, .6, 3.4, 1.3, 'beton'); two(4.4, 17.6, .8, .8, 1.1, 'varil'); two(-14, 18, 3, .6, 1.3, 'beton');
+  // orta: yükleme rampası ve üstünde yan kapıları açık konteyner
+  one(0, 0, 8, 5, 1.2, 'beton'); for (let i = 0; i < 3; i++) two(4.2 + .4 * i, 0, .4, 3, .9 - .3 * i, 'beton');
+  tunnel(0, 0, 1.2, KUM, true);
+  // yan yükselti: çatılı ambar sundurması
+  two(16, 0, 4, 12, 1.8, 'beton'); for (let i = 0; i < 5; i++) two(16, 6.2 + .4 * i, 2.6, .4, 1.5 - .3 * i, 'beton');
+  two(14.1, 1.5, .2, 5, .95, 'metal', 1.8); two(15.9, 0, 4.2, 12.4, .14, 'sac', 4.7, GRI, 'cati'); for (const z of [-5.8, 5.8]) two(14.15, z, .2, .2, 2.9, 'direk', 1.8);
+  // konteyner koridoru: üst üste iki dolu, karşısında içinden geçilen
+  two(-9.5, 9, W, 6.2, 2.6, 'sac', 0, KIZIL, 'dolu'); two(-9.5, 9, W, 6.2, 2.6, 'sac', 2.6, GRI, 'dolu');
+  for (const s of [-1, 1]) tunnel(8.6 * s, 11.5 * s, 0, YESIL);
+  // siperler
+  two(0, 9.2, 5, .6, 1.3, 'beton', 0, 0, 'bariyer'); two(7.4, 5.2, .6, 4, 1.3, 'beton', 0, 0, 'bariyer'); two(12.9, 14.9, .6, 3, 1.3, 'beton', 0, 0, 'bariyer'); two(-13.4, 15.6, 3, .6, 1.3, 'beton', 0, 0, 'bariyer');
+  two(-3.6, 15.5, 1.3, 1.3, 1.15, 'sandik'); two(-2.3, 15.5, 1.3, 1.3, 1.15, 'sandik'); two(-2.95, 15.5, 1.3, 1.3, 1.15, 'sandik', 1.15);
+  two(-9.5, 13.4, 1.3, 1.3, 1.15, 'sandik'); two(-7.6, 4.4, 1.3, 1.3, 1.15, 'sandik');
+  two(-14.6, 12.5, .8, .8, 1.1, 'varil'); two(-15.5, 12.1, .8, .8, 1.1, 'varil'); two(6.4, 17.1, .8, .8, 1.1, 'varil');
+  two(-13.6, 5.6, 1.3, 1.1, .75, 'palet'); two(3.6, 13.2, 1.3, 1.1, .75, 'palet'); two(-4.6, 5.9, 1.05, 1.05, 1.05, 'lastik'); two(16.6, 12.4, 1.05, 1.05, 1.05, 'lastik');
+  two(-6.2, 7.6, 2.6, 1.1, 1.5, 'jenerator'); two(3.4, 9.9, .7, 2.6, 1, 'cuval');
+  // doğma yerlerini rakip yarıdan saklayan sıra
+  two(-10.6, 18.6, 6.2, W, 2.6, 'sac', 0, YESIL, 'dolu'); two(2.2, 18.6, 6.2, W, 2.6, 'sac', 0, KIZIL, 'dolu'); two(2.2, 18.6, 6.2, W, 2.6, 'sac', 2.6, YESIL, 'dolu'); two(12.6, 18.6, 6.2, W, 2.6, 'sac', 0, GRI, 'dolu');
   return l;
 })();
 const SOLID = BOXES;
-export const SPAWNS = [[[-12, 21.5], [-6, 22], [0, 21.5], [6, 22], [13.5, 21.5], [-16, 15.5]], [[12, -21.5], [6, -22], [0, -21.5], [-6, -22], [-13.5, -21.5], [16, -15.5]]];
+export const SPAWNS = (l => [l, l.map(([x, z]) => [-x, -z])])([[-12.5, 21.5], [-10, 21.6], [.5, 21.5], [3.5, 22], [14.5, 22], [12.3, 21.2]]);
 
 /** Işının kutulara ilk çarptığı yer: { t, n, box } ya da null */
 export function ray(o, d, far = 200, skip = null) {
@@ -46,7 +58,8 @@ export function stuff(p, n = [0, 1, 0]) { const x = p[0] - n[0] * .03, y = p[1] 
 // ---- Hareket ----
 export const BODY = { r: .3, h: 1.8, low: 1.2, step: .42, vault: .36 }, RUN = { walk: 5, sprint: 7, crouch: 2.5, ads: 3.2, slide: 9.4, jump: 6.95, g: 19 };
 const tall = s => lerp(BODY.h, BODY.low, s.low);
-function hits(x, y, z, h) { for (const q of SOLID) if (x + BODY.r > q.a[0] && x - BODY.r < q.b[0] && z + BODY.r > q.a[2] && z - BODY.r < q.b[2] && y + h > q.a[1] + 1e-5 && y < q.b[1] - 1e-5) return q; return null; }
+// çakışan kutuların en yükseği: ince tabanla duvar birlikteyken duvar kazanır
+function hits(x, y, z, h) { let k = null; for (const q of SOLID) if (x + BODY.r > q.a[0] && x - BODY.r < q.b[0] && z + BODY.r > q.a[2] && z - BODY.r < q.b[2] && y + h > q.a[1] + 1e-5 && y < q.b[1] - 1e-5 && (!k || q.b[1] > k.b[1])) k = q; return k; }
 export const fresh = (x, z, yaw) => ({ p: [x, 0, z], v: [0, 0, 0], yaw, pitch: 0, low: 0, ground: true, air: 0, want: 0, slide: 0, rest: 0, step: 0, ads: 0, dip: 0, tag: 0, vur: null });
 /** Vurulan yavaşlar: ani fren ve kısa süren ağırlık */
 export function stagger(s, k = 1) { s.tag = max(s.tag, k); s.v[0] *= 1 - .45 * k; s.v[2] *= 1 - .45 * k; }
@@ -65,10 +78,10 @@ export function move(s, q, dt) {
   s.v[1] = max(-30, s.v[1] - RUN.g * dt);
   const h = tall(s), was = s.ground; let q1;
   for (const i of [0, 2]) {
-    const to = s.p[i] + s.v[i] * dt, at = i ? [s.p[0], to] : [to, s.p[2]]; q1 = hits(at[0], s.p[1], at[1], h);
+    const old = s.p[i], to = old + s.v[i] * dt, at = i ? [s.p[0], to] : [to, s.p[2]]; q1 = hits(at[0], s.p[1], at[1], h);
     if (!q1) { s.p[i] = to; continue; }
     const up = q1.b[1] - s.p[1]; if (up > 0 && up <= (was ? BODY.step : BODY.vault) && s.v[1] < 4 && !hits(at[0], q1.b[1] + .001, at[1], h)) { s.dip += up; s.p[1] = q1.b[1] + .001; s.p[i] = to; continue; }
-    s.p[i] = s.v[i] > 0 ? q1.a[i] - BODY.r - 1e-4 : q1.b[i] + BODY.r + 1e-4; s.v[i] = 0; if (hits(s.p[0], s.p[1], s.p[2], h)) s.p[i] = clamp(to - s.v[i] * dt, -HALF[i / 2] + .3, HALF[i / 2] - .3);
+    s.p[i] = s.v[i] > 0 ? q1.a[i] - BODY.r - 1e-4 : q1.b[i] + BODY.r + 1e-4; s.v[i] = 0; if (hits(s.p[0], s.p[1], s.p[2], h)) s.p[i] = old;
   }
   const y = s.p[1] + s.v[1] * dt; q1 = hits(s.p[0], y, s.p[2], h); s.ground = false; s.land = 0;
   if (q1) { if (s.v[1] <= 0) { if (!was) { s.land = -s.v[1]; if (s.land > 5) { const k = clamp(1.25 - s.land * .06, .45, 1); s.v[0] *= k; s.v[2] *= k; } } s.p[1] = q1.b[1]; s.ground = true; s.leapt = false; } else s.p[1] = q1.a[1] - h - 1e-4; s.v[1] = 0; }
@@ -137,7 +150,7 @@ export function trigger(a, s, q, dt) {
   a.bloom = min(g.max, a.bloom + g.bloom); const [kp, ky] = pattern(a.w, floor(a.shots)), kk = a.ease * lerp(1, .85, s.ads) * (s.low > .5 ? .85 : 1) * PI / 180; a.shots++; u0[0] += kp * kk; u0[1] += ky * kk; return { w: a.w, o, dirs };
 }
 export const spread = wander;
-const SOFT = { sandik: 1, metal: .8, varil: .7 };
+const SOFT = { sandik: 1, palet: 1, tahta: 1, metal: .8, sac: .8, varil: .7, lastik: .7 };
 /** Mermileri dünyada izler; tahta, ince sac ve varil delinir, konteyner gibi kalın engel delinmez. foes: [{ id, s }]. Sonuç: uçlar ve hedef başına toplanmış isabetler */
 export function shoot(shot, foes) {
   const ends = [], sum = new Map(), g = GUNS[shot.w]; for (const d of shot.dirs) {
@@ -156,7 +169,7 @@ const NX = 36, NZ = 48, cell = (x, z) => clamp(floor(x + 18), 0, NX - 1) + NX * 
 let grid = null;
 function nav() {
   if (grid) return grid; const y = new Float32Array(NX * NZ).fill(99);
-  for (let i = 0; i < y.length; i++) { const [x, z] = spot(i); let t = 0; for (const q of SOLID) if (x + .34 > q.a[0] && x - .34 < q.b[0] && z + .34 > q.a[2] && z - .34 < q.b[2]) t = max(t, q.b[1]); y[i] = t; }
+  for (let i = 0; i < y.length; i++) { const [x, z] = spot(i); const l = SOLID.filter(q => x + .34 > q.a[0] && x - .34 < q.b[0] && z + .34 > q.a[2] && z - .34 < q.b[2]); y[i] = [0, ...l.map(q => q.b[1])].sort((a, b) => a - b).find(t => !l.some(q => t + BODY.h > q.a[1] && t < q.b[1] - 1e-5 && q.b[1] > 0)) ?? 99; }
   // yalnız yürüyerek çıkılabilen yerler: komşu arası yükseklik basamaklar boyunca denenir
   const link = Array.from(y, () => []); for (let i = 0; i < y.length; i++) { if (y[i] > 2.3) continue; const [x, z] = spot(i); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const cx = i % NX + a, cz = floor(i / NX) + b; if (cx < 0 || cz < 0 || cx >= NX || cz >= NZ) continue; const j = cx + NX * cz; if (y[j] > 2.3) continue; if (walkable(x, z, y[i], x + a, z + b)) link[i].push([j, a && b ? 1.42 : 1]); } }
   // sahadan erişilemeyen adacıklar dışarıda kalır
@@ -196,12 +209,15 @@ export class Bot {
   }
 }
 
+// Doğunca bakış önündeki konteynere değil, en yakın açıklığa döner
+function facing(x, z, yaw) { let best = yaw, far = -1; for (let i = -7; i <= 7; i++) { const a = yaw + i * .2, open = min(...[-.09, 0, .09].map(k => { const w = ray([x, 1.6, z], look(a + k, 0), 26); return w ? w.t : 26; })) - abs(i) * .5; if (open > far) { far = open; best = a; } } return wrap(best); }
+
 // ---- Maç ---- yalnız maçı kuran telefonda çalışır; sonuçları olay olarak duyurur
 export const MODES = { 1: { ad: '1v1', goal: 10 }, 2: { ad: '2v2', goal: 20 }, 3: { ad: '3v3', goal: 30 } }, TIME = 300, BACK = 2.6, SAFE = 1.5;
 export class Match {
   constructor(size, emit) { this.size = size; this.goal = MODES[size].goal; this.emit = emit; this.men = new Map(); this.score = [0, 0]; this.left = TIME; this.over = false; }
   join(id, name, team, bot = false) { const m = { id, name, team, bot, hp: 0, k: 0, d: 0, dead: true, wait: 0, safe: 0, hurt: 9, credit: 0, p: null }; this.men.set(id, m); return m; }
-  spot(m) { let best = null, score = -1e9; for (const team of [0, 1]) for (const [x, z] of SPAWNS[team]) { let d = 30, pal = 30; for (const e of this.men.values()) if (e !== m && !e.dead && e.p) { const l = hypot(e.p[0] - x, e.p[2] - z); if (e.team === m.team) pal = min(pal, l); else { d = min(d, l); if (sees([e.p[0], e.p[1] + 1.6, e.p[2]], [x, 1.6, z])) d = min(d, l * .55); } } const v = d + (team === m.team ? 4 : 0) - (pal < 2 ? 15 : 0) + random() * 2; if (v > score) { score = v; best = [x, z, team ? PI : 0]; } } return best; }
+  spot(m) { let best = null, score = -1e9; for (const team of [0, 1]) for (const [x, z] of SPAWNS[team]) { let d = 30, pal = 30; for (const e of this.men.values()) if (e !== m && !e.dead && e.p) { const l = hypot(e.p[0] - x, e.p[2] - z); if (e.team === m.team) pal = min(pal, l); else { d = min(d, l); if (sees([e.p[0], e.p[1] + 1.6, e.p[2]], [x, 1.6, z])) d = min(d, l * .55); } } const v = d + (team === m.team ? 4 : 0) - (pal < 2 ? 15 : 0) + random() * 2; if (v > score) { score = v; best = [x, z, facing(x, z, team ? PI : 0)]; } } return best; }
   spawn(m) { const at = this.spot(m); m.hp = HP; m.dead = false; m.safe = SAFE; m.hurt = 9; m.p = [at[0], 0, at[1]]; this.emit({ e: 'dogus', id: m.id, at }); }
   tick(dt) { if (this.over) return; this.left -= dt; for (const m of this.men.values()) { m.safe = max(0, m.safe - dt); m.credit = min(GUNS[0].dmg * 4, m.credit + dt); if (m.dead) { m.wait -= dt; if (m.wait <= 0) this.spawn(m); } else { m.hurt += dt; if (m.hurt > 5 && m.hp < HP) { const was = floor(m.hp / 10); m.hp = min(HP, m.hp + 22 * dt); if (floor(m.hp / 10) !== was || m.hp === HP) this.emit({ e: 'can', id: m.id, hp: Math.ceil(m.hp) }); } } } if (this.left <= 0) this.end(); }
   /** Atıştan önce: atan canlı mı, silahın hızını aşıyor mu */

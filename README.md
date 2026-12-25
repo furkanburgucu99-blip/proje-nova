@@ -68,9 +68,12 @@ Damada en alt iki ayar bu ölçüyle ayrılmıyor, bu yüzden tek düzey sayıl�
 `saha.html`, 1v1, 2v2 ve 3v3 oynanan küçük bir FPS'tir. Ana sayfadaki oyun listesinden açılır, diğer oyunlardan ayrı bir sayfadır ve kendi oda linkini kullanır. Boş yerleri botlar doldurur.
 
 - `saha/oyun.js`: harita, hareket, isabet bölgeleri, silahlar, botlar, maç kuralları. Çizim ve ağ bilmez, node içinde çalışır.
-- `saha/gorunum.js`: çizim. Harita ve dokular koddan üretilir, silahlar `saha/silah.bin`, asker bedeni `futbol/oyuncu.bin` dosyasından gelir.
+- `saha/sahne.js`: çatışma alanının görüntüsü. Dokular ve hazır ışık `saha/doku/` içindedir. `saha/atlas.js` her yüzün ışık resmindeki yerini söyler.
+- `saha/yapim/`: bu resimleri üreten araçlar, sayfa bunları yüklemez. `oyun.js` içindeki `BOXES` değişirse ışık yeniden hesaplanmalı: `node saha/yapim/isik.mjs <klasör> 100` (`isik.ppm` ve `gunes.pgm` yazar, webp'ye çevrilip `saha/doku/` içine konur). Dokular: `python saha/yapim/doku.py saha/doku`.
+- `saha/tus.js`: klavye ve fare atamaları, varsayılanlar.
+- `saha/gorunum.js`: askerler, silahlar, efektler ve kamera. Silahlar `saha/silah.bin`, asker bedeni `futbol/oyuncu.bin` dosyasından gelir.
 - `saha/ses.js`: ses. Kayıtlar `saha/ses.bin` içindedir; mesafe, duvar ve yankı çalışırken eklenir.
-- `saha/NOTLAR.md`: PUBG, Call of Duty ve CS2 taramasının maddeleri; hangi kararın nereden geldiği.
+- `saha/NOTLAR.md`: oyun taramalarının maddeleri (silah, tuşlar, harita); hangi kararın nereden geldiği.
 - `saha/ag.js`: telefonlar arası bağlantı. `saha/ana.js`: kontroller, lobi, göstergeler ve maç akışı.
 
 Oyun sunucusu yoktur. Telefonlar WebRTC ile birbirine doğrudan bağlanır, maçı odayı kuran telefon yönetir. Tanışma mesajları herkese açık Nostr aktarıcılarından, oda koduyla şifrelenmiş olarak geçer; adres öğrenmek için Google ve Cloudflare'in açık STUN sunucuları kullanılır. Doğrudan bağlantı kurulamazsa oyun aktarıcılar üzerinden sürer, gecikme belirgin biçimde artar. Doğrudan bağlanan telefonlar birbirinin IP adresini görür.
