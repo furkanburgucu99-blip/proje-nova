@@ -1,5 +1,5 @@
 // Saha: kural testleri. node saha/yapim/test.mjs   (tarayıcı gerekmez, birkaç saniye sürer; hata varsa çıkış kodu 1)
-import assert from 'node:assert/strict'; import * as G from '../oyun.js?v=19'; import * as K from '../kosu.js?v=1';
+import assert from 'node:assert/strict'; import * as G from '../oyun.js?v=20'; import * as K from '../kosu.js?v=2';
 let n = 0, kotu = 0; const dene = (ad, f) => { try { f(); n++; } catch (e) { kotu++; console.log('OLMADI', ad, '|', e.message.split('\n')[0]); } finally { G.kural(0); G.pickMap(0); } };
 const mac = (tur = 'takim', kural = 0, boy = 1) => { G.kural(kural); const olay = [], m = new G.Match(boy, e => olay.push(e), tur); m.join('a', 'a', 0); m.join('b', 'b', 1); for (const x of m.men.values()) { m.spawn(x); x.safe = 0; } return { m, olay, a: m.men.get('a'), b: m.men.get('b') }; };
 for (let h = 0; h < G.MAPS.length; h++) {
@@ -20,5 +20,7 @@ dene('Magnum gecesi başka silahı kabul etmez', () => { const { m } = mac('taki
 dene('can çalan', () => { const { m, a, olay } = mac('takim', 7); a.hp = 20; m.hit('a', 'b', 2, 'govde', 112); assert.equal(a.hp, 70); assert(olay.some(e => e.e === 'can' && e.id === 'a')); });
 dene('haftanın kuralı bir haftada değişir, sırayla döner', () => { const l = [...Array(8)].map((_, i) => G.haftaKurali(Date.UTC(2026, 0, 5) + i * 7 * 864e5)); assert.equal(new Set(l).size, 8); assert(!l.includes(0)); });
 dene('koşu linki gidip gelir', () => { const iz = [...Array(120)].map((_, i) => [Math.sin(i / 9) * 15, i % 5 ? 0 : 1.2, i / 4 - 17, i / 10]), a = K.ac(K.sar(2, 34500, 'Ayşe', iz), 4); assert.equal(a.ad, 'Ayşe'); assert.equal(a.ms, 34500); assert(a.iz.every((q, i) => Math.abs(q[0] - iz[i][0]) < .02 && Math.abs(q[2] - iz[i][2]) < .02)); });
+dene('haftanın parkuru haftadan haftaya değişir, linki haftasını taşır, eski linkler okunur', () => { for (let h = 0; h < G.MAPS.length; h++) { G.pickMap(h); const s = x => JSON.stringify(K.parkur(G, x).hedef); assert.notEqual(s(2973), s(2974)); assert.equal(s(2973), s(2973)); for (let w = 2974; w < 2986; w++) { const p = K.parkur(G, w); assert.equal(p.hedef.length, 12); for (const q of p.hedef) assert(G.route([p.bas[0], 0, p.bas[1]], q).length > 0); } } G.pickMap(0); const iz = Array(20).fill([1, 0, 2, .5]); assert.equal(K.ac(K.sar(1, 30000, 'Ali', iz, 2974), 4).hafta, 2974); assert.equal(K.ac(K.sar(1, 30000, 'Ali', iz), 4).hafta, 0); });
+dene('havada duran beden zeminden uzak ölçülür, kenarda duran ölçülmez', () => { G.pickMap(0); const [x, z] = G.SPAWNS[0][0]; assert(G.bosluk([x, 4, z]) > 3); assert(G.bosluk([x, 0, z]) < .1); });
 dene('bozuk koşu linki reddedilir', () => { for (const x of ['', 'K1zzz', 'K1A<script>', 'K1CAA' + 'A'.repeat(4000), 'K1D__A']) assert.equal(K.ac(x, 3), null); });
 console.log(kotu ? `${kotu} test geçmedi, ${n} geçti` : `${n} testin hepsi geçti`); process.exit(kotu ? 1 : 0);

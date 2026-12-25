@@ -213,7 +213,7 @@ export function strike(o, d, s, far) { const c = [s.p[0], s.p[1] + .9, s.p[2]], 
 // hiz taşıyanın yürüyüşü, pen tahta ya da ince sacın arkasında kalan pay, raise koşudan sonra silahı doğrultma süresi
 export const GUNS = [
   { ad: 'Tüfek', dmg: 28, head: 4, mod: .86, near: 18, rate: 600, mag: 30, reload: 2.4, auto: true, aim: .19, hip: .95, ads: .08, bloom: .16, cool: 3.2, max: 1.8, run: 2.3, kick: [.58, .3], zoom: 1.35, hiz: 1, pen: .5, raise: .15, n: 1, draw: .5 },
-  { ad: 'Pompalı', dmg: 15, head: 1.8, mod: .7, near: 6.5, rate: 68, mag: 6, reload: 0, shell: .5, auto: false, aim: .17, hip: 2.3, ads: 1.9, bloom: 0, cool: 3, max: 0, run: .8, kick: [2.8, .35], zoom: 1.15, hiz: 1.05, pen: 0, raise: .17, n: 9, draw: .6 },
+  { ad: 'Pompalı', dmg: 15, head: 1.8, mod: .7, near: 7.5, rate: 76, mag: 6, reload: 0, shell: .5, auto: false, aim: .17, hip: 2.3, ads: 1.9, bloom: 0, cool: 3, max: 0, run: .8, kick: [2.8, .35], zoom: 1.15, hiz: 1.05, pen: 0, raise: .17, n: 9, draw: .6 },
   { ad: 'Keskin', dmg: 112, head: 4, mod: .99, near: 0, rate: 41, mag: 5, reload: 3.6, auto: false, aim: .28, hip: 4.6, ads: .02, bloom: 0, cool: 3, max: 0, run: 6, kick: [3.2, .35], zoom: 4, hiz: .92, pen: .75, raise: .2, n: 1, draw: .75 },
   { ad: 'Makineli', dmg: 25, head: 2.6, mod: .76, near: 8, rate: 850, mag: 32, reload: 1.9, auto: true, aim: .15, hip: .8, ads: .25, bloom: .1, cool: 3.4, max: 1.5, run: 1.1, kick: [.4, .32], zoom: 1.2, hiz: 1.05, pen: .3, raise: .1, n: 1, draw: .38 },
   { ad: 'Tabanca', dmg: 30, head: 3.5, mod: .85, near: 25, rate: 380, mag: 13, reload: 1.45, auto: false, aim: .13, hip: .7, ads: .12, bloom: .55, cool: 4.5, max: 2, run: 1, kick: [1.05, .3], zoom: 1.2, hiz: 1.08, pen: .35, raise: .07, n: 1, draw: .25 },
@@ -359,6 +359,10 @@ export class Bot {
 
 // Doğunca bakış önündeki konteynere değil, en yakın açıklığa döner
 /** Doğunca bakış: ortaya giden yolun gözle görülen en uzak köşesi. Duvara bakarak doğulmaz, yol kendiliğinden bulunur */
+/** Bir rakibin gözü ve birkaç adım sonra bakabileceği yerler */
+const gozler = p => { const o = [[p[0], p[1] + 1.6, p[2]]]; for (let k = 0; k < 8; k++) { const a = k * PI / 4, q = [p[0] + sin(a) * 5, p[1] + 1.6, p[2] + cos(a) * 5]; if (sees(o[0], q)) o.push(q); } return o; };
+/** Ayağın altındaki en yakın zemine uzaklık; kenarda duran beden için köşelerine de bakılır */
+export const bosluk = p => min(...[[0, 0], [.3, .3], [.3, -.3], [-.3, .3], [-.3, -.3]].map(([a, b]) => { const w = ray([p[0] + a, p[1] + .3, p[2] + b], [0, -1, 0], 40); return w ? w.t - .3 : 40; }));
 export function yon(x, z) { const o = [x, 1.6, z]; let c = null; if (hypot(x, z) > 6) for (const [a, b] of route([x, 0, z], [0, 0, 0])) { if (hypot(a - x, b - z) > 1.5 && !sees(o, [a, 1.5, b])) break; c = [a, b]; } const y = c ? atan2(x - c[0], z - c[1]) : z > 0 ? 0 : PI, son = facing(x, z, y, c && hypot(c[0] - x, c[1] - z) > 5 ? 2 : c ? 5 : 7), w = ray(o, look(son, 0), 9); return w ? facing(x, z, y, 11) : son; }
 function facing(x, z, yaw, en = 7) { let best = yaw, far = -1; for (let i = -en; i <= en; i++) { const a = yaw + i * .2, open = min(...[-.09, 0, .09].map(k => { const w = ray([x, 1.6, z], look(a + k, 0), 26); return w ? w.t : 26; })) - abs(i) * .5 - 1.1 * [-.5, -.4, -.3, -.2, .2, .3, .4, .5].filter(k => { const w = ray([x, 1.6, z], look(a + k, 0), 3); return !!w; }).length; if (open > far) { far = open; best = a; } } return wrap(best); }
 
@@ -375,7 +379,7 @@ export const TUR = {
 export const RACE = [3, 3, 0, 8, 1, 1, 7, 2, 9, 4, 5], ZONE = { r: 3.6, t: 40 };
 /** Maç kuralı: kuran seçer, herkeste aynı işler. Her hafta biri öne çıkar ama hepsi her zaman açıktır */
 export const KURAL = [{ ad: 'Olağan', not: 'Ek kural yok.' }, { ad: 'Ay yürüyüşü', not: 'Yerçekimi düşük: uzağa ve yükseğe zıplarsın.', g: .6 }, { ad: 'Kafa avı', not: 'Kafadan vuruş öldürür, gövdeye vuruş az can götürür.', kafa: true }, { ad: 'Cam gibi', not: 'Her isabet iki buçuk kat ağır.', guc: 2.5 }, { ad: 'Magnum gecesi', not: 'Herkeste yalnız Magnum ve bıçak var.', sil: 9 }, { ad: 'Hızlı ayak', not: 'Herkes dörtte bir daha hızlı koşar.', hiz: 1.25 }, { ad: 'Rastgele silah', not: 'Her doğuşta başka iki silah gelir.', zar: true }, { ad: 'Can çalan', not: 'Öldüren 50 can kazanır.', can: 50 }, { ad: 'Bomba yağmuru', not: 'Bomba dört saniyede yenilenir.', dolum: 4 }];
-export const haftaKurali = (t = Date.now()) => 1 + (floor((t / 864e5 + 3) / 7) % (KURAL.length - 1)); export let KUR = KURAL[0]; export const kural = i => { KUR = KURAL[i] || KURAL[0]; return KURAL.indexOf(KUR); };
+export const hafta = (t = Date.now()) => floor((t / 864e5 + 3) / 7), haftaKurali = t => 1 + hafta(t) % (KURAL.length - 1); export let KUR = KURAL[0]; export const kural = i => { KUR = KURAL[i] || KURAL[0]; return KURAL.indexOf(KUR); };
 export const goalOf = (tur, size) => tur === 'tek' ? [10, 15, 20][size - 1] : tur === 'yaris' ? RACE.length : tur === 'bolge' ? [40, 60, 60][size - 1] : tur === 'talim' ? Infinity : MODES[size].goal;
 const top = l => { const a = max(...l); return l.filter(x => x === a).length > 1 ? -1 : l.indexOf(a); };
 export class Match {
@@ -388,7 +392,7 @@ export class Match {
     const g = nav(), l = SPAWNS.flatMap((s, t) => s.map(p => [...p, t === m.team ? 4 : 0])), foes = [], pals = [];
     for (const e of this.men.values()) if (e !== m && !e.dead && e.p) (e.team === m.team ? pals : foes).push(e.p);
     if (foes.length) for (let i = 0; i < 24; i++) { const c = g.ok[floor(random() * g.ok.length)]; if (g.y[c] < .1 && g.link[c].length > 5) l.push([...spot(c), 0]); }
-    const eyes = foes.map(p => { const o = [[p[0], p[1] + 1.6, p[2]]]; for (let k = 0; k < 8; k++) { const a = k * PI / 4, r = 5, q = [p[0] + sin(a) * r, p[1] + 1.6, p[2] + cos(a) * r]; if (sees(o[0], q)) o.push(q); } return o; });
+    const eyes = foes.map(gozler);
     let best = null, score = -1e9; for (const [x, z, own] of l) { let v = own + random() * 2, d = 30; for (const p of pals) if (hypot(p[0] - x, p[2] - z) < 2) v -= 15;
       foes.forEach((p, i) => { const r = hypot(p[0] - x, p[2] - z), o = eyes[i]; d = min(d, r); if (r < 12) v -= (12 - r) * 1.5; if (sees(o[0], [x, 1.6, z]) || sees(o[0], [x, .8, z])) v -= 22; let n = 0; for (let k = 1; k < o.length; k++) if (sees(o[k], [x, 1.5, z])) n++; if (o.length > 1) v -= 14 * n / (o.length - 1); });
       v += d; if (v > score) { score = v; best = [x, z]; } }

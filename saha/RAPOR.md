@@ -23,6 +23,18 @@ Görüntüler: [1](belge/once-sonra.webp), [2](belge/once-sonra-2.webp).
 
 Ayrıca: donanım ölene dek değişmiyor; odada ad alanı ve aynı ada numara; Android'de tam ekran; nişangâh rengi ve boyu; Sesleri göster ve Titreşim ayarları; Gizlilik ve Emeği geçenler sayfaları; yerel test kaydı; vuruş hissi için A/B ayarı (`?his=b`).
 
+### 9. tur: 8. eleştirmen (8,1)
+
+| Konu | Önce | Sonra | Ölçüm |
+|---|---|---|---|
+| Maçta sayfasını yenileyen misafir | Turuncunun doğma sırasında beliriyor, mermisi ve bombası doluyordu | Kuran son yerini söyler; mermi ve bomba sekmesinden okunur | Dört yenilemede yer farkı en çok 0,01 m, mermi ve bomba aynı |
+| Yükseklik denetimi | Değiştirilmiş istemci uçabilirdi | Zıplamayla açıklanamayacak kadar havada kalan misafirin hareketi sayılmaz | Uçan misafir kuranda donar; olağan maç testlerinde yanlış ret yok |
+| Pompalı | Rakiplerinden zayıf (benzetimde 0,76–1,13) | Dakikada 76 atış, tam hasar 7,5 metreye kadar | 0,76–1,03; Liman'da hâlâ zayıf |
+| Nişan işareti | Üç otomatik silahta aynı kırmızı nokta | Tüfek nokta, Makineli halka, Ağır ok ucu | Ekran görüntüsü |
+| Nişanda övgü yazısı | Silahın üstüne biniyordu | Nişangâhın soluna geçer | Kod |
+| Dönüş nedeni | Sabit dört parkur | Her pazartesi değişen, herkeste aynı haftalık koşu; linki haftasını taşır | Test, on iki hafta ve dört harita |
+| "Herkes tek" erken ölüm | %9–13 | Denenen yeni doğma puanı fark yaratmadı (%9–15), geri alındı | Harita başına 30 maç |
+
 ### 8. tur: 7. eleştirmen (7,8) ve denetimde bulunan iki hata
 
 | Konu | Önce | Sonra | Ölçüm |

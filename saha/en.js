@@ -45,6 +45,9 @@ Meydan okuma linki|Challenge link
 Haritadaki 12 hedefi en kısa sürede vur. Her hedef tek isabette düşer, sıra serbesttir. Süre ilk adımında başlar. Silahların Tüfek ve Tabanca.|Hit the 12 targets on the map as fast as you can. Each falls in one hit, in any order. The clock starts with your first step. You carry the Rifle and the Pistol.
 Parkurlar|Courses
 Koşulmadı|Not run yet
+koşulmadı|not run yet
+Bu haftanın parkuru|This week's course
+Hedefler her pazartesi değişir ve herkeste aynıdır.|Targets change every Monday and are the same for everyone.
 doğrudan bağlı|direct link
 yedek yoldan bağlı, gecikme yüksek|backup link, high delay
 Bir daha!|Again!
@@ -441,6 +444,7 @@ const t = s => cevir(s), P = [
   [/^(.+) yürü, (.+) koş, (.+) ya da (.+) çömel, koşarken basarsan kay\. (.+)$/s, (_, a, b, c, d) => `${a} to walk, ${t(b)} to run, ${t(c)} or ${t(d)} to crouch; press it while running to slide. The key list under “Change keys” shows the rest. Hold the grenade key to take one out: left click throws, right click drops it close. Health doesn't refill until you respawn.`],
   [/^Bölge (\d+) m$/, 'Zone $1 m'], [/^(.+) seni vurdu$/, '$1 killed you'], [/^(\d) sn sonra dönüyorsun$/, 'Back in $1 s'], [/^(\d+) ms \(yedek yol\)$/, '$1 ms (backup route)'],
   [/^Yürümek için (.+)$/, '$1 to walk'], [/^Rakibi görünce (.+) ile ateş et$/, (_, a) => `When you see an enemy, fire with ${t(a)}`], [/^Nişan almak için (.+) basılı tut$/, (_, a) => `Hold ${t(a)} to aim`], [/^Koşmak için (.+) basılı tut$/, (_, a) => `Hold ${t(a)} to run`], [/^(.+) bombayı eline alır, sol tık atar$/, (_, a) => `${t(a)} takes out the grenade, left click throws`], [/^Çömelmek için (.+) ya da (.+)$/, (_, a, b) => `Crouch with ${t(a)} or ${t(b)}`],
+  [/^(Liman|Fabrika|Kasaba|Gar): (koşulmadı|[\d,]+ sn)$/, (_, a, b) => `${t(a)}: ${t(b)}`],
   [/^Basamak (\d+)\/(\d+): (.+)$/, (_, a, b, c) => `Step ${a}/${b}: ${t(c)}`], [/^sonra (.+)$/, (_, a) => `then ${t(a)}`], [/^denge yardımı: hasarın %(\d+) fazla$/i, 'balance help: you deal $1% more damage'], [/^(.+): sol tık atar, sağ tık yakına bırakır$/, (_, a) => `${t(a)}: left click throws, right click drops it close`], [/^(.+) (\d+)( sn)?$/, (m, a, b, c) => D.has(a) ? `${t(a)} ${b}${c ? ' s' : ''}` : m],
   [/^Son öldürme: (.+)$/, 'Final kill: $1'], [/^(.+): (\S+) oldun, (.+)$/, (_, a, b, c) => `${t(a)}: you are now ${t(b)}, ${c}`], [/^(.+): (\S+) oldun$/, (_, a, b) => `${t(a)}: you are now ${t(b)}`], [/^üst üste (\d+) öldürme$/, '$1 kills in a row'], [/^bir maçta (\d+) öldürme$/, '$1 kills in one match'], [/^Hedef tamam: (.+)$/, (_, a) => `Goal done: ${t(a)}`],
   [/^(\d+) kafadan öldürme$/, '$1 headshot kills'], [/^alanda (\d+) saniye$/, '$1 seconds in the zone'], [/^(\d+) metreden öldürme$/, 'a kill from $1 m'], [/^(\d+) bıçakla öldürme$/, '$1 knife kills'], [/^(\d+) bombayla öldürme$/, '$1 grenade kills'], [/^(\d+) yardım$/, '$1 assists'], [/^(\d+) kez hesabı kapattı$/, 'got even $1 times'], [/^(\d+) hasar$/, '$1 damage'], [/^(.+) \((\d)\)$/, (m, a, b) => D.has(a) ? `${t(a)} (${b})` : m]

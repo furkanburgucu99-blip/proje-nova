@@ -82,3 +82,9 @@ Eski kararlar ve kaynakları [NOTLAR.md](NOTLAR.md) içinde (1–100). Burada ya
 - **Ağır hızlandırıldı (dakikada 560 yerine 680 mermi), hasarı artırılmadı.** Hasar 34 olsaydı üç mermide öldürür ve bütün silahları geçerdi. Yavaş taşınması ve geç nişan alması bedeli olarak kaldı.
 - **Duvar resimleri soluk ve yarı saydam.** Önünde duran asker seçilmeli.
 - **Yeni silah eklenince `yapim/atesle.cjs` çalıştırılır.** Kural testleri görüntü tablolarındaki eksik değeri göremez.
+
+## 9. tur
+
+- **Takım renkleri ayarlanmıyor.** Turuncu ve mavi, renk körlüğünün yaygın türlerinde ayrılan bir çift; arkadaşların aynı takımdan aynı renkle söz etmesi de gerekiyor.
+- **Haftalık koşuda ödül kilidi, sayaç ya da kaçırma uyarısı yok.** Dönmek isteyene yeni bir parkur var, dönmeyen bir şey yitirmez.
+- **"Herkes tek" doğması değişmedi.** Altı kişi küçük sahada saniyeler arayla ölüyor; doğma puanını ağırlaştırmak erken ölümü azaltmadı.
