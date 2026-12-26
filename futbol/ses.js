@@ -38,3 +38,5 @@ export function crowd(threat, live, dt) {
   if (!ok() || !bed) return; const t = A.currentTime, set = (g, v, s) => g.gain.setTargetAtTime(v, t, s); burst *= exp(-dt * (burst > .9 ? .28 : .7)); groan *= exp(-dt * 1.5); if (t - seen < .05) return; seen = t; const k = live ? 1 : .35; set(bed, .3 * k + .1 * threat, .3); set(hype, k * (.04 + .34 * threat ** 1.8 + groan * .42), .22); set(roar, min(1, burst) * .95, burst > .5 ? .05 : .5);
   if (!drum) drum = t + 6; if (live && t > drum) { const o = to(undefined, .2 + threat * .1), p = random() < .5 ? [0, .5, 1, 1.25, 1.5, 2, 2.5, 3, 3.25, 3.5] : [0, .33, .66, 1.33, 1.66, 2, 2.66, 3, 3.33, 3.66, 4]; for (const a of p) { tone(o, t + a, .22, 'sine', 105, 52, .8); hiss(o, t + a, .05, 'lowpass', 900, 300, .3); if (random() < .8) hiss(o, t + a + .012, .05, 'bandpass', 1500, 1100, .35, .9); } drum = t + 9 + random() * 13; }
 }
+export function fans() {}
+export function steps() {}
