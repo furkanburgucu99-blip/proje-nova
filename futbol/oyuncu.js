@@ -2,14 +2,20 @@
 // Kemiklerin dinlenme dönüşü sıfırdır: yüz +z, sol taraf +x, yukarı +y.
 import * as T from '../saha/three.module.min.js';
 const { min, max, abs, sin, cos, PI, floor, hypot } = Math, clamp = (x, a, b) => min(b, max(a, x)), lerp = (a, b, k) => a + (b - a) * k, soft = k => k * k * (3 - 2 * k);
-let D = null, IX = {}, geo = null;
+let D = null, IX = {}, parca = {}; const geos = {}, srgb = Float32Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; });
 export async function load(url) {
   const b = await (await fetch(url)).arrayBuffer(), n = new DataView(b).getUint32(0, true); D = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); let p = 4 + n;
-  const cut = (A, c) => { const r = new A(b, p, c); p += r.byteLength + (-r.byteLength & 3); return r; }, N = D.nokta, g = geo = new T.BufferGeometry(), pos = Float32Array.from(cut(Int16Array, N * 3), x => x / 32767 * D.olcek);
-  g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(cut(Int8Array, N * 3), x => x / 127), 3)); g.setAttribute('uv', new T.BufferAttribute(Float32Array.from(cut(Uint16Array, N * 2), x => x / 65535), 2));
-  g.setAttribute('skinIndex', new T.BufferAttribute(cut(Uint8Array, N * 4), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(cut(Uint8Array, N * 4), 4, true)); g.setIndex(new T.BufferAttribute(cut(Uint16Array, D.ucgen * 3), 1));
+  const cut = (A, c) => { const r = new A(b, p, c); p += r.byteLength + (-r.byteLength & 3); return r; };
+  for (const [ad, N, M] of D.parca) parca[ad] = { N, M, pos: cut(Int16Array, N * 3), nor: cut(Int8Array, N * 3), uv: cut(Uint16Array, N * 2), si: cut(Uint8Array, N * 4), sw: cut(Uint8Array, N * 4), col: cut(Uint8Array, N * 3), ix: cut(Uint16Array, M * 3) };
   for (const k of Object.values(D.klip)) { k.q = Float32Array.from(cut(Int16Array, k.n * D.kemik.length * 4), x => x / 32767); k.h = Float32Array.from(cut(Int16Array, k.n), x => x / 10000); }
   D.kemik.forEach((k, i) => { IX[k] = i; }); return D;
+}
+/** Bir futbolcunun bedeni tek parça çizilir: ortak gövde + kendi başı. lod 0 yakın, 1 uzak */
+function beden(bas, gk, lod) {
+  const key = bas + '|' + gk + '|' + lod; if (geos[key]) return geos[key]; const l = ['forma', 'kolluk', 'sort', 'corap', 'bot', 'ten', gk ? 'eldiven' : 'el', 'bas' + bas].map(k => parca[k + lod]); let N = 0, M = 0; for (const q of l) { N += q.N; M += q.M; }
+  const g = new T.BufferGeometry(), pos = new Float32Array(N * 3), nor = new Int8Array(N * 3), uv = new Float32Array(N * 2), si = new Uint8Array(N * 4), sw = new Uint8Array(N * 4), col = new Float32Array(N * 3), ix = new Uint16Array(M * 3); let v = 0, t = 0;
+  for (const q of l) { for (let i = 0; i < q.N * 3; i++) { pos[v * 3 + i] = q.pos[i] / 32767 * D.olcek; col[v * 3 + i] = srgb[q.col[i]]; } nor.set(q.nor, v * 3); for (let i = 0; i < q.N * 2; i++) uv[v * 2 + i] = q.uv[i] / 65535; si.set(q.si, v * 4); sw.set(q.sw, v * 4); for (let i = 0; i < q.M * 3; i++) ix[t * 3 + i] = q.ix[i] + v; v += q.N; t += q.M; }
+  g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3, true)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4, true)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setIndex(new T.BufferAttribute(ix, 1)); return geos[key] = g;
 }
 
 // ---- Duruş ---- p.q: kemik başına dördey, p.h: kalça yüksekliği
@@ -70,17 +76,30 @@ function mirror(p) { tmp.set(p.q); for (let i = 0; i < NB; i++) { const n = D.ke
 /** Bir tam adım döngüsünde alınan yol (m) */
 export const stride = v => v < 1.4 ? lerp(.8, 1.29, clamp(v / 1.4, 0, 1)) : v < 2.7 ? lerp(1.29, 2, (v - 1.4) / 1.3) : v < 3.6 ? lerp(2, 2.47, (v - 2.7) / .9) : 2.47 + (v - 3.6) * .33;
 
-// ---- Forma ---- hepsi tek dokuda
-export const TEN = ['#e9b891', '#d9a176', '#b97b50', '#8a5636', '#f0c7a4', '#c98f64'], SAC = ['#1d1612', '#2b1d14', '#5b3a20', '#120f0e', '#a57a43', '#3a2a1f'];
-export function kit(k, no, name, i) {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), skin = TEN[i % 6], R = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); }, shade = (x, y, w, h, a, b) => { const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, a); q.addColorStop(1, b); R(x, y, w, h, q); };
-  for (const [x, f] of [[8, skin], [72, k.sort], [136, k.corap], [200, k.bot || '#f2f2f0'], [264, SAC[(i * 5 + 1) % 6]]]) { R(x - 8, 0, 64, 64, f); shade(x - 8, 0, 64, 64, '#ffffff14', '#00000026'); } R(64, 0, 64, 12, k.kol); R(128, 0, 64, 22, k.serit); R(192, 44, 64, 20, '#1b1b1d');
-  // yüz: gölgeli göz çukuru, kaş, ağız
-  R(384, 64, 128, 128, skin); const X = 448; g.fillStyle = '#00000022'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(X + s * 17, 122, 11, 7, 0, 0, 7); g.fill(); } for (const s of [-1, 1]) { g.fillStyle = '#f7f2ea'; g.beginPath(); g.ellipse(X + s * 17, 123, 6.5, 3.4, 0, 0, 7); g.fill(); g.fillStyle = '#2a1c14'; g.beginPath(); g.arc(X + s * 17, 123, 3, 0, 7); g.fill(); g.fillStyle = SAC[(i * 5 + 1) % 6]; g.fillRect(X + s * 17 - 9, 112, 18, 3.5); } g.fillStyle = '#7a3b30aa'; g.fillRect(X - 10, 157, 20, 3.5); g.fillStyle = '#0000001c'; g.fillRect(X - 5, 145, 10, 3); if (i % 3 === 1) { g.fillStyle = SAC[(i * 5 + 1) % 6] + '66'; g.fillRect(384, 152, 128, 40); }
-  for (const x of [0, 256]) { R(x, 256, 256, 256, k.forma); g.fillStyle = k.serit; if (k.desen === 'cubuk') for (let j = 0; j < 7; j++) g.fillRect(x + 66 + j * 20 - 4, 256, 9, 256); else if (k.desen === 'kusak') { g.save(); g.beginPath(); g.rect(x, 256, 256, 256); g.clip(); g.translate(x + 128, 384); g.rotate(-.7); g.fillRect(-200, -20, 400, 40); g.restore(); } else if (k.desen === 'omuz') g.fillRect(x, 256, 256, 62); g.fillStyle = k.kol; g.fillRect(x, 256, 50, 146); g.fillRect(x + 206, 256, 50, 146); shade(x, 256, 256, 256, '#ffffff18', '#0000002e'); g.fillStyle = k.serit; g.fillRect(x + 100, 262, 56, 9); }
-  g.textAlign = 'center'; g.fillStyle = k.yazi; g.strokeStyle = k.cizgi || k.forma; g.lineWidth = 7; g.lineJoin = 'round'; const T1 = (s, x, y, f, w) => { g.font = f; g.strokeText(s, x, y, w); g.fillText(s, x, y, w); }; T1(name.toLocaleUpperCase('tr').slice(0, 11), 384, 316, '800 19px Nova,sans-serif', 104); T1(no, 384, 408, '800 88px Nova,sans-serif', 96); T1(no, 156, 344, '800 26px Nova,sans-serif', 40);
+// ---- Forma ---- hepsi tek dokuda; başın rengi köşelerden gelir, kol ve bacak teni başınkiyle aynıdır (beden.py, BAS)
+export const TEN = ['#e0ac85', '#cf9a72', '#7a4a2e', '#c48b62', '#eec3a0', '#d6a37c'], BOT = ['#f4f4f1', '#1a1b1f', '#e9e13c', '#e8502e', '#39b7d9', '#1a1b1f', '#f4f4f1', '#b7e04a', '#d43b6a', '#2a2d33'];
+export function kit(k, no, name, i, gk) {
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); g.scale(2, 2); const R = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); }, bot = k.bot || BOT[(i * 7 + 3) % 10];
+  R(0, 0, 64, 64, TEN[i % 6]); R(64, 0, 64, 64, k.eldiven || '#dfe6ea'); R(128, 0, 64, 64, '#fff');
+  // şort: yan şerit, paçada bant, solda numara
+  const ek = (k.serit === k.sort ? k.forma : k.serit); for (const x of [0, 96]) { R(x, 96, 96, 128, k.sort); R(x, 194, 96, 5, ek); }
+  R(272, 164, 96, 64, k.kol); R(352, 164, 7, 64, k.serit); R(272, 164, 3, 64, '#0000002e'); g.fillStyle = k.serit; g.fillRect(278, 164, 60, 4);
+  // yüz: köşe renginin üstüne ince ayrıntı (kaş telleri, dudak çizgisi, sakal); beyaz yer olduğu gibi kalır
+  { const [ex, ey, my, sac, sakal] = D.yuz[i % 6], X = x => 448 + x * 800, Y = y => 64 + (1.76 - y) * 640, rnd = q => { const a = Math.sin(q * 91.7) * 43758.5; return a - Math.floor(a); }; R(384, 64, 128, 128, '#fff'); g.lineCap = 'round'; for (const s of [-1, 1]) { g.strokeStyle = '#' + sac + 'c8'; g.lineWidth = .9; for (let j = 0; j < 46; j++) { const u = j / 45, bx = ex - .017 + u * .043, by = ey + .0205 + .0055 * Math.sin(min(1, u * 1.35) * 1.9) - .006 * max(0, u - .7) * 3 + (rnd(j) - .5) * .0045 * (1 - u * .6); g.beginPath(); g.moveTo(X(s * bx), Y(by)); g.lineTo(X(s * (bx + .005)), Y(by + .0028 - u * .003)); g.stroke(); } g.strokeStyle = '#1d120dcc'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(s * (ex - .0145)), Y(ey + .0015)); g.quadraticCurveTo(X(s * ex), Y(ey + .0088), X(s * (ex + .0165)), Y(ey + .001)); g.stroke(); } g.strokeStyle = '#4a1f1aa0'; g.lineWidth = 1; g.beginPath(); g.moveTo(X(-.024), Y(my + .0005)); g.quadraticCurveTo(X(0), Y(my - .002), X(.024), Y(my + .0005)); g.stroke(); if (sakal) { g.fillStyle = '#' + sac; for (let j = 0; j < 1500 * sakal; j++) { const x = (rnd(j) - .5) * .13, y = my - .05 + rnd(j + .5) * .075; if (abs(x) < .025 && abs(y - my) < .006 || y > my + .008 && abs(x) < .008 && y > my + .02) continue; g.globalAlpha = .3; g.fillRect(X(x), Y(y), .8, .9); } g.globalAlpha = 1; } }
+  R(200, 96, 56, 128, k.corap); R(200, 100, 56, 7, k.serit); R(200, 111, 56, 4, k.serit);
+  // ayakkabı: burun, yan çizgi, bağcık, taban
+  R(272, 96, 96, 64, bot); g.fillStyle = bot === '#1a1b1f' || bot === '#2a2d33' ? '#f2f2ee' : '#1a1b1f'; g.beginPath(); g.moveTo(296, 144); g.lineTo(306, 144); g.lineTo(326, 112); g.lineTo(316, 112); g.fill(); g.beginPath(); g.moveTo(312, 144); g.lineTo(320, 144); g.lineTo(337, 118); g.lineTo(329, 118); g.fill(); R(272, 147, 96, 13, '#ece9df'); R(272, 155, 96, 5, '#8d5a34');
+  for (const x of [0, 256]) {
+    R(x, 256, 256, 256, k.forma); g.fillStyle = k.serit; if (k.desen === 'cubuk') for (let j = 0; j < 7; j++) g.fillRect(x + 63.5 + j * 20, 256, 9, 256); else if (k.desen === 'kusak') { g.save(); g.beginPath(); g.rect(x, 256, 256, 256); g.clip(); g.translate(x + 128, 384); g.rotate(-.7); g.fillRect(-200, -20, 400, 40); g.restore(); } else if (k.desen === 'omuz') g.fillRect(x, 256, 256, 58);
+    g.strokeStyle = '#0000002a'; g.lineWidth = 1; R(x, 500, 256, 2, '#00000022');
+    for (let j = 0; j < 128; j++) { g.fillStyle = j & 1 ? '#ffffff09' : '#0000000b'; g.fillRect(x, 256 + j * 2, 256, 1); } } // örgü
+  g.fillStyle = k.kol; g.beginPath(); g.ellipse(128, 262, 26, 17, 0, 0, 7); g.fill(); g.fillStyle = k.kol; g.beginPath(); g.ellipse(384, 260, 27, 7, 0, 0, 7); g.fill(); // yaka
+  g.textAlign = 'center'; g.fillStyle = k.yazi; g.strokeStyle = k.cizgi || k.forma; g.lineWidth = 7; g.lineJoin = 'round'; const T1 = (s, x, y, f, w) => { g.font = f; g.strokeText(s, x, y, w); g.fillText(s, x, y, w); }; T1(name.toLocaleUpperCase('tr').slice(0, 11), 384, 312, '800 19px Nova,sans-serif', 104); T1(no, 384, 398, '800 84px Nova,sans-serif', 92); T1(no, 154, 338, '800 24px Nova,sans-serif', 40); g.lineWidth = 3; g.fillStyle = k.sort === '#f3e7d3' || k.sort === '#f2f4ee' ? k.forma : '#ffffff'; g.font = '800 17px Nova,sans-serif'; g.fillText(no, 68, 196);
+  g.fillStyle = k.serit; g.strokeStyle = k.cizgi || k.forma; g.beginPath(); g.moveTo(94, 322); g.lineTo(108, 322); g.lineTo(108, 332); g.quadraticCurveTo(107, 339, 101, 342); g.quadraticCurveTo(95, 339, 94, 332); g.closePath(); g.stroke(); g.fill(); // arma
   const t = new T.CanvasTexture(c); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 }
+let puruz = null; /** Parlaklık haritası: ten hafif nemli, kumaş mat, ayakkabı parlak */
+function mat_(tex, plain) { if (plain) return new T.MeshLambertMaterial({ map: tex, vertexColors: true, side: T.DoubleSide }); if (!puruz) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), b = (x, y, w, h, r) => { g.fillStyle = `rgb(0,${r * 255 | 0},0)`; g.fillRect(x / 8, y / 8, w / 8, h / 8); }; b(0, 0, 512, 512, .86); b(0, 0, 64, 64, .56); b(128, 0, 64, 64, .6); b(272, 96, 96, 48, .42); puruz = new T.CanvasTexture(c); puruz.flipY = false; } return new T.MeshStandardMaterial({ map: tex, vertexColors: true, roughnessMap: puruz, roughness: 1, side: T.DoubleSide }); }
 
 // ---- Temas ---- ayak ve el topa gerçekten uzanır: duruş kayıttan, son santimler iki kemikli çözümden gelir
 /** Bu an hangi uzuv topa ne kadar uzanmalı: { ayak, el, tut } 0..1. p: karedeki futbolcu, b: top, own: top onda mı */
@@ -102,9 +121,11 @@ function coz(b1, b2, b3, hedef, k, kutup) {
 }
 
 export class Adam {
-  constructor(tex, plain) {
+  /** bas: 0..5 baş ve ten, gk: eldivenli */
+  constructor(tex, plain, bas = 0, gk = false) {
+    this.bas = bas; this.gk = gk; this.lod = plain ? 1 : 0;
     this.bones = D.kemik.map(k => { const b = new T.Bone(); b.name = k; return b; }); D.kemik.forEach((k, i) => { const p = D.ust[i], a = D.yer[i], o = p < 0 ? [0, 0, 0] : D.yer[p]; this.bones[i].position.set(a[0] - o[0], a[1] - o[1], a[2] - o[2]); if (p >= 0) this.bones[p].add(this.bones[i]); });
-    this.g = new T.Group(); this.eğ = this.tilt = new T.Group(); this.g.add(this.tilt); this.mesh = new T.SkinnedMesh(geo, new (plain ? T.MeshLambertMaterial : T.MeshStandardMaterial)({ map: tex, ...(plain ? {} : { roughness: .78 }) })); this.mesh.add(this.bones[0]); this.tilt.add(this.mesh); this.g.updateMatrixWorld(true); this.mesh.bind(new T.Skeleton(this.bones)); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.p = fresh(); this.old = fresh(); this.first = true; this.faz = Math.random(); this.tohum = Math.random() * 9; this.u = { ayak: 0, el: 0, tut: 0, yan: 1, x: 0, y: 0, z: 0, ox: 0, oz: 0 };
+    this.g = new T.Group(); this.eğ = this.tilt = new T.Group(); this.g.add(this.tilt); this.mesh = new T.SkinnedMesh(beden(this.bas, this.gk, this.lod), mat_(tex, plain)); this.mesh.add(this.bones[0]); this.tilt.add(this.mesh); this.g.updateMatrixWorld(true); this.mesh.bind(new T.Skeleton(this.bones)); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.p = fresh(); this.old = fresh(); this.first = true; this.faz = Math.random(); this.tohum = Math.random() * 9; this.u = { ayak: 0, el: 0, tut: 0, yan: 1, x: 0, y: 0, z: 0, ox: 0, oz: 0 };
   }
   /** Bir kare: s konum ve hareket, dt süre */
   draw(s, dt, time) {
@@ -123,6 +144,9 @@ export class Adam {
     if (u.ayak > .02) { const h = this.h1 ||= V(); but.getWorldPosition(h); const hx = X - h.x, hz = Z - h.z, hd = hypot(hx, hz) || 1; h.set(X - hx / hd * .17, max(.075, u.y - .02), Z - hz / hd * .17); coz(but, kav, ay, h, u.ayak, on.set(sy, .2, cy)); }
     const e = max(u.el, u.tut); if (e > .02) for (const [K, q] of [['L', 1], ['R', -1]]) { const h = this.h1 ||= V(), kol = B[IX['kol' + K]], o2 = B[IX['on' + K]], el = B[IX['el' + K]]; kol.getWorldPosition(h); const hx = X - h.x, hy = u.y - h.y, hz = Z - h.z, hd = hypot(hx, hy, hz) || 1, g = u.tut > u.el ? .1 : .07; h.set(X - hx / hd * .1 + cy * q * g, u.y - hy / hd * .1, Z - hz / hd * .1 - sy * q * g); coz(kol, o2, el, h, e, on.set(cy * q * .8, -.8, -sy * q * .8)); }
   }
+  malzeme(plain) { const m = this.mesh.material; this.mesh.material = mat_(m.map, plain); m.dispose(); }
+  /** 0 yakın, 1 uzak */
+  ayrinti(l) { if (l !== this.lod) { this.lod = l; this.mesh.geometry = beden(this.bas, this.gk, l); } }
   at(bone, v) { return this.bones[IX[bone]].getWorldPosition(v); }
   skin(tex) { const m = this.mesh.material; if (m.map && m.map !== tex) m.map.dispose(); m.map = tex; m.needsUpdate = true; }
 }

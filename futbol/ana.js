@@ -2,10 +2,10 @@
 // Maçı odayı kuran telefon yürütür ve saniyede 30 kez yayınlar (hal.js). Ötekiler kumandasını yollar, yayını biraz geriden
 // pürüzsüz oynatır ve kendi oyuncusunu beklemeden hareket ettirir. Kuran giderse maç başka bir telefonda sürer.
 import * as G from './oyun.js?v=2';
-import { View, TAKIM } from './gorunum.js?v=2';
-import * as O from './oyuncu.js?v=2';
+import { View, TAKIM } from './gorunum.js?v=3';
+import * as O from './oyuncu.js?v=3';
 import { read } from './kare.js?v=2';
-import { yaz, oku, Oynat, Tahmin } from './hal.js?v=1';
+import { yaz, oku, Oynat, Tahmin } from './hal.js?v=2';
 import { Net, newCode, newId } from '../saha/ag.js?v=18';
 import * as S from './ses.js?v=2';
 import * as K from './tus.js?v=1';
@@ -243,7 +243,7 @@ function idle(t, dt) { if (view.soft() && dc && t - da < .5) return; if (!demo |
 function tune() { if (view.soft()) lighter(4); const f = () => idle(1e6, .016); f(); view.cost(f); while (grade < 4 && min(view.cost(f), view.cost(f)) > 13) { lighter(1); view.cost(f); } }
 
 // ---- Açılış ----
-try { await Promise.all([O.load('futbol/oyuncu.bin?v=2'), document.fonts.load('800 20px Nova', 'Çığ').catch(() => {})]); view = new View($('cv')); view.level(level()); } catch (e) { $('ic').lastElementChild.textContent = e instanceof TypeError ? 'Oyun dosyaları inmedi. İnternetini kontrol edip sayfayı yenile.' : 'Bu tarayıcı 3B çizimi desteklemiyor.'; throw e; }
+let seyirci; try { await Promise.all([O.load('futbol/oyuncu.bin?v=8'), fetch('futbol/seyirci.bin?v=2').then(r => r.arrayBuffer()).then(b => { seyirci = b; }), document.fonts.load('800 20px Nova', 'Çığ').catch(() => {})]); view = new View($('cv'), seyirci); view.level(level()); } catch (e) { $('ic').lastElementChild.textContent = e instanceof TypeError ? 'Oyun dosyaları inmedi. İnternetini kontrol edip sayfayı yenile.' : 'Bu tarayıcı 3B çizimi desteklemiyor.'; throw e; }
 fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); man({ id: ID, name: name(), team: 0 }); S.fans(set.seyirci);
 const c0 = location.hash.slice(1).toUpperCase(), benim = sessionStorage.getItem('nova-derbi-oda'); if (/^[A-Z2-9]{10}$/.test(c0)) { open(c0, false); if (benim === c0) net.hurry = true; } addEventListener('hashchange', () => location.reload()); setInterval(() => { if (net && host) sessionStorage.setItem('nova-derbi-oda', code); if (net && host && phase === 'lobi' && !sub && document.activeElement !== $('adres')) { const s = people().map(m => { const p = net.peers.get(m.id); return p ? Math.round(p.rtt / 10) : 0; }).join(); if (s !== simT) { simT = s; page(); } } }, 1000); addEventListener('pagehide', () => net && net.stop()); addEventListener('pageshow', e => e.persisted && location.reload());
 view.dress(room.kit, names); tune(); page(); requestAnimationFrame(frame);
