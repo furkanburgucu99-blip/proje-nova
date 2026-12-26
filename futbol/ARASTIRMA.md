@@ -1,0 +1,11 @@
+# Derbi 2 araştırması (Aralık 2026)
+
+Oyunun fizik ve kural temeli `NOTLAR.md`'dedir. Burada ikinci büyük sürüm için bakılanlar ve her birinden çıkan karar var.
+
+| Bulgu | Kaynak | Karar |
+|---|---|---|
+| Rematch hareketin hemen karşılık vermesi ve kalecilikle övülüyor; tek başına çalışma olmaması, sunucu kopmaları, uçan kaleci çevresinde topun ışınlanması ve kamerayla eleştiriliyor | [GamesRadar](https://gamesradar.com/games/sports/rematch-review), [Wccftech](https://wccftech.com/review/rematch-review-an-excellent-football-game-thats-been-tackled-at-the-knees/), [TrueAchievements](https://www.trueachievements.com/game/REMATCH/reviews) | Şut ve penaltı çalışması; kuran çıkınca oda devri; top ile el ve ayak arası ölçülür |
+| EA FC Mobile'da en çok şikâyet: basit pasın gitmemesi, kumanda gecikmesi, topun alıcının arkasına düşmesi, istemsiz kayma | [EA forumu 1](https://forums.ea.com/discussions/fc-mobile-technical-issues-en/major-gameplay-issues-in-fc-mobile-h2h/13270637), [EA forumu 2](https://forums.ea.com/discussions/fc-mobile-bug-reports-en/fc-mobile-persistent-control-and-input-responsiveness-issues/13786555) | Pasın kime gideceği önceden görünür; kendi futbolcun cihazında öngörülür; kaymak ayrı tuş |
+| Vuruş duygusu kısa duraklama, ses ve kamera birlikte olunca oluşur | [Etki hissi araştırması](https://arxiv.org/abs/2208.06155), [Vuruş duraklaması](https://bugnet.io/blog/how-to-use-hit-pause-to-make-impacts-feel-powerful) | Sert vuruşta kısa görüş itmesi ve gerçek vuruş kaydı; sarsıntı kapatılabilir |
+| Ayak topa 9–12 ms değer, topun hızı ayağın 1,2–1,3 katıdır | [Nunome 2006](https://people.stfx.ca/smackenz/courses/HK474/Midterm/Nunome%202006%20Impact%20phase%20kinematics%20of%20instep%20kicking%20in%20soccer.pdf), [PMC3786235](https://pmc.ncbi.nlm.nih.gov/articles/PMC3786235) | Vuruş karesinde ayak topa uzanır |
+| Gerçek futsalda şutların %35'i kaleyi bulur, %12–13'ü gol olur | [FIFA](https://www.fifatrainingcentre.com/en/game/tournaments/ffwc/2024/understanding-fifa-futsal-world-cup-2024-in-5-key-observations.php), [Finaller 2008–2024](https://ejurnal.ung.ac.id/index.php/jjsc/article/download/40191/14017), [Üst düzey futsal](https://docta.ucm.es/entities/publication/1b2e000d-e53e-4d6f-ae49-3dde89a9857e) | İsabet düşürüldü. 4 dakikalık maç bol gollü kalsın diye gerçek orana inilmedi (bilerek) |

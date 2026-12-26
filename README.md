@@ -93,7 +93,10 @@ Kullanılan kayıt ve modellerin hepsi kamu malıdır (CC0): silah sesleri [Free
 - `futbol/NOTLAR.md`: oyundan önce yapılan literatür taraması ve her maddeden çıkan karar.
 - `futbol/oyun.js`: top fiziği, kurallar, botlar, kaleci. Çizim ve ağ bilmez, node içinde çalışır.
 - `futbol/kare.js`: yayınlanan anları ekrana çevirir. `futbol/gorunum.js`: stat, seyirci, fileler, kamera. `futbol/oyuncu.js`: futbolcu ve formalar.
-- `futbol/ses.js`: bütün sesler WebAudio ile üretilir. `futbol/ana.js`: kumanda, lobi, göstergeler, tekrar.
-- `futbol/oyuncu.bin`: futbolcu bedeni ve hareketleri.
+- `futbol/hal.js`: yayın paketi, oynatma ve kendi futbolcunun öngörülmesi.
+- `futbol/ses.js`: gerçek kayıtlar (`ses.bin`, `tribun.bin`; hepsi CC0, liste `futbol/KAYNAK-SES.md`). `futbol/ana.js`: kumanda, lobi, ayarlar, çalışma, karne, tekrar. `futbol/en.js`: İngilizce.
+- `futbol/oyuncu.bin`: futbolcu bedeni ve hareketleri. `futbol/seyirci.bin`: seyirci.
+- `futbol/ARASTIRMA.md`, `futbol/KARARLAR.md`, `futbol/ELESTIRI.md`: araştırma, kararlar, eleştirmen bulguları.
+- `futbol/yapim/`: modeli ve sesleri üreten betikler ile denemeler. Tarayıcısız: `hal`, `devir`, `sut`, `temas` (`node futbol/yapim/hal.mjs`). Tarayıcılı: `oda.cjs`, `kablo.cjs`.
 
 Futbolcu bedeni [MakeHuman](https://github.com/makehumancommunity/makehuman) temel modelinden (CC0) türetildi. Koşu, şut ve pas hareketleri [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu) kayıtlarıdır; bu veri NSF EIA-0196217 desteğiyle oluşturulmuştur, BVH hâli [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap) deposundan alındı. Takımlar ve reklam panoları uydurmadır.
