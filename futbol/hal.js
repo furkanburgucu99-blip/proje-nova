@@ -1,6 +1,6 @@
 // Derbi: maçın yayını ve karşı telefonda pürüzsüz oynatılması. Ağdan ve çizimden bağımsızdır, yapim/hal.mjs ile denenir.
-import { HEAD, PER, HILE, hizlan, rota, WALK, RUN } from './oyun.js?v=5';
-import { read } from './kare.js?v=5';
+import { HEAD, PER, HILE, hizlan, rota, WALK, RUN } from './oyun.js?v=6';
+import { read } from './kare.js?v=6';
 const { min, max, abs, hypot, exp, round } = Math, clamp = (x, a, b) => min(b, max(a, x)), BOY = 33 + 10 * 15;
 export const no = id => { let h = 2166136261; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619); return h >>> 0; };
 

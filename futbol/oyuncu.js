@@ -82,7 +82,7 @@ export function posture(o, s, time) {
     case 'dus': { const k = soft(clamp(t / .3, 0, 1) * clamp((1.5 - t) / .45, 0, 1)); blend(o, Q.yer, k); break; }
     case 'dal': { const k = soft(clamp(t / .12, 0, 1) * clamp((1.25 - t) / .4, 0, 1)); mixTo(B, Q.uzan); if (s.kol < 0) mirror(B); blend(o, B, k); const up = clamp(t / .24, 0, 1), air = sin(PI * clamp(t / .62, 0, 1)); o.rz = -s.kol * 1.42 * soft(up) * clamp((1.2 - t) / .4, 0, 1) * (1 - .28 * s.yuk); o.h = lerp(o.h, .24 + air * (.12 + s.yuk * .75), k); o.dy = s.kol * .3 * soft(up) * clamp((1.2 - t) / .4, 0, 1); break; }
     case 'yuksek': { const k = soft(clamp(t / .14, 0, 1) * clamp((.8 - t) / .25, 0, 1)); blend(o, Q.yukari, k); o.h += sin(PI * clamp(t / .6, 0, 1)) * .42 * s.yuk; break; }
-    case 'kafa': { const k = sin(PI * clamp(t / .5, 0, 1)); o.h += k * .3 * s.yuk; const w = clamp(t / .06, 0, 1) * clamp((.42 - t) / .25, 0, 1); add(o, 'bel', .32 * w, 0, 0); add(o, 'gogus', .16 * w, 0, 0); add(o, 'bas', .34 * w, 0, 0); kollar(o, .4 * w); break; }
+    case 'kafa': { const w = clamp(t / .06, 0, 1) * clamp((.42 - t) / .25, 0, 1); add(o, 'bel', .32 * w, 0, 0); add(o, 'gogus', .16 * w, 0, 0); add(o, 'bas', .34 * w, 0, 0); kollar(o, .4 * w); break; }
     case 'at': { mixTo(B, Q.zafer); const k = clamp(t / .15, 0, 1) * clamp((.5 - t) / .25, 0, 1); blend(o, B, k, names('omuzR kolR onR')); add(o, 'kolR', (t - .2) * 5 * k, 0, 0); break; }
     case 'sevin': { const w = s.tarz % 4, k = clamp(t / .35, 0, 1); if (w === 0) { blend(o, Q.ucak, k, UP); add(o, 'bel', 0, 0, sin(time * 3) * .22 * k); } else if (w === 1 && t > 1 && t < 3.2) blend(o, Q.diz, soft(clamp((t - 1) / .25, 0, 1) * clamp((3.2 - t) / .3, 0, 1))); else if (w === 3) { blend(o, Q.zafer, k, UP); if (v < 1) o.h += abs(sin(time * 7)) * .22; } else { blend(o, Q.zafer, k, UP); add(o, 'kolR', sin(time * 9) * .35, 0, 0); } break; }
     case 'uzul': blend(o, Q.uzgun, soft(clamp(t / .6, 0, 1)), UP); break;
@@ -133,6 +133,8 @@ export function uzan(p, b, own) {
 }
 /** Çalımda topa göre ayağın yolu: t → [yan (1: s.kol yanı), sağa, yukarı, öne, ağırlık]; ölçü metre, öne = futbolcunun baktığı yön */
 const daire = (u, r, h) => { const f = PI * (1 - u); return [cos(f) * -r, .1 + h * sin(PI * u), sin(f) * (r + .04)]; };
+export const kemikNo = n => IX[n];
+export const KAFA = .1; /** kafanın topa değdiği an: oyun.js wind() ile aynı */
 const YOL = {
   makas: t => { const i = t < .22 ? 0 : 1, u = clamp((t - i * .22) / .2, 0, 1), [x, y, z] = daire(u, .24, .15); return [i ? -1 : 1, i ? -x : x, y, z, zarf(t - i * .22, .05, .23, .06)]; },
   yana: t => [-1, -.17, .09, 0, zarf(t, .03, .24, .1)], // öbür ayağın içi topu yana iter
@@ -176,6 +178,9 @@ export class Adam {
     const u = this.u, w = s.u, B = this.bones, b = s.b, f = 1 - Math.exp(-45 * dt), sy = sin(s.yaw), cy = cos(s.yaw), vurdu = KAYIT[s.iz] ? KAYIT[s.iz][3] : 0, yol = YOL[s.iz] && YOL[s.iz](s.t); if (yol) w.ayak = yol[4];  for (const k of ['ayak', 'el', 'tut']) u[k] = lerp(u[k], w[k], w[k] > u[k] ? k === 'el' ? 1 - Math.exp(-70 * dt) : f : 1 - Math.exp(-14 * dt));
     if (!(vurdu && s.t > vurdu + .02) && hypot(b.x - s.x, b.z - s.z) < 2.6) { u.x = b.x - s.x; u.y = b.y; u.z = b.z - s.z; } // vuruştan sonra ayak, topun durduğu yerde kalır
     const X = s.x + u.x, Z = s.z + u.z, yan = (u.x * cy - u.z * sy); if (yol || w.ayak < .05 || abs(yan) > .2) u.yan = yol ? yol[0] * s.kol : s.sahip && !s.iz && this.tb && this.tb.yan ? this.tb.yan : s.iz && s.iz !== 'mudahale' && s.iz !== 'kars' && s.iz !== 'savus' ? s.iz === 'kay' ? -1 : -s.kol : yan > 0 ? 1 : -1;
+    if (s.iz === 'kafa') { // alın topa gider: beden zıplar ve eğilir; topu geçtikten sonra yerine döner
+      const ud = hypot(b.x - s.x, b.z - s.z); if (s.t < .034 || !this.kizle && !this.kbit) { this.kizle = 1; this.kbit = 0; this.kd = 9; } if (this.kizle && (s.t > KAFA + .05 || ud > this.kd + .02)) { this.kizle = 0; this.kbit = 1; } this.kd = min(this.kd, ud); const tak = this.kizle || s.t < KAFA; const k = this.kf = lerp(this.kf || 0, tak ? 1 : 0, 1 - Math.exp(-(tak ? 70 : 9) * dt)); if (this.kizle) { this.kx = b.x - s.x; this.ky = b.y; this.kz = b.z - s.z; } this.g.updateMatrixWorld(true); const h = this.h1 ||= V(), a = this.h2 ||= V(); B[IX.bas].getWorldPosition(h); a.set(0, .13, .1); h.copy(B[IX.bas].localToWorld(a)); const hx = s.x + this.kx - h.x, hy = this.ky - h.y, hz = s.z + this.kz - h.z, r = hypot(hx, hy, hz) || 1, ek = clamp(r - .1, 0, .8) * k / r; this.tilt.position.x += (hx * cy - hz * sy) * ek * .55; this.tilt.position.z = (hx * sy + hz * cy) * ek * .55; this.tilt.position.y += max(-.16, hy * ek);
+      this.g.updateMatrixWorld(true); h.copy(B[IX.bas].localToWorld(a.set(0, .13, .1))); const p = B[IX.bel].getWorldPosition(a), q = this.h3 ||= V(); q.set(lerp(h.x, s.x + this.kx, k) - p.x, lerp(h.y, this.ky, k) - p.y, lerp(h.z, s.z + this.kz, k) - p.z).normalize(); h.sub(p).normalize(); q.lerp(h, .25).normalize(); don(B[IX.bel], h, q); return; } this.kf = this.kizle = this.kbit = 0;
     if (max(u.ayak, u.el, u.tut) < .02) return; const d = hypot(u.x, u.z) || 1;
     // yetişmeyen ayak için beden topa doğru eğilir ve alçalır
     const D = u.yan > 0 ? 'L' : 'R', but = B[IX['but' + D]], kav = B[IX['kaval' + D]], ay = B[IX['ayak' + D]]; if (u.ayak > .02) { const ek = clamp(d - .5, 0, .6) * u.ayak, lx = u.x / d * ek, lz = u.z / d * ek; this.tilt.position.x += lx * cy - lz * sy; this.tilt.position.z = lx * sy + lz * cy; this.tilt.position.y -= ek * .28; }

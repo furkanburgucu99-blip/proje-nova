@@ -1,8 +1,8 @@
 // Derbi: sahanın ve maçın çizimi. Bir anlık durumu (kare) alır, kuralları bilmez.
 import * as T from '../saha/three.module.min.js';
-import * as G from './oyun.js?v=5';
-import * as O from './oyuncu.js?v=7';
-import { Stat } from './stat.js?v=3';
+import * as G from './oyun.js?v=6';
+import * as O from './oyuncu.js?v=8';
+import { Stat } from './stat.js?v=4';
 const { L, W, C, GW, GH, GD, R, clamp, lerp, min, max, abs, sin, cos, hypot, atan2, exp, PI, random } = G;
 const cvs = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; }, tex = (c, o) => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return Object.assign(t, o); }, rgba = (r, g, b, a) => `rgba(${r},${g},${b},${a})`;
 export const TAKIM = [
