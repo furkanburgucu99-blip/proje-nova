@@ -65,7 +65,7 @@ HV = V0.copy(); SB = sk['bones']
 for D in 'LR':
     s = '.' + D; bil = J(V0, 'wrist' + s); orta = J(V0, 'finger3-1' + s); ser = J(V0, 'finger5-1' + s); isa = J(V0, 'finger2-1' + s); avuc = np.cross(orta - bil, ser - isa); avuc /= np.linalg.norm(avuc); bas_ = J(V0, 'finger1-3' + s) - orta; avuc *= np.sign(avuc @ bas_)
     for p in range(1, 6):
-        js = [J(V0, f'finger{p}-{k}' + s) for k in (1, 2, 3)]; uc = js[2] + (js[2] - js[1]); yon = uc - js[0]; yon /= np.linalg.norm(yon); ek = np.cross(yon, avuc); ek /= np.linalg.norm(ek); ac = [.18, .25, .3] if p == 1 else [.34 + .05 * p, .5 + .03 * p, .32]; M = np.eye(4); kat_ = []
+        js = [J(V0, f'finger{p}-{k}' + s) for k in (1, 2, 3)]; uc = js[2] + (js[2] - js[1]); yon = uc - js[0]; yon /= np.linalg.norm(yon); ek = np.cross(yon, avuc); ek /= np.linalg.norm(ek); ac = [.18, .25, .3] if p == 1 else [.12 + .045 * p, .26 + .035 * p, .2]; M = np.eye(4); kat_ = []
         for jp, c in zip(js, ac):
             R3 = np.array(Matrix.Rotation(c, 3, Vector(ek))); X = np.eye(4); X[:3, :3] = R3; X[:3, 3] = jp - R3 @ jp; M = M @ X; kat_.append(M.copy())
         for k in (1, 2, 3):

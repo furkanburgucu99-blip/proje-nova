@@ -29,3 +29,6 @@
 | Pas yönü yakınlıktan ağır basar, yoldaki arkadaş topu geçirir, ara pas en boş yere gider | Kaybedilen pasların yarısında hedef gösterilen kişi değildi | Önü açık arkadaşa pas %73 → %82 |
 | Buluşma hesabı 40 cm yerine 12 cm payla, fren geç | Alıcı topun yoluna 1 m kala durup kaçırıyordu; bütün oyuncular için geçerliydi | Ara pas %48 → %74 |
 | Normal botları biraz yavaşlatıldı | Botlar da topu iyi karşılayınca acemi vekili %62'den %36'ya düştü | 40 maçta %70; pasla oynayan betik 12 maçta 11 galibiyet |
+| Sert şutta ayak topa 0,12 yerine 0,18 sn'de değer | Vuruşta gerilme görünmüyordu | Eleştirmenin ölçütü ≥ 0,15 sn. Karşılığı 0,06 sn geç çıkan şut |
+| Uzak ve topu yeni almışken vurulan şut daha isabetsiz; pastan gelen şut etkilenmez | Zor'da her yerden vurmak 12/12 kazandırıyordu | 7/24'e indi, pas 14/24 |
+| Ara pas, rakibin yolu kesme süresini hesaplar | Yarısı kesiliyordu | Normal'de rakibe %20–25 |

@@ -1,6 +1,6 @@
 // Derbi: maçın yayını ve karşı telefonda pürüzsüz oynatılması. Ağdan ve çizimden bağımsızdır, yapim/hal.mjs ile denenir.
-import { HEAD, PER, HILE, hizlan, rota, WALK, RUN } from './oyun.js?v=4';
-import { read } from './kare.js?v=4';
+import { HEAD, PER, HILE, hizlan, rota, WALK, RUN } from './oyun.js?v=5';
+import { read } from './kare.js?v=5';
 const { min, max, abs, hypot, exp, round } = Math, clamp = (x, a, b) => min(b, max(a, x)), BOY = 33 + 10 * 15;
 export const no = id => { let h = 2166136261; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619); return h >>> 0; };
 
@@ -43,16 +43,16 @@ export class Oynat {
 /** Kendi futbolcum: kumandam, kuranın onu işlemesinden önce ekranda görünür. Yayındaki yer + yolda olan komutların aldığı yol; fark kendiliğinden kapanır */
 export class Tahmin {
   constructor() { this.sil(); }
-  sil() { this.i = -1; this.kilit = -9; this.iz = []; this.v = null; this.k = 1; this.act = null; this.fx = this.fz = 0; }
+  sil() { this.i = -1; this.kilit = -9; this.top = null; this.iz = []; this.v = null; this.k = 1; this.act = null; this.fx = this.fz = 0; }
   /** Düğmeye basıldı: vuruş hareketi hemen başlar, ayağın topa değişi yayınla gelen vuruşa denk düşer */
-  bas(a, t) { this.act = { a, t }; }
+  bas(a, t) { this.act = { a, t }; if (a === 'pas' || a === 'orta') this.pasT = t; }
   /** d: { x, z, run }, L: komutun gidip ekrana dönmesi (sn) */
   uygula(f, i, d, L, t, dt) {
-    if (i < 0 || f.ph !== 'oyun' || f.dead) { this.sil(); return; } const p = f.p[i]; if (this.i !== i) { const pas = this.i >= 0 && f.own < 0; this.sil(); this.kilit = pas ? t : -9; this.i = i; this.v = [p.vx, p.vz]; } if (f.own >= 0 || t - this.kilit > 3) this.kilit = -9; const bagli = this.kilit > 0, l = bagli ? 0 : hypot(d.x, d.z); /* pas bana geliyor: futbolcum topa gider, çubuk onu oynatmaz */ L = clamp(L, 0, .32);
+    if (i < 0 || f.ph !== 'oyun' || f.dead) { this.sil(); return; } const p = f.p[i], top = this.top; if (this.i !== i) { const pas = this.i >= 0 && f.own < 0 && (top && t - top[1] < .6 && (top[0] === this.i || top[0] === (i < 5 ? 0 : 5)) || t - (this.pasT ?? -9) < 1.2); this.sil(); /* elle değiştirince öngörü açık kalır */ this.kilit = pas ? t : -9; this.i = i; this.v = [p.vx, p.vz]; } if (f.own >= 0 || t - this.kilit > 3) this.kilit = -9; const bagli = this.kilit > 0, l = bagli ? 0 : hypot(d.x, d.z); /* pas bana geliyor: futbolcum topa gider, çubuk onu oynatmaz */ if (f.own >= 0) this.top = [f.own, t]; L = clamp(L, 0, .32);
     const own = f.own === i, kal = p.a && !HILE.has(p.a) && !['pas', 'mudahale', 'kars'].includes(p.a), v = !l || kal ? 0 : (d.run && l > .5 && p.en > .04 ? p.en < .15 ? 6.4 : RUN : WALK * (l > .9 ? 1 : l)) * (own ? d.run ? .93 : .9 : 1), yon = !l ? [0, 0] : own && !HILE.has(p.a) ? rota(p, f.b, d.x / l, d.z / l) : [d.x / l, d.z / l], g = { vx: this.v[0], vz: this.v[1] }; hizlan(g, yon[0] * v, yon[1] * v, dt, own); this.v = [g.vx, g.vz]; if (kal || bagli || HILE.has(p.a)) this.v = [p.vx, p.vz];
     this.iz.push([t, this.v[0], this.v[1], dt]); while (this.iz.length && this.iz[0][0] < t - L) this.iz.shift(); let x = 0, z = 0; for (const q of this.iz) { x += (q[1] - 0) * q[3]; z += q[2] * q[3]; } const bd = hypot(p.x - f.b.x, p.z - f.b.z), dayan = l && f.p.some((q, j) => j !== i && hypot(q.x - p.x, q.z - p.z) < .78 && (q.x - p.x) * d.x + (q.z - p.z) * d.z > .3 * l), hedef = kal || bagli ? 0 : dayan ? .15 : own ? 1 : clamp((bd - .6) / 2.2, .25, 1); this.k += (hedef - this.k) * min(1, dt * 8); const n = hypot(x, z), c = (n > 1.8 ? 1.8 / n : 1) * this.k; x *= c; z *= c;
     const e = 1 - exp(-26 * dt); this.fx += (x - this.fx) * e; this.fz += (z - this.fz) * e; p.x += this.fx; p.z += this.fz; if (own && !p.hold) { f.b.x += this.fx; f.b.z += this.fz; }
     const s = hypot(...this.v); if (!p.a && s > .8 && !dayan) { p.vx = this.v[0]; p.vz = this.v[1]; } if (!p.a && s > 2 && !dayan) { const w = Math.atan2(this.v[0], this.v[1]) - p.yaw; p.yaw += clamp(Math.atan2(Math.sin(w), Math.cos(w)), -1.1, 1.1) * (own ? 1 : .6); }
-    if (this.act) { const y = t - this.act.t, h = { sut: .12, orta: .1, plase: .1 }[this.act.a] || .05; if (p.a === this.act.a || y > L + h + .12) this.act = null; else if (!p.a || HILE.has(p.a)) { p.a = this.act.a; p.at = min(h, y * h / (L + h)); } }
+    if (this.act) { const y = t - this.act.t, h = { sut: .18, orta: .13, plase: .13 }[this.act.a] || .05; if (p.a === this.act.a || y > L + h + .12) this.act = null; else if (!p.a || HILE.has(p.a)) { p.a = this.act.a; p.at = min(h, y * h / (L + h)); } }
   }
 }

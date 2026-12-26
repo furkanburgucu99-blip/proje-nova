@@ -51,3 +51,20 @@ Puan ikinci sürüme verildi, üçüncü sürüm henüz yeniden puanlanmadı. Oy
 | 12 | düşük | Çalışmada “1/10” skor gibi, beşinci faul yazısı yanlış | düzeldi. “Yürü” ipucunun kalması, “Gol” alt yazısının küçük haritaya değmesi ve uzaktan zor seçilen file açık |
 
 Açık kalanlar: ani kopmada oda 5,7 sn'de devredilir ve ilk saniyelerde uyarı çıkmaz. 568 pikselden dar ekranda zorluk seçimi aşağıda kalır. Çınar ile Pusula kırmızı-körde birbirine yakındır (0,13).
+## 3. tur: 5,7 / 10
+
+Oynanış 5,5, vuruş 5,5, bot 5,5, kaleci 5,5, karakter 5,5, saha ve seyirci 6, animasyon 5,5, ses 6 (yalnız koddan), arayüz 6,5, ilk deneyim 5, çevrim içi 7,5, erişilebilirlik 6,5, teknik 5. Aşağıdaki düzeltmelerden sonra yeniden puanlanmadı.
+
+| # | Önem | Sorun | Sonuç |
+|---|---|---|---|
+| 1 | kritik | Kaybedilen maçın sonunda oyun donuyor (58/58) | düzeldi: 80 maçta 0; tarayıcıda 30, 50 ve 60 karede son ekranı 30/30 (`yapim/bitis.mjs`) |
+| 2 | yüksek | Zor'da her yerden şut en iyi taktik (12/12) | düzeldi: 24 maçta 7 galibiyet, pas betiği 14 |
+| 3 | yüksek | Ara pasın yarıya yakını rakibe | düzeldi: Normal'de önü açık arkadaşa atılan ara pasın %20–25'i rakibe. Zor'da ayrıca ölçülmedi |
+| 4 | yüksek | Şut çalışmasının son üç denemesi öğütle 0 gol | düzeldi: savunmacı arkadan gelir, öğüt 10 m oldu. Normal'de ortalama 5,3, son üçte %39. Usta'da ortalama 2,0 |
+| 5 | orta | Usta seçimi yenilemede kayboluyor | düzeldi |
+| 6 | orta | Seviye araları geniş | büyük ölçüde: acemi vekili Kolay %100, Normal %63, Zor %25, Usta %0 (20–60 maç). Aralar 37, 38, 25; ölçüt 35'ti |
+| 7 | orta | Kolay botlar duran adama basmıyor | düzeldi: orta sahada en uzun 16,8 sn |
+| 8 | orta | Ani kopmada uyarı geç | düzeldi: 1,6 sn'de uyarı, devir 5,9 sn |
+| 9 | orta | Elle oyuncu değiştirince misafirde öngörü kapanıyor | düzeldi: 0,00 → 0,99 m. Rakip kesin önce yetişecekse kilit de bırakılır |
+| 10 | orta | Vuruşta gerilme yok, yüz ve el sert | düzeldi: sert şutta 0,18 sn gerilme, kaş ve parmaklar yeniden. Kafa vuruşunda baş–top arası hâlâ 46 cm, yakın seyirci hâlâ kaba |
+| 11 | düşük | İpucu, “Gol” yazısı, “Paused”, penaltıda seviye farkı | düzeldi; penaltı farkı yeniden ölçülmedi. Telefonda haritanın alt ortayı örtmesi açık |

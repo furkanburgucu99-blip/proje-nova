@@ -97,6 +97,6 @@ Kullanılan kayıt ve modellerin hepsi kamu malıdır (CC0): silah sesleri [Free
 - `futbol/ses.js`: gerçek kayıtlar (`ses.bin`, `tribun.bin`; hepsi CC0, liste `futbol/KAYNAK-SES.md`). `futbol/ana.js`: kumanda, lobi, ayarlar, çalışma, karne, tekrar. `futbol/en.js`: İngilizce.
 - `futbol/oyuncu.bin`: futbolcu bedeni ve hareketleri. `futbol/seyirci.bin`: seyirci.
 - `futbol/ARASTIRMA.md`, `futbol/KARARLAR.md`, `futbol/ELESTIRI.md`: araştırma, kararlar, eleştirmen bulguları.
-- `futbol/yapim/`: modeli ve sesleri üreten betikler ile denemeler. Tarayıcısız: `hal`, `devir`, `sut`, `temas`, `acemi`, `pas` (`node futbol/yapim/hal.mjs`). Tarayıcılı: `oda.cjs`, `kablo.cjs`.
+- `futbol/yapim/`: modeli ve sesleri üreten betikler ile denemeler. Tarayıcısız: `hal`, `devir`, `sut`, `temas`, `acemi`, `pas`, `bitis` (`node futbol/yapim/hal.mjs`). Tarayıcılı: `oda.cjs`, `kablo.cjs`.
 
 Futbolcu bedeni [MakeHuman](https://github.com/makehumancommunity/makehuman) temel modelinden (CC0) türetildi. Koşu, şut ve pas hareketleri [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu) kayıtlarıdır; bu veri NSF EIA-0196217 desteğiyle oluşturulmuştur, BVH hâli [una-dinosauria/cmu-mocap](https://github.com/una-dinosauria/cmu-mocap) deposundan alındı. Takımlar ve reklam panoları uydurmadır.

@@ -46,7 +46,7 @@ Botlar|Bots
 Kolay|Easy
 Zor|Hard
 Usta|Expert
-Duraklat|Paused
+Duraklat|Pause
 Maç arkada devam ediyor.|The match goes on in the background.
 Çalışma durdu.|Practice paused.
 Maç durdu.|Match paused.
@@ -90,9 +90,12 @@ Maçtaki topla, maçtaki kaleciye karşı. Süre baskısı yok, yalnız en iyi s
 Şut: 10 deneme|Shooting: 10 tries
 Penaltı: 5 deneme|Penalties: 5 tries
 Kaleci|Keeper
-İyi şutun dört kuralı|Four rules of a good shot
+İyi şutun kuralları|Rules of a good shot
+Son üç denemede arkandan savunmacı gelir. Oyalanma, o yetişmeden vur.|In the last three tries a defender chases you. Shoot before they catch you.
+Kurandan yayın gelmiyor. Gelmezse maç başka telefonda sürer.|No signal from the host. If it stays out, the match moves to another phone.
+Yayın geri geldi|Signal is back
 Kaleye dön. Ters dururken vurursan top savrulur.|Face the goal. Shooting while turned away sends the ball wide.
-Kaleye 8 metreye kadar yürü, orada vur. Depar atarken isabet düşer.|Walk to about 8 metres from goal and shoot there. Sprinting costs accuracy.
+Kaleye 10 metreye kadar yürü, orada vur. Depar atarken isabet düşer.|Walk to about 10 metres from goal and shoot there. Sprinting costs accuracy.
 Gücü yarıda bırak. Sonuna kadar dolarsa top yükselir.|Release at half power. A full bar sends the ball high.
 Yön vererek köşeyi seç. Yön vermezsen top kalecinin uzağına gider.|Pick a corner with your direction. Without one, the ball goes away from the keeper.
 Maç|Matches
