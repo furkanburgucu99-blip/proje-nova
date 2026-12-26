@@ -96,5 +96,5 @@ float e=ph.y<.5?cosku.x:cosku.y;float a=smoothstep(.38,.52,clamp(e*1.5-ph.x*.6,0
   yak(yan) { this.alT = 0; this.alY = yan; }
   alevKare(dt) { if (this.alT > 3) return; this.alT += dt; const t = this.alT; for (const a of this.alev) { const ac = a.k === this.alY && t < 2.4, puf = max(0, sin((t * 2.6 - abs(a.z) * .13) * PI)); a.m.visible = ac && puf > .05; if (!a.m.visible) continue; const h = (1.6 + puf * 3.4) * (1 - a.i * .22) * (.9 + random() * .2); a.m.scale.set(.9 + a.i * .25 + random() * .12, h, 1); a.m.material.opacity = min(1, puf * 1.5) * .8; a.m.material.rotation = (random() - .5) * .14; } }
   /** Yük kademesi 0..4 */
-  level(n) { for (const I of this.fans) I.count = I.resim ? I.tam * [1, 1, 1, .8, .55][n] | 0 : I.tam * [1, 1, .85, .6, .35][n] | 0; this.koltuk.visible = n < 3; for (const f of this.flares) f.visible = n < 4; this.hh.visible = n < 3; this.flaslar.visible = n < 4; this.bay.visible = n < 4; }
+  level(n) { for (const I of this.fans) I.count = I.resim ? I.tam * [1, 1, 1, .8, .55][n] | 0 : I.tam * [1, 1, .85, .6, .35][n] | 0; this.koltuk.visible = n < 3; for (const f of this.flares) f.visible = n < 4; this.hh.visible = n < 2; this.flaslar.visible = n < 4; this.bay.visible = n < 4; }
 }

@@ -31,3 +31,23 @@ Oynanış 5, vuruş 6, bot 4, kaleci 5, karakter 5, saha ve seyirci 5, animasyon
 | 21 | orta | iPhone'da zorluk ve ayarlar kaydırınca görünüyor | 750×342'de görünür | düzeldi: 750×342 ve 667×375 |
 
 Eleştirmenin listesinde olmayan, düzeltirken çıkanlar: yavaş tepkili acemi vekili Kolay'da 12 maçın 1'ini kazanıyordu, şimdi 24 maçın 16'sını (`yapim/acemi.mjs`). İnsanın bot arkadaşları seçilen seviyeyle birlikte kötüleşiyordu, artık hep aynı. Kaleci uçarken beden ters yana gidiyordu.
+## 2. tur: 5,5 / 10
+
+Puan ikinci sürüme verildi, üçüncü sürüm henüz yeniden puanlanmadı. Oynanış 4,5, vuruş 5, bot 5,5, kaleci 5,5, karakter 5,5, saha ve seyirci 5,5, animasyon 5, ses 6, arayüz 7, ilk deneyim 5,5, çevrim içi 7,5, erişilebilirlik 6,5, teknik 7. İlk turun 21 bulgusundan 15'i düzelmiş, 6'sı kısmen düzelmiş bulundu.
+
+| # | Önem | Sorun | Sonuç (üçüncü sürüm) |
+|---|---|---|---|
+| 1 | kritik | 0,8 sn'den uzun depar atarken basılan vuruş hiç çıkmıyor | düzeldi: kaybolan basış %100 → %0–0,5 |
+| 2 | yüksek | Kaleciyle bire birde gol yok | düzeldi: Normal'de 5–9 m'den %43–72, Usta'da %38–54. 3,5 m içinde koşarak vurunca %3 |
+| 3 | yüksek | Penaltıda ceza alanı dolu | düzeldi: topla kale arasında 0 oyuncu |
+| 4 | yüksek | Şut yağdırmak pastan iyi | düzeldi: 0,25 sn tepkili betikler Normal'de 16'şar maçta pasla 14, düz koşuyla 12, şut yağdırarak 9 kazandı. Tepkisi sıfır olan düz koşu betiği Normal ve Zor'da hâlâ her maçı kazanıyor |
+| 5 | orta | Maç sonunda herkes donuyor | düzeldi: sevinç, üzülme ve maçın oyuncusu kamerası |
+| 6 | orta | Orta ile Zor arası uçurum; komşu seviyeler en çok 35 puan ayrılsın | büyük ölçüde: dördüncü seviye eklendi. Acemi vekili %92, %62, %25, %0 kazanır; Normal–Zor arası 37 puan (24'er maç) |
+| 7 | orta | Meşgulken basılan tuş boşa gidiyor | düzeldi: basış saklanır |
+| 8 | orta | Şut çalışmasında yazılı öneri işe yaramıyor (≥ 4 gol) | kısmen: öneri değişti, 10 denemede 1,5 → 3,1–4,2 gol |
+| 9 | düşük | Kale arkası tekrarında karanlık kama | düzeldi: kamera öne alındı, araya giren direkler gizlenir |
+| 10 | orta | Formanın göğsünde koyu yırtık | düzeldi. Kol ağzının içi kol açıkken hâlâ görünür |
+| 11 | düşük | Botlar hiç faul yapmıyor | düzeldi: maçta Normal 0,7–0,8, Zor 2,3, Usta 2,3–3,5 |
+| 12 | düşük | Çalışmada “1/10” skor gibi, beşinci faul yazısı yanlış | düzeldi. “Yürü” ipucunun kalması, “Gol” alt yazısının küçük haritaya değmesi ve uzaktan zor seçilen file açık |
+
+Açık kalanlar: ani kopmada oda 5,7 sn'de devredilir ve ilk saniyelerde uyarı çıkmaz. 568 pikselden dar ekranda zorluk seçimi aşağıda kalır. Çınar ile Pusula kırmızı-körde birbirine yakındır (0,13).

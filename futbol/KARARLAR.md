@@ -15,6 +15,13 @@
 | Karne yalnız cihazda, ödül ve kilit yok | Baskı kuran düzen istemiyoruz | NOTLAR §10 |
 | Seviye yalnız rakip botları değiştirir; insanın bot arkadaşları sabit | Kolay seçince takım arkadaşların da kötüleşiyordu | Acemi vekili Kolay'da %8 → %67, Orta'da %17, Zor'da %0 kazanır |
 | İki takımda da insan varsa iki yanın botları aynı | Kimseye gizli üstünlük olmasın | `lvl()` |
-| Beşinci faulden sonra her faul penaltı | Kayarak müdahale bedavaydı; futsaldaki biriken faul kuralının benzeri | Botlar maçta ortalama 0,1 faul yapar, kural yalnız kötüye kullananı bulur |
+| Beşinci faulden başlayarak her faul penaltı | Kayarak müdahale bedavaydı; futsaldaki biriken faul kuralının benzeri | Botlar maçta Normal'de 0,7, Usta'da 2,3–3,5 faul yapar; Usta'da beş maçta bir penaltı çıkar |
 | Santra yön vererek ya da pasla hemen başlar | 5,3 sn hiçbir tuş çalışmıyordu | Yazı 0,1 sn, kumanda 0,35 sn |
 | Şut çalışmasının hedefi 7'den 5 gole indi, savunmacı son üç denemede gelir | Hiçbir deneme 7 gole ulaşmadı | Betikle ortalama 3,3, en çok 6 gol |
+| Top ayağa yapışık değil, dokunuş dokunuş sürülür | Örnek oyunlarda ve ölçümlerde sürüş ayrı dokunuşlardan oluşur | Yürürken saniyede 3,0, deparda 1,8 dokunuş; ayak ile top arası ortanca 0,26 → 0,15 m |
+| Çalım, karşılama ve topu saklama beşinci düğmeyle geldi | Bire bir ancak böyle seçime dönüşür | Üç telefon boyunda düğme arası en az 9,9 px |
+| Pastan sonraki şut daha isabetli, yeni kapılan topla şut daha isabetsiz | Şut yağdırmak kazandırıyordu | 0,25 sn tepkili betikler, Normal: pas 6/12 → 14/16, şut yağdırma 10/12 → 9/16 galibiyet |
+| Kalecinin bire birdeki dalışı rastgele yayılır | Sabit kurallı kaleci ya hiç yemiyor ya hep yiyordu | %96 ve %0–13 denemelerinden sonra 5–9 m'den %38–72 |
+| Araya “Zor” girdi, eski Zor artık “Usta” | Orta ile Zor arası uçurumdu | Acemi vekili %92, %62, %25, %0 |
+| Ani kopmada 5,7 sn beklenir | 3 sn'lik kesintide oda el değiştirmesin | Yayındaki sürüm 5,9 sn |
+| Stat iki katlı; uzak seyirci resim, ilk beş sıra gövde | Dolu tribün, telefonda çizilebilsin | Yazılım çiziminde kare: en yüksek 299 → 340 ms, orta 275 → 294, düşük 127 → 137 (%7–14 ağır). Oyun kaliteyi kendisi düşürür |

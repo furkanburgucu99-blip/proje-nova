@@ -3,7 +3,7 @@
 export const { min, max, abs, hypot, sin, cos, atan2, sqrt, exp, sign, PI, floor, random } = Math;
 export const clamp = (x, a, b) => min(b, max(a, x)), lerp = (a, b, k) => a + (b - a) * k, wrap = a => { while (a > PI) a -= 2 * PI; while (a < -PI) a += 2 * PI; return a; };
 export const L = 22, W = 13, C = 3, GW = 2, GH = 2.2, GD = 1.3, R = .11, BOX = 7, SPOT = 6, HZ = 60;
-export const LEVEL = [{ ad: 'Kolay', rt: .7, err: 2.3, kap: .08, hiz: .76, sut: .45, gk: .35, uc: 2.1, ikili: -14, yakin: 1.15 }, { ad: 'Normal', rt: .42, err: 1.6, kap: .2, hiz: .86, sut: .6, gk: .29, uc: 2.7, ikili: -10, yakin: 1.05 }, { ad: 'Zor', rt: .29, err: 1.2, kap: .5, hiz: .93, sut: .8, gk: .24, uc: 3.2, ikili: -4, yakin: .98 }, { ad: 'Usta', rt: .15, err: .8, kap: 1, hiz: 1, sut: 1, gk: .19, uc: 3.7, ikili: 2, yakin: .9 }];
+export const LEVEL = [{ ad: 'Kolay', rt: .7, err: 2.3, kap: .08, hiz: .76, sut: .45, gk: .35, uc: 2.1, ikili: -14, yakin: 1.15 }, { ad: 'Normal', rt: .4, err: 1.5, kap: .25, hiz: .89, sut: .6, gk: .29, uc: 2.7, ikili: -10, yakin: 1.05 }, { ad: 'Zor', rt: .29, err: 1.2, kap: .5, hiz: .93, sut: .8, gk: .24, uc: 3.2, ikili: -4, yakin: .98 }, { ad: 'Usta', rt: .15, err: .8, kap: 1, hiz: 1, sut: 1, gk: .19, uc: 3.7, ikili: 2, yakin: .9 }];
 /** İnsanın bot arkadaşları: seçilen seviyeden bağımsız, hep aynı */
 const ARKADAS = { rt: .22, err: 1, kap: .6, hiz: .98, sut: .9, gk: .25, uc: 3, ikili: -10, yakin: 1.05 };
 export const ACT = ['', 'sut', 'pas', 'mudahale', 'kay', 'dus', 'dal', 'yuksek', 'kafa', 'at', 'sevin', 'uzul', 'calim', 'savus', 'makas', 'cekis', 'yana', 'acma', 'besli', 'sahte', 'omuz', 'vole', 'orta', 'plase', 'kars', 'sendele'];

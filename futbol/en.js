@@ -92,7 +92,7 @@ Penaltı: 5 deneme|Penalties: 5 tries
 Kaleci|Keeper
 İyi şutun dört kuralı|Four rules of a good shot
 Kaleye dön. Ters dururken vurursan top savrulur.|Face the goal. Shooting while turned away sends the ball wide.
-Depar atarken değil, yavaşlayınca vur.|Shoot after slowing down, not at full sprint.
+Kaleye 8 metreye kadar yürü, orada vur. Depar atarken isabet düşer.|Walk to about 8 metres from goal and shoot there. Sprinting costs accuracy.
 Gücü yarıda bırak. Sonuna kadar dolarsa top yükselir.|Release at half power. A full bar sends the ball high.
 Yön vererek köşeyi seç. Yön vermezsen top kalecinin uzağına gider.|Pick a corner with your direction. Without one, the ball goes away from the keeper.
 Maç|Matches
@@ -128,7 +128,7 @@ Top rakipteyken|When they have the ball
 Topa en yakın arkadaşına geç.|Switch to the teammate nearest the ball.
 Yakınken topa ayak uzat. Kaçırırsan bir an geç kalırsın.|Stick a foot in when close. Miss, and you're a moment late.
 Bir arkadaşını topa çağır.|Send a teammate to the ball.
-Kayarak kes. Adama değersen faul, takımın beşinci faulünden sonra her faul penaltı.|Slide to cut it out. Touch the player and it's a foul. From your team's fifth foul on, every foul is a penalty.
+Kayarak kes. Adama değersen faul, takımın beşinci faulünden başlayarak her faul penaltı.|Slide to cut it out. Touch the player and it's a foul. From your team's fifth foul on, every foul is a penalty.
 Kurallar|Rules
 Bantlar|Boards
 Top dışarı çıkmaz, bantlardan döner.|The ball never goes out, it bounces off the boards.

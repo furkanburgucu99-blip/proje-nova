@@ -92,7 +92,7 @@ Kullanılan kayıt ve modellerin hepsi kamu malıdır (CC0): silah sesleri [Free
 
 - `futbol/NOTLAR.md`: oyundan önce yapılan literatür taraması ve her maddeden çıkan karar.
 - `futbol/oyun.js`: top fiziği, kurallar, botlar, kaleci. Çizim ve ağ bilmez, node içinde çalışır.
-- `futbol/kare.js`: yayınlanan anları ekrana çevirir. `futbol/gorunum.js`: stat, seyirci, fileler, kamera. `futbol/oyuncu.js`: futbolcu ve formalar.
+- `futbol/kare.js`: yayınlanan anları ekrana çevirir. `futbol/gorunum.js`: saha, panolar, fileler, kamera. `futbol/stat.js`: tribün, seyirci, dev ekran, ışık, alev. `futbol/oyuncu.js`: futbolcu ve formalar.
 - `futbol/hal.js`: yayın paketi, oynatma ve kendi futbolcunun öngörülmesi.
 - `futbol/ses.js`: gerçek kayıtlar (`ses.bin`, `tribun.bin`; hepsi CC0, liste `futbol/KAYNAK-SES.md`). `futbol/ana.js`: kumanda, lobi, ayarlar, çalışma, karne, tekrar. `futbol/en.js`: İngilizce.
 - `futbol/oyuncu.bin`: futbolcu bedeni ve hareketleri. `futbol/seyirci.bin`: seyirci.
