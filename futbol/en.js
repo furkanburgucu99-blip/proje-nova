@@ -44,7 +44,6 @@ Rakibin|Opponent
 Maç süresi|Match length
 Botlar|Bots
 Kolay|Easy
-Orta|Medium
 Zor|Hard
 Duraklat|Paused
 Maç arkada devam ediyor.|The match goes on in the background.
@@ -183,6 +182,30 @@ Ara pas|Through
 Çalım|Dribble
 Değiştir|Switch
 Kap|Tackle
+Orta, aşırtma / karşıla|Cross, chip / contain
+Orta|Cross
+Karşıla|Contain
+Yandasın: Orta ile ceza sahasına kes|You're out wide: Cross into the box
+Karşıla’yı basılı tut, önünü kapat|Hold Contain to block the way
+Dokun: yakındaki arkadaşına. Basılı tut: daha uzaktakine, daha sert. Kesik halka kimin alacağını gösterir.|Tap: nearby teammate. Hold: further and harder. The dashed ring shows who gets it.
+Koşan arkadaşının önüne. Uzun basış daha derine atar.|Into a teammate's run. Hold to play it deeper.
+Yanda: ceza sahasına orta; kısa basış ön direk, uzun basış arka direk. Kaleye dönükken: kalecinin üstünden aşırtma. Başka yerde: uzun top.|Out wide: cross into the box, tap for near post, hold for far post. Facing goal: chip over the keeper. Elsewhere: long ball.
+Dokun: plase. Basılı tut: sert. Top havadayken bas: kafa ya da vole.|Tap: placed shot. Hold: power. Press while the ball is in the air: header or volley.
+Şut’u tutarken|While holding Shoot
+Aşağı kaydır: yerden sert. Yukarı kaydır: şut aldatması.|Slide down: low drive. Slide up: fake shot.
+Yön yok|No direction
+Makas: rakibi yerinde kandırır.|Stepover: fools the defender on the spot.
+Yana|Sideways
+Kesme: yana ani dönüş.|Cut: a sharp turn to the side.
+Geriye|Backwards
+Topuk çekişi: ters yöne dönüş.|Drag back: turn the other way.
+İleri|Forwards
+Topu önüne açar, depara kalkarsın.|Knock the ball ahead and burst after it.
+Rakibe doğru|At a defender
+Beşlik: üstüne gelen rakibin bacak arası. Duran rakip topu keser.|Nutmeg: through the legs of a defender coming at you. One standing still will block it.
+Yakınken topa ayak uzat. Yan yana koşarken omuz olur. Kaçırırsan bir an geç kalırsın.|Reach for the ball up close. Running side by side it becomes a shoulder charge. Miss and you're late for a moment.
+Basılı tut: topla kale arasında kalır, yüzün topta, şut ve pas yolunu kapatırsın.|Hold: stay between ball and goal, facing the ball, blocking shots and passes.
+Basılı tuttukça bir arkadaşın da topa basar.|While held, a teammate presses the ball too.
 Baskı|Press
 Kay|Slide
 deneme|tries
@@ -224,7 +247,7 @@ Değiştir, topa en yakın arkadaşına geçirir|Switch moves you to the player 
 Oyun dosyaları inmedi. İnternetini kontrol edip sayfayı yenile.|The game files didn't load. Check your internet and reload.
 Bu tarayıcı 3B çizimi desteklemiyor.|This browser doesn't support 3D graphics.
 Takım değiştir|Switch team`.split('\n').map(l => l.split('|'))), t = s => cevir(s);
-const P = [[/^%(\d+)$/, '$1%'],   [/^(\d+) galibiyet$/, '$1 wins'], [/^(\d+) bot$/, '$1 bots'], [/^(\d+) dk$/, '$1 min'], [/^(\d+) dakika, botlar (.+)$/, (m, a, b) => `${a} minutes, bots: ${{ kolay: 'easy', orta: 'medium', zor: 'hard' }[b.replace('.', '')] || b}.`], [/^(\d+) ms, yedek yol$/, '$1 ms, backup'], [/^(\d+) ms \(yedek yol\)$/, '$1 ms (backup)'],
+const P = [[/^(.+) tutarken$/, 'While holding $1'], [/^Çalım \((.+)\)$/, (m, a) => `Dribble (${t(a)})`], [/^(.+): basılı tut, önünü kapat$/, 'Hold $1 to block the way'], [/^Yandasın: (.+) ile ceza sahasına kes$/, "You're out wide: $1 crosses into the box"], [/^(.+): yerden sert\. (.+): şut aldatması\.$/, '$1: low drive. $2: fake shot.'],[/^%(\d+)$/, '$1%'],   [/^(\d+) galibiyet$/, '$1 wins'], [/^(\d+) bot$/, '$1 bots'], [/^(\d+) dk$/, '$1 min'], [/^(\d+) dakika, botlar (.+)$/, (m, a, b) => `${a} minutes, bots: ${{ kolay: 'easy', orta: 'medium', zor: 'hard' }[b.replace('.', '')] || b}.`], [/^(\d+) ms, yedek yol$/, '$1 ms, backup'], [/^(\d+) ms \(yedek yol\)$/, '$1 ms (backup)'],
   [/^(\d+) \/ (\d+) gol$/, '$1 / $2 goals'], [/^En iyin (\d+)\.$/, 'Your best is $1.'], [/^Penaltılar (.+)$/, 'Penalties $1'], [/^(\d+) gol$/, '$1 goals'], [/^(\d+) asist$/, '$1 assists'], [/^(\d+) kurtarış$/, '$1 saves'], [/^(\d+) top kapma$/, '$1 steals'], [/^(\d+) pas$/, '$1 passes'], [/^Şutta en iyin (.+), penaltıda (.+)\.$/, 'Your best: $1 shooting, $2 penalties.'],
   [/^(.+) katıldı$/, '$1 joined'], [/^(.+) geri döndü$/, '$1 is back'], [/^(.+) koptu, dönene kadar yerine bot oynuyor$/, '$1 dropped, a bot plays until they return'], [/^Asist: (.+)$/, 'Assist: $1'], [/^(.+), kendi kalesine \((.*)\)$/, '$1, own goal ($2)'], [/^Tekrar\. Geçmek için (.+)$/, (m, a) => `Replay. ${t(a)} to skip`], [/^Uz\. (.+)$/, 'ET $1'],
   [/^(.+) ile yürü$/, (m, a) => a.split(' ').length > 4 ? 'Move with the arrow keys' : `Move with ${a}`], [/^Koşmak için (.+)$/, (m, a) => `Hold ${t(a)} to sprint`], [/^(.+): baktığın yöne pas$/, (m, a) => `${t(a)}: pass where you're facing`], [/^(.+): basılı tut, bırakınca vurur$/, (m, a) => `Hold ${t(a)}, release to shoot`], [/^(.+): koşan arkadaşının önüne pas$/, (m, a) => `${t(a)}: pass into a teammate's run`], [/^Rakip yaklaştı: (.+) ile sıyrıl$/, (m, a) => `Defender close: slip away with ${t(a)}`], [/^Yaklaşınca (.+) ile topu kap$/, (m, a) => `Tackle with ${t(a)} when close`], [/^(.+): topa en yakın arkadaşına geç$/, (m, a) => `${t(a)}: switch to the player nearest the ball`],

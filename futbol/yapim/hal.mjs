@@ -1,7 +1,7 @@
 // Yayın paketi ve oynatma denemesi: yapay gecikme, dalgalanma ve kayıpla gerçek maç oynatılır; geri sıçrama ve sapma ölçülür.
-import * as G from '../oyun.js?v=2';
+import * as G from '../oyun.js?v=3';
 import { yaz, oku, Oynat, Tahmin } from '../hal.js';
-import { read } from '../kare.js?v=2';
+import { read } from '../kare.js?v=3';
 let hata = 0; const ol = (ad, k, x = '') => { console.log((k ? '✓ ' : '✗ ') + ad, x); if (!k) hata++; };
 { const m = new G.Match({ level: 1, half: 60 }); let en = 0; for (let i = 0; i < 4000; i++) { m.step(); if (i % 40) continue; const a = G.snap(m), u = yaz([a], [['abc', 4]]), r = oku(u, ['abc', 'x']), s = r.l[0]; a.forEach((v, j) => { if (j === 9 || (j - 19) % 10 === 6 && v > 6e4) return; en = Math.max(en, Math.abs(v - s[j])); }); if (r.w[0][0] !== 'abc' || r.w[0][1] !== 4) en = 99; } ol('paket kayıpsız çevriliyor', en <= .5, `en büyük fark ${en}, ${yaz([G.snap(m), G.snap(m)], [['a', 1], ['b', 2]]).length} bayt`); ol('bozuk paket reddediliyor', oku(new Uint8Array([7, 1, 9, 3]), []) === null && oku(new Uint8Array(0), []) === null); }
 const rnd = (() => { let a = 5; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();
