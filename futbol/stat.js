@@ -22,7 +22,7 @@ function cek(kesit, a, b, renk, adim = 1.6) {
 const kutu = (w, h, d, x, y, z, ry = 0, rx = 0, c = [.3, .32, .35]) => { const g = new T.BoxGeometry(w, h, d).rotateX(rx).rotateY(ry).translate(x, y, z), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new T.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; };
 
 export class Stat {
-  constructor(s, r, kisi) { this.s = s; this.r = r; this.U = { zaman: { value: 0 }, cos: { value: new T.Vector2() }, flas: { value: 1 } }; this.yakin = new T.Group(); this.yakin.visible = false; s.add(this.yakin); this.beton(); this.cati(); this.koltuklar(); this.insan(kisi); this.ekranlar(); this.saha(); }
+  constructor(s, r, kisi) { this.s = s; this.r = r; this.U = { zaman: { value: 0 }, cos: { value: new T.Vector2() }, flas: { value: 1 } }; this.yakin = new T.Group(); this.yakin.visible = false; s.add(this.yakin); this.beton(); this.cati(); this.koltuklar(); this.insan(kisi); this.ekranlar(); this.saha(); this.alevler(); }
   beton() {
     const kes = [[0, 0], [0, A0 + .55], [.14, A0 + .55], [.14, A0 - .1]]; for (let i = 0; i < ALT; i++) { const [d, y] = sira(i); kes.push([d + .14, y], [d + BD + .14, y]); if (i < ALT - 1) kes.push([d + BD + .14, y + AY]); } const sd = ALT * BD + .14, sy = A0 + (ALT - 1) * AY; kes.push([sd + .5, sy], [sd + .5, UH - 1.25], null, [U0 - .55, UH - 1.25], [U0 - .55, UH + .5], [U0 - .4, UH + .5], [U0 - .4, UH]); for (let i = ALT; i < ALT + UST; i++) { const [d, y] = sira(i); kes.push([d, y], [d + BD, y]); if (i < ALT + UST - 1) kes.push([d + BD, y + UY]); } kes.push([ARKA, UH + UST * UY - UY], [ARKA, CATI - .6]);
     const renk = (k, r) => { const p = kes[k + r] || [0, 0], dik = kes[k + 1] && kes[k] && abs(kes[k + 1][0] - kes[k][0]) < .01, ust = p[0] > U0 - .6, b = ust ? lerp(.2, .1, clamp((p[0] - U0) / 9, 0, 1)) : lerp(.27, .1, clamp(p[0] / 9.5, 0, 1)); const m = dik ? r ? .95 : .55 : r ? .6 : 1; return [b * m * .92, b * m * .98, b * m * 1.12]; };
@@ -86,7 +86,15 @@ float e=ph.y<.5?cosku.x:cosku.y;float a=smoothstep(.38,.52,clamp(e*1.5-ph.x*.6,0
     for (const k of [-1, 1]) { const x = k * 6.5, z = -14.55; g.push(kutu(5.2, .12, 1.1, x, 2.05, z, 0, 0, [.55, .6, .66]), kutu(5.2, 2, .06, x, 1.05, z - .52, 0, 0, [.12, .16, .24]), kutu(.06, 2, 1.05, x - 2.57, 1.05, z, 0, 0, [.3, .36, .44]), kutu(.06, 2, 1.05, x + 2.57, 1.05, z, 0, 0, [.3, .36, .44])); for (let i = 0; i < 7; i++) g.push(kutu(.5, .75, .5, x - 2.1 + i * .7, .5, z - .2, 0, 0, k < 0 ? [.5, .1, .12] : [.1, .2, .5])); }
     for (const [x, z] of [[-14.6, -14.4], [14.6, -14.4], [-23.6, -10], [23.6, -10], [0, -14.4]]) { const a = atan2(-x * .4, -z); g.push(kutu(.05, 1.4, .05, x - .25, .7, z, 0, .2, [.1, .1, .1]), kutu(.05, 1.4, .05, x + .25, .7, z, 0, -.2, [.1, .1, .1]), kutu(.3, .34, .62, x, 1.55, z, a, 0, [.07, .07, .08]), kutu(.16, .16, .3, x + sin(a) * .42, 1.55, z + cos(a) * .42, a, 0, [.16, .16, .18])); } this.s.add(new T.Mesh(mergeGeometries(g), this.mal));
   }
-  kare(time, ex, dt) { this.U.zaman.value = time; const e = this.U.cos.value, k = 1 - Math.exp(-4 * dt); e.x = lerp(e.x, ex[0], k); e.y = lerp(e.y, ex[1], k); }
+  kare(time, ex, dt) { this.U.zaman.value = time; const e = this.U.cos.value, k = 1 - Math.exp(-4 * dt); e.x = lerp(e.x, ex[0], k); e.y = lerp(e.y, ex[1], k); this.alevKare(dt); }
+  /** Golde kalenin iki yanından yükselen alev sütunları */
+  alevler() {
+    const t = tex(cvs(64, 128, g => { const q = g.createRadialGradient(32, 96, 2, 32, 84, 60); q.addColorStop(0, 'rgba(255,250,215,1)'); q.addColorStop(.25, 'rgba(255,190,70,.85)'); q.addColorStop(.6, 'rgba(240,90,20,.35)'); q.addColorStop(1, 'rgba(120,20,0,0)'); g.fillStyle = q; g.beginPath(); g.ellipse(32, 70, 24, 58, 0, 0, 7); g.fill(); })); this.alev = [];
+    for (const k of [-1, 1]) for (const z of [-7.2, -5.4, 5.4, 7.2]) for (let i = 0; i < 3; i++) { const m = new T.Sprite(new T.SpriteMaterial({ map: t, blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); m.center.set(.5, .08); m.position.set(k * 23.6, .9, z); m.visible = false; this.s.add(m); this.alev.push({ m, k, i, z }); } this.alT = 9;
+  }
+  /** yan: golün atıldığı kale (-1 ya da 1) */
+  yak(yan) { this.alT = 0; this.alY = yan; }
+  alevKare(dt) { if (this.alT > 3) return; this.alT += dt; const t = this.alT; for (const a of this.alev) { const ac = a.k === this.alY && t < 2.4, puf = max(0, sin((t * 2.6 - abs(a.z) * .13) * PI)); a.m.visible = ac && puf > .05; if (!a.m.visible) continue; const h = (1.6 + puf * 3.4) * (1 - a.i * .22) * (.9 + random() * .2); a.m.scale.set(.9 + a.i * .25 + random() * .12, h, 1); a.m.material.opacity = min(1, puf * 1.5) * .8; a.m.material.rotation = (random() - .5) * .14; } }
   /** Yük kademesi 0..4 */
   level(n) { for (const I of this.fans) I.count = I.resim ? I.tam * [1, 1, 1, .8, .55][n] | 0 : I.tam * [1, 1, .85, .6, .35][n] | 0; this.koltuk.visible = n < 3; for (const f of this.flares) f.visible = n < 4; this.hh.visible = n < 3; this.flaslar.visible = n < 4; this.bay.visible = n < 4; }
 }
