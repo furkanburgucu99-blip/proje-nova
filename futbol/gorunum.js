@@ -5,12 +5,12 @@ import * as O from './oyuncu.js?v=3';
 const { L, W, C, GW, GH, GD, R, clamp, lerp, min, max, abs, sin, cos, hypot, atan2, exp, PI, random } = G;
 const cvs = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; }, tex = (c, o) => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return Object.assign(t, o); }, rgba = (r, g, b, a) => `rgba(${r},${g},${b},${a})`;
 export const TAKIM = [
-  { ad: 'Lodos', forma: '#c4212c', serit: '#f3e7d3', kol: '#8f1420', sort: '#f3e7d3', corap: '#c4212c', yazi: '#ffffff', cizgi: '#8f1420', desen: 'cubuk', renk: '#ff5a5f' },
+  { ad: 'Lodos', forma: '#c4212c', serit: '#f3e7d3', kol: '#8f1420', sort: '#f3e7d3', corap: '#c4212c', yazi: '#ffffff', cizgi: '#8f1420', desen: 'cubuk', renk: '#ff4d58' },
   { ad: 'Poyraz', forma: '#1c3f8f', serit: '#e9f0fa', kol: '#142c66', sort: '#142c66', corap: '#1c3f8f', yazi: '#ffffff', cizgi: '#142c66', desen: 'omuz', renk: '#6fa4ff' },
-  { ad: 'Karabatak', forma: '#17181b', serit: '#f5b921', kol: '#17181b', sort: '#17181b', corap: '#f5b921', yazi: '#f5b921', cizgi: '#17181b', desen: 'kusak', renk: '#f5b921' },
-  { ad: 'Çınar', forma: '#10734a', serit: '#f2f4ee', kol: '#0b5636', sort: '#f2f4ee', corap: '#10734a', yazi: '#ffffff', cizgi: '#0b5636', desen: 'cubuk', renk: '#46d08f' },
-  { ad: 'Martı', forma: '#f0f3f5', serit: '#6cb8dd', kol: '#6cb8dd', sort: '#6cb8dd', corap: '#f0f3f5', yazi: '#173a52', cizgi: '#ffffff', desen: 'kusak', renk: '#e6f4fb' },
-  { ad: 'Pusula', forma: '#ea6a1f', serit: '#2a1a3c', kol: '#2a1a3c', sort: '#2a1a3c', corap: '#ea6a1f', yazi: '#ffffff', cizgi: '#2a1a3c', desen: 'omuz', renk: '#ff9145' }];
+  { ad: 'Karabatak', forma: '#17181b', serit: '#f5b921', kol: '#17181b', sort: '#17181b', corap: '#f5b921', yazi: '#f5b921', cizgi: '#17181b', desen: 'kusak', renk: '#ffdc3d' },
+  { ad: 'Çınar', forma: '#10734a', serit: '#f2f4ee', kol: '#0b5636', sort: '#0a3f2a', corap: '#10734a', yazi: '#ffffff', cizgi: '#0b5636', desen: 'cubuk', renk: '#7cf0b4' },
+  { ad: 'Martı', forma: '#f0f3f5', serit: '#6cb8dd', kol: '#6cb8dd', sort: '#6cb8dd', corap: '#f0f3f5', yazi: '#173a52', cizgi: '#ffffff', desen: 'kusak', renk: '#f4faff' },
+  { ad: 'Pusula', forma: '#ea6a1f', serit: '#2a1a3c', kol: '#2a1a3c', sort: '#2a1a3c', corap: '#ea6a1f', yazi: '#ffffff', cizgi: '#2a1a3c', desen: 'omuz', renk: '#ff8a3a' }];
 const ELDIVEN = [{ forma: '#d7e63c', serit: '#20262b', kol: '#d7e63c', sort: '#20262b', corap: '#d7e63c', yazi: '#20262b', cizgi: '#d7e63c', desen: '' }, { forma: '#a55bd0', serit: '#f3eefa', kol: '#a55bd0', sort: '#3a1f4d', corap: '#a55bd0', yazi: '#ffffff', cizgi: '#5d2b7d', desen: '' }];
 
 /** Yakından bakınca ot, uzaktan bakınca biçme şeridi: şerit, ona hangi yönden bakıldığına göre açılır koyulur */
