@@ -165,13 +165,19 @@ export class Adam {
   /** Bir kare: s konum ve hareket, dt süre */
   draw(s, dt, time) {
     s.tohum = this.tohum; if (!this.first) { this.faz = (this.faz + s.v * dt / stride(s.v)) % 1; if (this.kay) { const k = this.kay * min(1, dt * 14); this.faz = (this.faz + k + 1) % 1; this.kay -= k; } } this.dokun(s, dt); s.faz = this.faz; posture(this.p, s, time); const p = this.p, o = this.old; if (this.first) { o.q.set(p.q); o.h = p.h; o.rz = 0; this.first = false; } blend(o, p, 1 - Math.exp(-24 * dt)); o.rz = lerp(o.rz, p.rz, 1 - Math.exp(-34 * dt)); o.dy = lerp(o.dy || 0, p.dy, 1 - Math.exp(-30 * dt));
-    for (let i = 0; i < NB; i++) this.bones[i].quaternion.fromArray(o.q, i * 4); this.bones[0].position.set(0, 0, 0); this.mesh.position.y = 0; this.tilt.position.set(o.dy, o.h, 0); this.tilt.rotation.set(s.lean || 0, 0, o.rz + (s.roll || 0)); this.g.position.set(s.x, 0, s.z); this.g.rotation.y = s.yaw; if (s.b) this.temas(s, dt);
+    for (let i = 0; i < NB; i++) this.bones[i].quaternion.fromArray(o.q, i * 4); this.bones[0].position.set(0, 0, 0); this.mesh.position.y = 0; this.tilt.position.set(o.dy, o.h, 0); this.tilt.rotation.set(s.lean || 0, 0, o.rz + (s.roll || 0)); this.g.position.set(s.x, 0, s.z); this.g.rotation.y = s.yaw; if (s.b) this.temas(s, dt); this.bas_(s, dt);
   }
   /** Top ayaktayken her dokunuş: topun hızı ansızın değiştiyse ayak o an topa uzanır, adım da ona uyar */
   dokun(s, dt) {
     const b = s.b, e = this.tb ||= { x: 0, z: 0, k: 0, t: 0 }; if (!b) return; const f = hypot(b.vx - e.x, b.vz - e.z), d = hypot(b.x - s.x, b.z - s.z); e.x = b.vx; e.z = b.vz; e.t += dt;
-    if (s.sahip && f > .7 && d < 1.1 && b.y < .6 && e.t > .1 && !s.iz) { e.t = 0; const yan = (b.x - s.x) * cos(s.yaw) - (b.z - s.z) * sin(s.yaw); e.yan = abs(yan) > .09 ? yan > 0 ? 1 : -1 : -(e.yan || 1); const h = faz1(), hedef = e.yan > 0 ? h : h + .5; let k = (hedef - this.faz) % 1; if (k > .5) k -= 1; if (k < -.5) k += 1; this.kay = clamp(k, -.22, .22); }
+    if (s.sahip && f > .7 && d < 1.1 && b.y < .6 && e.t > .1 && !s.iz) { e.t = 0; const yan = (b.x - s.x) * cos(s.yaw) - (b.z - s.z) * sin(s.yaw); e.yan = abs(yan) > .09 ? yan > 0 ? 1 : -1 : -(e.yan || 1); const h = faz1(), hedef = e.yan > 0 ? h : h + .5; let k = (hedef - this.faz) % 1; if (k > .5) k -= 1; if (k < -.5) k += 1; this.kay = clamp(k, -.1, .1); }
     e.k = s.sahip && !s.iz ? 1 - soft(clamp((e.t - .05) / .15, 0, 1)) : 0; if (s.sahip && !s.iz && s.u) s.u.ayak = max(s.u.ayak, e.k * soft(clamp((1.25 - d) / .4, 0, 1)));
+  }
+  /** Basan ayak yerde kalır: yere inen ayağın burnu o noktaya kilitlenir, beden üstünden geçer, ayak kalkınca bırakılır */
+  bas_(s, dt) {
+    const K = this.kilit ||= [{ k: 0 }, { k: 0 }], B = this.bones, ok = !s.iz && s.v > .9 && s.v < 9; if (!ok && K[0].k < .02 && K[1].k < .02) { K[0].on = K[1].on = 0; return; } this.g.updateMatrixWorld(true); const t = this.k1 ||= V(), h = this.k2 ||= V(), on = this.k3 ||= V(), y = [0, 0];
+    ['L', 'R'].forEach((D, i) => { B[IX['parmak' + D]].getWorldPosition(t); y[i] = t.y; K[i].x1 = t.x; K[i].z1 = t.z; }); ['L', 'R'].forEach((D, i) => { const q = K[i], topta = this.u.ayak > .25 && (this.u.yan > 0) === (D === 'L'), yerde = ok && !topta && (y[i] < y[1 - i] + .015 || this.u.ayak > .25) && y[i] < .1, u = hypot(q.x1 - (q.x ?? 0), q.z1 - (q.z ?? 0));
+      if (yerde && !q.on) { q.on = 1; q.x = q.x1; q.z = q.z1; q.k = 1; } else if (q.on && (!yerde && !(u < .3 && !topta && y[i] < .13 && this.u.ayak > .1) || u > .34)) q.on = 0; q.k = q.on ? 1 : q.k * Math.exp(-22 * dt); if (q.k < .03 || u > .6) { q.k = q.on ? q.k : 0; return; } if (u < .004) return; const ay = B[IX['ayak' + D]]; ay.getWorldPosition(h); h.x += q.x - q.x1; h.z += q.z - q.z1; coz(B[IX['but' + D]], B[IX['kaval' + D]], ay, h, q.k, on.set(sin(s.yaw), .2, cos(s.yaw))); });
   }
   /** s.b: top, s.u: uzan() sonucu */
   temas(s, dt) {

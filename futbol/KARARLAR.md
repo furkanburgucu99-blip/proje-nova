@@ -32,3 +32,7 @@
 | Sert şutta ayak topa 0,12 yerine 0,18 sn'de değer | Vuruşta gerilme görünmüyordu | Eleştirmenin ölçütü ≥ 0,15 sn. Karşılığı 0,06 sn geç çıkan şut |
 | Uzak ve topu yeni almışken vurulan şut daha isabetsiz; pastan gelen şut etkilenmez | Zor'da her yerden vurmak 12/12 kazandırıyordu | 7/24'e indi, pas 14/24 |
 | Ara pas, rakibin yolu kesme süresini hesaplar | Yarısı kesiliyordu | Normal'de rakibe %20–25 |
+| Kaleci topu eline alınca rakip botlar kendi yarısına çekilir, iki takım için de | Kaleci dağıttığı topların %66–72'sini 3 sn içinde kaybediyordu | Salon futbolundaki kale çıkışı gibi; kayıp %43–52'ye indi |
+| Uzak şut az savrulur ama yavaş gider | Geniş sapma, kaçan şutu bedava ara pasa çeviriyordu: %35–40'ı atan takıma dönüyordu | Dönen şut %20'ye indi, kalecinin tuttuğu iki katına çıktı |
+| Yere basan ayak o noktaya kilitlenir | Top sürerken ayak kayıyordu | Toplu koşuda kayma 0,72'den 0,31'e |
+| Ayrıntılı seyirci yalnız sevinç ve tekrarda | Maç kamerasında yüz seçilmiyor, üçgen sayısı %70 artıyordu | |

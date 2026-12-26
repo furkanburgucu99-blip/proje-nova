@@ -68,3 +68,17 @@ Oynanış 5,5, vuruş 5,5, bot 5,5, kaleci 5,5, karakter 5,5, saha ve seyirci 6,
 | 9 | orta | Elle oyuncu değiştirince misafirde öngörü kapanıyor | düzeldi: 0,00 → 0,99 m. Rakip kesin önce yetişecekse kilit de bırakılır |
 | 10 | orta | Vuruşta gerilme yok, yüz ve el sert | düzeldi: sert şutta 0,18 sn gerilme, kaş ve parmaklar yeniden. Kafa vuruşunda baş–top arası hâlâ 46 cm, yakın seyirci hâlâ kaba |
 | 11 | düşük | İpucu, “Gol” yazısı, “Paused”, penaltıda seviye farkı | düzeldi; penaltı farkı yeniden ölçülmedi. Telefonda haritanın alt ortayı örtmesi açık |
+
+## 4. tur: 6,2 / 10
+
+Oynanış 6, vuruş 6, bot 5,5, kaleci 5,5, karakter 6, saha ve seyirci 6,5, animasyon 6, ses 6 (yalnız koddan), arayüz 7, ilk deneyim 6, çevrim içi 7,5, erişilebilirlik 6,5, teknik 7. Kritik bulgu yok. Aşağıdaki düzeltmelerden sonra yeniden puanlanmadı.
+
+| # | Önem | Sorun | Sonuç |
+|---|---|---|---|
+| 1 | yüksek | Şut yağdırmak pasla oynamaktan iyi (Zor 42/64, pas 39/64) | **açık**: son yapıda Zor'da şut 19/24, pas 10/24. Uzak şut yavaşlatıldı, kaleci tutunca rakip kendi yarısına çekiliyor; kalecinin dağıttığı topu 3 sn içinde kaybetmesi %66'dan %52'ye indi. Galibiyet oranını düşürmedi. Süngerli kale arkası, sönük blok ve uzun şuttan sonra yorgunluk da denendi, fark gürültü içinde kaldığı için alınmadı |
+| 2 | yüksek | Normal–Zor arası 52 puan | düzeldi: acemi vekili Kolay 18/20, Normal 39/60, Zor 18/60. Aralar 25 ve 35 |
+| 3 | orta | Kafa şutunda beden hedefe dönmüyor (ortanca 101°) | büyük ölçüde: ortanca 45°, alın–top %90'da 36 cm. 90°'yi aşan kafa %22 (ölçüt %5'ti) |
+| 4 | orta | Top sürerken ayak kayıyor | düzeldi: basan ayak yere kilitlenir. Toplu koşu 0,72 → 0,31, yürüyüş 1,27 → 0,32 |
+| 5 | orta | Şut aldatması Usta'yı %62 geçiyor | düzeldi: %34–44. Makas %1, yana %2 hâlâ etkisiz |
+| 6 | orta | Ayrıntılı seyirci maç kamerasında ağır | düzeldi: yalnız sevinç ve tekrarda; maçta 272 bin üçgen, önceki yayında 262 bin |
+| 7 | düşük | 568 pikselde lobi, harita okunurluğu, büyük düğmeyle çakışma, penaltıda seviye farkı, kopma yazısı, seyirci eli | düzeldi: penaltı köşe vuruşu Kolay %75, Usta %59. 3,5 m içine koşarak vurmak hâlâ %1 gol |

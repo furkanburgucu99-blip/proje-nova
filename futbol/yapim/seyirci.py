@@ -3,7 +3,10 @@
 import os, sys, struct
 _b = os.path.dirname(os.path.abspath(__file__)); _s = open(os.path.join(_b, 'beden.py')).read(); exec(_s[:_s.index('# ---- Forma ----')])
 F = [f for f in G['body'] if V0[f][:, 1].mean() > .05]; ids = np.unique(np.concatenate(F)); mp = {a: i for i, a in enumerate(ids)}; tv = V0[ids]; tw = W[ids]; tt = np.array([[mp[q[0]], mp[q[k]], mp[q[k + 1]]] for q in F for k in range(1, len(q) - 1)]); n = normal(tv, tt); E = komsu(tt); q = yumusat(tv, E, 6, tv[:, 1] < 1.5); y = q[:, 1]
-kl = tw[:, YANLAR('kol', 'on', 'el')].sum(1); bs = tw[:, [ix('bas')]].sum(1); q += normal(q, tt) * (np.where((bs > .4) | (tw[:, YANLAR('el')].sum(1) > .4), .003, np.where(y > .86, .03, .02)))[:, None]
+el_ = tw[:, YANLAR('el')].sum(1)
+for sg in (1, -1):   # parmaklar yumruğa toplanır: el köşeleri küçük bir yumurtanın yüzüne oturur
+    m = (el_ > .4) & (q[:, 0] * sg > 0); c = q[m].mean(0); c = c + (q[(el_ > .4) & (el_ < .7) & (q[:, 0] * sg > 0)].mean(0) - c) * .45; d = q[m] - c; d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; q[m] += (c + d * [.04, .052, .045] - q[m]) * np.clip((el_[m] - .4) / .4, 0, 1)[:, None]
+kl = tw[:, YANLAR('kol', 'on', 'el')].sum(1); bs = tw[:, [ix('bas')]].sum(1); q += normal(q, tt) * (np.where((bs > .4) | (tw[:, YANLAR('el')].sum(1) > .4), .004, np.where(y > .86, .03, .02)))[:, None]
 # kollar aşağı iner
 for d, D in enumerate('LR'):
     A = P[ix('kol' + D)]; s = (kl > 0) & (q[:, 0] * (1 if d == 0 else -1) > 0); R3 = np.array(Matrix.Rotation((-1 if d == 0 else 1) * .8, 3, 'Z')); q[s] = q[s] + (((q[s] - A) @ R3.T + A) - q[s]) * kl[s][:, None]
