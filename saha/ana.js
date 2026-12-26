@@ -4,7 +4,7 @@
 import * as G from './oyun.js?v=23';
 import { parkur, yildiz, sn, izle, nerede, sar, ac } from './kosu.js?v=3';
 import { View, load as models, LOOKS, tidy } from './gorunum.js?v=25';
-import { Net, newCode, newId } from './ag.js?v=18';
+import { Net, newCode, newId } from './ag.js?v=19';
 import * as KON from './hal.js?v=3';
 import * as S from './ses.js?v=11';
 import * as K from './tus.js?v=3';

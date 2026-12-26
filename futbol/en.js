@@ -75,6 +75,15 @@ Atılan gol|Goals
 İsabetli şut|Shots on target
 Yerini bulan pas|Completed passes
 Faul|Fouls
+Faul!|Foul!
+Faul! Bir sonraki penaltı|Foul! The next one is a penalty
+Beşinci faul: penaltı|Fifth foul: penalty
+Başla: yön ver ya da pas at|Kick off: move or pass
+Santra sizde|Your kick-off
+Santra rakipte|Their kick-off
+Eminim, bitir|Yes, end it
+Eminim, herkes için bitir|Yes, end it for everyone
+Eminim, çık|Yes, leave
 Odada kazanılan maç|Matches won in this room
 Tamamladın|Completed
 Maçtaki topla, maçtaki kaleciye karşı. Süre baskısı yok, yalnız en iyi sonucun tutulur.|The match ball against the match keeper. No rush, only your best result is kept.
@@ -119,7 +128,7 @@ Top rakipteyken|When they have the ball
 Topa en yakın arkadaşına geç.|Switch to the teammate nearest the ball.
 Yakınken topa ayak uzat. Kaçırırsan bir an geç kalırsın.|Stick a foot in when close. Miss, and you're a moment late.
 Bir arkadaşını topa çağır.|Send a teammate to the ball.
-Kayarak kes. Adama değersen faul.|Slide to cut it out. Touch the player and it's a foul.
+Kayarak kes. Adama değersen faul, takımın beşinci faulünden sonra her faul penaltı.|Slide to cut it out. Touch the player and it's a foul. From your team's fifth foul on, every foul is a penalty.
 Kurallar|Rules
 Bantlar|Boards
 Top dışarı çıkmaz, bantlardan döner.|The ball never goes out, it bounces off the boards.
