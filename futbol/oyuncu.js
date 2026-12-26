@@ -54,7 +54,7 @@ export function posture(o, s, time) {
     case 'mudahale': blend(o, Q.bacak, soft(clamp(t / .09, 0, 1) * clamp((.45 - t) / .2, 0, 1))); break;
     case 'kay': { const k = soft(clamp(t / .13, 0, 1) * clamp((1.15 - t) / .3, 0, 1)); blend(o, Q.kay, k); break; }
     case 'dus': { const k = soft(clamp(t / .3, 0, 1) * clamp((1.5 - t) / .45, 0, 1)); blend(o, Q.yer, k); break; }
-    case 'dal': { const k = soft(clamp(t / .16, 0, 1) * clamp((1.25 - t) / .4, 0, 1)); mixTo(B, Q.uzan); if (s.kol < 0) mirror(B); blend(o, B, k); const up = clamp(t / .34, 0, 1), air = sin(PI * clamp(t / .62, 0, 1)); o.rz = -s.kol * 1.42 * soft(up) * clamp((1.2 - t) / .4, 0, 1) * (1 - .28 * s.yuk); o.h = lerp(o.h, .24 + air * (.12 + s.yuk * .75), k); o.dy = 1; break; }
+    case 'dal': { const k = soft(clamp(t / .12, 0, 1) * clamp((1.25 - t) / .4, 0, 1)); mixTo(B, Q.uzan); if (s.kol < 0) mirror(B); blend(o, B, k); const up = clamp(t / .24, 0, 1), air = sin(PI * clamp(t / .62, 0, 1)); o.rz = -s.kol * 1.42 * soft(up) * clamp((1.2 - t) / .4, 0, 1) * (1 - .28 * s.yuk); o.h = lerp(o.h, .24 + air * (.12 + s.yuk * .75), k); o.dy = s.kol * .3 * soft(up) * clamp((1.2 - t) / .4, 0, 1); break; }
     case 'yuksek': { const k = soft(clamp(t / .14, 0, 1) * clamp((.8 - t) / .25, 0, 1)); blend(o, Q.yukari, k); o.h += sin(PI * clamp(t / .6, 0, 1)) * .42 * s.yuk; break; }
     case 'kafa': { const k = sin(PI * clamp(t / .5, 0, 1)); o.h += k * .3 * s.yuk; add(o, 'bel', -.35 * sin(PI * 2 * clamp(t / .4, 0, 1)), 0, 0); break; }
     case 'at': { mixTo(B, Q.zafer); const k = clamp(t / .15, 0, 1) * clamp((.5 - t) / .25, 0, 1); blend(o, B, k, names('omuzR kolR onR')); add(o, 'kolR', (t - .2) * 5 * k, 0, 0); break; }
@@ -82,15 +82,46 @@ export function kit(k, no, name, i) {
   const t = new T.CanvasTexture(c); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
+// ---- Temas ---- ayak ve el topa gerçekten uzanır: duruş kayıttan, son santimler iki kemikli çözümden gelir
+/** Bu an hangi uzuv topa ne kadar uzanmalı: { ayak, el, tut } 0..1. p: karedeki futbolcu, b: top, own: top onda mı */
+export function uzan(p, b, own) {
+  const o = { ayak: 0, el: 0, tut: p.hold ? 1 : 0 }; if (p.hold) return o; const d = hypot(b.x - p.x, b.z - p.z), up = (k, t, len) => soft(clamp(t / k, 0, 1)) * (1 - soft(clamp((t - k) / len, 0, 1)));
+  if (p.a === 'sut') o.ayak = up(.12, p.at, .12); else if (p.a === 'pas') o.ayak = up(.06, p.at, .12); else if (p.a === 'mudahale') o.ayak = d < 1.5 ? up(.07, p.at, .3) : 0; else if (p.a === 'kay') o.ayak = d < 1.3 && p.at < .7 ? soft(clamp((1.3 - d) / .5, 0, 1)) : 0;
+  else if (p.a === 'dal' || p.a === 'yuksek') o.el = p.at < .75 ? soft(clamp(1.5 - max(0, hypot(d, b.y - 1) - .9) / max(3, hypot(b.vx - p.vx, b.vz - p.vz)) / .16, 0, 1)) * clamp(p.at / .06, 0, 1) : 0;
+  else if (!p.a || p.a === 'savus') { const v = hypot(p.vx, p.vz), rv = hypot(b.vx - p.vx, b.vz - p.vz); if (b.y < .75 && d < 1.05) o.ayak = soft(clamp((1.05 - d) / .38, 0, 1)) * (own ? clamp(.35 + v / 2.5, 0, 1) : clamp(rv / 3, 0, 1)); else if (p.gk && rv > 5) o.el = soft(clamp(1.5 - max(0, d - .7) / rv / .16, 0, 1)); }
+  return o;
+}
+const V = () => new T.Vector3(), vA = V(), vB = V(), vC = V(), vH = V(), vK = V(), vP = V(), vT = V(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion();
+/** Kemiği dünya ekseninde döndürür: 'a' yönü 'b' yönüne gelir */
+function don(bone, a, b) { q1.setFromUnitVectors(a, b); bone.getWorldQuaternion(q2); bone.parent.getWorldQuaternion(q3).invert(); bone.quaternion.copy(q3.multiply(q1.multiply(q2))); bone.updateMatrixWorld(true); }
+/** İki kemik: uç, hedefe k oranında gider; eklem 'kutup' yönüne bükülür */
+function coz(b1, b2, b3, hedef, k, kutup) {
+  b1.getWorldPosition(vH); b2.getWorldPosition(vK); b3.getWorldPosition(vA); const l1 = vH.distanceTo(vK), l2 = vK.distanceTo(vA); vT.copy(vA).lerp(hedef, k); vB.copy(vT).sub(vH); let d = vB.length(); const en = (l1 + l2) * .995; if (d > en) { d = en; } d = max(d, abs(l1 - l2) + .05); vB.normalize(); const x = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(max(0, l1 * l1 - x * x));
+  vP.copy(vK).sub(vH).addScaledVector(kutup, .25); vP.addScaledVector(vB, -vP.dot(vB)); if (vP.lengthSq() < 1e-6) vP.copy(kutup); vP.normalize(); vC.copy(vH).addScaledVector(vB, x).addScaledVector(vP, h); vP.copy(vH).addScaledVector(vB, d);
+  don(b1, vK.sub(vH).normalize(), vB.copy(vC).sub(vH).normalize()); b2.getWorldPosition(vK); b3.getWorldPosition(vA); don(b2, vA.sub(vK).normalize(), vB.copy(vP).sub(vK).normalize());
+}
+
 export class Adam {
   constructor(tex, plain) {
     this.bones = D.kemik.map(k => { const b = new T.Bone(); b.name = k; return b; }); D.kemik.forEach((k, i) => { const p = D.ust[i], a = D.yer[i], o = p < 0 ? [0, 0, 0] : D.yer[p]; this.bones[i].position.set(a[0] - o[0], a[1] - o[1], a[2] - o[2]); if (p >= 0) this.bones[p].add(this.bones[i]); });
-    this.g = new T.Group(); this.eğ = this.tilt = new T.Group(); this.g.add(this.tilt); this.mesh = new T.SkinnedMesh(geo, new (plain ? T.MeshLambertMaterial : T.MeshStandardMaterial)({ map: tex, ...(plain ? {} : { roughness: .78 }) })); this.mesh.add(this.bones[0]); this.tilt.add(this.mesh); this.g.updateMatrixWorld(true); this.mesh.bind(new T.Skeleton(this.bones)); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.p = fresh(); this.old = fresh(); this.first = true; this.faz = Math.random(); this.tohum = Math.random() * 9;
+    this.g = new T.Group(); this.eğ = this.tilt = new T.Group(); this.g.add(this.tilt); this.mesh = new T.SkinnedMesh(geo, new (plain ? T.MeshLambertMaterial : T.MeshStandardMaterial)({ map: tex, ...(plain ? {} : { roughness: .78 }) })); this.mesh.add(this.bones[0]); this.tilt.add(this.mesh); this.g.updateMatrixWorld(true); this.mesh.bind(new T.Skeleton(this.bones)); this.mesh.frustumCulled = false; this.mesh.castShadow = true; this.p = fresh(); this.old = fresh(); this.first = true; this.faz = Math.random(); this.tohum = Math.random() * 9; this.u = { ayak: 0, el: 0, tut: 0, yan: 1, x: 0, y: 0, z: 0, ox: 0, oz: 0 };
   }
   /** Bir kare: s konum ve hareket, dt süre */
   draw(s, dt, time) {
-    s.tohum = this.tohum; if (!this.first) this.faz = (this.faz + s.v * dt / stride(s.v)) % 1; s.faz = this.faz; posture(this.p, s, time); const p = this.p, o = this.old; if (this.first) { o.q.set(p.q); o.h = p.h; o.rz = 0; this.first = false; } blend(o, p, 1 - Math.exp(-24 * dt)); o.rz = lerp(o.rz, p.rz, 1 - Math.exp(-30 * dt));
-    for (let i = 0; i < NB; i++) this.bones[i].quaternion.fromArray(o.q, i * 4); this.bones[0].position.set(0, 0, 0); this.mesh.position.y = 0; this.tilt.position.y = o.h; this.tilt.rotation.set(s.lean || 0, 0, o.rz + (s.roll || 0)); this.g.position.set(s.x, 0, s.z); this.g.rotation.y = s.yaw;
+    s.tohum = this.tohum; if (!this.first) this.faz = (this.faz + s.v * dt / stride(s.v)) % 1; s.faz = this.faz; posture(this.p, s, time); const p = this.p, o = this.old; if (this.first) { o.q.set(p.q); o.h = p.h; o.rz = 0; this.first = false; } blend(o, p, 1 - Math.exp(-24 * dt)); o.rz = lerp(o.rz, p.rz, 1 - Math.exp(-34 * dt)); o.dy = lerp(o.dy || 0, p.dy, 1 - Math.exp(-30 * dt));
+    for (let i = 0; i < NB; i++) this.bones[i].quaternion.fromArray(o.q, i * 4); this.bones[0].position.set(0, 0, 0); this.mesh.position.y = 0; this.tilt.position.set(o.dy, o.h, 0); this.tilt.rotation.set(s.lean || 0, 0, o.rz + (s.roll || 0)); this.g.position.set(s.x, 0, s.z); this.g.rotation.y = s.yaw; if (s.b) this.temas(s, dt);
+  }
+  /** s.b: top, s.u: uzan() sonucu */
+  temas(s, dt) {
+    const u = this.u, w = s.u, B = this.bones, b = s.b, f = 1 - Math.exp(-45 * dt), sy = sin(s.yaw), cy = cos(s.yaw), vurdu = s.iz === 'sut' ? .125 : s.iz === 'pas' ? .065 : 0; for (const k of ['ayak', 'el', 'tut']) u[k] = lerp(u[k], w[k], w[k] > u[k] ? k === 'el' ? 1 - Math.exp(-70 * dt) : f : 1 - Math.exp(-14 * dt));
+    if (!(vurdu && s.t > vurdu + .02) && hypot(b.x - s.x, b.z - s.z) < 2.6) { u.x = b.x - s.x; u.y = b.y; u.z = b.z - s.z; } // vuruştan sonra ayak, topun durduğu yerde kalır
+    const X = s.x + u.x, Z = s.z + u.z, yan = (u.x * cy - u.z * sy); if (w.ayak < .05 || abs(yan) > .2) u.yan = s.iz && s.iz !== 'mudahale' ? s.iz === 'kay' ? -1 : -s.kol : yan > 0 ? 1 : -1;
+    if (max(u.ayak, u.el, u.tut) < .02) return; const d = hypot(u.x, u.z) || 1;
+    // yetişmeyen ayak için beden topa doğru eğilir ve alçalır
+    const D = u.yan > 0 ? 'L' : 'R', but = B[IX['but' + D]], kav = B[IX['kaval' + D]], ay = B[IX['ayak' + D]]; if (u.ayak > .02) { const ek = clamp(d - .5, 0, .6) * u.ayak, lx = u.x / d * ek, lz = u.z / d * ek; this.tilt.position.x += lx * cy - lz * sy; this.tilt.position.z = lx * sy + lz * cy; this.tilt.position.y -= ek * .28; }
+    this.g.updateMatrixWorld(true); const on = this.on ||= V();
+    if (u.ayak > .02) { const h = this.h1 ||= V(); but.getWorldPosition(h); const hx = X - h.x, hz = Z - h.z, hd = hypot(hx, hz) || 1; h.set(X - hx / hd * .17, max(.075, u.y - .02), Z - hz / hd * .17); coz(but, kav, ay, h, u.ayak, on.set(sy, .2, cy)); }
+    const e = max(u.el, u.tut); if (e > .02) for (const [K, q] of [['L', 1], ['R', -1]]) { const h = this.h1 ||= V(), kol = B[IX['kol' + K]], o2 = B[IX['on' + K]], el = B[IX['el' + K]]; kol.getWorldPosition(h); const hx = X - h.x, hy = u.y - h.y, hz = Z - h.z, hd = hypot(hx, hy, hz) || 1, g = u.tut > u.el ? .1 : .07; h.set(X - hx / hd * .1 + cy * q * g, u.y - hy / hd * .1, Z - hz / hd * .1 - sy * q * g); coz(kol, o2, el, h, e, on.set(cy * q * .8, -.8, -sy * q * .8)); }
   }
   at(bone, v) { return this.bones[IX[bone]].getWorldPosition(v); }
   skin(tex) { const m = this.mesh.material; if (m.map && m.map !== tex) m.map.dispose(); m.map = tex; m.needsUpdate = true; }
