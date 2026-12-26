@@ -165,6 +165,19 @@ Kalıcı deneme: `yapim/mekanik/dene.mjs` (hız, tepme, silah değiştirme, 160 
 
 Öldürme süresi hız düzelince kısaldı (10 m, ilk mermiden): Tüfek 350 → 283 ms, Makineli 333 → 267, Ağır 300 → 250, Tabanca 500 → 467. Silahların sırası değişmedi. Çanta bölgesi arkada %3,5'e kadar boşluk ekler. Vuruş hissi (ses, titreşim, sarsıntı) insan oyuncuyla denenmedi.
 
+## 13. tur: ses, nesneler, silah ve bomba görünümü
+
+| Konu | Önce | Sonra |
+|---|---|---|
+| Ses kaydı | 622 KB | 1,4 MB, 186 kayıt; seçilen haritanın ortam sesi ayrıca 143–270 KB |
+| Tabanca atışı, 60 ms güç | −26,5 dB | −19,8 dB (tüfek −15,6) |
+| Vagon tekerleği | etek kutusunda düz daire | flanşlı tekerlek, dingil kutusu, yaprak yay, tampon |
+| Rakibin arka plandan farkı, 12 m (Liman, iki takım) | 48,2 ve 50,6 | 48,9 ve 53,3 |
+| Rakibin arka plandan farkı, 5 m (altı ölçümün aralığı) | 30,5–32,9 | 26,1–31,7 |
+| Kare yükü (Liman, Kasaba, Gar; yazılım çizimi) | 133, 152, 170 ms | 141, 157, 178 ms (%4–6 artış) |
+
+Kural testi 41/41, mekanik, bağlantı, devir, hile, kural ve silah testleri geçti. Fabrika'nın kare yükü ayrıca ölçülmedi. Sesler kulakla dinlenmedi, düzey ve süre motor çıktısından ölçüldü. Gerçek telefonda denenmedi.
+
 ## Kalan riskler
 
 1. **Kuran denetlenmiyor.** Odayı kuran kişi hile yaparsa kimse durduramaz. Çözümü hakem sunucusudur, para ister.

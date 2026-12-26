@@ -34,10 +34,14 @@ Kurallar: maç içinde, doğuş beklerken ve ölüm ekranında reklam yok. Zorla
 | Varlık | Kaynak | Lisans | Ticari kullanım |
 |---|---|---|---|
 | Silah sesleri | Free Firearm SFX Library | CC0 | evet |
-| Adım, çarpma, patlama, bıçak | Kenney | CC0 | evet |
+| Adım, koşu, şarjör, bomba, ortam | Freesound, kayıt listesi KAYNAK-SES.md | CC0 | evet |
+| Bazı çarpma ve bıçak sesleri | Kenney | CC0 | evet |
+| Silah, kumaş dokusu | ambientCG | CC0 | evet |
+| Sandık tahtası | Poly Haven | CC0 | evet |
 | Savurma, sis, martı | OpenGameArt (game-sfx deposu) | CC0 | evet; tek tek sayfalarından doğrulanmadı |
 | Silah modelleri | Quaternius | CC0 | evet |
-| Bıçak, bomba modeli | Kenney | CC0 | evet |
+| Bıçak modeli | Kenney | CC0 | evet |
+| Bomba modelleri, patlama kareleri | kendi üretimimiz (bomba.js, yapim/yuzey.py) | bizim | evet |
 | İnsan bedeni ve eller | MakeHuman | CC0 | evet |
 | Yürüyüş hareketi (varsa) | CMU Mocap | serbest kullanım, veri olarak satılamaz | evet |
 | Fabrika yerleşimi | OpenStreetMap | ODbL | evet, ad yazmak şart: Ayarlar → Emeği geçenler |

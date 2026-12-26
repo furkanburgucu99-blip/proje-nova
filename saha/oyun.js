@@ -103,7 +103,7 @@ const gar = () => {
   two(-10, 4.3, 2 * V, 12, .3, 'tahta', 0, 0, 'vtaban'); vagon(-10, -1, [[-1.7, 1.7, 0], [1.7, 3.3, 2], [3.3, 3.9, 0], [3.9, 7.1, 1], [7.1, 7.7, 0], [7.7, 9.3, 2], [9.3, 10.3, 0]]); vagon(-10, 1, [[-1.7, -.3, 0], [-.3, 1.3, 2], [1.3, 1.9, 0], [1.9, 5.1, 1], [5.1, 5.7, 0], [5.7, 7.3, 2], [7.3, 10.3, 0]]);
   for (const z of [-1.7 + Q / 2, 10.3 - Q / 2]) two(-10, z, 2 * V - 2 * Q, Q, 2.65, 'sac', .3, YESIL, 'vuc', 'vagon'); two(-10, 4.3, 2 * V + .1, 12.1, .16, 'sac', 2.95, YESIL, 'vcati', 'vagon'); two(-10.85, 5.55, .95, 1.1, 1, 'tahta', .3, 0, 'koltuk'); two(-9.15, 3.5, .95, 1.1, 1, 'tahta', .3, 0, 'koltuk');
   // dolu yük vagonu
-  two(-10, -8.3, 2 * V, 10, 3.1, 'sac', 0, YESIL, 'yuk', 'vagon');
+  two(-10, -8.3, 2 * V, 10, 2.1, 'sac', 1, YESIL, 'yuk', 'vagon'); two(-10, -8.3, 1.5, 9.4, 1, 'metal', 0, 0x2b2e30, 'yukalt', 'gizli');
   // doğma yerlerini saklayan ambar sırası
   for (const [x, w, h] of [[-10, 8, 3.2], [1.7, 7.4, 3.6], [11.9, 5.6, 3.2]]) two(x, 17.6, w, 2, h, 'tahta', 0, KUTUK, 'ambar', 'tahta');
   // dış yollar: yük rampası, kar duvarı, kütük istifi

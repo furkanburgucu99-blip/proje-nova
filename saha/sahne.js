@@ -1,13 +1,13 @@
 // Saha: çatışma alanının görüntüsü. Kutular oyun.js'ten, dokular doku/ klasöründen, seken ışık isik.webp'ten gelir.
 // Süsler (vinç, gemi, lamba, yazı) yalnız görüntüdür; çarpışma kutusu dışına en çok 3 cm taşar.
 import * as T from './three.module.min.js';
-import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=22';
-import { FACES, SIZE, spot, lay } from './atlas.js?v=19';
+import { BOXES, MAP, HALF, PI, sin, cos, random, max } from './oyun.js?v=23';
+import { FACES, SIZE, spot, lay } from './atlas.js?v=20';
 import { indir, kur } from './fabrika.js?v=8';
-import { kasaba } from './kasaba.js?v=3';
-import { gar } from './gar.js?v=1';
+import { kasaba } from './kasaba.js?v=4';
+import { gar } from './gar.js?v=2';
 import { duvarlar } from './duvar.js?v=1';
-const A = {}, KINDS = ['zemin', 'beton', 'duvar', 'sac', 'tahta', 'sandik'], K = .44, SUNC = [2.75, 2.34, 1.8], SEK = 1.65, SUN = new T.Vector3(-22, 28, 18).normalize(), V = '?v=2';
+const A = {}, KINDS = ['zemin', 'beton', 'duvar', 'sac', 'tahta', 'sandik'], K = .44, SUNC = [2.75, 2.34, 1.8], SEK = 1.65, SUN = new T.Vector3(-22, 28, 18).normalize(), V = '?v=3';
 export const LIGHT = { dir: SUN };
 // Haritanın havası: güneşin rengi (c), sis, gök, yerden seken renk. Gar'da soluk kış güneşi, ötekilerde ikindi
 const GUNLUK = { c: SUNC, sis: 0xd6c4a8, gok: 'gok', yer: 0xb9b4aa, ust: 0xcfe2f5, hemi: 1.35, el: 0xffe2b8, alt: 0x6b5f4e }, KIS = { c: [1.85, 1.8, 1.78], sis: 0xccd6df, gok: 'gok3', yer: 0xc3ccd6, ust: 0xdbe6f2, hemi: 1.3, el: 0xf3f1ee, alt: 0xb9c3cd };
@@ -21,7 +21,7 @@ const get = (n, srgb, wrap = true) => { const L = new T.TextureLoader(); return 
 let KAS = null, GAR = null; const LIT = {};
 /** Seçili haritanın hazır ışığını indirir (bir kez) */
 export async function lights() {
-  const i = MAP, n = ['', 3, 4, 5][i], L = new T.TextureLoader(); LIT[i] ||= Promise.all(['isik', 'gunes'].map(k => L.loadAsync(`saha/doku/${k}${n}.webp${['?v=5', '?v=4', '?v=1', '?v=1'][i]}`).then(t => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.channel = 1; return t; }))).catch(() => { delete LIT[i]; return [150, 255].map(c => { const t = new T.DataTexture(new Uint8Array([c, c, c, 255]), 1, 1); t.channel = 1; t.needsUpdate = true; return t; }); }); const [[a, b]] = await Promise.all([LIT[i], i === 1 ? indir(T) : i === 2 ? KAS ||= Promise.all(['parke', 'siva', 'tas', 'kiremit'].flatMap(k => [get(k, true), get(k + '-nr')])).catch(e => { KAS = null; throw e; }) : i === 3 ? GAR ||= Promise.all([...['kar', 'vagon', 'siva', 'tas'].flatMap(k => [get(k, true), get(k + '-nr')]), get('gok3', true, false)]).then(() => { A.kar2 = A.kar; A['kar2-nr'] = A['kar-nr']; A.gok3.wrapS = T.RepeatWrapping; }).catch(e => { GAR = null; throw e; }) : 0]); if (i === MAP) { A.isik = a; A.gunes = b; }
+  const i = MAP, n = ['', 3, 4, 5][i], L = new T.TextureLoader(); LIT[i] ||= Promise.all(['isik', 'gunes'].map(k => L.loadAsync(`saha/doku/${k}${n}.webp${['?v=5', '?v=4', '?v=1', '?v=2'][i]}`).then(t => { t.generateMipmaps = false; t.minFilter = T.LinearFilter; t.channel = 1; return t; }))).catch(() => { delete LIT[i]; return [150, 255].map(c => { const t = new T.DataTexture(new Uint8Array([c, c, c, 255]), 1, 1); t.channel = 1; t.needsUpdate = true; return t; }); }); const [[a, b]] = await Promise.all([LIT[i], i === 1 ? indir(T) : i === 2 ? KAS ||= Promise.all(['parke', 'siva', 'tas', 'kiremit'].flatMap(k => [get(k, true), get(k + '-nr')])).catch(e => { KAS = null; throw e; }) : i === 3 ? GAR ||= Promise.all([...['kar', 'vagon', 'siva', 'tas'].flatMap(k => [get(k, true), get(k + '-nr')]), get('gok3', true, false)]).then(() => { A.kar2 = A.kar; A['kar2-nr'] = A['kar-nr']; A.gok3.wrapS = T.RepeatWrapping; }).catch(e => { GAR = null; throw e; }) : 0]); if (i === MAP) { A.isik = a; A.gunes = b; }
 }
 // Kendi ışık haritamız kök alınmış (0..2) durur; ortam ışığının yerine geçer. Normalin z'si ve pürüzlülük "nr" resminden açılır.
 const NMAP = T.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.z = sqrt( max( .02, 1. - dot( mapN.xy, mapN.xy ) ) ); mapN.xy *= normalScale;'), ROUGH = T.ShaderChunk.roughnessmap_fragment.replace('texelRoughness.g', 'texelRoughness.b');
@@ -48,10 +48,33 @@ function acik(f) {
   if (!l.length) return [[0, 0, 1, 1]]; const cut = i => [0, ...l.flatMap(q => [q[i], q[i + 2]]).filter(x => x > .001 && x < .999), 1].sort((x, y) => x - y).filter((x, k, m) => !k || x - m[k - 1] > 1e-4), S = cut(0), R = cut(1), out = [];
   for (let j = 1; j < R.length; j++) for (let i = 1; i < S.length; i++) { const x = (S[i] + S[i - 1]) / 2, y = (R[j] + R[j - 1]) / 2; if (!l.some(q => x > q[0] && x < q[2] && y > q[1] && y < q[3])) out.push([S[i - 1], R[j - 1], S[i], R[j]]); } return out;
 }
+// Kutu gibi durmayan kutular: ışık haritası yüzünden okunur, biçimi değişir. Sandıkta kuşaklar 2,8 cm öne çıkar; betonda ve karda köşeler pahlıdır
+const PAH = { bariyer: .045, saksi: .03, karset: .13, siperduvar: .05, duvar2: .04 }, KUSAK = .105;
+function sandik(put, f, w, h, ust) {
+  const e = .028, u = f.u.map(x => x / w), v = f.v.map(x => x / h);
+  const cita = (P, Q, k, ek = 0) => {   // P→Q ekseninde, eni KUSAK olan tahta (metre); ek: üst üste binen yerde yarım milim öne
+    const dx = Q[0] - P[0], dy = Q[1] - P[1], l = Math.hypot(dx, dy), nx = -dy / l * KUSAK / 2, ny = dx / l * KUSAK / 2, c = [[P[0] - nx, P[1] - ny], [Q[0] - nx, Q[1] - ny], [Q[0] + nx, Q[1] + ny], [P[0] + nx, P[1] + ny]], E = e - ek, uv = [[k * .37, k * .2 + .03], [k * .37 + l * .75, k * .2 + .03], [k * .37 + l * .75, k * .2 + .15], [k * .37, k * .2 + .15]];
+    const N = (x, y) => [0, 1, 2].map(i => u[i] * x + v[i] * y); put(c.map(p => [p[0] / w, p[1] / h, E]), f.n, uv);
+    for (const [i, j] of [[0, 1], [1, 2], [2, 3], [3, 0]]) { const ex = c[j][0] - c[i][0], ey = c[j][1] - c[i][1], m = Math.hypot(ex, ey); put([[c[i][0] / w, c[i][1] / h, 0], [c[j][0] / w, c[j][1] / h, 0], [c[j][0] / w, c[j][1] / h, E], [c[i][0] / w, c[i][1] / h, E]], N(ey / m, -ex / m), [uv[i], uv[j], uv[j], uv[i]].map((q, z) => [q[0], q[1] + (z > 1 ? .02 : 0)])); }
+  }; const H = KUSAK / 2;
+  cita([H, 0], [H, h], 0); cita([w - H, 0], [w - H, h], 1); cita([KUSAK, H], [w - KUSAK, H], 2); cita([KUSAK, h - H], [w - KUSAK, h - H], 3); if (!ust) cita([KUSAK * 1.1, h - KUSAK * 1.1], [w - KUSAK * 1.1, KUSAK * 1.1], 4, .008);
+}
+function pah(put, f, w, h, c, k) {
+  const yer = f.o[1] < .02 && f.v[1] > 0, a = c / w, b = c / h, t0 = yer ? 0 : b, u = f.u.map(x => x / w), v = f.v.map(x => x / h), uvk = (s, t) => [s * w / k, t * h / k], q = (P, n) => put(P, n, P.map(p => uvk(p[0], p[1])));
+  q([[a, t0, 0], [1 - a, t0, 0], [1 - a, 1 - b, 0], [a, 1 - b, 0]], f.n); const mix = (x, y) => { const m = f.n.map((z, i) => z + u[i] * x + v[i] * y), l = Math.hypot(...m); return m.map(z => z / l); }, g = -c / 2, G = -c * 2 / 3;
+  const kenar = (P, Q, R, S, x, y) => q([P, S, R, Q], [f.n, mix(x, y), mix(x, y), f.n]);
+  kenar([1 - a, t0, 0], [1 - a, 1 - b, 0], [1 - a / 2, 1 - b, g], [1 - a / 2, t0, g], 1, 0); kenar([a, 1 - b, 0], [a, t0, 0], [a / 2, t0, g], [a / 2, 1 - b, g], -1, 0); kenar([1 - a, 1 - b, 0], [a, 1 - b, 0], [a, 1 - b / 2, g], [1 - a, 1 - b / 2, g], 0, 1); if (!yer) kenar([a, b, 0], [1 - a, b, 0], [1 - a, b / 2, g], [a, b / 2, g], 0, -1);
+  for (const X of [0, 1]) for (const Y of yer ? [1] : [0, 1]) { const S = X ? 1 - a : a, Z = Y ? 1 - b : b, s2 = X ? 1 - a / 2 : a / 2, z2 = Y ? 1 - b / 2 : b / 2, s3 = X ? 1 - a / 3 : a / 3, z3 = Y ? 1 - b / 3 : b / 3, x = X ? 1 : -1, z = Y ? 1 : -1, l = [[S, Z, 0], [s2, Z, g], [s3, z3, G], [S, z2, g]], n = [f.n, mix(x, 0), mix(x, z), mix(0, z)]; if (X === Y) q(l, n); else q([l[0], l[3], l[2], l[1]], [n[0], n[3], n[2], n[1]]); }
+}
 function geo(list) {
   const pos = [], nor = [], uv = [], uv1 = [], col = [], yuz = [], idx = [], c = new T.Color(); for (const f of list) {
     const m = f.q.m, k = TILE[kind(f.q)] || 1, g = max(0, f.n[0] * SUN.x + f.n[1] * SUN.y + f.n[2] * SUN.z); c.set(f.q.s === 'bitki' ? 0xc6cdb4 : f.q.g === 'agac' ? 0x8d7358 : f.q.c && m !== 'sac' ? f.q.c : m === 'sac' ? f.q.c : m === 'metal' ? 0xc4c8c6 : m === 'direk' ? 0x8b9092 : m === 'sandik' ? 0xe6dccb : 0xffffff);
     const a = f.u.findIndex(x => x), b = f.v.findIndex(x => x), parca = f.q.m === 'zemin' ? [[0, 0, 1, 1]] : acik(f);
+    if (f.q.g === 'vtaban' && !f.n[1]) continue; const tam = parca.length === 1 && parca[0][0] < .001 && parca[0][1] < .001 && parca[0][2] > .999 && parca[0][3] > .999, Pc = PAH[f.q.g];
+    if (tam && (ONE.test(m) || Pc)) {
+      const w = Math.hypot(...f.u), h = Math.hypot(...f.v), put = (P, n, U) => { const i = pos.length / 3, tek = typeof n[0] === 'number'; P.forEach(([s, t, e], j) => { const N = tek ? n : n[j], S = Math.min(1, max(0, s)), Z = Math.min(1, max(0, t)), [x, y] = spot(f, S, Z); for (const q of [0, 1, 2]) pos.push(f.o[q] + f.u[q] * s + f.v[q] * t + f.n[q] * e); nor.push(...N); uv1.push(x / SIZE, 1 - y / SIZE); uv.push(...U[j]); col.push(c.r, c.g, c.b); yuz.push(max(0, N[0] * SUN.x + N[1] * SUN.y + N[2] * SUN.z)); }); idx.push(i, i + 1, i + 2, i, i + 2, i + 3); };
+      if (Pc) { pah(put, f, w, h, Pc, k); continue; } sandik(put, f, w, h, f.n[1] > .5);
+    }
     for (const [s0, t0, s1, t1] of parca) { const i = pos.length / 3; for (const [s, t] of [[s0, t0], [s1, t0], [s1, t1], [s0, t1]]) { const p = [0, 1, 2].map(j => f.o[j] + f.u[j] * s + f.v[j] * t); pos.push(...p); nor.push(...f.n); const [x, y] = spot(f, s, t); uv1.push(x / SIZE, 1 - y / SIZE); if (ONE.test(m)) uv.push(s, t); else uv.push(Math.sign(f.u[a]) * p[a] / k, Math.sign(f.v[b]) * p[b] / k); col.push(c.r, c.g, c.b); yuz.push(g); }
     idx.push(i, i + 1, i + 2, i, i + 2, i + 3); }
   }

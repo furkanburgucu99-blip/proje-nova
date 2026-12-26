@@ -117,3 +117,13 @@ Eski kararlar ve kaynakları [NOTLAR.md](NOTLAR.md) içinde (1–100). Burada ya
 - **Tepme deseni şarjörle baştan başlar,** tetik basılı kalsa da bakış şarjör değişirken geri iner.
 - **Silah değiştirip dönmek kurma süresini kısaltmaz.** Keskin 0,73 saniyede bir ateş edebiliyordu.
 - **Köşe isabetinde hedefin 0,7 saniyelik izi gerçekten kullanılır.** Eskiden insan oyuncuda 0,3 saniyeye düşüyordu.
+
+## 13. tur: ses, nesneler, silah ve bomba görünümü
+
+- **Sesler gerçek kayıttan gelir:** adım, koşu, şarjör, bomba, çarpma ve ortam için CC0 Freesound kayıtları (KAYNAK-SES.md). Oyundan alınmış olabilecek kayıtlar kullanılmadı.
+- **Şarjör sesi animasyonun anına oturur:** çıkarma, takma ve kurma ayrı kayıttır. Ortam sesi rakip adımının altında tutulur.
+- **Vagonun altı gerçek alt takımdır.** Gövde kutusu 1 metreden başlar, altta dar ve görünmez bir gövde kalır. Çarpışma değiştiği için bağlantı sürümü 15 oldu; eski sayfa yenilenmeden odaya giremez.
+- **Sandık kuşakları 2,8 cm öne çıkar, beton siperlerin köşesi pahlıdır.** Çarpışma kutusu aynıdır (süsün sınırı 3 cm).
+- **Teçhizatın yakın tonu kısıldı, uzakta takım rengine döner.** 12 metrede arka plandan farkı eskisiyle eşit ölçüldü.
+- **Patlama önceden hesaplanmış 16 karedir.** Hacim benzetimi telefonda çalıştırılamaz, resim olarak ucuzdur.
+- **Yeni efekt yığılmadı.** Araştırmada başarıya bağlı geri bildirim keyfi artırıyor, aşırısı beceri hissini düşürüyor. Yalnız bilgi veren bir işaret eklendi: şarjörün son beşte birinde mekanizma sesi. Keyfi artırdığı ölçülmedi (varsayım).
