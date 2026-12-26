@@ -30,10 +30,10 @@ const me = () => men.get(ID), man = r => { let m = men.get(r.id); if (!m) men.se
 
 // ---- Karne ---- yalnız bu cihazda durur
 const KARNE0 = { mac: 0, galip: 0, berabere: 0, gol: 0, asist: 0, kapma: 0, enIyi: 0, sut: 0, penalti: 0, usta: {} }; const karne = (() => { const k = get('nova-derbi-karne'), o = { ...KARNE0, usta: {} }; if (k && typeof k === 'object') { for (const x in KARNE0) if (x !== 'usta' && Number.isFinite(k[x]) && k[x] >= 0) o[x] = Math.floor(k[x]); if (k.usta && typeof k.usta === 'object') for (const x in k.usta) if (k.usta[x]) o.usta[x] = 1; } return o; })();
-const USTA = [['ucgol', 'Bir maçta 3 gol at'], ['asist2', 'Bir maçta 2 asist yap'], ['temiz', 'Gol yemeden kazan'], ['geri', 'İki farkla geriden gelip kazan'], ['altin', 'Uzatmada altın golü at'], ['zor', 'Zor botlara karşı kazan'], ['kapma8', 'Bir maçta 8 top kap'], ['sut7', 'Şut çalışmasında 7 gol'], ['pen5', 'Penaltıda 5’te 5'], ['oda3', 'Arkadaş odasında 3 maç kazan']];
+const USTA = [['ucgol', 'Bir maçta 3 gol at'], ['asist2', 'Bir maçta 2 asist yap'], ['temiz', 'Gol yemeden kazan'], ['geri', 'İki farkla geriden gelip kazan'], ['altin', 'Uzatmada altın golü at'], ['zor', 'Zor botlara karşı kazan'], ['kapma8', 'Bir maçta 8 top kap'], ['sut7', 'Şut çalışmasında 5 gol'], ['pen5', 'Penaltıda 5’te 5'], ['oda3', 'Arkadaş odasında 3 maç kazan']];
 let yeni = [], geride = 0; function usta(id) { if (karne.usta[id]) return; karne.usta[id] = 1; yeni.push(USTA.find(u => u[0] === id)[1]); }
 function isle(o) {
-  if (o.calis) { const k = o.calis; o.rekor = o.gol > karne[k]; karne[k] = max(karne[k], o.gol); if (k === 'sut' && o.gol >= 7) usta('sut7'); if (k === 'penalti' && o.gol === 5) usta('pen5'); } else {
+  if (o.calis) { const k = o.calis; o.rekor = o.gol > karne[k]; karne[k] = max(karne[k], o.gol); if (k === 'sut' && o.gol >= 5) usta('sut7'); if (k === 'penalti' && o.gol === 5) usta('pen5'); } else {
     const m = me(), x = o.ist && o.ist[ID]; if (!m || m.gecT && now() - m.gecT < 45) return; const w = o.win === m.team; karne.mac++; if (w) karne.galip++; else if (o.win < 0) karne.berabere++; if (x) { karne.gol += x.gol; karne.asist += x.asist; karne.kapma += x.kap; if (x.gol >= 3) usta('ucgol'); if (x.asist >= 2) usta('asist2'); if (x.kap >= 8) usta('kapma8'); } if (o.en && o.en.id === ID) karne.enIyi++; if (w) { if (!o.score[1 - m.team]) usta('temiz'); if (geride >= 2) usta('geri'); if (room.bot === 2 && !people().some(p => p.team !== m.team)) usta('zor'); if (net && (seri[ID] || [0, 0])[1] >= 3) usta('oda3'); }
   } put('nova-derbi-karne', karne);
 }

@@ -111,7 +111,7 @@ Gol yemeden kazan|Win without conceding
 Uzatmada altın golü at|Score the golden goal in extra time
 Zor botlara karşı kazan|Win against Hard bots
 Bir maçta 8 top kap|Win the ball 8 times in a match
-Şut çalışmasında 7 gol|7 goals in shooting practice
+Şut çalışmasında 5 gol|5 goals in shooting practice
 Penaltıda 5’te 5|5 out of 5 penalties
 Arkadaş odasında 3 maç kazan|Win 3 matches in a friends' room
 Hareket|Movement
