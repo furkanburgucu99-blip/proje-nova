@@ -71,7 +71,7 @@ def klip(dosya,a,b,adim,dongu):
     hy=Q['Hips'][ix,1];oran=P[0][1]/ (Q['Hips'][0,1]-min(Q['LeftToeBase'][0,1],Q['RightToeBase'][0,1])+.5);h=hy*oran;h=h-np.max(-taban*-1-h*-1) if 0 else h; sap=np.min(h+taban);h=h-sap
     sure=(b-a)/120;yol=np.linalg.norm((Q['Hips'][int(b)-1]-Q['Hips'][int(a)])[[0,2]])*oran
     return q,h,dict(sure=round(sure,3),yol=round(float(yol),3))
-KL={'dur':('10_01',5,245,24,0),'yuru':('35_01',120,254,24,1),'kos':('16_35',70,160,24,1),'hizli':('09_01',55,145,24,1),'sut':('11_01',360,460,26,0),'pas':('10_01',558,640,22,0)}
+KL={'dur':('10_01',5,245,24,0),'yuru':('35_01',120,254,24,1),'kos':('16_35',70,160,24,1),'hizli':('09_01',55,145,24,1),'sut':('11_01',360,460,26,0),'pas':('10_01',558,640,22,0),'orta':('10_05',258,358,26,0),'plase':('10_02',305,405,26,0)}
 kl={};bl=[]
 for ad,(d,a,b,m,l) in KL.items():
     q,h,o=klip(d,a,b,m,l);print(ad,o,'h',np.round([h.min(),h.max()],3));kl[ad]=dict(n=m,dongu=l,**o);bl+=[np.round(q*32767).astype('<i2').tobytes(),np.round(h*10000).astype('<i2').tobytes()]

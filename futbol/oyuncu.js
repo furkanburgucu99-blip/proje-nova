@@ -37,6 +37,8 @@ let P = null; const poses = () => P ||= {
   tut: pose(.93, { bel: [.1, 0, 0], kolL: [-.7, .5, -.35], kolR: [-.7, -.5, .35], onL: [-1.15, -.5, -.2], onR: [-1.15, .5, .2], butL: [-.1, 0, .05], butR: [-.1, 0, -.05], kavalL: [.2, 0, 0], kavalR: [.2, 0, 0], ayakL: [-.1, 0, 0], ayakR: [-.1, 0, 0], bas: [-.1, 0, 0] }),
   kay: pose(.26, { kalca: [-.95, .25, 0], bel: [.25, 0, 0], sirt: [.25, 0, 0], bas: [.45, 0, 0], butR: [-.5, 0, 0], kavalR: [.12, 0, 0], ayakR: [.25, 0, 0], butL: [-.55, .5, .35], kavalL: [1.75, 0, 0], kolL: [.7, 0, .5], onL: [-.3, 0, 0], kolR: [-.2, 0, -.9], onR: [-.5, 0, 0] }),
   yer: pose(.17, { kalca: [1.42, 0, 0], bel: [-.1, 0, 0], bas: [-.5, .4, 0], kolL: [-1.5, 0, .9], onL: [-.9, 0, .2], kolR: [-1.3, 0, -.8], onR: [-1.1, 0, -.2], butL: [.05, 0, .18], kavalL: [.5, 0, 0], butR: [-.1, 0, -.1], kavalR: [.2, 0, 0], ayakL: [1, 0, 0], ayakR: [1, 0, 0] }),
+  alcak: pose(.84, { bel: [.24, 0, 0], sirt: [.08, 0, 0], bas: [-.1, 0, 0], butL: [-.5, .08, .1], butR: [-.5, -.08, -.1], kavalL: [.8, 0, 0], kavalR: [.8, 0, 0], ayakL: [-.28, 0, 0], ayakR: [-.28, 0, 0], kolL: [-.1, 0, .35], kolR: [-.1, 0, -.35], onL: [-.8, 0, 0], onR: [-.8, 0, 0] }),
+  karsi: pose(.79, { bel: [.34, 0, 0], sirt: [.14, 0, 0], bas: [-.32, 0, 0], butL: [-.72, .16, .26], butR: [-.5, -.16, -.22], kavalL: [1, 0, 0], kavalR: [.95, 0, 0], ayakL: [-.28, 0, 0], ayakR: [-.42, 0, 0], kolL: [-.15, 0, .62], kolR: [.05, 0, -.62], onL: [-.75, 0, .1], onR: [-.6, 0, -.1] }),
   ucak: pose(.95, { kolL: [0, 0, .85], kolR: [0, 0, -.85], bel: [.12, 0, 0], bas: [-.25, 0, 0] }),
   zafer: pose(.95, { kolL: [-.2, 0, 1.75], kolR: [-.2, 0, -1.75], onL: [-.25, 0, .15], onR: [-.25, 0, -.15], bel: [-.1, 0, 0], bas: [-.35, 0, 0] }),
   diz: pose(.50, { kalca: [-.12, 0, 0], butL: [.05, 0, .16], butR: [.05, 0, -.16], kavalL: [1.75, 0, 0], kavalR: [1.75, 0, 0], ayakL: [1, 0, 0], ayakR: [1, 0, 0], kolL: [0, 0, 1.5], kolR: [0, 0, -1.5], bel: [-.2, 0, 0], sirt: [-.15, 0, 0], bas: [-.35, 0, 0] }),
@@ -46,6 +48,10 @@ let P = null; const poses = () => P ||= {
 const names = s => new Set(s.split(' ').map(k => IX[k])); let UP = null;
 
 /** s: { v: hız, yon: gidiş yönünün bakışa göre açısı, faz, iz (hareket adı), t (hareketin süresi), kol: sol/sağ, yuk: yükseklik 0..1, hazir, top } */
+/** ad, kayıttaki temas yeri, sarma hızı (oran/s), oyundaki temas anı */
+const KAYIT = { sut: ['sut', .44, 1.2, .125], pas: ['pas', .47, 1.45, .055], orta: ['orta', .45, 1.2, .105], plase: ['plase', .45, 1.2, .105], vole: ['sut', .44, 1.35, .085] };
+const zarf = (t, a, L, c) => soft(clamp(t / a, 0, 1)) * soft(clamp((L - t) / c, 0, 1));
+const kollar = (o, k) => { add(o, 'kolL', -.15 * k, 0, .8 * k); add(o, 'kolR', -.15 * k, 0, -.8 * k); };
 export function posture(o, s, time) {
   UP ||= names('omuzL kolL onL elL omuzR kolR onR elR bel sirt gogus boyun bas'); const v = s.v, Q = poses(); let back = 0, turn = 0;
   if (v < .12) sample(o, 'dur', .5 - .5 * cos(time * .7 + s.tohum)); else {
@@ -55,8 +61,22 @@ export function posture(o, s, time) {
   if (s.hazir > 0) { blend(o, Q.hazir, s.hazir * (1 - clamp(v / 5, 0, 1) * .75)); }
   if (turn) { add(o, 'kalca', 0, turn, 0); add(o, 'bel', 0, -turn * .55, 0); add(o, 'gogus', 0, -turn * .45, 0); }
   const t = s.t; o.rx = o.rz = 0; o.dy = 0;
+  if (s.koru) { const k = abs(s.koru), y = s.koru > 0 ? 'L' : 'R', e = s.koru > 0 ? 1 : -1; add(o, 'bel', .14 * k, 0, 0); add(o, 'kol' + y, .25 * k, 0, e * .95 * k); add(o, 'on' + y, -.35 * k, 0, 0); o.h -= .04 * k; } // topu saklarken kol rakibe açılır
+  if (s.top_ && !s.iz) add(o, 'bas', .2 * clamp(1 - v / 7, .25, 1), 0, 0); // top ayaktayken göz topa iner
   switch (s.iz) {
-    case 'sut': case 'pas': { const L = s.iz === 'sut' ? .5 : .42, k = clamp(t / .07, 0, 1) * clamp((L - t) / .16, 0, 1); sample(B, s.iz, s.iz === 'sut' ? .27 + t * 1.25 : .32 + t * 1.45); if (s.kol < 0) mirror(B); blend(o, B, k); break; }
+    case 'sut': case 'pas': case 'orta': case 'plase': case 'vole': { // kayıt, temas anı oyundaki vuruş anına denk gelecek biçimde sarılır
+      const [ad, m, hiz, tm] = KAYIT[s.iz], L = s.iz === 'pas' ? .42 : .56, k = soft(clamp(t / .06, 0, 1)) * soft(clamp((L - t) / .2, 0, 1)); sample(B, ad, m + (t - tm) * hiz * (t < tm ? 1.25 : 1)); if (s.iz === 'orta') { add(B, 'bel', -.14, 0, 0); add(B, 'kolL', 0, 0, .3); } if (s.iz === 'plase') { add(B, 'gogus', 0, .12, 0); } if (s.iz === 'sut') add(B, 'bel', .12 * (1 - clamp(t / .3, 0, 1)), 0, 0); if (s.kol < 0) mirror(B); blend(o, B, k); if (s.iz === 'vole') { o.rz = s.kol * .3 * k; add(o, 'kolL', 0, 0, .5 * k); add(o, 'kolR', 0, 0, -.5 * k); } break; }
+    // --- çalımlar: gövde yalan söyler, ayak topun çevresinde çalışır (ayakYolu)
+    case 'makas': { const w = sin(PI * 2 * clamp(t / .46, 0, 1)), k = zarf(t, .05, .46, .1); blend(o, Q.alcak, .55 * k); add(o, 'bel', .1 * k, s.kol * w * .34 * k, -s.kol * w * .3 * k); add(o, 'gogus', 0, s.kol * w * .22 * k, 0); add(o, 'bas', 0, -s.kol * w * .3 * k, 0); o.rz = -s.kol * w * .13 * k; kollar(o, .5 * k); break; }
+    case 'yana': { const k = zarf(t, .05, .38, .14); blend(o, Q.alcak, .5 * k); add(o, 'bel', .06 * k, 0, s.kol * .26 * k); o.rz = s.kol * .17 * k; kollar(o, .6 * k); break; }
+    case 'cekis': { const k = zarf(t, .06, .38, .14); blend(o, Q.alcak, .45 * k); add(o, 'bel', .22 * k, s.kol * .3 * k, 0); add(o, 'bas', .18 * k, 0, 0); kollar(o, .55 * k); break; }
+    case 'acma': { const k = zarf(t, .05, .38, .16); add(o, 'bel', .24 * k, 0, 0); add(o, 'bas', -.14 * k, 0, 0); kollar(o, .3 * k); break; }
+    case 'besli': { const k = zarf(t, .05, .38, .14), w = sin(PI * clamp(t / .3, 0, 1)); add(o, 'bel', .1 * k, -s.kol * .3 * w, s.kol * .2 * w); o.rz = s.kol * .14 * w; kollar(o, .45 * k); break; }
+    case 'sahte': { // vurur gibi kurulur, ayak topun üstünde durur, gövde öbür yana döner
+      const k = soft(clamp(t / .05, 0, 1)) * soft(clamp((.24 - t) / .1, 0, 1)); sample(B, 'sut', .27 + min(t, .11) * 1.35); if (s.kol < 0) mirror(B); blend(o, B, k); const q = zarf(t - .14, .08, .26, .12); blend(o, Q.alcak, .5 * q); add(o, 'bel', .1 * q, -s.kol * .3 * q, s.kol * .22 * q); kollar(o, .5 * q); break; }
+    case 'omuz': { const k = zarf(t, .06, .42, .2); blend(o, Q.alcak, .35 * k); o.rz = -s.kol * .3 * k; add(o, 'bel', .16 * k, 0, 0); const y = s.kol > 0 ? 'L' : 'R', e = s.kol > 0 ? 1 : -1; add(o, 'omuz' + y, 0, 0, e * .2 * k); add(o, 'kol' + y, -.2 * k, 0, -e * .15 * k); add(o, 'on' + y, -.9 * k, 0, 0); break; }
+    case 'sendele': { const k = zarf(t, .06, .42, .2), w = sin(t * 17); add(o, 'bel', .34 * k, 0, .12 * w * k); add(o, 'bas', -.18 * k, 0, 0); add(o, 'kolL', -.7 * k, 0, .75 * k + .2 * w * k); add(o, 'kolR', .35 * k, 0, -.75 * k + .2 * w * k); o.rz = .09 * w * k; o.h -= .05 * k; break; }
+    case 'kars': { const k = soft(clamp(t / .16, 0, 1)); blend(o, Q.karsi, k * (v < .4 ? 1 : .62)); if (v >= .4) blend(o, Q.karsi, k * .7, UP); break; }
     case 'mudahale': blend(o, Q.bacak, soft(clamp(t / .09, 0, 1) * clamp((.45 - t) / .2, 0, 1))); break;
     case 'kay': { const k = soft(clamp(t / .13, 0, 1) * clamp((1.15 - t) / .3, 0, 1)); blend(o, Q.kay, k); break; }
     case 'dus': { const k = soft(clamp(t / .3, 0, 1) * clamp((1.5 - t) / .45, 0, 1)); blend(o, Q.yer, k); break; }
@@ -106,11 +126,21 @@ function mat_(tex, plain) { if (plain) return new T.MeshLambertMaterial({ map: t
 /** Bu an hangi uzuv topa ne kadar uzanmalı: { ayak, el, tut } 0..1. p: karedeki futbolcu, b: top, own: top onda mı */
 export function uzan(p, b, own) {
   const o = { ayak: 0, el: 0, tut: p.hold ? 1 : 0 }; if (p.hold) return o; const d = hypot(b.x - p.x, b.z - p.z), up = (k, t, len) => soft(clamp(t / k, 0, 1)) * (1 - soft(clamp((t - k) / len, 0, 1)));
-  if (p.a === 'sut') o.ayak = up(.12, p.at, .12); else if (p.a === 'pas') o.ayak = up(.06, p.at, .12); else if (p.a === 'mudahale') o.ayak = d < 1.5 ? up(.07, p.at, .3) : 0; else if (p.a === 'kay') o.ayak = d < 1.3 && p.at < .7 ? soft(clamp((1.3 - d) / .5, 0, 1)) : 0;
+  if (KAYIT[p.a]) { const T = KAYIT[p.a][3]; o.ayak = up(T * .95, p.at, .12); } else if (YOL[p.a]) o.ayak = 1; else if (p.a === 'mudahale') o.ayak = d < 1.5 ? up(.07, p.at, .3) : 0; else if (p.a === 'kay') o.ayak = d < 1.3 && p.at < .7 ? soft(clamp((1.3 - d) / .5, 0, 1)) : 0;
   else if (p.a === 'dal' || p.a === 'yuksek') o.el = p.at < .75 ? soft(clamp(1.5 - max(0, hypot(d, b.y - 1) - .9) / max(3, hypot(b.vx - p.vx, b.vz - p.vz)) / .16, 0, 1)) * clamp(p.at / .06, 0, 1) : 0;
-  else if (!p.a || p.a === 'savus') { const v = hypot(p.vx, p.vz), rv = hypot(b.vx - p.vx, b.vz - p.vz); if (b.y < .75 && d < 1.05) o.ayak = soft(clamp((1.05 - d) / .38, 0, 1)) * (own ? clamp(.35 + v / 2.5, 0, 1) : clamp(rv / 3, 0, 1)); else if (p.gk && rv > 5) o.el = soft(clamp(1.5 - max(0, d - .7) / rv / .16, 0, 1)); }
+  else if (!p.a || p.a === 'savus' || p.a === 'kars') { const rv = hypot(b.vx - p.vx, b.vz - p.vz); if (b.y < .75 && d < 1.05) o.ayak = soft(clamp((1.05 - d) / .38, 0, 1)) * (own ? 0 : clamp(rv / 3, 0, 1)); /* top ayaktayken temas anlıktır: Adam.dokun */ else if (p.gk && rv > 5) o.el = soft(clamp(1.5 - max(0, d - .7) / rv / .16, 0, 1)); }
   return o;
 }
+/** Çalımda topa göre ayağın yolu: t → [yan (1: s.kol yanı), sağa, yukarı, öne, ağırlık]; ölçü metre, öne = futbolcunun baktığı yön */
+const daire = (u, r, h) => { const f = PI * (1 - u); return [cos(f) * -r, .1 + h * sin(PI * u), sin(f) * (r + .04)]; };
+const YOL = {
+  makas: t => { const i = t < .22 ? 0 : 1, u = clamp((t - i * .22) / .2, 0, 1), [x, y, z] = daire(u, .24, .15); return [i ? -1 : 1, i ? -x : x, y, z, zarf(t - i * .22, .05, .23, .06)]; },
+  yana: t => [-1, -.17, .09, 0, zarf(t, .03, .24, .1)], // öbür ayağın içi topu yana iter
+  cekis: t => [1, 0, .25, .02, zarf(t, .05, .28, .1)], // taban topun üstünde
+  acma: t => [1, 0, .08, -.16, zarf(t, .02, .16, .1)],
+  besli: t => t < .11 ? [1, .15, .08, -.04, zarf(t, .02, .12, .05)] : [-1, -.13, .08, -.1, zarf(t - .11, .03, .16, .08)],
+  sahte: t => t < .17 ? [1, .02, .24 - t * .5, -.06, zarf(t, .08, .18, .06)] : [1, .17, .09, 0, zarf(t - .17, .03, .17, .08)]
+};
 const V = () => new T.Vector3(), vA = V(), vB = V(), vC = V(), vH = V(), vK = V(), vP = V(), vT = V(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion();
 /** Kemiği dünya ekseninde döndürür: 'a' yönü 'b' yönüne gelir */
 function don(bone, a, b) { q1.setFromUnitVectors(a, b); bone.getWorldQuaternion(q2); bone.parent.getWorldQuaternion(q3).invert(); bone.quaternion.copy(q3.multiply(q1.multiply(q2))); bone.updateMatrixWorld(true); }
@@ -121,6 +151,8 @@ function coz(b1, b2, b3, hedef, k, kutup) {
   don(b1, vK.sub(vH).normalize(), vB.copy(vC).sub(vH).normalize()); b2.getWorldPosition(vK); b3.getWorldPosition(vA); don(b2, vA.sub(vK).normalize(), vB.copy(vP).sub(vK).normalize());
 }
 
+let fz = -1; /** Sol ayağın en önde olduğu adım anı, kayıttan ölçülür */
+function faz1() { if (fz >= 0) return fz; const q = fresh(), v = new T.Vector3(), a = new T.Quaternion(), b = new T.Quaternion(); let en = -9; for (let i = 0; i < 48; i++) { sample(q, 'kos', i / 48); a.fromArray(q.q, IX.kalca * 4).multiply(b.fromArray(q.q, IX.butL * 4)); let z = v.set(0, -.42, 0).applyQuaternion(a).z; a.multiply(b.fromArray(q.q, IX.kavalL * 4)); z += v.set(0, -.42, 0).applyQuaternion(a).z; if (z > en) { en = z; fz = i / 48; } } return fz; }
 export class Adam {
   /** bas: 0..5 baş ve ten, gk: eldivenli */
   constructor(tex, plain, bas = 0, gk = false) {
@@ -130,19 +162,25 @@ export class Adam {
   }
   /** Bir kare: s konum ve hareket, dt süre */
   draw(s, dt, time) {
-    s.tohum = this.tohum; if (!this.first) this.faz = (this.faz + s.v * dt / stride(s.v)) % 1; s.faz = this.faz; posture(this.p, s, time); const p = this.p, o = this.old; if (this.first) { o.q.set(p.q); o.h = p.h; o.rz = 0; this.first = false; } blend(o, p, 1 - Math.exp(-24 * dt)); o.rz = lerp(o.rz, p.rz, 1 - Math.exp(-34 * dt)); o.dy = lerp(o.dy || 0, p.dy, 1 - Math.exp(-30 * dt));
+    s.tohum = this.tohum; if (!this.first) { this.faz = (this.faz + s.v * dt / stride(s.v)) % 1; if (this.kay) { const k = this.kay * min(1, dt * 14); this.faz = (this.faz + k + 1) % 1; this.kay -= k; } } this.dokun(s, dt); s.faz = this.faz; posture(this.p, s, time); const p = this.p, o = this.old; if (this.first) { o.q.set(p.q); o.h = p.h; o.rz = 0; this.first = false; } blend(o, p, 1 - Math.exp(-24 * dt)); o.rz = lerp(o.rz, p.rz, 1 - Math.exp(-34 * dt)); o.dy = lerp(o.dy || 0, p.dy, 1 - Math.exp(-30 * dt));
     for (let i = 0; i < NB; i++) this.bones[i].quaternion.fromArray(o.q, i * 4); this.bones[0].position.set(0, 0, 0); this.mesh.position.y = 0; this.tilt.position.set(o.dy, o.h, 0); this.tilt.rotation.set(s.lean || 0, 0, o.rz + (s.roll || 0)); this.g.position.set(s.x, 0, s.z); this.g.rotation.y = s.yaw; if (s.b) this.temas(s, dt);
+  }
+  /** Top ayaktayken her dokunuş: topun hızı ansızın değiştiyse ayak o an topa uzanır, adım da ona uyar */
+  dokun(s, dt) {
+    const b = s.b, e = this.tb ||= { x: 0, z: 0, k: 0, t: 0 }; if (!b) return; const f = hypot(b.vx - e.x, b.vz - e.z), d = hypot(b.x - s.x, b.z - s.z); e.x = b.vx; e.z = b.vz; e.t += dt;
+    if (s.sahip && f > .7 && d < 1.1 && b.y < .6 && e.t > .1 && !s.iz) { e.t = 0; const yan = (b.x - s.x) * cos(s.yaw) - (b.z - s.z) * sin(s.yaw); e.yan = abs(yan) > .09 ? yan > 0 ? 1 : -1 : -(e.yan || 1); const h = faz1(), hedef = e.yan > 0 ? h : h + .5; let k = (hedef - this.faz) % 1; if (k > .5) k -= 1; if (k < -.5) k += 1; this.kay = clamp(k, -.22, .22); }
+    e.k = s.sahip && !s.iz ? 1 - soft(clamp((e.t - .05) / .15, 0, 1)) : 0; if (s.sahip && !s.iz && s.u) s.u.ayak = max(s.u.ayak, e.k * soft(clamp((1.25 - d) / .4, 0, 1)));
   }
   /** s.b: top, s.u: uzan() sonucu */
   temas(s, dt) {
-    const u = this.u, w = s.u, B = this.bones, b = s.b, f = 1 - Math.exp(-45 * dt), sy = sin(s.yaw), cy = cos(s.yaw), vurdu = s.iz === 'sut' ? .125 : s.iz === 'pas' ? .065 : 0; for (const k of ['ayak', 'el', 'tut']) u[k] = lerp(u[k], w[k], w[k] > u[k] ? k === 'el' ? 1 - Math.exp(-70 * dt) : f : 1 - Math.exp(-14 * dt));
+    const u = this.u, w = s.u, B = this.bones, b = s.b, f = 1 - Math.exp(-45 * dt), sy = sin(s.yaw), cy = cos(s.yaw), vurdu = KAYIT[s.iz] ? KAYIT[s.iz][3] : 0, yol = YOL[s.iz] && YOL[s.iz](s.t); if (yol) w.ayak = yol[4];  for (const k of ['ayak', 'el', 'tut']) u[k] = lerp(u[k], w[k], w[k] > u[k] ? k === 'el' ? 1 - Math.exp(-70 * dt) : f : 1 - Math.exp(-14 * dt));
     if (!(vurdu && s.t > vurdu + .02) && hypot(b.x - s.x, b.z - s.z) < 2.6) { u.x = b.x - s.x; u.y = b.y; u.z = b.z - s.z; } // vuruştan sonra ayak, topun durduğu yerde kalır
-    const X = s.x + u.x, Z = s.z + u.z, yan = (u.x * cy - u.z * sy); if (w.ayak < .05 || abs(yan) > .2) u.yan = s.iz && s.iz !== 'mudahale' ? s.iz === 'kay' ? -1 : -s.kol : yan > 0 ? 1 : -1;
+    const X = s.x + u.x, Z = s.z + u.z, yan = (u.x * cy - u.z * sy); if (yol || w.ayak < .05 || abs(yan) > .2) u.yan = yol ? yol[0] * s.kol : s.sahip && !s.iz && this.tb && this.tb.yan ? this.tb.yan : s.iz && s.iz !== 'mudahale' && s.iz !== 'kars' && s.iz !== 'savus' ? s.iz === 'kay' ? -1 : -s.kol : yan > 0 ? 1 : -1;
     if (max(u.ayak, u.el, u.tut) < .02) return; const d = hypot(u.x, u.z) || 1;
     // yetişmeyen ayak için beden topa doğru eğilir ve alçalır
     const D = u.yan > 0 ? 'L' : 'R', but = B[IX['but' + D]], kav = B[IX['kaval' + D]], ay = B[IX['ayak' + D]]; if (u.ayak > .02) { const ek = clamp(d - .5, 0, .6) * u.ayak, lx = u.x / d * ek, lz = u.z / d * ek; this.tilt.position.x += lx * cy - lz * sy; this.tilt.position.z = lx * sy + lz * cy; this.tilt.position.y -= ek * .28; }
     this.g.updateMatrixWorld(true); const on = this.on ||= V();
-    if (u.ayak > .02) { const h = this.h1 ||= V(); but.getWorldPosition(h); const hx = X - h.x, hz = Z - h.z, hd = hypot(hx, hz) || 1; h.set(X - hx / hd * .17, max(.075, u.y - .02), Z - hz / hd * .17); coz(but, kav, ay, h, u.ayak, on.set(sy, .2, cy)); }
+    if (u.ayak > .02) { const h = this.h1 ||= V(); but.getWorldPosition(h); const hx = X - h.x, hz = Z - h.z, hd = hypot(hx, hz) || 1; if (yol) { const sx = yol[1] * s.kol; h.set(X + sx * cy + yol[3] * sy, max(.075, yol[2]), Z - sx * sy + yol[3] * cy); } else h.set(X - hx / hd * .17, max(.075, u.y - .02), Z - hz / hd * .17); coz(but, kav, ay, h, u.ayak, on.set(sy, .2, cy)); }
     // uçan kalecinin eli yetişmiyorsa beden de topa doğru kayar: omuzdan topa uzaklık kol boyunu aşan kadar
     if (u.el > .02 && (s.iz === 'dal' || s.iz === 'yuksek')) { const h = this.h2 ||= V(), g = this.h3 ||= V(); B[IX.kolL].getWorldPosition(h); B[IX.kolR].getWorldPosition(g); h.add(g).multiplyScalar(.5); const hx = X - h.x, hy = u.y - h.y, hz = Z - h.z, r = hypot(hx, hy, hz) || 1, ek = clamp(r - .56, 0, .75) * u.el / r; this.tilt.position.x += (hx * cy - hz * sy) * ek; this.tilt.position.z = (hx * sy + hz * cy) * ek; this.tilt.position.y = max(.2, this.tilt.position.y + hy * ek); this.g.updateMatrixWorld(true); }
     const e = max(u.el, u.tut); if (e > .02) for (const [K, q] of [['L', 1], ['R', -1]]) { const h = this.h1 ||= V(), kol = B[IX['kol' + K]], o2 = B[IX['on' + K]], el = B[IX['el' + K]]; kol.getWorldPosition(h); const hx = X - h.x, hy = u.y - h.y, hz = Z - h.z, hd = hypot(hx, hy, hz) || 1, g = u.tut > u.el ? .1 : .07; h.set(X - hx / hd * .1 + cy * q * g, u.y - hy / hd * .1, Z - hz / hd * .1 - sy * q * g); coz(kol, o2, el, h, e, on.set(cy * q * .8, -.8, -sy * q * .8)); }

@@ -45,6 +45,7 @@ Maç süresi|Match length
 Botlar|Bots
 Kolay|Easy
 Zor|Hard
+Usta|Expert
 Duraklat|Paused
 Maç arkada devam ediyor.|The match goes on in the background.
 Çalışma durdu.|Practice paused.
