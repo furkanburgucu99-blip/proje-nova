@@ -1,11 +1,11 @@
 // Derbi: kumanda, oda, ekran göstergeleri ve maçın akışı.
 // Maçı odayı kuran telefon yürütür ve saniyede 30 kez yayınlar (hal.js). Ötekiler kumandasını yollar, yayını biraz geriden
 // pürüzsüz oynatır ve kendi oyuncusunu beklemeden hareket ettirir. Kuran giderse maç başka bir telefonda sürer.
-import * as G from './oyun.js?v=3';
-import { View, TAKIM } from './gorunum.js?v=5';
-import * as O from './oyuncu.js?v=5';
-import { read } from './kare.js?v=3';
-import { yaz, oku, Oynat, Tahmin } from './hal.js?v=3';
+import * as G from './oyun.js?v=4';
+import { View, TAKIM } from './gorunum.js?v=6';
+import * as O from './oyuncu.js?v=6';
+import { read } from './kare.js?v=4';
+import { yaz, oku, Oynat, Tahmin } from './hal.js?v=4';
 import { Net, newCode, newId } from '../saha/ag.js?v=19';
 import * as S from './ses.js?v=3';
 import * as K from './tus.js?v=2';

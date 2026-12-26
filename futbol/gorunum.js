@@ -1,8 +1,8 @@
 // Derbi: sahanın ve maçın çizimi. Bir anlık durumu (kare) alır, kuralları bilmez.
 import * as T from '../saha/three.module.min.js';
-import * as G from './oyun.js?v=3';
-import * as O from './oyuncu.js?v=5';
-import { Stat } from './stat.js?v=1';
+import * as G from './oyun.js?v=4';
+import * as O from './oyuncu.js?v=6';
+import { Stat } from './stat.js?v=2';
 const { L, W, C, GW, GH, GD, R, clamp, lerp, min, max, abs, sin, cos, hypot, atan2, exp, PI, random } = G;
 const cvs = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; }, tex = (c, o) => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return Object.assign(t, o); }, rgba = (r, g, b, a) => `rgba(${r},${g},${b},${a})`;
 export const TAKIM = [
@@ -100,7 +100,7 @@ export class View {
       const s = this.blobs[i], low = p.a === 'dus' || p.a === 'kay' || p.a === 'dal'; s.position.set(p.x, .012, p.z); s.scale.setScalar(low ? 1.9 : 1.05); for (let q = 0; q < 3; q++) { const [lx, lz] = [[20, -16], [18, 17], [-20, -16]][q], X = p.x - lx, Z = p.z - lz, u = hypot(X, Z); this.gm.makeRotationY(atan2(-X, -Z)).multiply(this.gs.makeScale(1, 1, low ? .5 : .35 + u * .03)).setPosition(p.x, 0, p.z); this.golge.setMatrixAt(i * 3 + q, this.gm); }
     });
     this.golge.instanceMatrix.needsUpdate = true; this.ball.position.set(b.x, b.y + R * .12, b.z); const w = hypot(b.wx, b.wy, b.wz), a = min(w * dt, 1.2); if (w > .1) this.ball.quaternion.premultiply(this.bq.setFromAxisAngle(this.v.set(b.wx / w, b.wy / w, b.wz / w), a)); const s = this.blobs[10]; s.position.set(b.x, .014, b.z); s.scale.setScalar(.36 + b.y * .12); s.material.opacity = .6 / (1 + b.y * .7); for (const q of this.goals) this.sway(q, b, dt);
-    this.rings.forEach((r, i) => { const q = o.rings && o.rings[i]; r.visible = !!q && !o.mode; if (!q) return; const p = f.p[q[0]]; r.position.set(p.x, .02 + i * .002, p.z); r.rotation.z = p.yaw + PI; r.material.color.set(q[1]); r.scale.setScalar(q[2] ? 1 : .82); r.material.opacity = q[2] ? 1 : .6; }); for (const [k, i, c] of [[this.aim, o.aim, '#fff'], [this.next, o.next, '#fff']]) { k.visible = i >= 0 && !o.mode; if (k.visible) { k.position.set(f.p[i].x, .022, f.p[i].z); k.rotation.z = time * 1.2; k.material.color.set(c); } }
+    this.rings.forEach((r, i) => { const q = o.rings && o.rings[i]; r.visible = !!q && !o.mode; if (!q) return; const p = f.p[q[0]]; r.position.set(p.x, .02 + i * .002, p.z); r.rotation.z = p.yaw + PI; r.material.color.set(q[1]); if (q[2] && this.benWas !== q[0]) { this.benWas = q[0]; this.benT = time; } r.scale.setScalar(q[2] ? 1 + .9 * Math.max(0, 1 - (time - (this.benT ?? -9)) / .35) : .82); r.material.opacity = q[2] ? 1 : .6; }); for (const [k, i, c] of [[this.aim, o.aim, '#fff'], [this.next, o.next, '#fff']]) { k.visible = i >= 0 && !o.mode; if (k.visible) { k.position.set(f.p[i].x, .022, f.p[i].z); k.rotation.z = time * 1.2; k.material.color.set(c); } }
     this.streak(b, dt); this.particles(dt); this.stat.kare(time, o.exc || [0, 0], dt); { const gol = f.ph === 'gol' && f.pt < 3.2 && o.golT >= 0; if (gol !== this.golde) { this.golde = gol; if (gol) { this.ledCiz(this.renkler[o.golT]); this.stat.yak(o.golT ? -1 : 1); } this.ledM.map = gol ? this.ledGol : this.led; } this.ledM.map.offset.x = gol ? time * .5 : Math.floor(time * 12) / 12 * .012; if (o.skor) this.stat.skor(gol ? { gol: this.renkler[o.golT] } : o.skor); } this.shoot(f, o, dt, time); if (this.lv > 0 && (this.kareNo = !this.kareNo)) this.sun.shadow.needsUpdate = true; /* gölge iki karede bir yenilenir */ this.r.render(this.scene, this.cam);
   }
   shoot(f, o, dt, time) {

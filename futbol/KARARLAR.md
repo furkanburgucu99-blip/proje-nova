@@ -25,3 +25,7 @@
 | Araya “Zor” girdi, eski Zor artık “Usta” | Orta ile Zor arası uçurumdu | Acemi vekili %92, %62, %25, %0 |
 | Ani kopmada 5,7 sn beklenir | 3 sn'lik kesintide oda el değiştirmesin | Yayındaki sürüm 5,9 sn |
 | Stat iki katlı; uzak seyirci resim, ilk beş sıra gövde | Dolu tribün, telefonda çizilebilsin | Yazılım çiziminde kare: en yüksek 299 → 340 ms, orta 275 → 294, düşük 127 → 137 (%7–14 ağır). Oyun kaliteyi kendisi düşürür |
+| Pas çıkınca kumanda alıcıya geçer ve alıcı top gelene dek topa kilitlenir; çubuk ilk dokunuşun yönünü seçer | Oyuncu geri bildirimi: “pası attığım oyuncuya kilitlenmiyor”. Yön basılı kalınca alıcı o yöne koşup topu kaçırıyordu | Yön basılıyken önü açık arkadaşa pas %90, ara pas %74–78 alınıyor; düzeltmeden önce bütün paslarda %10 ve %4'tü (`yapim/pas.mjs`) |
+| Pas yönü yakınlıktan ağır basar, yoldaki arkadaş topu geçirir, ara pas en boş yere gider | Kaybedilen pasların yarısında hedef gösterilen kişi değildi | Önü açık arkadaşa pas %73 → %82 |
+| Buluşma hesabı 40 cm yerine 12 cm payla, fren geç | Alıcı topun yoluna 1 m kala durup kaçırıyordu; bütün oyuncular için geçerliydi | Ara pas %48 → %74 |
+| Normal botları biraz yavaşlatıldı | Botlar da topu iyi karşılayınca acemi vekili %62'den %36'ya düştü | 40 maçta %70; pasla oynayan betik 12 maçta 11 galibiyet |
