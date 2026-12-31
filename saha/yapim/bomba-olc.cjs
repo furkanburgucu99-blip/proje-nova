@@ -5,7 +5,7 @@ const { chromium } = require('playwright'), fs = require('fs'); const [, , P, CI
     const p = await b.newPage(); p.on('pageerror', e => console.log('HATA', e.message)); await p.goto(`http://localhost:${P}/surum.json`);
     const r = await p.evaluate(async ([sen, vs, vk]) => {
       const SR = 32000, uz = { tam: 44, imha: 13, kapali: 44, adim: 12, guc: 12, uzak: 17, geri: 26 }[sen], O = window.OfflineAudioContext; let A; window.AudioContext = class extends O { constructor() { super(2, SR * uz, SR); A = this; } get state() { return 'running'; } resume() { return Promise.resolve(); } };
-      const f0 = fetch; window.fetch = u => f0(('' + u).replace(/^saha/, '/saha')); const S = await import('/saha/ses.js?v=' + vs), K = await import('/saha/kurma.js?v=' + vk), { KS, BIPLER, asama } = K;
+      const f0 = fetch; window.fetch = u => f0(('' + u).replace(/^saha/, '/saha')); const S = await import('/saha/ses.js?v=19' + vs), K = await import('/saha/kurma.js?v=9' + vk), { KS, BIPLER, asama } = K;
       S.volume(.8); S.wake(); S.music(sen === 'tam' || sen === 'imha' || sen === 'geri' ? .5 : 0); await S.load('/saha/ses.bin?v=3'); S.bombaYukle(); await new Promise(r => setTimeout(r, 2500)); S.ear([0, 1.6, 0], 0);
       let onceki = 0, bipN = -1, son = false, ad = 0, u10 = false; const B = [3, 0, -4], kur = sen === 'imha' ? -99 : 0, dt = 1 / 30, olay = [];
       const an = (t, l) => { for (const [s, f] of l) if (onceki < s && t >= s) f(); onceki = t; };

@@ -1,14 +1,14 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin ve incesi silah2.bin (Quaternius, CC0; yapim/silah.py), askerler insan.js + insan.bin.gz, donanim.js + donanim.bin.gz (MakeHuman, CC0; yapim/insan), inmezse kisi.bin. Oyun kuralı bilmez.
 import { malYukle, silahMal, deriEk, katla, tetikAyir } from './silahmal.js?v=1'; import { bombaModeli, ekran, TUS, UST, BOY } from './bombamodel.js?v=1'; import { gercekYukle, cevre } from './silahgercek.js?v=4'; import { Efekt } from './silahefekt.js?v=3';
 import { Can, KANAL } from './biyo.js?v=2';
-import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=7'; import { donanimYukle, donAg, donMal, donRenk, SINIF } from './donanim.js?v=4';
+import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=8'; import { donanimYukle, donAg, donMal, donRenk, SINIF } from './donanim.js?v=5';
 import * as T from './three.module.min.js';
 import { kolYukle, AYAR } from './kol.js?v=3';
-import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=34';
+import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=35';
 import { elYukle, elDegistir, eldiven, El, elAgi, DURUS } from './el.js?v=4';
 import { bombalar } from './bomba.js?v=1';
 import { Isleme } from './isleme.js?v=1';
-import { level, sky as dome, load as world, lights, LIGHT, hava, ayrinti } from './sahne.js?v=31';
+import { level, sky as dome, load as world, lights, LIGHT, hava, ayrinti } from './sahne.js?v=32';
 vec.lerp = (a, b, k) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * k); const V = a => new T.Vector3(a[0], a[1], a[2]), UP = new T.Vector3(0, 1, 0);
 // yeşil yok: yaprakta ve fabrika duvarında kaybolur
 export const TEAM = [0xff6a14, 0x3f9bf0, 0xff5fae, 0xb06cf5, 0xf2d13c, 0x25d0c0, 0x74b83a, 0x9fb0bd, 0xb8713a, 0x6d74f0];
@@ -100,11 +100,11 @@ const rod = (r, r2 = r) => { const g = new T.CapsuleGeometry(1, 1, 4, 10); const
 // Kamuflaj: köşede boyalı parçalar için beyaz bir nokta kalır
 // Yakından doğal kumaş görünür; takımı yelek, başlık ve kol bandı söyler. Uzaklaştıkça kumaş da takım rengine döner (belir), böylece asker duvara karışmaz
 // 0: antrasit ripstop üniforma (varsayılan); diğerleri oyuncunun seçebildiği desenler
-const CAMO = [['#3f3d3b'], ['#666c71', '#4a5056', '#30353a', '#868c90'], ['#75624a', '#574733', '#3a2f23', '#8d7858'], ['#62634a', '#474a35', '#2e3226', '#7e7b5f']], camoTex = [];
+const CAMO = [['#4b4d46'], ['#666c71', '#4a5056', '#30353a', '#868c90'], ['#75624a', '#574733', '#3a2f23', '#8d7858'], ['#62634a', '#474a35', '#2e3226', '#7e7b5f']], camoTex = [];
 export const LOOKS = { d: ['Antrasit', 'Dijital', 'Çizgili', 'Benekli'], b: ['Piyade', 'Keşif', 'Teknisyen', 'Zırhlı'], y: ['Koyu gözlük', 'Açık gözlük', 'Gözlüksüz'] }, tidy = l => ({ d: clamp(l && l.d | 0, 0, 3) || 0, b: clamp(l && l.b | 0, 0, 3) || 0, y: clamp(l && l.y | 0, 0, 2) || 0 });
 const camo = d => camoTex[d] ||= tex(canvas(512, 512, (g, w, h) => {
   const l = CAMO[d]; g.fillStyle = l[0]; g.fillRect(0, 0, w, h);
-  if (d === 0) { g.fillStyle = 'rgba(0,0,0,.22)'; for (let k = 0; k < w; k += 8) { g.fillRect(k, 0, 1, h); g.fillRect(0, k, w, 1); } g.fillStyle = 'rgba(255,255,255,.07)'; for (let k = 1; k < w; k += 8) { g.fillRect(k, 0, 1, h); g.fillRect(0, k, w, 1); } }
+  if (d === 0) { g.fillStyle = 'rgba(0,0,0,.07)'; for (let k = 0; k < w; k += 4) { g.fillRect(k, 0, 1, h); g.fillRect(0, k, w, 1); } }
   if (d === 3) for (let i = 0; i < 420; i++) { g.fillStyle = l[1 + i % 3]; const x = rnd() * w, y = rnd() * h, a = 5 + rnd() * 15; g.beginPath(); g.moveTo(x + a, y); for (let k = 1; k < 9; k++) { const q = k / 9 * 2 * PI, d = a * (.55 + rnd() * .8); g.lineTo(x + cos(q) * d * 1.5, y + sin(q) * d); } g.fill(); }
   if (d === 1) for (let i = 0; i < 520; i++) { g.fillStyle = l[1 + i % 3]; const x = (rnd() * 64 | 0) * 8, y = (rnd() * 64 | 0) * 8; for (let k = 0; k < 7; k++) g.fillRect(x + (rnd() * 5 | 0) * 8, y + (rnd() * 3 | 0) * 8, 8 + (rnd() * 2 | 0) * 8, 8); }
   if (d === 2) for (let i = 0; i < 90; i++) { g.strokeStyle = l[1 + i % 3]; g.lineWidth = 4 + rnd() * 9; g.lineCap = 'round'; let x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) g.lineTo(x += 18 + rnd() * 24, y += (rnd() - .5) * 22); g.stroke(); }
@@ -210,7 +210,7 @@ float yk = 1. - smoothstep( 2.5, 7., length( vViewPosition ) ); vec3 yb = abs( v
 #ifdef KIVRIM
  kat_ = int( vKat + .5 ); vec3 kv = vec3( .5, .5, .6 ); float kg = 0.; vec2 kuv = vec2( 0. );
  if ( vMapUv.x < .97 ) { float ax = abs( vYer.x ), kol = smoothstep( .19, .23, ax ) * step( .95, vYer.y ), ld = length( vViewPosition ); vec2 ku = kol > .5 ? vec2( vYer.z * 1.9, ax * 2.3 ) : vec2( ( vYer.x + vYer.z * .8 ) * 1.7, vYer.y * 1.9 ); kuv = ku; kv = texture2D( kivrim, ku ).rgb; float g1 = vYer.y - .52, g2 = vYer.y - .26, g3 = vYer.y - .86, g4 = ax - .37;
-  kg = ( 1. - smoothstep( 6., 13., ld ) ) * ( kol > .5 ? .5 + .6 * exp( -g4 * g4 * 70. ) : .42 + .7 * ( exp( -g1 * g1 * 90. ) + exp( -g2 * g2 * 160. ) + .7 * exp( -g3 * g3 * 160. ) ) ); diffuseColor.rgb *= 1. - ( .62 - kv.b ) * .62 * kg;
+  kg = ( 1. - smoothstep( 6., 13., ld ) ) * ( kol > .5 ? .5 + .6 * exp( -g4 * g4 * 70. ) : .3 + .55 * ( exp( -g1 * g1 * 90. ) + .4 * exp( -g2 * g2 * 160. ) + .7 * exp( -g3 * g3 * 160. ) ) ); diffuseColor.rgb *= 1. - ( .62 - kv.b ) * .3 * kg;
   if ( yk > .01 && kat_ < 2 ) { vec2 dk = dikis( vYer, kat_ ); dik = dk.x * yk; diffuseColor.rgb *= 1. - .5 * dik; if ( dk.y < 1.25 ) { float ic = smoothstep( 1.04, .92, dk.y ) * yk; diffuseColor.rgb = mix( diffuseColor.rgb * ( 1. - .5 * yk ), vec3( .022, .021, .019 ), ic ); dik = max( dik, 1. - ic ); } } }
  else if ( kat_ == 4 ) { float y = vYer.y, l = iri.b + .5, e1 = vYer.z - .1655, e2 = -.015 - vYer.z + .25 * ( y - .09 );
   if ( y < .0315 ) { float ds = smoothstep( .06, .2, abs( fract( y * 95. ) - .5 ) * 2. ); diffuseColor.rgb = vec3( .024, .023, .022 ) * ( .55 + .45 * ds ); dik = ( 1. - ds ) * yk; mat_ = .82; }
@@ -233,7 +233,7 @@ float yk = 1. - smoothstep( 2.5, 7., length( vViewPosition ) ); vec3 yb = abs( v
 const PURUZ = `#if defined( STANDARD ) && defined( USE_MAP )
 { vec3 dx = dFdx( vViewPosition ), dy = dFdy( vViewPosition ); vec2 ux = dFdx( yu ), uy = dFdy( yu );
 #ifdef KIVRIM
- if ( kg > .01 ) { vec2 wx = dFdx( kuv ), wy = dFdy( kuv ); vec3 Tk = normalize( dx * wy.y - dy * wx.y + 1e-7 ), Bk = normalize( dy * wx.x - dx * wy.x + 1e-7 ); normal = normalize( normal - ( Tk * ( kv.r - .5 ) + Bk * ( kv.g - .5 ) ) * 1.5 * kg ); }
+ if ( kg > .01 ) { vec2 wx = dFdx( kuv ), wy = dFdy( kuv ); vec3 Tk = normalize( dx * wy.y - dy * wx.y + 1e-7 ), Bk = normalize( dy * wx.x - dx * wy.x + 1e-7 ); normal = normalize( normal - ( Tk * ( kv.r - .5 ) + Bk * ( kv.g - .5 ) ) * .7 * kg ); }
 #endif
  vec3 Tn = normalize( dx * uy.y - dy * ux.y + 1e-7 ), Bn = normalize( dy * ux.x - dx * uy.x + 1e-7 ); normal = normalize( normal - ( Tn * inc.x + Bn * inc.y ) * yk * ( ten > .01 ? .55 : 1.05 ) );
 #if defined( USE_BUMPMAP )
@@ -527,6 +527,7 @@ export class View {
     this.insp = this.insp > 0 && this.insp < 2.7 && !a.load ? this.insp + dt : 0;
     const n = kl.nisan, H = A.kalca, sakin = lerp(1, .3, z);
     this.rig.position.set(lerp(H[0], -n[0], z) + this.sway[0] * sakin + sin(s.step) * .011 * B1 - .04 * this.run, lerp(H[1], -n[1], z) - this.sway[1] * sakin - abs2(sin(s.step)) * .012 * B1 - draw * .2 + K.d * lerp(1, .2, z) - .02 * this.run, lerp(H[2], -A.goz - n[2], z) + K.z * lerp(1, .55, z));
+    this.rig.position.y -= (this.isUp || 0) * .5; this.rig.visible = !(this.isUp > .6);   // bomba kurarken ve çözerken silah iner: yoksa ekranda üç el kalıyordu
     this.rig.rotation.set(K.x * lerp(1, .2, z) - draw * .8 - .22 * this.run, (K.y + this.sway[0] * 1.6) * lerp(1, .15, z) + .5 * this.run, (K.r + sin(s.step) * .02 * B1 + this.sway[0] * 2) * lerp(1, .2, z));
     if (a.w === 5 && a.shots !== this.sonDarbe) { this.sonDarbe = a.shots; this.darbe = (this.darbe || 0) + 1; }
     const tp = this.tirman * lerp(1, .35, z), R0 = this.rig; R0.rotation.x += tp * .9; R0.rotation.y += this.yalpa * lerp(.8, .2, z); R0.rotation.z += this.yalpa * 1.4 * lerp(1, .2, z) - this.yatik * lerp(1, .25, z); R0.position.z += tp * .28; R0.position.y += tp * .03 + Y[2] * agir * lerp(1, .2, z) + sin(this.nefesT * 1.7) * .0022 * lerp(1, .15, z); R0.position.x += sin(this.nefesT * .85) * .0014 * lerp(1, .15, z) - this.yatik * .12 * (1 - z);

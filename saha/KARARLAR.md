@@ -510,3 +510,20 @@ Vurulma bölgeleri aynı iskeletten hesaplanır; yürüyüş ayağının bölges
 Ölçümler (yeni / önceki yayın): kural testi 97/97; iki oyunculu isabet 260/260 sayıldı (260/260); koşarken görünüp vurulmayan alan %4,2 / %5,1;
 yerde ayak kayması yürüme, koşu, nişan, yana, geri %0 / %0–11, çömelik **%14 / %11 (biraz kötü)**; 6 mod ve 5 harita 0 hata; kare süresi aynı (yazılımla çizim).
 Denenmedi: telefon, gerçek ekran kartı. Yapılmadı: asker ve silah modellerinin kendisi bu turda değiştirilmedi; bomba kurma elleri eski model.
+
+## Asker taraması, ikinci tur ("elit seviye")
+
+| Bulgu (yakın plan bakıldı) | Karar ve dayanağı |
+|---|---|
+| Üniforma yorgan gibi boğumlu ve kareli | Kare ızgara ince dikey ripstop'a indi; kırışık gölgesi ve kabartısı yaklaşık yarıya (yan yana bakıldı). |
+| Üniforma siyaha yakın, ayrıntı okunmuyor; yelek ve kask kahverengi deri gibi | Kumaş bir ton açıldı, teçhizat haki yeşile çekildi. Takım kol bandı değişmedi. |
+| Botun kalıbı yumuşak | Deri birkaç milimetre şişirildi, taban düzleştirilip dışa taşırıldı. Fark küçük. |
+| Göz çukurları koyu | Kaş gölgesi %85 → %50. |
+| Omuzda açık renk leke | Boyun derisi gömlekten taşıyordu; kumaş altındaki deri 8 mm içeri alındı. |
+| Çömelik yürüyüşte ayak kayıyor | Salınan ayak 0,15 → 0,22 m kalkar: kayma %14 → %8 (yayında %11). |
+| Bomba kurarken tüfek ekranda kalıyor (üç el) | Kurma ve çözme sırasında silah iner ve gizlenir. |
+
+Ölçüldü: kural testi 97/97, 6 mod ve 5 harita 0 hata, iki oyunculu isabet 258/258, kare süresi yayındakiyle aynı (yazılımla çizim).
+Denenmedi: telefon, gerçek ekran kartı; bomba elleri sabit durum verilerek bakıldı, gerçek maçta elle denenmedi.
+Sınır (varsayım): yüz ve bedende bir üst seviye, taranmış ya da hazır ayrıntılı bir karakter modeli ister; eldeki CC0 modelden ayar yaparak çıkmıyor.
+Test betikleri oyunun `?v=` numarasıyla aynı numarayı çağırmalı: farklıysa oyun iki kopya yüklenir ve bomba testi yanlışlıkla düşer.

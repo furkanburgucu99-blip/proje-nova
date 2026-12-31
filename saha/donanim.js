@@ -1,5 +1,5 @@
 // Saha'nın donanımı: çekirdek'in yeleği, cepleri, kemeri, miğferi, kulaklığı, çantası, dizliği ve eldiveni; Saha'nın 22 kemiğine bağlı tek ağ. Veri: yapim/insan/donanim.mjs
-import * as T from './three.module.min.js'; import { acik, kaydir } from './insan.js?v=7';
+import * as T from './three.module.min.js'; import { acik, kaydir } from './insan.js?v=8';
 let D = null; const hazir = {}, PAR = [['ortak', 'saldiri', 'migfer'], ['ortak', 'kesif'], ['ortak', 'migfer', 'sihhiye'], ['ortak', 'agir']];   // asker türü -> parçalar
 // yapim/insan/donanim.mjs'deki süzgecin tersi: bileşen bileşen fark; dizinde en yüksek görülenden fark
 const coz = (al, n, k, iki) => { const s = al(Uint8Array, n * k * (iki ? 2 : 1)), r = iki ? new Uint16Array(n * k) : new Uint8Array(n * k); let p = 0; for (let c = 0; c < k; c++) { let e = 0; for (let i = 0; i < n; i++) { const z = iki ? s[p + i] | s[p + n + i] << 8 : s[p + i]; e += z & 1 ? -(z + 1 >> 1) : z >> 1; r[i * k + c] = e; } p += iki ? 2 * n : n; } return r; };
@@ -14,7 +14,7 @@ export const donAg = (no, k) => ag(hazir[no] ||= (() => { const l = PAR[no].map(
   const bas = D.H.kemik.indexOf('bas'); kaydir(no, r.p, i => { let w = 0; for (let j = 0; j < 4; j++) if (r.b[i * 4 + j] === bas) w += r.w[i * 4 + j]; return w / 255; }); return r; })(), k);
 // Sınıf rengi (doğrusal): 0 toprak, 1 haki, 2 taş grisi, 3 is siyahı. Yelek, cep ve miğfer takım rengine çalar; kol bandı tam takım rengindedir
 // koyu antrasit ripstop üniforma; sınıflar yalnız hafif tonla ayrılır (takımı yelek işareti ve kol bandı söyler)
-export const SINIF = [[.050, .047, .044], [.040, .047, .038], [.062, .060, .055], [.028, .031, .036]];
+export const SINIF = [[.052, .058, .044], [.040, .047, .038], [.062, .060, .055], [.028, .031, .036]];
 // Birinci şahsın eldiveni daha koyu ve soluk: toprak rengi örgü göz önünde çıplak ten sanılıyordu
 const elRengi = no => { const c = SINIF[no], l = c[0] * .3 + c[1] * .55 + c[2] * .15; return c.map(x => (x * .45 + l * .55) * .6); };
 const BOYA = `
