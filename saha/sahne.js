@@ -2,7 +2,7 @@
 // Süsler (vinç, gemi, lamba, yazı) yalnız görüntüdür; çarpışma kutusu dışına en çok 3 cm taşar.
 import * as T from './three.module.min.js';
 import { BOXES, MAP, MAPS, HALF, PI, sin, cos, random, max } from './oyun.js?v=33';
-import { FACES, SIZE, spot, lay } from './atlas.js?v=27';
+import { FACES, SIZE, spot, lay } from './atlas.js?v=28';
 import { indir, kur } from './fabrika.js?v=9';
 import { kasaba } from './kasaba.js?v=5';
 import { gar } from './gar.js?v=4';

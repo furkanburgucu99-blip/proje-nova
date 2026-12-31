@@ -2,11 +2,11 @@
 // Konumlar: herkes kendi bedenini kendi telefonunda yürütür. İsabet: ateş edenin gördüğü geçerlidir, maçı kuran telefon
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
 import * as G from './oyun.js?v=33';
-import { BombaMaci, Plan, KS, BIPLER, asama, basamak, HARF, BOYLAR, siteler, yapar, gizle } from './kurma.js?v=6';
+import { BombaMaci, Plan, KS, BIPLER, asama, basamak, HARF, BOYLAR, siteler, yapar, gizle } from './kurma.js?v=7';
 import { parkur, yildiz, sn, izle, nerede, sar, ac } from './kosu.js?v=3';
 import { View, load as models, LOOKS, tidy } from './gorunum.js?v=40';
 import { Net, newCode, newId } from './ag.js?v=21';
-import * as KON from './hal.js?v=10';
+import * as KON from './hal.js?v=11';
 import * as S from './ses.js?v=17';
 import * as K from './tus.js?v=5';
 import * as AN from './antrenor.js?v=1';
