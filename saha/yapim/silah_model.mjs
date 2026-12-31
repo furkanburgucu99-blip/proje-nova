@@ -47,3 +47,11 @@ const yaz = (ad, parca, ek) => { const veri = [], H = { ...ek, parca: parca.map(
   console.log('yer', JSON.stringify(yer));
   yaz('keskin', [govde, sar, surgu, tetik], { yer, fisek: 0 });
   yaz('keskin-uzak', [azalt(govde, 2200), azalt(sar, 80), azalt(surgu, 200), azalt(tetik, 40)], { yer: { 2: yer[2], 3: yer[3] } }); }
+
+// ---- AKM ---- yapim/silah_akm.py'nin yazdığı parçalar (oyun ekseninde). Klasörü AKM=... ile verilir
+if (process.env.AKM) { const d = JSON.parse(readFileSync(`${process.env.AKM}/akm.json`)), { govde, sar, surgu, tetik } = d;
+  const k = (m, i, f) => f(...m.P.filter((_, j) => j % 3 === i)), yer = { 3: [0, k(tetik, 1, Math.max) - .004, (k(tetik, 2, Math.min) + k(tetik, 2, Math.max)) / 2] };
+  let u = -1e9, uc = 0; for (let i = 0; i < surgu.P.length; i += 3) if (surgu.P[i] > u) { u = surgu.P[i]; uc = i; }
+  console.log('kurma kolu ucu', surgu.P.slice(uc, uc + 3).map(v => +v.toFixed(4)));
+  yaz('akm', [govde, sar, surgu, tetik], { yer, fisek: 0 });
+  yaz('akm-uzak', [azalt(birlestir([govde, surgu]), 1400), azalt(sar, 120), null, azalt(tetik, 40)], { yer: { 3: yer[3] } }); }

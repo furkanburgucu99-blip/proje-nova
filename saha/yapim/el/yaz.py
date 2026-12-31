@@ -3,7 +3,6 @@ from coz import *;import pickle,struct
 from PIL import Image,ImageFilter
 from mathutils import Matrix
 D=pickle.load(open('durus.pkl','rb'))
-r=dict(D[(8,'sol')]);r['t']=r['t']+A([0,-.005,.010]);D[(0,'sol')]=r;pickle.dump(D,open('durus2.pkl','wb'))
 # ---- UV ----
 vt=[];fu=[];g=None
 for l in open(K+'base.obj'):

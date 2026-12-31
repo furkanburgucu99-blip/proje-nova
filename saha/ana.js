@@ -1,7 +1,7 @@
 // Saha: girdi, lobi, ekran göstergeleri ve maçın akışı.
 // Konumlar: herkes kendi bedenini kendi telefonunda yürütür. İsabet: ateş edenin gördüğü geçerlidir, maçı kuran telefon
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
-import * as G from './oyun.js?v=31';
+import * as G from './oyun.js?v=32';
 import { BombaMaci, Plan, KS, BIPLER, asama, basamak, HARF, BOYLAR, siteler, yapar, gizle } from './kurma.js?v=6';
 import { parkur, yildiz, sn, izle, nerede, sar, ac } from './kosu.js?v=3';
 import { View, load as models, LOOKS, tidy } from './gorunum.js?v=39';
@@ -501,7 +501,7 @@ function options(box) {
 }
 /** Lisansların istediği adlar; tamamı README ve lisans dosyalarındadır */
 function credits(box) {
-  const a = btn('Ayarlara dön', () => { sub = 'ayar'; page(); }, box, 'geri'); a.id = 'geri'; make('h1', 'Emeği geçenler', box); for (const [h, t] of [['Harita verisi', '© OpenStreetMap katkıcıları (ODbL). Fabrika’nın dış yerleşimi bu veriden esinlenir; içerisi kurgudur.'], ['Kitaplıklar', 'three.js (MIT), nostr-tools (Unlicense).'], ['Sesler', 'Free Firearm SFX Library (Ben Jaszczak), Kenney, OpenGameArt, Freesound. Hepsi kamu malı (CC0).'], ['Telsiz konuşmaları', 'Yapay ses: Supertonic 3 © 2026 Supertone Inc. (OpenRAIL-M).'], ['Modeller', 'Quaternius, Kenney, MakeHuman, ambientCG, Poly Haven (CC0; tabanca ve keskin nişancı tüfeği: Mateusz Sadek). Hareketler: CMU Graphics Lab Motion Capture Database.'], ['Yüz ve deri', 'Askerlerin yüz biçimi ve deri dokusu: “Infinite, 3D Head Scan”, Lee Perry-Smith, triplegangers.com (CC BY 3.0, creativecommons.org/licenses/by/3.0). Biçimi harmanlandı, dokusu yeniden düzenlendi; karakterler kurgusaldır.'], ['Yazı tipleri', 'Sofia Sans ve Saira Stencil One (SIL Open Font License 1.1).']]) { make('h2', h, box); make('p', t, box); }
+  const a = btn('Ayarlara dön', () => { sub = 'ayar'; page(); }, box, 'geri'); a.id = 'geri'; make('h1', 'Emeği geçenler', box); for (const [h, t] of [['Harita verisi', '© OpenStreetMap katkıcıları (ODbL). Fabrika’nın dış yerleşimi bu veriden esinlenir; içerisi kurgudur.'], ['Kitaplıklar', 'three.js (MIT), nostr-tools (Unlicense).'], ['Sesler', 'Free Firearm SFX Library (Ben Jaszczak), Kenney, OpenGameArt, Freesound. Hepsi kamu malı (CC0).'], ['Telsiz konuşmaları', 'Yapay ses: Supertonic 3 © 2026 Supertone Inc. (OpenRAIL-M).'], ['Modeller', 'Quaternius, Kenney, MakeHuman, ambientCG, Poly Haven (CC0; tabanca ve keskin nişancı tüfeği: Mateusz Sadek; AKM: OpenGameArt, LonesomeDucky). Hareketler: CMU Graphics Lab Motion Capture Database.'], ['Yüz ve deri', 'Askerlerin yüz biçimi ve deri dokusu: “Infinite, 3D Head Scan”, Lee Perry-Smith, triplegangers.com (CC BY 3.0, creativecommons.org/licenses/by/3.0). Biçimi harmanlandı, dokusu yeniden düzenlendi; karakterler kurgusaldır.'], ['Yazı tipleri', 'Sofia Sans ve Saira Stencil One (SIL Open Font License 1.1).']]) { make('h2', h, box); make('p', t, box); }
 }
 /** Gizlilik: neyin nerede durduğu ve kime göründüğü */
 function privacy(box) {

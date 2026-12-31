@@ -1,7 +1,7 @@
 from el import *
 import os;SAHA=os.environ.get('SAHA','../..')
 S=oku(SAHA+'/silah2.bin');GEO=lambda w:w+2 if w>6 else w
-for sno,sad in((2,'keskin'),(4,'tabanca')):   # gerçek modeller: tetik ve horoz gövdeye eklenir (parçalar: gövde, şarjör, sürgü)
+for sno,sad in((0,'akm'),(2,'keskin'),(4,'tabanca')):   # gerçek modeller: tetik ve horoz gövdeye eklenir (parçalar: gövde, şarjör, sürgü)
     L=oku_model(SAHA+'/model/'+sad+'.bin.gz');g_=[q for q in (L[0],*L[3:]) if q];o=np.cumsum([0]+[len(q[0]) for q in g_]);S[sno]=[(np.concatenate([q[0] for q in g_]),np.concatenate([q[1]+k for q,k in zip(g_,o)])),L[1],L[2]]
 def ag(w,par=(0,1,2)):
     o=0;Vs=[];Ts=[]

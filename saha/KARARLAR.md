@@ -366,4 +366,9 @@ Denenip geri alınan: ara değerlerin üçgen içinde tutulması ve başta gölg
 | Sürgü her atışta geri gider ve şarjör değiştirirken açık kalır, horoz sürgüyle kurulur | Gerçek tabancanın döngüsü | Kare kare henüz ölçülmedi |
 | Marka ve logo yok; oyun değerleri (13 mermi, hasar, hız) aynı | Görünüş üstünlük sağlamasın | `oyun.js` değişmedi |
 
-**Eksik:** el duruşu eski modelin yüzeyine göre çözülmüştü, yeni yüzeye göre yeniden çözülmedi; ateş anındaki sürgü, namlu alevi ve kovan henüz bakılmadı; diğer sekiz silah ve bıçak eski halinde.
+| Keskin nişancı tüfeği Poly Haven `bolt_action_rifle_7_62` (CC0, Mateusz Sadek): kutu şarjör, sürgü kolu ve tetik ayrı parça; sürgü kolu kalkıp geri çekilir | Gerçek sürgülü tüfek döngüsü | 15.494 üçgen ve üç gövde parçası; indirme 1,8 MB |
+| Ana tüfek OpenGameArt AKM (CC0, LonesomeDucky); gerçek boya (880 mm) ölçeklendi; şarjör, sürgü taşıyıcı ve tetik ayrı | Aynı | 5.322 üçgen (az köşeli; dokusu ayrıntılı) |
+| AKM'de nokta dürbünü yerine gerçek arpacık ve gez | İstek: gerçek silahla birebir | Nişan alınca arpacık gez çentiğinde, ekranın ortasında (görüntüyle bakıldı) |
+| Üç silahın el duruşları yeni yüzeylere göre yeniden çözüldü | Parmaklar yeni kabzaya otursun | Yalnız bu silahların duruşu değişti, el ağı aynı |
+
+**Eksik:** namlu alevi, duman, kovan ve ısı yapılmadı; diğer altı silah ve bıçak eski halinde; yeni silahların atış süreleri gerçek ölçüme dayanmıyor (varsayım); lobi resimleri eski modelleri gösteriyor; telefonda ve kare hızı ölçülmedi.

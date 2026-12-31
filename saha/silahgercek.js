@@ -1,6 +1,10 @@
 // Saha: taranmış kalitede gerçek silah modelleri (Poly Haven, CC0; yapim/silah_model.mjs). Parçalar gun() düzeniyle aynı: 0 gövde, 1 şarjör, 2 sürgü, 3 tetik, 4 horoz.
 import * as T from './three.module.min.js';
-const V = '?v=2', AD = { 2: 'keskin', 4: 'tabanca' };
+const V = '?v=3', AD = { 0: 'akm', 2: 'keskin', 4: 'tabanca' };
+// kurma kolunun ucu (silah_model.mjs yazar); eski modelde kol solda ayrı parçadır, gerçek modelde sağda ve sürgüyle birlikte
+const KOL = { 0: [.033, .085, -.203] };
+// gerçek modelde demir nişangâh: arpacığın tepesi (nişan alınca ekranın ortası); bu silaha nokta dürbünü takılmaz
+const NISAN = { 0: .117 };
 const coz = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
 function ac(b, mat) {
   const n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); let p = 4 + n; const al = (A, c) => { const r = new A(b, p, c); p += r.byteLength + (-r.byteLength & 3); return r; };
@@ -15,7 +19,7 @@ export async function gercekYukle() {
     for (const x of [d, n, a]) { x.flipY = false; x.anisotropy = 4; x.wrapS = x.wrapT = T.RepeatWrapping; } d.colorSpace = T.SRGBColorSpace;
     // arm: kırmızı köşe gölgesi, yeşil pürüz, mavi metal
     const mat = new T.MeshStandardMaterial({ map: d, normalMap: n, aoMap: a, roughnessMap: a, metalnessMap: a, roughness: 1, metalness: 1 }); a.channel = 0;
-    sonuc[w] = { yakin: ac(yakin, mat), uzak: ac(uzak, mat) };
+    sonuc[w] = { yakin: ac(yakin, mat), uzak: ac(uzak, mat) }; if (KOL[w]) sonuc[w].yakin.kolYer = KOL[w]; if (NISAN[w]) sonuc[w].yakin.nisan = NISAN[w];
   } catch (e) { console.warn('silah modeli inmedi', ad, e); } }));
   return sonuc;
 }
