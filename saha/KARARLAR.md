@@ -527,3 +527,22 @@ Denenmedi: telefon, gerçek ekran kartı. Yapılmadı: asker ve silah modellerin
 Denenmedi: telefon, gerçek ekran kartı; bomba elleri sabit durum verilerek bakıldı, gerçek maçta elle denenmedi.
 Sınır (varsayım): yüz ve bedende bir üst seviye, taranmış ya da hazır ayrıntılı bir karakter modeli ister; eldeki CC0 modelden ayar yaparak çıkmıyor.
 Test betikleri oyunun `?v=` numarasıyla aynı numarayı çağırmalı: farklıysa oyun iki kopya yüklenir ve bomba testi yanlışlıkla düşer.
+
+## En iyi kaynak araştırması (asker, silah, efekt, hareket, mekanik, fizik)
+
+Üç ölçüt: ticari kullanım, dosyanın herkese açık depoda durabilmesi, tarayıcıda akıcılık.
+
+**Pazar yerleri.** Fab: varlık tek başına yeniden dağıtılamaz, yalnız ekip arkadaşıyla özel depoda paylaşılır ([Fab EULA](https://www.fab.com/eula)). CGTrader: ürün uygulamadan sökülemeyecek biçimde gömülmeli ([koşullar](https://www.cgtrader.com/pages/terms-and-conditions)). Yorumum (hukuk görüşü değil): tarayıcıdan indirilebilen glb bu koşulu sağlamaz, bu yüzden açık depoda pazar yeri modeli kullanılmaz. Character Creator: özgün karakter oyunda yayınlanabilir, model yalnız uygulamaya gömülü dağıtılabilir ([EULA](https://www.reallusion.com/Content/EULA/AP/EULA_AP.htm)); aynı engel. MetaHuman: Unreal EULA sayfası okunamadı (403), doğrulanmadı.
+
+**Asker: jeandiz "FSB Operator" / "S.W.A.T. Operator" (CC BY 4.0, Objaverse arşivinde).** İndirildi, three r180 ile çizildi. Ölçüm: 106-114 bin üçgen, 66 kemik (Mixamo adları), 1024 doku, 23-31 MB; dokular WebP ile 15-23 MB'tan 2-3 MB'a iner (geometri ve animasyon 8 MB, ayrıca sıkıştırılmalı).
+Benimsemeden önce: (1) gerçek kurum armaları (FBI, FSB, bayrak) çıkarılacak, bot etiketindeki yazı silinecek; (2) gömülü animasyon atılacak (Mixamo'dan olabilir: varsayım); (3) parçalar başka yapımcılardan, yükleyen CC BY dediği için CC BY; parça sayfaları tek tek doğrulanamadı; (4) 22 kemikli duruş kodumuz bu iskelete aktarılacak, isabet bölgeleri yeniden ölçülecek; (5) kumaş fazla parlak çiziliyor, malzeme ayarı; (6) uzak asker için azaltılmış model gerekir, kare hızı ölçülmedi.
+
+**Silah ve el: bumstrum (CC BY) kalır.** Aynı arşivde/aramada belirgin üstünü doğrulanmadı. 1Matzh paketleri 4096 doku ve daha zengin animasyonlu, ama listesinde "M4A1-S (CS2)" ve "Division Agent" adları var: başka oyundan sökme olabilir, kullanılmaz. barcodegames M4 (CC BY, 14,8 bin yüz, çekme/atış/iki dolum) denenebilir; Sketchfab hesabıyla elle indirilmesi gerekir.
+
+**Hareket: Quaternius Universal Animation Library (CC0)** çömelme, koşu, ölüm gibi genel hareketler için ([sayfa](https://quaternius.com/packs/universalanimationlibrary.html)); tüfekli koşu seti içerdiği doğrulanmadı. Tüfek tutuşu bizim ters kinematiğimizle kalır.
+
+**Efekt:** alev ve duman bugün kodla çiziliyor. CC0 kare dizisi adayları (CGHEVEN, Unity VFX dizileri) yalnız arama sonucundan; lisans sayfaları okunmadı.
+
+**Fizik: değiştirilmez.** Ölünce verlet bez bebek, mermide enerji ve malzeme zaten var. Rapier (Apache 2.0, paket açılmış 15 MB) bu oyun için yük; karar ölçüme değil kapsama dayanıyor.
+
+**Mekanik: değiştirilmez.** Öğrenilebilir tepme deseni ve hızla artan saçılma var. Eksik olan desen alıştırması (TEKNIK-KAVRAMLAR.md satır 66).
