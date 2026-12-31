@@ -379,6 +379,9 @@ export function trigger(a, s, q, dt) {
   a.bloom = min(g.max, a.bloom + g.bloom); const [kp, ky] = pattern(a.w, floor(a.seri)), kk = a.ease * lerp(1, .85, s.ads) * (s.low > .5 ? .85 : 1) * PI / 180; a.shots++; a.seri++; a.agir = agir; u0[0] += kp * kk; u0[1] += ky * kk; return { w: a.w, o, dirs, agir };
 }
 export const spread = wander;
+// Tepme alıştırması: serideki her merminin nişan yönü ile serinin başladığı yön arasındaki açı. ic derece 20 metrede gövde yarı genişliğidir (±21 cm)
+export const DRILL = { ic: .6, az: 8 };
+export const drillNote = (ilk, l) => { const a = l.map(d => Math.acos(clamp(d[0] * ilk[0] + d[1] * ilk[1] + d[2] * ilk[2], -1, 1)) * 180 / PI), ic = a.filter(x => x <= DRILL.ic).length; return { n: a.length, ic, yuzde: Math.round(100 * ic / a.length) }; };
 // Bıçak: önündeki dar bir yelpazede en yakın rakip. Hızlı kesik ya da ağır saplama; arkadan çok daha sert
 function stab(shot, foes, g) {
   const d = shot.dirs[0], r = unit(cross(d, [0, 1, 0])), wall = ray(shot.o, d, g.reach); let best = null, who = null; for (const k of [0, -.18, .18, -.36, .36]) for (const y of [0, -.3]) { const u = unit(add(add(d, r, k), [0, 1, 0], y)); for (const e of foes) { const h = strike(shot.o, u, e.s, g.reach + (k ? -.2 : 0)); if (h && (!best || h.t < best.t - .1) && sees(shot.o, add(shot.o, u, h.t - .05))) { best = { t: h.t, u }; who = e; } } }

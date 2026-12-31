@@ -566,3 +566,9 @@ Varsayım / denenmeyen: gerçek telefon ve ekran kartında kare hızı; parça l
 ## Duman ve alev: kendi akışkan benzetimimizden
 
 Hazır kare dizilerinin lisans sayfalarına erişilemedi (kenney.nl 403). Lisansı okunmamış görsel kullanılmadı; `yapim/duman.py` küçük bir 3B akışkan benzetimiyle (yarı Lagrange taşınım, basınç izdüşümü, girdap güçlendirme) 36 duman karesi ve 4 alev dili üretir (62 KB). Dosya inmezse eski elle çizilen görseller kullanılır. Parçacık sayısı değişmedi (28 duman). Gerçek fotoğraf değildir.
+
+## Tepme alıştırması (atış alanı)
+
+Desen vardı, öğreten yoktu (TEKNIK-KAVRAMLAR). Otomatik silahla atış alanında ateş edilirken halka serinin başladığı yeri gösterir; en az 8 mermilik seri bitince kaç merminin 20 metrede gövde genişliğinde (±0,6°) kaldığı ve en iyi yüzde yazılır (silah başına, cihazda saklanır). Yalnız tepme ölçülür, rastgele saçılma sayılmaz. Maçlarda görünmez, atışı değiştirmez.
+
+Kabul ölçütü (test): hiç karşılanmayan 20 mermide %40'ın altında, tam karşılanınca %100. Varsayım: ±0,6° eşiğinin zorluk düzeyi gerçek oyuncuyla denenmedi.

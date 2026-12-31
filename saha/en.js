@@ -537,6 +537,8 @@ const t = s => cevir(s), P = [
   [/^(\d+) ölümünün (\d+) tanesi şarjör değiştirirken oldu\. .+$/, '$2 of your $1 deaths came while reloading. Get into cover first, or switch to your second weapon.'],
   [/^Serinin ilk mermilerinde isabetin %(\d+), dokuzuncudan sonra %(\d+)\. .+$/, 'You hit $1% with the first shots of a spray and $2% from the ninth on. Fire short bursts at range.'],
   [/^İsabetlerinin %(\d+) kadarı kafaya\. .+$/, '$1% of your hits are headshots. Keep the crosshair at head height.'],
+  [/^Gövdede (\d+) \/ (\d+) mermi \(20 m\)\. Yüzde (\d+), en iyin (\d+)\.$/, '$1 of $2 rounds on the body (20 m). $3%, your best $4%.'],
+  [/^Tepmenin tersine çek, nişan halkada kalsın\.$/, 'Pull against the recoil and keep the crosshair in the ring.'],
   [/^Odada (\d+) kişi var$/, '$1 people in the room'], [/^(.+): takım değiştir$/, '$1: switch team'], [/^Odadasın, (.+)\. Maçı odayı kuran başlatacak\.$/, (_, a) => `You're in, ${t(a)}. The host will start the match.`], [/^(\d+) kişi$/, '$1 players'], [/^Son basamağa ulaşan kazanır, en çok 5 dakika\.$/, 'First to the last step wins, 5 minutes at most.'], [/^(\d+) sayıya ulaşan kazanır, en çok 5 dakika\.$/, 'First to $1 wins, 5 minutes at most.'],
   [/^Bu hafta: (.+)$/, (_, a) => `This week: ${t(a)}`], [/^(\d) maç kazanan ilk oyuncu serinin şampiyonu olur\. Takımda kazanan herkes galibiyet alır\.$/, 'The first player to win $1 matches is the champion. In teams, everyone on the winning side gets the win.'],
   [/^(.+), ([^,]+)\. (.+) Kural: ([^.]+)\. (.+)$/, (_, a, b, c, d, e) => `${t(a)}, ${t(b)}. ${t(c)} Rule: ${t(d)}. ${t(e)}`], [/^(Birinci|İkinci): (.+)$/, (_, a, b) => `${t(a)}: ${t(b)}`],
