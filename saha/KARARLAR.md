@@ -346,7 +346,78 @@ Oyuncu "çalıştığın kıyafetleri, yüzleri, her şeyi canlı oyuna aktar" d
 
 **Yük** (sekiz asker, yazılımsal çizim, tek ölçüm, yalnız kıyas; bütün kare, önce → sonra): 3 m 317 → 321, 8 m 164 → 168, 20 m 104 → 108 ms; düz kademe 95 → 98, 70 → 75, 38 → 43. **İndirme:** insan dosyaları 1,81 MB yerine 2,50 MB. Gerçek ekran kartında ve telefonda ölçülmedi.
 
-## 26. tur: yakın görünüşteki kusurlar
+## 26. tur: donma ve kaybolan atış
+
+Oyuncu "oyun kasıyor, donuyor, ateş etmede aksaklık var" dedi. İlk kez gerçek ekran kartında ölçüldü (Intel Iris Xe, Chrome, 1080p, boş önbellek, tek ölçüm).
+
+| Karar | Neden | Ölçü (önce → sonra) |
+|---|---|---|
+| Maçta kademe değişince gölgelendiriciler önce arka planda derlenir, geçiş hazır olunca yapılır (`View.hazirla`) | Otomatik kalite kademe değiştirince hepsi tek karede derleniyor, oyun donuyordu | En iyi kademeye geçiş 2539 → 45 ms; düz kademeye geçiş 959 → 175 ms |
+| Asker, el ve silahın gölgelendiricileri lobide hazırlanır (`View.onIsit`) | Maçın ilk kareleri takılıyordu | Maç başındaki en uzun kare 541 → 86 ms |
+| Yeni basış her zaman yeni atıştır | Bırakma ile basma aynı kareye düşünce tek tek atan silahta basış kayboluyordu; kare hızı düştükçe sıklaşır | Aynı karede bırakıp basarak 4 basışta 1 → 4 mermi (Tabanca, Pompalı, Menzilli) |
+
+Telefonda ve çevrimiçi maçta ölçülmedi.
+
+## 27. tur: süren kasma
+
+Oyuncu "oyun hâlâ kasıyor" dedi. Aynı bilgisayarda iki ekran kartı var: Chrome NVIDIA'yı (60 kare/sn), Edge Intel Iris Xe'yi kullanıyor; kasma Intel'de. Ölçüm: Edge, Intel, penceresiz, 1920×945, 3v3 bot maçı, tek ölçümler.
+
+| Karar | Neden | Ölçü (önce → sonra) |
+|---|---|---|
+| Kademe, son iki saniyenin ortalaması 55'in altına inince düşer (önce 48) | En iyi kademe Liman'da 48,9 kare/sn veriyordu; eşik 48 olduğu için hiç düşmüyor, titreme sürüyordu. Bir alt kademe aynı çözünürlükte 60 | Gar, ekran ölçeği 1,5, en iyi kademeden başlatılınca: 50,8 → 56,6 kare/sn; geçişten sonra kesintisiz 60 |
+| Bir alt kademe lobide derlenir ve üç uzaklıktaki örnek askerle bir kez çizilir; örnekler silinmez (`isin`, `View.sakla`) | İlk geçişteki donmanın neredeyse tamamı asker gölgelendiricilerinin ilk çizimiydi. Örnek silinince derlenmiş hâli de gidiyordu | Aynı koşulda en uzun kare 700 → 133 ms |
+| En iyi kademeye dönüş dört kat bekler, tutmazsa sonraki deneme sekiz kat uzar | 8 saniyede geri çıkıp yeniden yavaşlıyordu | 24 saniyede geri çıkış yok |
+| Açılışta kademe sınırı 13 → 10 ms, dört ölçümün en iyisi | Lobi karesinde asker ve silah yok, maç daha ağır; tek gürültülü ölçüm NVIDIA'da Gar'ı %66 çözünürlükte başlatıyordu | Intel, ölçek 1,5: Liman 60,2, Gar 59,9 kare/sn. NVIDIA'da Gar tam kalitede 60,1 |
+
+Telefonda ve çevrimiçi maçta ölçülmedi. Boş önbellekte sayfanın açılışı bu bilgisayarda 9-15 sn sürüyor; bu tur ele alınmadı.
+
+## 28. tur: ilk görülende donma, susan silah, kalite
+
+Oyuncu "5v5'te açılışta ve rakip görünce donuyor, fare basılıyken silah atmayı bırakıyor" dedi ve kalitenin düşüp düşmediğini sordu. Düşebiliyordu: açılıştaki ölçüm derleme sürerken yapıldığı için NVIDIA'da oyunu %66 çözünürlükte, Intel'de %52 çözünürlük ve düz malzemeyle başlattığı görüldü. 27. turun 10 ms sınırı bunu sıklaştırdı.
+
+| Karar | Neden | Ölçü (önce → sonra; 5v5, Liman, 1920×945) |
+|---|---|---|
+| Bütün hazırlık yükleme ekranında (`hazirlik`): paralel derleme, dört kılık, üç uzaklık, bütün silahlar bir kez çizilir | İlk çizim ekran kartını bekletiyordu; yaklaşan askerin yakın modeli de o an üretiliyordu | Açılışta derleme beklemesi 10,2 → 1,5 sn |
+| Kademe, hazırlıktan sonra maç sahnesiyle ölçülür (ortanca, 14 ms sınırı) | Boş ve soğuk ölçüm güçlü kartı yavaş sanıyordu | Çözünürlük NVIDIA %66 → %100, Intel %52 → %100; ikisi de 60 kare/sn |
+| Askerin ve elin sınır küresi elle verilir | three.js ilk görülen askerin bütün köşelerini geziyordu | Maç başında 82 ms → yok |
+| Ses düzeneği yükleme ekranında kurulur (`ses.kur`) | "Botlarla oyna" tıklamasını çeyrek saniye bekletiyordu | Tıklama 325 → 45 ms |
+| Göstergelerin her hâli yükleme ekranının ardında bir kez boyanır (`hudProva`, kopya üstünde) | Chrome yazı, halka ve hasar göstergesini ilk göründüğü an derliyordu; şarjör bitince ve yeniden ateşe başlarken duruyordu. Göstergeler gizlenince takılma kayboluyordu | Gar 5v5: 50-270 ms'lik duruşlar → 5 maçta 50 ms üstü yok |
+| Ölünce ve doğunca basılı tuşlar unutulmaz (`birak`) | `loose()` fareyi de WASD'yi de bıraktırıyordu | Tuş basılıyken doğunca 2,5 sn'de 0 → 22 mermi, 0 → 12,4 m yol |
+
+Şarjör bitince 2,4 saniyelik doldurma (Tüfek) kuraldır, değişmedi. Telefonda ve çevrimiçi maçta ölçülmedi.
+
+## 29. tur: bomba modunda kahverengi ekran
+
+Oyuncu "ses geliyor, oyun akıyor ama ekran kahverengi" dedi. Bombayı taşıyan bot görünürken çanta askerin `sirt` parçasına takılıyordu; `don` modelli askerde o parça yok, her karede çizim çöküyordu. Taşıyan gözden kaybolana ya da bomba kurulana kadar görüntü gelmiyordu.
+
+| Karar | Neden |
+|---|---|
+| Çantanın yeri her modelde bulunan `sirtYer`den gelir (kalça + gövdenin dönüşü) | Parçanın varlığına bağlı kalmaz |
+| Sırttaki çanta, yerdeki bomba, kuran ve imha eden eller yükleme ekranında hazırlanır (`onIsit`, `ornekBomba`) | Bomba ilk kurulurken 376 ms donuyordu |
+| Yeni harita bütünüyle hazırlanana kadar maç başlamaz, "yükleniyor" ekranı durur (`iniyor`) | Mod seçip hemen girince harita maç içinde 1,4 sn donuyor, kademe de boşuna düşüyordu |
+| Yayından önce bütün oyun türleri baştan sona oynatılır, hata sayısı 0 olmalı | 28. turda yalnız Takım ölçülmüştü, bu hata görülmedi |
+
+## 30. tur: çatışma uzadıkça artan takılma, bombadan sonra susan silah
+
+Oyuncu "5v5'te mermi sıkarken ara ara takılıyor, fare basılıyken ateş kesiliyor, 5-6 kişi ve bombalarla da sürüyor; kaliteyi düşürmeden çöz" dedi. Ölçüm: 9 bot ekranda, ateş basılı, 0,7 saniyede bir bomba.
+
+| Karar | Neden | Ölçü (önce → sonra) |
+|---|---|---|
+| Biten ses zincirden ayrılır (`birak`, ses.js) | Her atış birkaç kayıt, süzgeç ve yön düğümü kurar; bitenler bağlı kalıp birikiyordu. Ses motorunun yükü çatışma uzadıkça büyüyordu | Bir çekirdekteki pay 3/6/12 sn'de %10/19/32 → %8/11/12. Ses çıktısı örnek örnek aynı (fark −90 dB) |
+| Gölge, el ve gözlük için ayrı malzeme (`GOLGE`, `GOLGE_YUZ`, `elDeri`, `gozluk`) | Bir malzeme kemikli ve kemiksiz ağda dönüşümlü kullanılınca three.js gölgelendiriciyi her çizimde yeniden arar | Karede 66 → 2 arama |
+| Patlama topaklarının dokusu baştan kurulur | İlk üç bomba 640 piksellik dokuyu yeniden yüklüyordu | Bomba başına 9 ms → 0 |
+| Ekran kartının süresi ölçülür; kart boşken (9 ms altı) ve hız 40'ın üstündeyken kademe inmez | Geciken işlemciyken çözünürlüğü düşürmek görüntüyü boşuna bozuyordu | Normal hızda çözünürlük 0,82 → 1,00 |
+| Ateş, basılı duran fareyi izler | Bombayı ele alıp bırakınca basılı fare unutuluyordu | Bombadan sonra 0 → 9 mermi |
+
+Birlikte, 35 saniye, yarı hıza düşürülmüş işlemci: kaçan kare 316 → 90, çizim ortancası 14,3 → 8,2 ms. Normal hızda 1977 karede kaçan 0. Beş haritada 18'er saniye: 5376 karede 25 ms üstü 6; Intel ekran kartında 899 karede 0. Altı tür baştan sona hatasız.
+
+**Denenip bırakılan:** aynı anda çalan kayıt sayısını sınırlamak. Yükü yalnız %1,5 azaltıyor, sesi değiştiriyordu.
+
+**Ölçüm notu:** görünmez Chrome penceresinde 300-500 ms'lik duruşlar olur (`DXGISwapChain Present`); boş WebGL sayfasında da görülür, oyundan değildir. Test tarayıcısı `--disable-component-update --disable-background-networking` ile açılmalı, yoksa arka plan indirmeleri ölçümü oynatır.
+
+Şarjör bitince doldurma ve tek tek atan silahlar kuraldır, değişmedi. Telefonda, çevrimiçi maçta ve gerçek tam ekranda ölçülmedi.
+
+## 31. tur: yakın görünüşteki kusurlar
 
 | Karar | Neden | Ölçü |
 |---|---|---|
@@ -358,7 +429,7 @@ Oyuncu "çalıştığın kıyafetleri, yüzleri, her şeyi canlı oyuna aktar" d
 
 Denenip geri alınan: ara değerlerin üçgen içinde tutulması ve başta gölge kaydırmasının küçültülmesi; açık noktaları azaltmadılar.
 
-## 27. tur: gerçek silah modelleri (başlangıç: tabanca)
+## 32. tur: gerçek silah modelleri (başlangıç: tabanca)
 
 | Karar | Neden | Ölçü |
 |---|---|---|
@@ -373,13 +444,13 @@ Denenip geri alınan: ara değerlerin üçgen içinde tutulması ve başta gölg
 
 **Eksik:** namlu alevi, duman, kovan ve ısı yapılmadı; diğer altı silah ve bıçak eski halinde; yeni silahların atış süreleri gerçek ölçüme dayanmıyor (varsayım); lobi resimleri eski modelleri gösteriyor; telefonda ve kare hızı ölçülmedi.
 
-## 28. tur: modern silahlar (kendi modelimiz), nişangâhlar, atış mekaniği
+## 33. tur: modern silahlar (kendi modelimiz), nişangâhlar, atış mekaniği
 
 Yönergede adı geçen dosyalar (`silah.py`, `silah.wgsl`, `anatomical_ik_physics.rs`, `cizer.ts`) Saha'nın silahlarını çizmiyor; Saha WebGL ve JavaScript ile çizilir. İş Saha'da yapıldı; Rust/WebGPU bütçesi burada geçerli değil.
 
 | Karar | Gerekçe | Ölçüt |
 |---|---|---|
-| Tüfek, keskin nişancı ve tabanca `yapim/silah_modern.py` ile üretilir; marka ve logo yok | İstenen modern tasarımların serbest lisanslı modeli bulunamadı. 27. turdaki AKM ve Poly Haven modelleri kaldırıldı | İndirme: üç silah yakın + uzak toplam yaklaşık 340 KB |
+| Tüfek, keskin nişancı ve tabanca `yapim/silah_modern.py` ile üretilir; marka ve logo yok | İstenen modern tasarımların serbest lisanslı modeli bulunamadı. 32. turdaki AKM ve Poly Haven modelleri kaldırıldı | İndirme: üç silah yakın + uzak toplam yaklaşık 340 KB |
 | Malzeme köşe verisinden: aşınan kenar, çizik, tırtık kabartısı, köşe gölgesi; doku dosyası yok | İndirme küçülür, yakında keskin kalır | Ekran görüntüsü |
 | Tüfekte camlı holografik nişangâh: 65 MOA halka + 2 MOA nokta, sonsuzda | Silah kımıldasa da işaret silahın ekseninde kalır | Nişanda işaret ekran ortasında (görüntü) |
 | Keskin nişancıda mil noktalı dürbün, kırmızı orta, göz merceği karartması | | Görüntü |

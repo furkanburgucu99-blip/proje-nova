@@ -32,7 +32,7 @@ const matris = (o, i, sag, M) => { const p = o.p[i], q = o.q[i]; return sag ? M.
 /** Birinci şahıs eli ve ön kolu: parmakları kemiklidir, duruştan duruşa akar */
 export class El extends T.Group {
   constructor(sag, mat, kumas) {
-    super(); this.sag = sag; const kem = H.yer.map(() => new T.Bone()), ters = H.yer.map(p => new T.Matrix4().makeTranslation(sag ? p.x : -p.x, -p.y, -p.z)); const m = this.ag = new T.SkinnedMesh(geo[+sag], mat); m.bindMode = 'detached'; m.bind(new T.Skeleton(kem, ters), new T.Matrix4()); m.frustumCulled = false; this.kem = kem; this.o = {}; this.yen = new T.Mesh(yen[+sag], kumas); this.yen.frustumCulled = false; this.add(m, this.yen); }
+    super(); this.sag = sag; const kem = H.yer.map(() => new T.Bone()), ters = H.yer.map(p => new T.Matrix4().makeTranslation(sag ? p.x : -p.x, -p.y, -p.z)); const m = this.ag = new T.SkinnedMesh(geo[+sag], mat); m.bindMode = 'detached'; m.bind(new T.Skeleton(kem, ters), new T.Matrix4()); m.frustumCulled = false; m.boundingSphere = new T.Sphere(new T.Vector3(), 2); this.kem = kem; this.o = {}; this.yen = new T.Mesh(yen[+sag], kumas); this.yen.frustumCulled = false; this.add(m, this.yen); }
   /** a, b: duruş adları; k: geçiş; kay: silah uzayında kayma; dirsek: silah uzayında dirsek noktası */
   poz(a, b, k, kay, dirsek, tetik = 0, isaret = null) { const s = this.sag, f = v => v && V([s ? -v[0] : v[0], v[1], v[2]]), o = kemikler(this.o, H.durus[a], b && H.durus[b], k, f(kay), f(dirsek), tetik, isaret); this.kem.forEach((x, i) => matris(o, i, s, x.matrixWorld)); const n = this.kem.length - 1; this.yen.position.set(s ? -o.p[0].x : o.p[0].x, o.p[0].y, o.p[0].z); const q = o.q[n]; this.yen.quaternion.set(q.x, s ? -q.y : q.y, s ? -q.z : q.z, q.w); }
 }
