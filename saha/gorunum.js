@@ -3,7 +3,7 @@ import { malYukle, silahMal, deriEk, katla, tetikAyir } from './silahmal.js?v=1'
 import { Can, KANAL } from './biyo.js?v=2';
 import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=6'; import { donanimYukle, donAg, donMal, donRenk, SINIF } from './donanim.js?v=3';
 import * as T from './three.module.min.js';
-import { kolYukle, AYAR } from './kol.js?v=1';
+import { kolYukle, AYAR } from './kol.js?v=2';
 import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=33';
 import { elYukle, elDegistir, eldiven, El, elAgi, DURUS } from './el.js?v=4';
 import { bombalar } from './bomba.js?v=1';

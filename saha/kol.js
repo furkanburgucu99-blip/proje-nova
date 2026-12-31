@@ -51,7 +51,7 @@ function noktaMal() {
       void main() {
         vec3 v = normalize( vB ); float c = clamp( abs( dot( v, ileri ) ), 0., 1. ), yansima = .04 + .9 * pow( 1. - c, 5. );
         vec2 aci = vec2( dot( v, sag ), dot( v, ust ) ) / max( 1e-4, dot( v, ileri ) ); float r = length( aci ), px = fwidth( r ) + 1e-6, moa = .000291;
-        float nokta = smoothstep( px * .9, -px * .5, r - max( moa, px * 1.1 ) ), hale = exp( -pow( r / ( 2.5 * moa + px * 1.6 ), 2. ) ) * .3, k = clamp( nokta + hale, 0., 1. );
+        float nokta = smoothstep( px * .9, -px * .5, r - max( 1.6 * moa, px * 2. ) ), hale = exp( -pow( r / ( 3.5 * moa + px * 3.5 ), 2. ) ) * .45, k = clamp( nokta + hale, 0., 1. );
         gl_FragColor = vec4( mix( vec3( .10, .16, .15 ), vec3( 1., .02, .005 ), k ), max( .05 + yansima * .6, k ) );
         #include <colorspace_fragment>
       }`
