@@ -19,6 +19,9 @@ export class Efekt {
     this.alev = new T.Group(); this.yapraklar = [0, 1, 2].map(i => { const m = new T.Mesh(duz, mal(dil())); m.rotation.z = i * PI / 3; this.alev.add(m); return m; });
     this.onler = {}; this.on = new T.Mesh(new T.PlaneGeometry(1, 1), mal(yildiz(3))); this.alev.add(this.on); this.alev.visible = false; sahne.add(this.alev);
     this.cesit = Array.from({ length: 4 }, () => dil());
+    // benzetimden üretilen kareler (yapim/duman.py): inene ya da inmezse elle çizilen dil ve duman kullanılır
+    new T.TextureLoader().load('saha/doku/alev.webp?v=1', t => { t.colorSpace = T.SRGBColorSpace; this.cesit = [0, 1, 2, 3].map(i => { const c = t.clone(); c.repeat.set(1, .25); c.offset.set(0, .75 - i * .25); return c; }); this.yapraklar.forEach(m => { m.material.map = this.cesit[0]; }); });
+    new T.TextureLoader().load('saha/doku/duman.webp?v=1', t => { t.colorSpace = T.SRGBColorSpace; for (const s of this.dumanlar) { const c = t.clone(); c.repeat.set(1 / 6, 1 / 6); c.offset.set(0, 5 / 6); s.material.map = c; s.userData.kare = c; } });
     const isima = doku(128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,240,200,.95)'); q.addColorStop(.18, 'rgba(255,190,90,.45)'); q.addColorStop(.55, 'rgba(255,110,20,.12)'); q.addColorStop(1, 'rgba(255,80,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
     this.parilti = new T.Sprite(new T.SpriteMaterial({ map: isima, color: new T.Color(2, 1.7, 1.3), transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); this.alev.add(this.parilti);
     const tane = new T.MeshBasicMaterial({ color: new T.Color(6, 3.2, 1.1), toneMapped: false, transparent: true, depthWrite: false, blending: T.AdditiveBlending }), tg = new T.BoxGeometry(1, 1, 1);
@@ -73,9 +76,10 @@ export class Efekt {
     // uzun seriden sonra namludan ince duman yükselir
     if (this.rig && this.isi > 2.5 && this.t > .14 && (this.sonraki -= dt) <= 0) { this.sonraki = .09; const s = this.dumanlar[this.dn++ % this.dumanlar.length]; rig.updateWorldMatrix(true, false); s.position.set(...this.agiz).applyMatrix4(rig.matrixWorld); Object.assign(s.userData, { gaz: null, life: 1.6, omur: 1.6, v: .07 + random() * .05, x: (random() - .5) * .03, g: min(.2, this.isi * .018) }); s.material.rotation = random() * 6; s.visible = true; }
     for (const s of this.dumanlar) { const u = s.userData; if (!s.visible) continue; if ((u.life -= dt) <= 0) { s.visible = false; continue; }
-      if (u.gaz) { const k = 1 - u.life / u.omur; s.position.addScaledVector(u.gaz, dt); u.gaz.multiplyScalar(exp(-7 * dt)); u.gaz.y += .16 * dt; s.scale.setScalar(u.bas + (u.son - u.bas) * (1 - (1 - k) * (1 - k))); s.material.rotation += dt * .7; s.material.opacity = u.g * (1 - k) * min(1, k * 8 + .4); continue; }
-      const k = 1 - u.life / u.omur; s.position.y += u.v * dt; s.position.x += (u.x + sin(k * 9) * .012) * dt; s.scale.setScalar(.018 + k * .09); s.material.opacity = u.g * sin(PI * min(1, k * 1.2)); }
+      if (u.gaz) { const k = 1 - u.life / u.omur; s.position.addScaledVector(u.gaz, dt); u.gaz.multiplyScalar(exp(-7 * dt)); u.gaz.y += .16 * dt; s.scale.setScalar(u.bas + (u.son - u.bas) * (1 - (1 - k) * (1 - k))); s.material.rotation += dt * .7; s.material.opacity = u.g * (1 - k) * min(1, k * 8 + .4); this.kareSec(u.kare, k * 35); continue; }
+      const k = 1 - u.life / u.omur; s.position.y += u.v * dt; s.position.x += (u.x + sin(k * 9) * .012) * dt; s.scale.setScalar(.018 + k * .09); s.material.opacity = u.g * sin(PI * min(1, k * 1.2)); this.kareSec(u.kare, 6 + k * 29); }
   }
+  kareSec(c, i) { if (!c) return; i |= 0; c.offset.set(i % 6 / 6, (5 - (i / 6 | 0)) / 6); }
   /** Silah değişince kalan alev ve bekleyen kovan silinir */
   sil() { this.t = 9; this.isi = 0; this.bekleyen.length = 0; this.alev.visible = false; this.isik.intensity = 0; for (const x of [...this.kovanlar, ...this.dumanlar, ...this.taneler]) x.visible = false; }
 }

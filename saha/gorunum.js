@@ -1,5 +1,5 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin ve incesi silah2.bin (Quaternius, CC0; yapim/silah.py), askerler insan.js + insan.bin.gz, donanim.js + donanim.bin.gz (MakeHuman, CC0; yapim/insan), inmezse kisi.bin. Oyun kuralı bilmez.
-import { malYukle, silahMal, deriEk, katla, tetikAyir } from './silahmal.js?v=1'; import { bombaModeli, ekran, TUS, UST, BOY } from './bombamodel.js?v=1'; import { gercekYukle, cevre } from './silahgercek.js?v=4'; import { Efekt } from './silahefekt.js?v=3';
+import { malYukle, silahMal, deriEk, katla, tetikAyir } from './silahmal.js?v=1'; import { bombaModeli, ekran, TUS, UST, BOY } from './bombamodel.js?v=1'; import { gercekYukle, cevre } from './silahgercek.js?v=4'; import { Efekt } from './silahefekt.js?v=4';
 import { Can, KANAL } from './biyo.js?v=2';
 import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=8'; import { asker, askerYukle, askerMal } from './asker.js?v=1'; import { donanimYukle, donAg, donMal, donRenk, SINIF } from './donanim.js?v=5';
 import * as T from './three.module.min.js';

@@ -562,3 +562,7 @@ Benimsemeden önce: (1) gerçek kurum armaları (FBI, FSB, bayrak) çıkarılaca
 | Dosya inmezse ya da gzip yoksa eski asker | Zayıf cihaz oyunsuz kalmasın | Denendi: 0 hata. Eski askerde isabet bölgesi artık sırt çantasını kapsamaz |
 
 Varsayım / denenmeyen: gerçek telefon ve ekran kartında kare hızı; parça lisansları yükleyenin beyanı.
+
+## Duman ve alev: kendi akışkan benzetimimizden
+
+Hazır kare dizilerinin lisans sayfalarına erişilemedi (kenney.nl 403). Lisansı okunmamış görsel kullanılmadı; `yapim/duman.py` küçük bir 3B akışkan benzetimiyle (yarı Lagrange taşınım, basınç izdüşümü, girdap güçlendirme) 36 duman karesi ve 4 alev dili üretir (62 KB). Dosya inmezse eski elle çizilen görseller kullanılır. Parçacık sayısı değişmedi (28 duman). Gerçek fotoğraf değildir.
