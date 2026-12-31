@@ -123,7 +123,7 @@ let izGeo, izMat; const izler = g => { if (!izGeo) { izGeo = new T.PlaneGeometry
 // Bir malzeme kemikli ve kemiksiz ağda dönüşümlü kullanılırsa three.js gölgelendiricisini her çizimde yeniden arar; kalabalıkta karenin üçte biri buna gidiyordu. Gölge için tür başına bir malzeme
 const golgeMal = () => new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), GOLGE = golgeMal(), GOLGE_YUZ = golgeMal();
 // Yüz modelinin dinlenme hâli kaşı çatık ve gözü kısıktı; sakin yüz için bu kadar gevşetilir (yan yana denenerek seçildi)
-const dinlen = a => [-.08, -.08, -.35, -.55, .1].forEach((v, i) => { a[i] += v; });
+const dinlen = a => [.22, .22, -.2, -.55, 0].forEach((v, i) => { a[i] += i < 2 ? v * max(0, 1 - a[i]) : v; });   // kapak eki göz kapandıkça söner, kırpmada taşmaz
 class Soldier {
   constructor(team, scene, look = {}) {
     look = tidy(look); this.no = look.b; this.team = team;

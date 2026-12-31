@@ -502,7 +502,7 @@ Açık kalan: bomba kurma/çözme elleri hâlâ eski el modeli.
 | Yürüme ve koşu adımı elle uydurulmuş | Ayağın havadaki yolu, burun açısı ve kalçanın inip çıkması CMU hareket kaydından (07_01 yürüyüş; 35_17, 35_20 koşu) alındı. Basışta ayak yine yerde kilitli. |
 | Hızlı koşarken silah nişanda | 5,4–6,3 m/s üstünde silah göğse çapraz iner. Oyunda koşudan sonra silahı doğrultmak zaten süre alıyor; yürüyüş (5 m/s) etkilenmez. |
 | Şarjör değiştirme dışarıdan görünmüyor | Sol el: şarjör yuvası, kemerdeki yedek, geri takma, kurma. Pompalı fişek fişek. |
-| Kaşlar çatık, gözler kısık | Modelin dinlenme hâlindeki kaş çatma ve göz kısma gevşetildi (yan yana denenerek). |
+| Kaşlar çatık, gözler kısık | Modelin dinlenme hâlindeki kaş çatma ve göz kısma gevşetildi; üst kapak biraz indirildi, yoksa göz fal taşı gibi duruyordu (dört ayar yan yana bakıldı). |
 | Kol kalkınca yaka dişleniyor | Yaka ve tişört omuz/kol kemiklerinden ayrılıp göğse bağlandı. |
 
 Vurulma bölgeleri aynı iskeletten hesaplanır; yürüyüş ayağının bölgesi artık ayakla birlikte döner.
