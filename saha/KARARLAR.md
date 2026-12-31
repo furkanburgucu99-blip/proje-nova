@@ -572,3 +572,7 @@ Hazır kare dizilerinin lisans sayfalarına erişilemedi (kenney.nl 403). Lisans
 Desen vardı, öğreten yoktu (TEKNIK-KAVRAMLAR). Otomatik silahla atış alanında ateş edilirken halka serinin başladığı yeri gösterir; en az 8 mermilik seri bitince kaç merminin 20 metrede gövde genişliğinde (±0,6°) kaldığı ve en iyi yüzde yazılır (silah başına, cihazda saklanır). Yalnız tepme ölçülür, rastgele saçılma sayılmaz. Maçlarda görünmez, atışı değiştirmez.
 
 Kabul ölçütü (test): hiç karşılanmayan 20 mermide %40'ın altında, tam karşılanınca %100. Varsayım: ±0,6° eşiğinin zorluk düzeyi gerçek oyuncuyla denenmedi.
+
+## Göz düzeltmesi
+
+Askerin gözleri beyaz görünüyordu: modeldeki saydam kornea kabuğu opak çizilip göz bebeğini örtüyordu. Kabuğun üçgenleri `asker.py`'de çıkarıldı. Aynı denetimde açık kalan eksikler: birinci şahıs kol kumaşı seçilen kamuflaja uymuyor; başkalarının gördüğü askerde bomba atma, bomba kurma ve imha, bıçak sallama hareketi yok; şarjör değiştirirken şarjör silahtan çıkmıyor.

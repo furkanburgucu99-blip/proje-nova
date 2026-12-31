@@ -225,11 +225,15 @@ for i, d in enumerate(J['nodes']):
         sira = np.argsort(-Wg, axis=1)[:, :4]
         agir = np.take_along_axis(Wg, sira, 1)
         agir /= agir.sum(1, keepdims=True)
+        ucgen = oku(pr['indices']).astype(np.int64).ravel().reshape(-1, 3)
+        if ad == 'eyes':                       # gözün önündeki saydam kornea kabuğu: opak çizilince göz bebeğini örtüyordu
+            o = uv[ucgen].mean(1)
+            ucgen = ucgen[~((o[:, 0] > .86) & (o[:, 1] < .14))]
         x, y, k, _ = YER[ad]
         uv = np.clip(uv, 0, 1)
         uv = np.stack([(x + .5 + uv[:, 0] * (k - 1)) / EN, (y + .5 + uv[:, 1] * (k - 1)) / BOY], 1)
         P_.append(Q), N_.append(NQ), U_.append(uv), B_.append(sira), W_.append(agir)
-        I_.append(oku(pr['indices']).astype(np.int64).ravel() + adet)
+        I_.append(ucgen.ravel() + adet)
         adet += len(P)
 P = np.concatenate(P_).astype(np.float32)
 P.tofile(f'{ara}/P.f32')
