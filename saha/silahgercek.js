@@ -1,6 +1,6 @@
 // Saha: taranmış kalitede gerçek silah modelleri (Poly Haven, CC0; yapim/silah_model.mjs). Parçalar gun() düzeniyle aynı: 0 gövde, 1 şarjör, 2 sürgü, 3 tetik, 4 horoz.
 import * as T from './three.module.min.js';
-const V = '?v=1', AD = { 4: 'tabanca' };
+const V = '?v=2', AD = { 2: 'keskin', 4: 'tabanca' };
 const coz = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
 function ac(b, mat) {
   const n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); let p = 4 + n; const al = (A, c) => { const r = new A(b, p, c); p += r.byteLength + (-r.byteLength & 3); return r; };

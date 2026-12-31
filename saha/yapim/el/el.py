@@ -7,7 +7,7 @@ from mathutils.bvhtree import BVHTree
 from scipy.optimize import least_squares
 from scipy.ndimage import map_coordinates
 from multiprocessing import Pool
-exec(open('ortak.py').read()); from silahoku import oku
+exec(open('ortak.py').read()); from silahoku import oku,oku_model
 V=yukle(YUZ['genc']); YW=json.load(open(K+'default_weights.mhw'))['weights']
 Jn=lambda n:J(V,n+'.L')
 KB=['el']+[f'm{i}' for i in(2,3,4,5)]+[f'f{i}{j}' for i in(1,2,3,4,5) for j in(1,2,3)]+['kol']
