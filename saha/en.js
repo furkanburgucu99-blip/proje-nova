@@ -277,6 +277,8 @@ Nasıl oynanır|How to play
 Sol tarafta parmağını sürükleyip yürü, sonuna kadar itince koşarsın. Sağ tarafta sürükleyip bak. Koşarken çömelirsen kayarsın. Bomba düğmesini basılı tutup yönünü ayarla, bırakınca atılır. Küçük haritaya dokununca baktığın yeri takımına işaretlersin, skora basılı tutunca tablo açılır. Can kendiliğinden dolmaz, yeniden doğana kadar neyse odur.|Drag on the left to walk, push all the way to run. Drag on the right to look. Crouch while running to slide. Hold the grenade button to aim it, let go to throw. Tap the small map to mark where you look for your team, hold the score to open the table. Health doesn't refill until you respawn.
 İlk maç ipuçlarını yeniden göster|Show the first match tips again
 Gizlilik|Privacy
+Kollar ve silahlar|Arms and weapons
+Birinci şahıstaki kollar, silahlar ve hareketleri: bumstrum, sketchfab.com/bumstrum (CC BY 4.0, creativecommons.org/licenses/by/4.0). Dokular sıkıştırıldı, renkler açıldı, hareketler oyuna göre kesildi.|First-person arms, weapons and their animations: bumstrum, sketchfab.com/bumstrum (CC BY 4.0, creativecommons.org/licenses/by/4.0). Textures compressed, colours lifted, animations cut to fit the game.
 Emeği geçenler|Credits
 Harita verisi|Map data
 © OpenStreetMap katkıcıları (ODbL). Fabrika’nın dış yerleşimi bu veriden esinlenir; içerisi kurgudur.|© OpenStreetMap contributors (ODbL). The outside of Factory is inspired by this data; the inside is fiction.

@@ -461,3 +461,21 @@ Yönergede adı geçen dosyalar (`silah.py`, `silah.wgsl`, `anatomical_ik_physic
 | Destek eli tüfekte C tutuşu, tabancada başparmaklar ileri | Yönerge | Başparmağın yönü yalnız görüntüden bakıldı |
 
 Eksik: pompalı, makineli, menzilli, ağır, magnum ve bıçak eski modelde; lobi resimleri eski; namluda sıcak hava titremesi yapılmadı; sürgü çekerken sağ elin teması yakından doğrulanmadı; telefonda denenmedi.
+
+## Birinci şahıs: hazır hareketli kol ve silah modelleri
+
+**Karar.** Elle yazılmış eller ve silah hareketleri yerine, iskeletli kol + silah modelleri ve sanatçının elle yaptığı ateş, doldurma, kurma, inceleme hareketleri kullanılır (`kol.js`, `kol/`). Dokuz silahın hepsi aynı sanatçıdan: kollar, eldiven ve kol kumaşı her silahta aynı.
+
+**Neden.** Sol el silahı tutmuyor, bilek bükülüyor, parmaklar silaha giriyor, doldururken kol kayboluyordu. Kodla poz vererek bu düzey tutturulamadı.
+
+**Kaynak ve lisans.** bumstrum, sketchfab.com/bumstrum, CC BY 4.0; dosyalar Allen Institute Objaverse arşivinden. Ticari kullanım serbest, adının yazılması şart: "Emeği geçenler" sayfasında yazılı. Paketleme: `yapim/kol_paket.py`. Dokularda marka veya logo yok (gözle bakıldı).
+
+**Ayrıntılar.**
+- Kırmızı nokta tek 2 MOA; namlu eksenine göre hesaplanır, göz kaysa da hedefte kalır.
+- Dürbün: ince artı, kenarlarda kalın uçlar, küçük kırmızı merkez; görüş alanı büyütüldü ki rakip kapanmasın.
+- Doldururken silah kalkıp yan yatar; yoksa el ve şarjör ekranın altında kalıyordu (ekran görüntüsüyle görüldü).
+- Bomba atışı bıçağın sağ koluyla. Bomba kurma ve imha elleri eski el modelidir, yalnız rengi uyduruldu.
+- Model inmezse o silah eski elle çizilen görünümle açılır.
+- Ek indirme: yaklaşık 11 MB.
+
+**Ölçüm.** Yazılımla çizimde (ekran kartı yok) kare süresi önceki sürümle aynı aralıkta: 163-181 ms karşısında 170-181 ms. Gerçek ekran kartı ve telefonda ölçülmedi.

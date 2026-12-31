@@ -1,8 +1,9 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin ve incesi silah2.bin (Quaternius, CC0; yapim/silah.py), askerler insan.js + insan.bin.gz, donanim.js + donanim.bin.gz (MakeHuman, CC0; yapim/insan), inmezse kisi.bin. Oyun kuralı bilmez.
-import { malYukle, silahMal, deriEk, katla, tetikAyir } from './silahmal.js?v=1'; import { bombaModeli, ekran, TUS, UST, BOY } from './bombamodel.js?v=1'; import { gercekYukle, cevre } from './silahgercek.js?v=4'; import { Efekt } from './silahefekt.js?v=1';
+import { malYukle, silahMal, deriEk, katla, tetikAyir } from './silahmal.js?v=1'; import { bombaModeli, ekran, TUS, UST, BOY } from './bombamodel.js?v=1'; import { gercekYukle, cevre } from './silahgercek.js?v=4'; import { Efekt } from './silahefekt.js?v=2';
 import { Can, KANAL } from './biyo.js?v=2';
 import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=6'; import { donanimYukle, donAg, donMal, donRenk, SINIF } from './donanim.js?v=3';
 import * as T from './three.module.min.js';
+import { kolYukle, AYAR } from './kol.js?v=1';
 import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=33';
 import { elYukle, elDegistir, eldiven, El, elAgi, DURUS } from './el.js?v=4';
 import { bombalar } from './bomba.js?v=1';
@@ -39,9 +40,11 @@ const GUN = [
   { muzzle: [0, .084, -.7], sight: .15, fore: [0, .03, -.36], hand: [0, -.09, -.19], eject: [.02, .08, -.12] },
   { muzzle: [0, .056, -.255], sight: .086, fore: [-.018, -.02, .02], hand: [0, -.07, .016], eject: [.02, .07, -.06] }
 ], AIMZ = [-.13, -.3, -.2, -.17, -.33, -.4, , -.2, -.13, -.35], HIP = [[.15, -.19, -.46], [.145, -.185, -.42], [.145, -.19, -.44], [.165, -.215, -.55], [.14, -.175, -.4], [.14, -.175, -.4], , [.145, -.19, -.45], [.155, -.185, -.47], [.14, -.17, -.42]], GEO = w => w > 6 ? w + 2 : w;   // dosyada 6-8 bombalar
+const kollar = [];   // birinci şahıs kol+silah; inmeyen silah eski elle çizilir
 const silahMallari = []; let gunGeo = null, gunFine = null, gunMat = null, body = null;
 /** Silah ve beden dosyalarını indirir; görüntü kurulmadan önce çağrılır */
 export async function load(guns, man) {
+  const yeniKol = typeof DecompressionStream === 'function' ? Promise.all(Object.keys(AYAR).map(async w => { try { kollar[w] ||= await kolYukle('saha/', +w, 1); } catch (e) { console.warn('kol inmedi', w, e); } })) : null;
   const al = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.arrayBuffer(); }, yeni = Promise.all([insanYukle(), donanimYukle()]).catch(() => null), gercek = gercekYukle(), [a, m, , , , ince] = await Promise.all([al(guns), yeni.then(y => y || al(man)), world(), elYukle('saha/', 4), dokular(), al(guns.replace('silah.', 'silah2.')).catch(() => null)]), open = b => { const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); let p = 4 + n; return [h, (A, c) => { const r = new A(b, p, c); p += r.byteLength + (-r.byteLength & 3); return r; }]; };
   let AO = null, ap = 0; try { [AO] = await Promise.all([al('saha/silah2-ao.bin?v=1').then(b => new Uint8Array(b)), malYukle()]); } catch (e) { AO = null; ince || 0; }
   const c = new T.Color(), silahlar = (d, ayri) => { const [H, cut] = open(d); return H.map((g, no) => { const l = g.parca.map(q => {
@@ -50,6 +53,7 @@ export async function load(guns, man) {
     if (g === H[5]) for (let i = 0; i < n; i++) if (P[i * 3 + 2] > -.066) { P[i * 3] *= .52; P[i * 3 + 1] *= .52; } else if (P[i * 3 + 2] < -.24) { P[i * 3 + 1] -= .026; P[i * 3 + 2] -= .014; }   // bıçağın ucu sivri
     const o = new T.BufferGeometry(); o.setAttribute('position', new T.BufferAttribute(P, 3)); o.setAttribute('normal', new T.BufferAttribute(N, 3)); o.setAttribute('uv', new T.BufferAttribute(uv, 2)); o.setAttribute('color', new T.BufferAttribute(col, 3)); o.setIndex(new T.BufferAttribute(I, 1)); if (ayri) { const m = new Float32Array(n * 2); for (let i = 0; i < n; i++) { m[i * 2] = min(2, g.renk[M[i]][1]); m[i * 2 + 1] = AO[ap + i] / 255; } ap += n; o.setAttribute('mal', new T.BufferAttribute(m, 2)); } return o; }); if (ayri) { const t = tetikAyir(l[0], no); if (t) { l[0] = t[0]; l[3] = t[1]; l[3].yer = t[2]; } } return l; }); }; gunGeo = silahlar(a); gunFine = ince && AO ? silahlar(ince, true) : gunGeo;
   for (const [w, x] of Object.entries(await gercek)) { silahMallari.push(...x.mallar); gunGeo[GEO(+w)] = x.uzak; if (gunFine !== gunGeo) gunFine[GEO(+w)] = x.yakin; }
+  await yeniKol;
   // askerler: yapim/kisi.py'nin yazdığı üniforma (kemikli), dört yüz ve dört teçhizat. Bayrak: 1 takım rengi, 2 kumaş
   if (Array.isArray(m)) { const { H, el, yen } = m[1], K = H.kemik; elDegistir(el, yen); body = { geo: m[0].giysi, bas: true, don: true, names: K, rest: Object.fromEntries(K.map((k, i) => [k, H.yer[i]])), inv: K.map((k, i) => new T.Matrix4().makeTranslation(-H.yer[i][0], -H.yer[i][1], -H.yer[i][2])) }; return; }
   // eski tarayıcı (gzip açamayan) ya da eksik dosya: tek dosyalık sade asker
@@ -252,9 +256,11 @@ export class View {
     // eldeki silah ayrı sahnede: duvara girmez
     const h = this.hand = new T.Scene(), l1 = new T.HemisphereLight(0xdfeaf5, 0x9a8468, 1.5); h.add(l1); this.gleam = 1; const l2 = new T.DirectionalLight(0xffe2b8, 2.6); l2.position.set(-1, 2, 1.2); h.add(l2); this.gun2 = l2; this.shade = (e, dt) => { this.gleam = lerp(this.gleam, ray(e, LIGHT.dir.toArray(), 60) ? 0 : 1, 1 - Math.exp(-9 * dt)); const k = this.gleam; l1.intensity = 2 - .5 * k; l2.intensity = 1.3 + 1.3 * k; h.environmentIntensity = .8; }; this.hcam = new T.PerspectiveCamera(52, 2, .01, 5); this.rig = new T.Group(); h.add(this.rig); this.build();
     const glove = body.don ? donMal(0, TEAM[0], ayrinti(), true) : deriEk(eldiven()), sleeve = this.sleeve = new T.MeshStandardMaterial({ map: cuff(), bumpMap: cuff(), bumpScale: .6, color: new T.Color(...SINIF[0]), roughness: .93, side: T.DoubleSide }); this.elM = [glove, sleeve];
+    // bomba kurma elleri de yeni kolların renginde: antrasit eldiven ve kol
+    if (kollar[0]) { const e = new T.MeshStandardMaterial({ color: 0x2b2a25, roughness: .72, side: T.DoubleSide }), k = sleeve.clone(); k.color.set(0x34372d); this.elM = [e, k]; }
     this.dot = new T.Mesh(new T.CircleGeometry(.0009, 16), new T.MeshBasicMaterial({ color: 0xff2a1a, toneMapped: false, depthTest: false, transparent: true })); this.dot.position.set(0, GUN[0].sight, -.116); this.dot.renderOrder = 5;
     this.held = GUN.map((_, w) => w).map(w => { const g = gun(w, gunFine); g.visible = false; this.rig.add(g); return g; });
-    this.sol = new El(false, glove, sleeve); this.sag = new El(true, glove, sleeve); this.rig.add(this.sol, this.sag);
+    this.sol = new El(false, glove, sleeve); this.sag = new El(true, glove, sleeve); this.rig.add(this.sol, this.sag); for (const k of kollar) if (k) { k.kok.visible = false; this.rig.add(k.kok); }
     this.round = new T.Mesh(weld([[C(.0095, .05), at(0, 0, 0, PI / 2), 0xa8302a], [C(.0098, .012), at(0, 0, .028, PI / 2), 0xd9a441]]), new T.MeshStandardMaterial({ vertexColors: true, roughness: .5 })); this.round.visible = false; this.rig.add(this.round);
     this.k = { z: 0, x: 0, y: 0, r: 0, d: 0 }; this.kv = { z: 0, x: 0, y: 0, r: 0, d: 0 }; this.wait = []; this.gore = true; this.tip = 0; this.was = 0;
     if (!this.held[0].nisan) this.held[0].add(this.dot); cevre(this.r, silahMallari); this.dot2 = this.dot.clone(); this.dot2.geometry = weld([[new T.CircleGeometry(.0007, 14), at(0, 0, 0), 0xffffff], [new T.RingGeometry(.0034, .0042, 28), at(0, 0, 0), 0xffffff]]); this.dot2.position.set(0, GUN[3].sight, -.096); this.held[3].add(this.dot2); this.dot3 = this.dot.clone(); { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([0, 0, 0, -.0044, -.0046, 0, -.0031, -.0052, 0, 0, 0, 0, -.0031, -.0052, 0, 0, -.0017, 0, 0, 0, 0, 0, -.0017, 0, .0031, -.0052, 0, 0, 0, 0, .0031, -.0052, 0, .0044, -.0046, 0], 3)); this.dot3.geometry = g; } this.held[8].add(this.dot3);
@@ -288,7 +294,7 @@ export class View {
     if (w === 5) { for (const e of ends) if (e.n) for (let k = 0; k < 5; k++) this.spark(e.p, [e.n[0] * 2 + (random() - .5) * 3, random() * 2, e.n[2] * 2 + (random() - .5) * 3], .008, 0xffc46b, .2); if (own) this.slash = -(this.slash || 1); return; }
     const o = V(from), sign = random() < .5 ? -1 : 1; if (own) {
       const v = this.kv; this.rollV += sign * [.16, .5, .55, .12, .3, 0, 0, .4, .17, .48][w]; this.zoomV += [9, 48, 50, 7, 20, 0, 0, 34, 9, 40][w]; v.z += [1.25, 3.3, 3.4, 1, 1.7, 0, 0, 2.5, 1.3, 2.7][w]; v.x += [1.9, 6.6, 6, 1.5, 4.6, 0, 0, 4.2, 1.8, 7.2][w] * (.85 + random() * .3); v.y += sign * [.55, 1.4, 1.2, .5, .7, 0, 0, .9, .6, 1.1][w] * random(); v.r += -sign * [1.1, 2.6, 2.4, 1, 1.3, 0, 0, 1.8, 1.2, 2.2][w] * (.5 + random() * .5);
-      this.efekt.ates(this.rig, w, GUN[w].muzzle, GUN[w].eject, this.aimed || 0);
+      this.efekt.ates(this.rig, w, kollar[w]?.agiz || GUN[w].muzzle, kollar[w]?.pencere || GUN[w].eject, this.aimed || 0);
     } else { const f = this.flash(); f.position.copy(o); f.material.rotation = random() * 6; f.scale.setScalar([.55, .9, .8, .5, .45, 0, 0, .7, .6, .65][w]); f.life = f.all = .05; f.visible = true; this.live.add(f); }
     // namlu dumanı görüşü kapatmayacak kadar incedir
     this.flashLight.position.copy(o); this.flashLight.intensity = [14, 22, 22, 12, 12, 0, 0, 18, 16, 20][w]; const ince = own ? lerp(1, .2, this.aimed || 0) : 1, sm = this.smoke(); sm.material.rotation = random() * 6; sm.position.copy(o); Object.assign(sm, { life: .5, all: .5, a: .12 * ince, v: [0, .5, 0], grow: 1.1 }); sm.scale.setScalar(.12); sm.visible = true; this.live.add(sm);
@@ -298,6 +304,7 @@ export class View {
       if (e.n) {
         this.mark(this.holes, 'holeN', e.p, e.n, .75 + random() * .5); const hot = /sac|metal|varil|direk|jenerator/.test(e.m), wood = /sandik|palet|tahta/.test(e.m);
         for (let k = 0; k < (w === 1 ? 3 : 9); k++) { const s = hot ? 6 : 4; this.spark(e.p, [e.n[0] * 3 + (random() - .5) * s, e.n[1] * 3 + random() * 3, e.n[2] * 3 + (random() - .5) * s], hot ? [.005, .005, .035] : wood ? [.008, .008, .03 + random() * .05] : .01 + random() * .024, hot ? k % 3 ? 0xffc46b : 0xfff3d0 : wood ? k % 2 ? 0xc79a62 : 0x8a6236 : k % 2 ? 0xa8a090 : 0x7d776b, hot ? .12 + random() * .25 : .35 + random() * .5); }
+        if (hot && w !== 1 && random() < .3) { const m = this.tracer(), gel = q.clone().sub(o).normalize(), n = V(e.n), d = gel.addScaledVector(n, -2 * gel.dot(n)).add(new T.Vector3(random() - .5, random() - .5, random() - .5).multiplyScalar(.5)).normalize(), l = 2 + random() * 5; m.userData = { o: q.clone(), d, l, at: 0 }; m.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), d); m.life = m.all = .12; m.k = 'iz'; m.long = 1.2; m.scale.set(.008, .008, .1); m.position.copy(q); m.visible = true; this.live.add(m); }   // sac ve demirden seken mermi
         if (hot && (w !== 1 || i % 3 === 0)) { const f = this.flash(); f.position.copy(q).addScaledVector(V(e.n), .03); f.material.rotation = random() * 6; f.scale.setScalar(.22 + random() * .16); f.life = f.all = .045; f.visible = true; this.live.add(f); }   // sacda kıvılcım parlaması
         if (!hot && (w !== 1 || i % 3 === 0)) for (let k = 0; k < (w === 1 ? 1 : 2); k++) { const s = this.smoke(); s.material.rotation = random() * 6; s.position.copy(q).addScaledVector(V(e.n), .06); Object.assign(s, { life: .5 + k * .35, all: .5 + k * .35, a: (wood ? .4 : .7) * ince, v: [e.n[0] * (.5 + k * 1.1), .35, e.n[2] * (.5 + k * 1.1)], grow: 1.5 - k * .4 }); s.scale.setScalar(.16); s.visible = true; this.live.add(s); }
       }
@@ -470,6 +477,9 @@ export class View {
     for (let i = 0; i < 60; i++) { const a = random() * 7, v = 3 + random() * 8; this.spark([p[0], p[1] + .5, p[2]], [cos(a) * v, 7 + random() * 8, sin(a) * v], .03 + random() * .07, i % 4 ? 0x5d564b : 0xffb050, 1.2 + random() * 1.2); }
   }
   viewmodel(me, dt, t) {
+    for (const k of kollar) if (k) { k.kok.visible = false; if (k.kok.parent !== this.rig) { this.rig.add(k.kok); k.kok.position.set(0, 0, 0); } if (k.parca.knife) k.parca.knife.visible = true; }
+    if (kollar[me.a.w]) return this.kolGoster(me, dt, kollar[me.a.w]);
+    this.sag.visible = true;
     const { s, a } = me, w = a.w, g = this.held[w], d = GUN[w], z = s.ads * s.ads * (3 - 2 * s.ads), K = this.k; this.held.forEach((x, i) => { x.visible = i === w; }); { const d0 = me.look ? me.look.d : 0, c = d0 ? kolDesen(d0) : cuff(); if (this.sleeve.map !== c) { this.sleeve.map = c; if (d0) this.sleeve.color.set(0xb4b4b4); else this.sleeve.color.setRGB(...SINIF[0]); } const L = me.look ? me.look.b : 0, eg = L * 16 + me.team; if (body.don && this.elGor !== eg) { this.elGor = eg; donRenk(this.elM[0], L, TEAM[me.team]); } }
     const sp = s.ground && !s.slide ? min(1, Math.hypot(s.v[0], s.v[2]) / 7) : 0, k = 1 - Math.exp(-10 * dt), turn = me.turn || [0, 0]; this.sway[0] = lerp(this.sway[0], clamp(turn[0] * .55, -.05, .05), k); this.sway[1] = lerp(this.sway[1], clamp(turn[1] * .55, -.04, .04), k); this.bob = lerp(this.bob, sp, k);
     const load = a.load ? clamp(1 - a.load / (a.all || 1), 0, 1) : 0, on = (x, y) => { const v = clamp((load - x) / (y - x), 0, 1); return v * v * (3 - 2 * v); }, hit = x => { if (load >= x && this.was < x && load - this.was < .3) this.kv.d -= .5; }; this.isEl(me.is || null, dt); this.tip = lerp(this.tip, a.load && load < .93 ? 1 : 0, 1 - Math.exp(-11 * dt)); const T0 = this.tip, draw = clamp(a.wait / me.gun.draw, 0, 1) * (a.shots || a.load ? 0 : 1), run = me.running ? 1 : 0; this.run = lerp(this.run || 0, run * (1 - z), k); const B1 = this.bob * (1 - z * .88), cyc = (w === 1 || w === 2) && a.shots && !a.load ? 60 / me.gun.rate - a.wait : 9, back = cyc < 9 ? w === 1 ? sin(PI * clamp((cyc - .28) / .4, 0, 1)) : 0 : 0;
@@ -492,6 +502,42 @@ export class View {
     this.aimed = z; this.dot.visible = this.dot2.visible = this.dot3.visible = z > .6;
     // kırmızı nokta gerçek dürbündeki gibi camın değil merminin yönündedir: silah tepse de nokta ekranın ortasında kalır, camdan çıkarsa kaybolur
     if (z > .6) for (const o of [this.dot, this.dot2, this.dot3]) if (o.parent?.visible) { const h = o.userData.ev ||= o.position.clone(); this.rig.updateWorldMatrix(true, true); const g = o.parent, v = h.clone().applyMatrix4(g.matrixWorld), q = g.worldToLocal(new T.Vector3(0, 0, v.z)); o.position.set(q.x, q.y, h.z); o.visible = Math.hypot(q.x - h.x, q.y - h.y) < .013; } if (this.efekt.sonSilah !== w) { this.efekt.sil(); this.efekt.sonSilah = w; } this.efekt.adim(dt, this.rig);
+  }
+  // Elle yapılmış kol ve silah: hareket (ateş, kurma, şarjör) animasyondan, bütün silahı taşıyan sallanma ve tepme buradan
+  kolGoster(me, dt, kl) {
+    const { s, a } = me, w = a.w, A = kl.a, z = s.ads * s.ads * (3 - 2 * s.ads), K = this.k, k = 1 - Math.exp(-10 * dt), turn = me.turn || [0, 0];
+    this.held.forEach(x => { x.visible = false; }); this.sol.visible = this.sag.visible = false; this.round.visible = false;
+    const sp = s.ground && !s.slide ? min(1, Math.hypot(s.v[0], s.v[2]) / 7) : 0; this.sway[0] = lerp(this.sway[0], clamp(turn[0] * .55, -.05, .05), k); this.sway[1] = lerp(this.sway[1], clamp(turn[1] * .55, -.04, .04), k); this.bob = lerp(this.bob, sp, k);
+    this.isEl(me.is || null, dt);
+    const draw = clamp(a.wait / me.gun.draw, 0, 1) * (a.shots || a.load ? 0 : 1); this.run = lerp(this.run || 0, (me.running ? 1 : 0) * (1 - z), k); const B1 = this.bob * (1 - z * .88);
+    this.insp = this.insp > 0 && this.insp < 2.7 && !a.load ? this.insp + dt : 0;
+    const n = kl.nisan, H = A.kalca, sakin = lerp(1, .3, z);
+    this.rig.position.set(lerp(H[0], -n[0], z) + this.sway[0] * sakin + sin(s.step) * .011 * B1 - .04 * this.run, lerp(H[1], -n[1], z) - this.sway[1] * sakin - abs2(sin(s.step)) * .012 * B1 - draw * .2 + K.d * lerp(1, .2, z) - .02 * this.run, lerp(H[2], -A.goz - n[2], z) + K.z * lerp(1, .55, z));
+    this.rig.rotation.set(K.x * lerp(1, .2, z) - draw * .8 - .22 * this.run, (K.y + this.sway[0] * 1.6) * lerp(1, .15, z) + .5 * this.run, (K.r + sin(s.step) * .02 * B1 + this.sway[0] * 2) * lerp(1, .2, z));
+    if (a.w === 5 && a.shots !== this.sonDarbe) { this.sonDarbe = a.shots; this.darbe = (this.darbe || 0) + 1; }
+    // şarjör değiştirirken silah göze doğru kalkıp yan yatar, yoksa el ve şarjör ekranın altında kalır
+    const rp = a.load ? 1 - a.load / (a.all || 1) : 0; this.kalk = lerp(this.kalk || 0, a.load && !me.gun.shell ? min(1, rp / .12, (1 - rp) / .14) : a.load ? 1 : 0, 1 - Math.exp(-14 * dt));
+    const R = this.kalk * (A.kaldir ?? 1) * (1 - z); this.rig.position.x -= .01 * R; this.rig.position.y += .07 * R; this.rig.position.z -= .025 * R; this.rig.rotation.x += .05 * R; this.rig.rotation.y += .16 * R; this.rig.rotation.z += .3 * R;
+    kl.kok.visible = true; kl.oyna(a, me.gun, dt, this.insp, this.darbe || 0);
+    // kırmızı nokta namlu eksenine bağlıdır: silah teptikçe nokta da oynar
+    if (kl.cam) { const u = kl.cam.material.uniforms; u.sag.value.set(1, 0, 0).applyQuaternion(this.rig.quaternion); u.ust.value.set(0, 1, 0).applyQuaternion(this.rig.quaternion); u.ileri.value.set(0, 0, -1).applyQuaternion(this.rig.quaternion); }
+    // bomba: silah iner, sol el kalkar
+    this.tossT = max(0, this.tossT - dt); const hold = me.nade >= 0 ? 1 : 0, go = this.tossT / .26; this.up = lerp(this.up || 0, hold, 1 - Math.exp(-16 * dt)); this.toss.visible = this.up > .03 || go > 0; if (hold) this.tk = me.nade; this.tossed.forEach((x, i) => { x.visible = i === this.tk && !go; });
+    const atan = this.toss.visible && kollar[5]; this.tossEl.visible = !atan;
+    if (this.toss.visible && !atan) { this.tossEl.poz((this.tk || 0) + 6 + 'kav', go ? 'ac' : null, go ? min(1, (1 - go) * 2.5) : 0, null, [-.13, -.24, .3]); const q = go ? 1 - go : 0; this.toss.position.set(-.17 + q * .1, -.36 + (go ? 1 - q * .5 : this.up) * .24 + sin(q * PI) * .06, -.42 - q * .22); this.toss.rotation.set(-.25 - q * .9, .15, .1); }
+    this.away = lerp(this.away || 0, me.put || go ? 1 : 0, 1 - Math.exp(-14 * dt)); this.rig.position.y -= (atan ? .5 : .1) * max(this.up, go) + .4 * this.away; this.rig.rotation.z -= .22 * max(this.up, go);
+    this.aimed = z; this.dot.visible = this.dot2.visible = this.dot3.visible = false;
+    if (atan) this.kolAt(atan, go, dt);
+    if (this.efekt.sonSilah !== w) { this.efekt.sil(); this.efekt.sonSilah = w; } this.efekt.adim(dt, this.rig);
+  }
+  // Bomba: bıçağın sağ kolu bıçaksız, kare 72'de başın üstünde bekler, atışta 84'e savurur
+  kolAt(kl, go, dt) {
+    const q = go ? 1 - go : 0;
+    if (kl.kok.parent !== this.hand) this.hand.add(kl.kok);
+    kl.kok.visible = true; if (kl.parca.knife) kl.parca.knife.visible = false;
+    kl.kare(go ? 72 + min(1, q * 1.6) * 12 : 72, dt); kl.kok.position.set(.1, -.2 - (1 - (go ? 1 : this.up)) * .25 - q * q * .12, -.34); kl.kok.rotation.set(0, 0, 0); kl.kok.updateMatrixWorld(true);
+    // bomba avcun içinde: başparmak ve parmak boğumlarının ortası
+    const p = this.toss.position.set(0, 0, 0); for (const ad of ['R_thumb2', 'R_point2', 'R_middle2', 'R_middle1']) p.add(kl.kemik[ad].getWorldPosition(new T.Vector3())); p.multiplyScalar(.25); p.y += .028; p.z += .012; this.toss.rotation.set(-q * .9, 0, 0);
   }
   particles(dt) {
     let deep = 0; const eye0 = this.cam.position; for (const c of [...this.clouds]) { c.t += dt; if (c.t > SMOKE.t) { for (const m of c.l) { this.scene.remove(m); m.material.dispose(); } this.clouds.splice(this.clouds.indexOf(c), 1); continue; } const k = 1 - Math.exp(-3.2 * c.t), a = min(1, c.t * 1.8, (SMOKE.t - c.t) / 2.2); for (const m of c.l) { const u = m.userData; m.position.lerpVectors(u.c, u.o, k); m.material.rotation += u.w * dt; m.scale.setScalar(u.s * (.25 + .75 * k)); m.material.opacity = a * clamp((m.position.distanceTo(eye0) - .5) / 1.6, .12, .97); } deep = max(deep, a * clamp(1.55 - Math.hypot(eye0.x - c.p[0], eye0.y - c.p[1] - .8, eye0.z - c.p[2]) / SMOKE.r, 0, 1)); } this.deep = deep;
