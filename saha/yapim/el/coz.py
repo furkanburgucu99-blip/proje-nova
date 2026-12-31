@@ -1,8 +1,8 @@
 from el import *
 import os;SAHA=os.environ.get('SAHA','../..')
 S=oku(SAHA+'/silah2.bin');GEO=lambda w:w+2 if w>6 else w
-for sno,sad in((0,'akm'),(2,'keskin'),(4,'tabanca')):   # gerçek modeller: tetik ve horoz gövdeye eklenir (parçalar: gövde, şarjör, sürgü)
-    L=oku_model(SAHA+'/model/'+sad+'.bin.gz');g_=[q for q in (L[0],*L[3:]) if q];o=np.cumsum([0]+[len(q[0]) for q in g_]);S[sno]=[(np.concatenate([q[0] for q in g_]),np.concatenate([q[1]+k for q,k in zip(g_,o)])),L[1],L[2]]
+for sno,sad in((0,'karabina'),(2,'keskin'),(4,'tabanca')):   # modern modeller: tetik ve kurma kolu gövdeye eklenir (parçalar: gövde, şarjör, sürgü, tetik, kol, cam)
+    L=oku_model(SAHA+'/model/'+sad+'.bin.gz');g_=[q for q in (L[0],L[3],L[4]) if q];o=np.cumsum([0]+[len(q[0]) for q in g_]);S[sno]=[(np.concatenate([q[0] for q in g_]),np.concatenate([q[1]+k for q,k in zip(g_,o)])),L[1],L[2]]
 def ag(w,par=(0,1,2)):
     o=0;Vs=[];Ts=[]
     for k in par:
@@ -13,9 +13,9 @@ def ag(w,par=(0,1,2)):
     return V1,np.concatenate(Ts)
 A=np.array
 # sağ el: F parmak yönü, T başparmak yanı (kabza boyunca yukarı), avuç merkezi, tetik noktası. Sol elle aynı ağ, x aynalı
-SAG={0:dict(F=(.12,.1,-1),T=(0,1,.25),c=(.018,.0,.004),te=(.006,.028,-.060)),
+SAG={0:dict(F=(.12,.1,-1),T=(0,1,.25),c=(.018,.0,.004),te=(.006,.030,-.055)),
  1:dict(F=(.10,-.42,-1),T=(-.15,1,-.35),c=(.02,.018,.012),te=(.006,-.014,-.060)),
- 2:dict(F=(.12,-.25,-1),T=(-.1,1,.0),c=(.02,.0,.02),te=(.006,-.004,-.050)),
+ 2:dict(F=(.12,-.25,-1),T=(-.1,1,.0),c=(.02,.0,.02),te=(.006,.001,-.047)),
  3:dict(F=(.12,.1,-1),T=(0,1,.25),c=(.018,-.005,-.010),te=(.006,.022,-.082)),
  4:dict(F=(.12,.08,-1),T=(0,1,.2),c=(.018,.010,.008),te=(.005,.044,-.055)),
  5:dict(F=(.16,-.42,-1),T=(-.1,1,-.75),c=(.013,.006,.012),te=None),
@@ -42,10 +42,11 @@ def is_(a):
                 if w in(0,8):   # kundağın iki yarısı arasındaki boşluk dolu sayılır
                     k=(V1[:,2]>-.44)&(V1[:,2]<-.24)&(V1[:,1]>.03);mn,mx=V1[k].min(0),V1[k].max(0);X,Y=min(abs(mn[0]),mx[0],.024),(mn[1]+.012,mx[1]-.008);q=A([[i,j,l] for i in(-X,X) for j in Y for l in(-.42,-.25)]);f=[(0,1,3),(0,3,2),(4,6,7),(4,7,5),(0,4,5),(0,5,1),(2,3,7),(2,7,6),(0,2,6),(0,6,4),(1,5,7),(1,7,3)];T1=np.concatenate([T1,A(f)+len(V1)]);V1=np.concatenate([V1,q])
                 al=Alan(V1,T1,(-.09,-.09,z-.12),(.09,.14,z+.12));B=BVHTree.FromPolygons([tuple(map(float,a)) for a in V1],[tuple(map(int,f)) for f in T1]);y=min(h[0].y for h in (B.ray_cast(Vector((.0,-.3,z+q)),Vector((0,1,0))) for q in(-.03,-.015,0,.015,.03)) if h[0])
-                r=coz(al,dik((.75,.25,-.72),(-.55,.35,-1)),A((-.004,y-.002,z)),don=.3)
+                if w==0: r=coz(al,dik((.8,-.45,-.25),(.1,.2,-1)),A((-.028,.048,z)),don=.3)   # C tutuşu: avuç yanda, başparmak üstten ileri
+                else: r=coz(al,dik((.75,.25,-.72),(-.55,.35,-1)),A((-.004,y-.002,z)),don=.3)
             else:
                 g=SAGR[w];M,P=fk(g['L'],g['R'],g['t']);q=deri(M,P)*[-1,1,1];V2=np.concatenate([V1,q]);T2=np.concatenate([T1,T[:,::-1]+len(V1)]);al=Alan(V2,T2,(-.10,-.13,-.12),(.07,.12,.09));d=SAG[w]
-                r=coz(al,dik((.35,-.35,-1),(.1,1,-.25)),A((-.022,d['c'][1]-.012,-.012)),don=.3,w_av=.6)
+                r=coz(al,dik((.4,-.5,-.8),(.08,.5,-1)) if w==4 else dik((.35,-.35,-1),(.1,1,-.25)),A((-.022,d['c'][1]-.012,-.012)),don=.3,w_av=.6)
         return a,r
     except Exception as e:
         import traceback;traceback.print_exc();return a,None

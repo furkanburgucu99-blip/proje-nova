@@ -13,7 +13,8 @@ const ag = (q, k) => { const g = new T.BufferGeometry(), o = q.oz ||= { position
 export const donAg = (no, k) => ag(hazir[no] ||= (() => { const l = PAR[no].map(a => D.P[a]), n = l.reduce((a, q) => a + q.n, 0), r = { p: new Float32Array(n * 3), N: new Int8Array(n * 3), uv: new Uint16Array(n * 2), ek: new Uint8Array(n * 4), b: new Uint8Array(n * 4), w: new Uint8Array(n * 4), t: [0, 1, 2].map(j => new (n > 65535 ? Uint32Array : Uint16Array)(l.reduce((a, q) => a + q.t[j].length, 0))) }; let o = 0; const f = [0, 0, 0]; for (const q of l) { r.p.set(q.p, o * 3); r.N.set(q.N, o * 3); r.uv.set(q.uv, o * 2); for (const a of ['ek', 'b', 'w']) r[a].set(q[a], o * 4); q.t.forEach((t, j) => { for (let i = 0; i < t.length; i++) r.t[j][f[j] + i] = t[i] + o; f[j] += t.length; }); o += q.n; }
   const bas = D.H.kemik.indexOf('bas'); kaydir(no, r.p, i => { let w = 0; for (let j = 0; j < 4; j++) if (r.b[i * 4 + j] === bas) w += r.w[i * 4 + j]; return w / 255; }); return r; })(), k);
 // Sınıf rengi (doğrusal): 0 toprak, 1 haki, 2 taş grisi, 3 is siyahı. Yelek, cep ve miğfer takım rengine çalar; kol bandı tam takım rengindedir
-const SINIF = [[.150, .108, .066], [.082, .092, .054], [.172, .158, .130], [.050, .052, .056]];
+// koyu antrasit ripstop üniforma; sınıflar yalnız hafif tonla ayrılır (takımı yelek işareti ve kol bandı söyler)
+export const SINIF = [[.050, .047, .044], [.040, .047, .038], [.062, .060, .055], [.028, .031, .036]];
 // Birinci şahsın eldiveni daha koyu ve soluk: toprak rengi örgü göz önünde çıplak ten sanılıyordu
 const elRengi = no => { const c = SINIF[no], l = c[0] * .3 + c[1] * .55 + c[2] * .15; return c.map(x => (x * .45 + l * .55) * .6); };
 const BOYA = `

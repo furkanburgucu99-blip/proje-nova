@@ -372,3 +372,21 @@ Denenip geri alınan: ara değerlerin üçgen içinde tutulması ve başta gölg
 | Üç silahın el duruşları yeni yüzeylere göre yeniden çözüldü | Parmaklar yeni kabzaya otursun | Yalnız bu silahların duruşu değişti, el ağı aynı |
 
 **Eksik:** namlu alevi, duman, kovan ve ısı yapılmadı; diğer altı silah ve bıçak eski halinde; yeni silahların atış süreleri gerçek ölçüme dayanmıyor (varsayım); lobi resimleri eski modelleri gösteriyor; telefonda ve kare hızı ölçülmedi.
+
+## 28. tur: modern silahlar (kendi modelimiz), nişangâhlar, atış mekaniği
+
+Yönergede adı geçen dosyalar (`silah.py`, `silah.wgsl`, `anatomical_ik_physics.rs`, `cizer.ts`) Saha'nın silahlarını çizmiyor; Saha WebGL ve JavaScript ile çizilir. İş Saha'da yapıldı; Rust/WebGPU bütçesi burada geçerli değil.
+
+| Karar | Gerekçe | Ölçüt |
+|---|---|---|
+| Tüfek, keskin nişancı ve tabanca `yapim/silah_modern.py` ile üretilir; marka ve logo yok | İstenen modern tasarımların serbest lisanslı modeli bulunamadı. 27. turdaki AKM ve Poly Haven modelleri kaldırıldı | İndirme: üç silah yakın + uzak toplam yaklaşık 340 KB |
+| Malzeme köşe verisinden: aşınan kenar, çizik, tırtık kabartısı, köşe gölgesi; doku dosyası yok | İndirme küçülür, yakında keskin kalır | Ekran görüntüsü |
+| Tüfekte camlı holografik nişangâh: 65 MOA halka + 2 MOA nokta, sonsuzda | Silah kımıldasa da işaret silahın ekseninde kalır | Nişanda işaret ekran ortasında (görüntü) |
+| Keskin nişancıda mil noktalı dürbün, kırmızı orta, göz merceği karartması | | Görüntü |
+| Sürgü 12 ms'de geri, 25 ms'de ileri; şarjör boşalınca geride; tetik 18° | Sürgü hızı için güvenilir ölçüm bulunamadı: değerler yönergeden (varsayım) | |
+| Namlu alevi üç düzlem + ön yıldız, 35 ms; ışığı silahı ve eli aydınlatır, nişanda %75 kısılır (merceği boyuyordu); pirinç kovan; uzun seride namlu dumanı | | Görüntü |
+| Tepme yayı yaklaşık 30 ms vurur, 150 ms oturur; mermi dağılımı ve silah değerleri değişmedi | Oyun dengesi korunur | 97 test |
+| Varsayılan üniforma antrasit ripstop; birinci şahıs kolu seçili deseni gösterir. "Benekli" dördüncü seçenek oldu, "Düz" yerine geçti | Kol ile beden aynı olsun; oyuncunun desen seçimi kalsın | Görüntü |
+| Destek eli tüfekte C tutuşu, tabancada başparmaklar ileri | Yönerge | Başparmağın yönü yalnız görüntüden bakıldı |
+
+Eksik: pompalı, makineli, menzilli, ağır, magnum ve bıçak eski modelde; lobi resimleri eski; namluda sıcak hava titremesi yapılmadı; sürgü çekerken sağ elin teması yakından doğrulanmadı; telefonda denenmedi.

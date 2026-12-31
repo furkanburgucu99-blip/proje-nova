@@ -1,5 +1,5 @@
 // Saha: Kervan haritasının ölçü denetimi. node saha/yapim/kervan.mjs   Süreler koşu hızıyladır (7 m/sn); hedefler KARARLAR.md 18. turda
-import * as G from '../oyun.js?v=32';
+import * as G from '../oyun.js?v=33';
 G.pickMap(4); const M = G.MAPS[4], t0 = performance.now(), g = G.nav(), navMs = performance.now() - t0, { hypot, floor } = Math, S = M.site.map(([x, z, y = 0]) => [x, y, z]), uz = l => { let d = 0; for (let i = 1; i < l.length; i++) d += hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return d; };
 const yol = (a, b) => { const l = G.route(a, b); return l.length ? uz([[a[0], a[2]], ...l]) : NaN; }, sn = d => (d / G.RUN.sprint).toFixed(1), o3 = q => [q[0], q[2] || 0, q[1]], orta = l => l.reduce((a, b) => a + b, 0) / l.length; let kotu = 0; const say = (ad, v, a, b, ek = '') => { const ok = v >= a && v <= b; if (!ok) kotu++; console.log(`${ok ? 'tamam' : 'DIŞI '} ${ad}: ${(+v).toFixed(2)} (hedef ${a}–${b}) ${ek}`); };
 const sp = t => M.dog[t].map(q => [q[0], 0, q[1]]);

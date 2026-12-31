@@ -284,7 +284,7 @@ Kitaplıklar|Libraries
 Sesler|Sounds
 Free Firearm SFX Library (Ben Jaszczak), Kenney, OpenGameArt, Freesound. Hepsi kamu malı (CC0).|Free Firearm SFX Library (Ben Jaszczak), Kenney, OpenGameArt, Freesound. All public domain (CC0).
 Modeller|Models
-Quaternius, Kenney, MakeHuman, ambientCG, Poly Haven (CC0; tabanca ve keskin nişancı tüfeği: Mateusz Sadek; AKM: OpenGameArt, LonesomeDucky). Hareketler: CMU Graphics Lab Motion Capture Database.|Quaternius, Kenney, MakeHuman, ambientCG, Poly Haven (CC0; pistol and sniper rifle: Mateusz Sadek; AKM: OpenGameArt, LonesomeDucky). Motion: CMU Graphics Lab Motion Capture Database.
+Quaternius, Kenney, MakeHuman, ambientCG (CC0). Hareketler: CMU Graphics Lab Motion Capture Database.|Quaternius, Kenney, MakeHuman, ambientCG (CC0). Motion: CMU Graphics Lab Motion Capture Database.
 Yüz ve deri|Face and skin
 Askerlerin yüz biçimi ve deri dokusu: “Infinite, 3D Head Scan”, Lee Perry-Smith, triplegangers.com (CC BY 3.0, creativecommons.org/licenses/by/3.0). Biçimi harmanlandı, dokusu yeniden düzenlendi; karakterler kurgusaldır.|Soldiers' face shape and skin texture: “Infinite, 3D Head Scan”, Lee Perry-Smith, triplegangers.com (CC BY 3.0, creativecommons.org/licenses/by/3.0). Shape blended, texture reworked; the characters are fictional.
 Yazı tipleri|Fonts
@@ -497,6 +497,7 @@ Bomba, basılı tut|Grenade, hold
 Düğmeleri parmağınla sürükle|Drag the buttons with your finger
 İlk hâline getir|Reset
 Yükleniyor…|Loading…
+Antrasit|Charcoal
 Benekli|Woodland
 Dijital|Digital
 Piyade|Infantry
