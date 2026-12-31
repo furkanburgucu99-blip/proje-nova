@@ -1,9 +1,9 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin ve incesi silah2.bin (Quaternius, CC0; yapim/silah.py), askerler insan.js + insan.bin.gz, donanim.js + donanim.bin.gz (MakeHuman, CC0; yapim/insan), inmezse kisi.bin. Oyun kuralı bilmez.
-import { malYukle, silahMal, deriEk, katla, tetikAyir } from './silahmal.js?v=1'; import { bombaModeli, ekran, TUS, UST, BOY } from './bombamodel.js?v=1'; import { gercekYukle, cevre } from './silahgercek.js?v=4'; import { Efekt } from './silahefekt.js?v=2';
+import { malYukle, silahMal, deriEk, katla, tetikAyir } from './silahmal.js?v=1'; import { bombaModeli, ekran, TUS, UST, BOY } from './bombamodel.js?v=1'; import { gercekYukle, cevre } from './silahgercek.js?v=4'; import { Efekt } from './silahefekt.js?v=3';
 import { Can, KANAL } from './biyo.js?v=2';
 import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=6'; import { donanimYukle, donAg, donMal, donRenk, SINIF } from './donanim.js?v=3';
 import * as T from './three.module.min.js';
-import { kolYukle, AYAR } from './kol.js?v=2';
+import { kolYukle, AYAR } from './kol.js?v=3';
 import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=33';
 import { elYukle, elDegistir, eldiven, El, elAgi, DURUS } from './el.js?v=4';
 import { bombalar } from './bomba.js?v=1';
@@ -40,6 +40,7 @@ const GUN = [
   { muzzle: [0, .084, -.7], sight: .15, fore: [0, .03, -.36], hand: [0, -.09, -.19], eject: [.02, .08, -.12] },
   { muzzle: [0, .056, -.255], sight: .086, fore: [-.018, -.02, .02], hand: [0, -.07, .016], eject: [.02, .07, -.06] }
 ], AIMZ = [-.13, -.3, -.2, -.17, -.33, -.4, , -.2, -.13, -.35], HIP = [[.15, -.19, -.46], [.145, -.185, -.42], [.145, -.19, -.44], [.165, -.215, -.55], [.14, -.175, -.4], [.14, -.175, -.4], , [.145, -.19, -.45], [.155, -.185, -.47], [.14, -.17, -.42]], GEO = w => w > 6 ? w + 2 : w;   // dosyada 6-8 bombalar
+const govdeler = [];   // askerin elindeki silah: birinci şahıs modelinin sabit kopyası
 const kollar = [];   // birinci şahıs kol+silah; inmeyen silah eski elle çizilir
 const silahMallari = []; let gunGeo = null, gunFine = null, gunMat = null, body = null;
 /** Silah ve beden dosyalarını indirir; görüntü kurulmadan önce çağrılır */
@@ -54,6 +55,8 @@ export async function load(guns, man) {
     const o = new T.BufferGeometry(); o.setAttribute('position', new T.BufferAttribute(P, 3)); o.setAttribute('normal', new T.BufferAttribute(N, 3)); o.setAttribute('uv', new T.BufferAttribute(uv, 2)); o.setAttribute('color', new T.BufferAttribute(col, 3)); o.setIndex(new T.BufferAttribute(I, 1)); if (ayri) { const m = new Float32Array(n * 2); for (let i = 0; i < n; i++) { m[i * 2] = min(2, g.renk[M[i]][1]); m[i * 2 + 1] = AO[ap + i] / 255; } ap += n; o.setAttribute('mal', new T.BufferAttribute(m, 2)); } return o; }); if (ayri) { const t = tetikAyir(l[0], no); if (t) { l[0] = t[0]; l[3] = t[1]; l[3].yer = t[2]; } } return l; }); }; gunGeo = silahlar(a); gunFine = ince && AO ? silahlar(ince, true) : gunGeo;
   for (const [w, x] of Object.entries(await gercek)) { silahMallari.push(...x.mallar); gunGeo[GEO(+w)] = x.uzak; if (gunFine !== gunGeo) gunFine[GEO(+w)] = x.yakin; }
   await yeniKol;
+  // askerin silahı da aynı model: namlu ekseni eski tutuşa oturur, tetik tutan elin hemen önünde kalır
+  for (const w in kollar) { const k = kollar[w]; if (!k || govdeler[w]) continue; const namlu = w === '5' ? 0 : GUN[w].muzzle[1] - k.agiz[1], yer = [0, namlu || .02, -.035]; govdeler[w] = { yer, ag: k.govde() }; if (w !== '5') GUN[w].muzzle = [0, k.agiz[1] + yer[1], k.agiz[2] + yer[2]]; }
   // askerler: yapim/kisi.py'nin yazdığı üniforma (kemikli), dört yüz ve dört teçhizat. Bayrak: 1 takım rengi, 2 kumaş
   if (Array.isArray(m)) { const { H, el, yen } = m[1], K = H.kemik; elDegistir(el, yen); body = { geo: m[0].giysi, bas: true, don: true, names: K, rest: Object.fromEntries(K.map((k, i) => [k, H.yer[i]])), inv: K.map((k, i) => new T.Matrix4().makeTranslation(-H.yer[i][0], -H.yer[i][1], -H.yer[i][2])) }; return; }
   // eski tarayıcı (gzip açamayan) ya da eksik dosya: tek dosyalık sade asker
@@ -89,7 +92,7 @@ const KOL = { 0: [-.0215, .071, -.2], 3: [-.0215, .088, -.2], 8: [-.0225, .07, -
 // f0 yönünü F'ye, k0'ı elden geldiğince K'ye çeviren dönüş
 const yonelt = (f0, k0, F, K) => { const t = (f, k) => { const x = f.clone().normalize(), z = x.clone().cross(k).normalize(); return new T.Matrix4().makeBasis(x, z.clone().cross(x), z); }; return new T.Quaternion().setFromRotationMatrix(t(V(F), V(K)).multiply(t(f0, k0).transpose())); };
 const SOLD = [[-.2, -.3, .12]]; SOLD[4] = SOLD[9] = [-.2, -.27, .32];
-function gun(w, geo = gunGeo) { const g = new T.Group(), l = geo[GEO(w)].map((x, i) => { if (!x) return null; const m = new T.Mesh(x, x.mat || (x.attributes.mal ? silahMal() : gunSkin())); m.castShadow = i === 0; if (i === 5 && x.mat) m.renderOrder = 4; if (x.yer) { const t = new T.Group(); m.position.set(...x.yer.map(v => -v)); t.position.set(...x.yer); t.userData.yer = x.yer; t.add(m); g.add(t); return t; } g.add(m); return m; }); if (geo === gunFine && EK[w] && !l[0].geometry?.mat && !geo[GEO(w)][0].mat) g.add(new T.Mesh(katla(weld, EK[w]().map(q => [...q, q[2] === CELIK ? 0 : 2])), ekMat ||= gunFine === gunGeo ? new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .6 }) : silahMal())); g.kolYer = geo[GEO(w)].kolYer; g.nisan = geo[GEO(w)].nisan; if (geo === gunFine && KOL[w] && !geo[GEO(w)][0].mat) { const k = g.kol = new T.Mesh(kolGeo ||= katla(weld, [[C(.0042, .03, 12), at(-.012, 0, 0, 0, 0, PI / 2), 0x9a9ea1, 0], [R(.009, .013, .013, .003), at(-.028, 0, 0), 0x17191b, 2], [R(.003, .011, .03, .001), at(.002, 0, 0), 0x6f7376, 0]]), gunFine === gunGeo ? ekMat : silahMal()), y = new T.Mesh(yuvaGeo ||= katla(weld, [[R(.0022, .0075, .1, .0008), at(.0005, 0, .036), 0x08090a, 2]]), k.material); k.position.set(...KOL[w]); y.position.set(...KOL[w]); g.add(k, y); } if (geo === gunFine && (w === 4 || w === 9) && !geo[GEO(w)][0].mat) { const n = new T.Mesh(arpaGeo ||= new T.SphereGeometry(.0021, 10, 8), arpaMat ||= new T.MeshBasicMaterial({ color: 0xff8a3c })); n.position.set(0, ...w === 4 ? [.1062, -.1445] : [.0722, -.217]); g.add(n); } if ((w === 0 && !g.nisan) || w === 3 || w === 8) { const o = new T.Mesh(opticGeo ||= optic(), opticMat); if (w === 3) o.position.set(0, .03, .02); g.add(o); } g.mag = l[1]; g.move = l[2]; g.tetik = l[3]; g.sarj = l[4]; if (g.mag) { const b = g.mag.geometry; b.boundingBox || b.computeBoundingBox(); g.magP = [0, b.boundingBox.max.y - .012, b.boundingBox.min.z + .01]; } g.def = GUN[w]; return g; }
+function gun(w, geo = gunGeo) { const g = new T.Group(), l = geo[GEO(w)].map((x, i) => { if (!x) return null; const m = new T.Mesh(x, x.mat || (x.attributes.mal ? silahMal() : gunSkin())); m.castShadow = i === 0; if (i === 5 && x.mat) m.renderOrder = 4; if (x.yer) { const t = new T.Group(); m.position.set(...x.yer.map(v => -v)); t.position.set(...x.yer); t.userData.yer = x.yer; t.add(m); g.add(t); return t; } g.add(m); return m; }); if (geo === gunFine && EK[w] && !l[0].geometry?.mat && !geo[GEO(w)][0].mat) g.add(new T.Mesh(katla(weld, EK[w]().map(q => [...q, q[2] === CELIK ? 0 : 2])), ekMat ||= gunFine === gunGeo ? new T.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .6 }) : silahMal())); { const y = govdeler[w]; if (y) { g.traverse(o => { if (o.isMesh) o.layers.disable(0); }); for (const a of y.ag) { const m = new T.Mesh(a.geo, a.mal); m.position.set(...y.yer); m.castShadow = true; g.add(m); } } } g.kolYer = geo[GEO(w)].kolYer; g.nisan = geo[GEO(w)].nisan; if (geo === gunFine && KOL[w] && !geo[GEO(w)][0].mat) { const k = g.kol = new T.Mesh(kolGeo ||= katla(weld, [[C(.0042, .03, 12), at(-.012, 0, 0, 0, 0, PI / 2), 0x9a9ea1, 0], [R(.009, .013, .013, .003), at(-.028, 0, 0), 0x17191b, 2], [R(.003, .011, .03, .001), at(.002, 0, 0), 0x6f7376, 0]]), gunFine === gunGeo ? ekMat : silahMal()), y = new T.Mesh(yuvaGeo ||= katla(weld, [[R(.0022, .0075, .1, .0008), at(.0005, 0, .036), 0x08090a, 2]]), k.material); k.position.set(...KOL[w]); y.position.set(...KOL[w]); g.add(k, y); } if (geo === gunFine && (w === 4 || w === 9) && !geo[GEO(w)][0].mat) { const n = new T.Mesh(arpaGeo ||= new T.SphereGeometry(.0021, 10, 8), arpaMat ||= new T.MeshBasicMaterial({ color: 0xff8a3c })); n.position.set(0, ...w === 4 ? [.1062, -.1445] : [.0722, -.217]); g.add(n); } if (!govdeler[w] && ((w === 0 && !g.nisan) || w === 3 || w === 8)) { const o = new T.Mesh(opticGeo ||= optic(), opticMat); if (w === 3) o.position.set(0, .03, .02); g.add(o); } g.mag = l[1]; g.move = l[2]; g.tetik = l[3]; g.sarj = l[4]; if (g.mag) { const b = g.mag.geometry; b.boundingBox || b.computeBoundingBox(); g.magP = [0, b.boundingBox.max.y - .012, b.boundingBox.min.z + .01]; } g.def = GUN[w]; return g; }
 
 
 // ---- Asker ----
@@ -507,7 +510,16 @@ export class View {
   kolGoster(me, dt, kl) {
     const { s, a } = me, w = a.w, A = kl.a, z = s.ads * s.ads * (3 - 2 * s.ads), K = this.k, k = 1 - Math.exp(-10 * dt), turn = me.turn || [0, 0];
     this.held.forEach(x => { x.visible = false; }); this.sol.visible = this.sag.visible = false; this.round.visible = false;
-    const sp = s.ground && !s.slide ? min(1, Math.hypot(s.v[0], s.v[2]) / 7) : 0; this.sway[0] = lerp(this.sway[0], clamp(turn[0] * .55, -.05, .05), k); this.sway[1] = lerp(this.sway[1], clamp(turn[1] * .55, -.04, .04), k); this.bob = lerp(this.bob, sp, k);
+    const sp = s.ground && !s.slide ? min(1, Math.hypot(s.v[0], s.v[2]) / 7) : 0; this.bob = lerp(this.bob, sp, k);
+    // Silahın ağırlığı: bakış dönünce gecikip hafifçe öteye geçer (ağır silah daha yavaş), yana yürürken yatar, zıplayıp inerken aşağı yukarı esner, dururken nefesle kıpırdar
+    const agir = [1, 1.15, 1.35, .75, .5, .35, 0, 1.2, 1.7, .65][w], Y = this.yay ||= [0, 0, 0, 0, 0, 0], hedef = [clamp(turn[0] * .55, -.05, .05), clamp(turn[1] * .55, -.04, .04), clamp((s.v[1] || 0) * .0045, -.03, .03)];
+    const sert = 190 / (.5 + agir * .5), son = 1.35 * Math.sqrt(sert);
+    for (let left = min(dt, .05); left > 0; left -= .008) { const h = min(left, .008); for (let i = 0; i < 3; i++) { Y[3 + i] += ((hedef[i] - Y[i]) * sert - Y[3 + i] * son) * h; Y[i] += Y[3 + i] * h; } }
+    this.sway[0] = Y[0]; this.sway[1] = Y[1];
+    const yana = s.v[0] * cos(s.yaw) - s.v[2] * sin(s.yaw); this.yatik = lerp(this.yatik || 0, clamp(yana * .009, -.055, .055), k); this.nefesT = (this.nefesT || 0) + dt;
+    // tepme birikimi: her atış namluyu biraz kaldırıp rastgele yana iter, seri uzadıkça tırmanır, bırakınca oturur
+    if (a.shots !== this.sonAtis) { if (a.shots > (this.sonAtis ?? 0) && w !== 5) { const t = [.026, .075, .09, .018, .045, 0, 0, .05, .024, .11][w]; this.tirman = min(t * 3.2, (this.tirman || 0) + t); this.yalpa = (this.yalpa || 0) + (random() - .5) * t * 1.5; } this.sonAtis = a.shots; }
+    const don = Math.exp(-dt * (w === 9 || w === 2 ? 4.5 : 7)); this.tirman = (this.tirman || 0) * don; this.yalpa = (this.yalpa || 0) * don;
     this.isEl(me.is || null, dt);
     const draw = clamp(a.wait / me.gun.draw, 0, 1) * (a.shots || a.load ? 0 : 1); this.run = lerp(this.run || 0, (me.running ? 1 : 0) * (1 - z), k); const B1 = this.bob * (1 - z * .88);
     this.insp = this.insp > 0 && this.insp < 2.7 && !a.load ? this.insp + dt : 0;
@@ -515,10 +527,14 @@ export class View {
     this.rig.position.set(lerp(H[0], -n[0], z) + this.sway[0] * sakin + sin(s.step) * .011 * B1 - .04 * this.run, lerp(H[1], -n[1], z) - this.sway[1] * sakin - abs2(sin(s.step)) * .012 * B1 - draw * .2 + K.d * lerp(1, .2, z) - .02 * this.run, lerp(H[2], -A.goz - n[2], z) + K.z * lerp(1, .55, z));
     this.rig.rotation.set(K.x * lerp(1, .2, z) - draw * .8 - .22 * this.run, (K.y + this.sway[0] * 1.6) * lerp(1, .15, z) + .5 * this.run, (K.r + sin(s.step) * .02 * B1 + this.sway[0] * 2) * lerp(1, .2, z));
     if (a.w === 5 && a.shots !== this.sonDarbe) { this.sonDarbe = a.shots; this.darbe = (this.darbe || 0) + 1; }
+    const tp = this.tirman * lerp(1, .35, z), R0 = this.rig; R0.rotation.x += tp * .9; R0.rotation.y += this.yalpa * lerp(.8, .2, z); R0.rotation.z += this.yalpa * 1.4 * lerp(1, .2, z) - this.yatik * lerp(1, .25, z); R0.position.z += tp * .28; R0.position.y += tp * .03 + Y[2] * agir * lerp(1, .2, z) + sin(this.nefesT * 1.7) * .0022 * lerp(1, .15, z); R0.position.x += sin(this.nefesT * .85) * .0014 * lerp(1, .15, z) - this.yatik * .12 * (1 - z);
     // şarjör değiştirirken silah göze doğru kalkıp yan yatar, yoksa el ve şarjör ekranın altında kalır
     const rp = a.load ? 1 - a.load / (a.all || 1) : 0; this.kalk = lerp(this.kalk || 0, a.load && !me.gun.shell ? min(1, rp / .12, (1 - rp) / .14) : a.load ? 1 : 0, 1 - Math.exp(-14 * dt));
     const R = this.kalk * (A.kaldir ?? 1) * (1 - z); this.rig.position.x -= .01 * R; this.rig.position.y += .07 * R; this.rig.position.z -= .025 * R; this.rig.rotation.x += .05 * R; this.rig.rotation.y += .16 * R; this.rig.rotation.z += .3 * R;
     kl.kok.visible = true; kl.oyna(a, me.gun, dt, this.insp, this.darbe || 0);
+    this.elDuzelt(kl, a, dt, z);
+    // magnum boş kovanları ateşte değil, silindir açılınca döker
+    if (w === 9 && a.load) { const p = 1 - a.load / (a.all || 1); if (p > .27 && !this.dokuldu) { this.dokuldu = true; this.efekt.dok(this.rig, kl.pencere, me.gun.mag); } } else this.dokuldu = false;
     // kırmızı nokta namlu eksenine bağlıdır: silah teptikçe nokta da oynar
     if (kl.cam) { const u = kl.cam.material.uniforms; u.sag.value.set(1, 0, 0).applyQuaternion(this.rig.quaternion); u.ust.value.set(0, 1, 0).applyQuaternion(this.rig.quaternion); u.ileri.value.set(0, 0, -1).applyQuaternion(this.rig.quaternion); }
     // bomba: silah iner, sol el kalkar
@@ -538,6 +554,22 @@ export class View {
     kl.kare(go ? 72 + min(1, q * 1.6) * 12 : 72, dt); kl.kok.position.set(.1, -.2 - (1 - (go ? 1 : this.up)) * .25 - q * q * .12, -.34); kl.kok.rotation.set(0, 0, 0); kl.kok.updateMatrixWorld(true);
     // bomba avcun içinde: başparmak ve parmak boğumlarının ortası
     const p = this.toss.position.set(0, 0, 0); for (const ad of ['R_thumb2', 'R_point2', 'R_middle2', 'R_middle1']) p.add(kl.kemik[ad].getWorldPosition(new T.Vector3())); p.multiplyScalar(.25); p.y += .028; p.z += .012; this.toss.rotation.set(-q * .9, 0, 0);
+  }
+  // Tek elle yapılmış silahlarda (tabanca, magnum) omuzlar doğal yerine alınır ve sol el destek tutuşuna gelir; bıçakta boştaki el görüşten çekilir
+  elDuzelt(kl, a, dt, z) {
+    const w = a.w; if (w !== 4 && w !== 9 && w !== 5) return;
+    const V3 = (x, y, z) => new T.Vector3(x, y, z), K = kl.kemik; this.rig.updateMatrixWorld(true);
+    if (w === 5) { kl.kol2('L', V3(-.3, -.55, .02), V3(-.3, -.42, -.2), V3(-1, -.4, .2)); return; }
+    const Q = this.rig.quaternion, yerel = (x, y, z) => kl.kok.localToWorld(V3(x, y, z)), yon = (x, y, z) => V3(x, y, z).applyQuaternion(Q);
+    kl.kol2('R', V3(.2 - .05 * z, -.3, .03), K.R_wrist.getWorldPosition(new T.Vector3()), V3(.8, -1, .1));
+    // doldururken ve incelerken sol el animasyonundur
+    this.solK = lerp(this.solK ?? 1, a.load || this.insp ? 0 : 1, 1 - Math.exp(-12 * dt)); const k = this.solK; if (k < .02 || !kollar[0]) return;
+    this.parmakDurus ||= kollar[0].solParmak();
+    kl.parmak(this.parmakDurus, k);
+    const eski = K.L_wrist.getWorldPosition(new T.Vector3()), eskiQ = K.L_wrist.getWorldQuaternion(new T.Quaternion());
+    const R = kl.kok.worldToLocal(K.R_wrist.getWorldPosition(new T.Vector3()));
+    const bilek = eski.clone().lerp(yerel(R.x - .074, R.y - .028, R.z - .018), k), hedefQ = eskiQ.clone().slerp(kl.elYonu('L', yon(.62, .16, -.77), yon(.12, -.98, .14)), k);
+    kl.kol2('L', V3(-.2 + .03 * z, -.32, .02), bilek, V3(-.8, -1, .1), hedefQ);
   }
   particles(dt) {
     let deep = 0; const eye0 = this.cam.position; for (const c of [...this.clouds]) { c.t += dt; if (c.t > SMOKE.t) { for (const m of c.l) { this.scene.remove(m); m.material.dispose(); } this.clouds.splice(this.clouds.indexOf(c), 1); continue; } const k = 1 - Math.exp(-3.2 * c.t), a = min(1, c.t * 1.8, (SMOKE.t - c.t) / 2.2); for (const m of c.l) { const u = m.userData; m.position.lerpVectors(u.c, u.o, k); m.material.rotation += u.w * dt; m.scale.setScalar(u.s * (.25 + .75 * k)); m.material.opacity = a * clamp((m.position.distanceTo(eye0) - .5) / 1.6, .12, .97); } deep = max(deep, a * clamp(1.55 - Math.hypot(eye0.x - c.p[0], eye0.y - c.p[1] - .8, eye0.z - c.p[2]) / SMOKE.r, 0, 1)); } this.deep = deep;

@@ -479,3 +479,17 @@ Eksik: pompalı, makineli, menzilli, ağır, magnum ve bıçak eski modelde; lob
 - Ek indirme: yaklaşık 11 MB.
 
 **Ölçüm.** Yazılımla çizimde (ekran kartı yok) kare süresi önceki sürümle aynı aralıkta: 163-181 ms karşısında 170-181 ms. Gerçek ekran kartı ve telefonda ölçülmedi.
+
+## Silah hissi ve görünümü, ikinci tur (kullanıcı isteği: dürbün görüşü kapatıyor, eller, efektler, lobi)
+
+| Karar | Gerekçe ve kanıt |
+|---|---|
+| Tüfek ve makineli silahta tüp dürbün yerine açık çerçeveli kırmızı nokta (kodla yapıldı) | Tüp ekranda küçük bir delik bırakıyordu; yeni pencerede rakip ve çevresi görünüyor (ekran görüntüsü, nişan hâli). |
+| Tabanca ve magnum iki elle tutulur; kollar iki kemikli ters kinematikle omuzdan çözülür | Model tek elliydi, sağ kol yatay giriyordu. Yandan, üstten ve önden bakılarak ayarlandı. |
+| Tepme birikir (seri uzadıkça namlu tırmanır, yana yalpalar), silah ağırlığına göre gecikir; yana yürürken yatar; nefes | Ağır silah hafiften yavaş toparlanır. Değerler **varsayım**: gerçek oyuncuyla denenmedi. |
+| Magnum atışta kovan atmaz, silindir açılınca altısını döker | Toplu tabancanın çalışma biçimi. |
+| Kovan biçimi silaha göre (av fişeği kırmızı gövde pirinç dip, ağır silahta bakla), alevde rastgele biçim, parıltı, yanan barut taneleri, asılı kalan duman; nişanda azaltılır | Efekt görüşü kapatmasın. |
+| Askerin elindeki silah ve lobi kartları birinci şahıs modelinden üretilir | Eski düşük çokgenli modeller yeni silahlarla uyuşmuyordu. |
+
+Kabul ölçütleri ve durum: 6 oyun modu ve 5 harita 0 hata (geçti); kare süresi yayındaki sürüme göre %2 içinde (yazılımla çizimde geçti, **gerçek ekran kartında ve telefonda ölçülmedi**).
+Açık kalan: bomba kurma/çözme elleri hâlâ eski el modeli.

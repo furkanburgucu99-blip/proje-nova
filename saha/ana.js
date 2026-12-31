@@ -4,7 +4,7 @@
 import * as G from './oyun.js?v=33';
 import { BombaMaci, Plan, KS, BIPLER, asama, basamak, HARF, BOYLAR, siteler, yapar, gizle } from './kurma.js?v=7';
 import { parkur, yildiz, sn, izle, nerede, sar, ac } from './kosu.js?v=3';
-import { View, load as models, LOOKS, tidy } from './gorunum.js?v=46';
+import { View, load as models, LOOKS, tidy } from './gorunum.js?v=47';
 import { Net, newCode, newId } from './ag.js?v=21';
 import * as KON from './hal.js?v=11';
 import * as S from './ses.js?v=19';
@@ -465,7 +465,7 @@ function outfitPage(box) {
   back(box); make('h1', 'Asker ve donanım', box); if (phase === 'mac') make('p', tur === 'talim' ? 'Seçimin dönünce geçerli olur.' : 'Seçimin bir sonraki doğuşta geçerli olur.', box); const pick = picker(box), tell2 = () => { keep(); const m = me(); if (m) m.gor = set.gor; if (net) host ? share() : net.hostId && net.send(net.hostId, { k: 'ben', name: name(), gor: set.gor, hz: view.map }); };
   // sekiz silah tek ekranda: üstteki düğme hangi yeri değiştirdiğini söyler, kart o yere koyar
   make('h2', 'Silahlar', box); const yer = make('div', undefined, box, 'sec'); [0, 1].forEach(i => { const b = btn(`${i ? 'İkinci' : 'Birinci'}: ${GUNS[set.kit[i]].ad}`, () => { yuva = i; tazele(); }, yer); b.id = 'silah' + i; b.setAttribute('aria-pressed', i === yuva); });
-  const kart = make('div', undefined, box, 'kartlar'); kart.id = 'kartlar'; G.SILAH.forEach(w => { const g = GUNS[w], b = make('button', undefined, kart), n = set.kit.indexOf(w), vur = p => Math.ceil(100 / (g.dmg * g.n * (p ? g.head : 1)) - .001); b.dataset.k = w; b.setAttribute('aria-pressed', n === yuva); if (n >= 0) make('i', n + 1, b); const r = make('img', undefined, b); r.src = `saha/doku/s${w}.webp?v=1`; r.alt = ''; r.width = 180; r.height = 60; make('b', g.ad, b); make('small', NOT[w], b); const d = make('div', undefined, b, 'olcu');
+  const kart = make('div', undefined, box, 'kartlar'); kart.id = 'kartlar'; G.SILAH.forEach(w => { const g = GUNS[w], b = make('button', undefined, kart), n = set.kit.indexOf(w), vur = p => Math.ceil(100 / (g.dmg * g.n * (p ? g.head : 1)) - .001); b.dataset.k = w; b.setAttribute('aria-pressed', n === yuva); if (n >= 0) make('i', n + 1, b); const r = make('img', undefined, b); r.src = `saha/doku/s${w}.webp?v=2`; r.alt = ''; r.width = 180; r.height = 60; make('b', g.ad, b); make('small', NOT[w], b); const d = make('div', undefined, b, 'olcu');
     for (const [ad, v] of [['Güç', Math.sqrt(min(1, g.dmg * g.n / 135))], ['Hız', Math.sqrt(g.rate / 850)], ['Menzil', G.menzil(w)], ['Hareket', (g.hiz - .8) / .3]]) { make('span', ad, d); const s = make('s', undefined, d); s.style.setProperty('--v', clamp(v, .06, 1).toFixed(2)); } make('em', g.n > 1 ? `Dibinde ${vur(0)} atış` : vur(0) === vur(1) ? `Gövdeden ${vur(0)} mermi` : `Gövdeden ${vur(0)}, kafadan ${vur(1)} mermi`, b);
     b.onclick = () => { if (set.kit[1 - yuva] === w) set.kit[1 - yuva] = set.kit[yuva]; set.kit[yuva] = w; keep(); tazele(); }; });
   make('h2', 'Bomba', box); pick(BOMB.map((b, i) => [i, b.ad]), set.bomba, k => { set.bomba = k; keep(); }).id = 'bombasec'; make('p', ['Köşedekini çıkarır, siper arkasına geçmez.', 'On saniye görüşü keser; içinden kimse hedef alamaz.', 'Bakanı kör eder; arkasını dönen kurtulur. İki tane taşırsın.'][set.bomba], box, 'ince');
