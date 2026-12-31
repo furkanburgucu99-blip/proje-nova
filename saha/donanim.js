@@ -1,5 +1,5 @@
 // Saha'nın donanımı: çekirdek'in yeleği, cepleri, kemeri, miğferi, kulaklığı, çantası, dizliği ve eldiveni; Saha'nın 22 kemiğine bağlı tek ağ. Veri: yapim/insan/donanim.mjs
-import * as T from './three.module.min.js'; import { acik, kaydir } from './insan.js?v=4';
+import * as T from './three.module.min.js'; import { acik, kaydir } from './insan.js?v=5';
 let D = null; const hazir = {}, PAR = [['ortak', 'saldiri', 'migfer'], ['ortak', 'kesif'], ['ortak', 'migfer', 'sihhiye'], ['ortak', 'agir']];   // asker türü -> parçalar
 // yapim/insan/donanim.mjs'deki süzgecin tersi: bileşen bileşen fark; dizinde en yüksek görülenden fark
 const coz = (al, n, k, iki) => { const s = al(Uint8Array, n * k * (iki ? 2 : 1)), r = iki ? new Uint16Array(n * k) : new Uint8Array(n * k); let p = 0; for (let c = 0; c < k; c++) { let e = 0; for (let i = 0; i < n; i++) { const z = iki ? s[p + i] | s[p + n + i] << 8 : s[p + i]; e += z & 1 ? -(z + 1 >> 1) : z >> 1; r[i * k + c] = e; } p += iki ? 2 * n : n; } return r; };

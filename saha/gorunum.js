@@ -1,7 +1,7 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin ve incesi silah2.bin (Quaternius, CC0; yapim/silah.py), askerler insan.js + insan.bin.gz, donanim.js + donanim.bin.gz (MakeHuman, CC0; yapim/insan), inmezse kisi.bin. Oyun kuralı bilmez.
 import { malYukle, silahMal, deriEk, katla, tetikAyir } from './silahmal.js?v=1'; import { bombaModeli, ekran, TUS, UST, BOY } from './bombamodel.js?v=1';
 import { Can, KANAL } from './biyo.js?v=2';
-import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=4'; import { donanimYukle, donAg, donMal, donRenk } from './donanim.js?v=1';
+import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=5'; import { donanimYukle, donAg, donMal, donRenk } from './donanim.js?v=2';
 import * as T from './three.module.min.js';
 import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=30';
 import { elYukle, elDegistir, eldiven, El, elAgi, DURUS } from './el.js?v=3';

@@ -342,6 +342,18 @@ Oyuncu "çalıştığın kıyafetleri, yüzleri, her şeyi canlı oyuna aktar" d
 | Düz kademede donanım tek renkle boyanır | Zayıf cihaza yük binmesin | Aşağıdaki ölçüm |
 | İsabet bölgeleri değişmedi | Görünüş üstünlük sağlamasın | Kural dosyası `oyun.js` aynı, 97 test geçti |
 
-**Aktarılmayan:** göz kapağı kenar şeridi, sakalın ikinci katmanı, donanımın yaylanması ve kumaş benzetimi. Bunlar çekirdek'in ekran kartı hesabına bağlı; Saha'nın çizicisinde karşılığı yok.
+**Aktarılmayan (göz kapağı şeridi 26. turda aktarıldı):** sakalın ikinci katmanı, donanımın yaylanması ve kumaş benzetimi. Bunlar çekirdek'in ekran kartı hesabına bağlı; Saha'nın çizicisinde karşılığı yok.
 
 **Yük** (sekiz asker, yazılımsal çizim, tek ölçüm, yalnız kıyas; bütün kare, önce → sonra): 3 m 317 → 321, 8 m 164 → 168, 20 m 104 → 108 ms; düz kademe 95 → 98, 70 → 75, 38 → 43. **İndirme:** insan dosyaları 1,81 MB yerine 2,50 MB. Gerçek ekran kartında ve telefonda ölçülmedi.
+
+## 26. tur: yakın görünüşteki kusurlar
+
+| Karar | Neden | Ölçü |
+|---|---|---|
+| Göz kapağının kenar şeridi çekirdek'ten aktarıldı (tür 7, yakın ve orta düzey) | Kapakla göz yuvarı arasında açıklık kalıyordu | Tek göz büyütülerek önce ve sonra bakıldı |
+| Derinin göz yuvarı çevresindeki arka yüzü çizilmez | Üst kapağın iç yüzü göz yuvarının önüne sarkıp lacivert bir boşluk gibi görünüyordu | Parçalar ayrı renklere boyanarak bulundu |
+| Kapak kenarında güneş ışığı kısıldı, arka yüzler parlamaz | Alt kapak boyunca açık noktalar | Yalnız kalan açık nokta sayısı göz bölgesinde 329 → 258 ve 120 → 89; yüz kenarında ve göz çukuru çizgisinde tek piksellik noktalar çok yakından hâlâ seçiliyor |
+| Tişört ceketin altında kalan yerde içeri çekildi | Askının dibinde siyah parçalar ceketi deliyordu | Omuzlara donanımla dört açıdan bakıldı |
+| Botun koncu paçanın altında daraltıldı | Uzak düzeyde bot kumaştan dışarı çıkıyordu | Yakın görüntü |
+
+Denenip geri alınan: ara değerlerin üçgen içinde tutulması ve başta gölge kaydırmasının küçültülmesi; açık noktaları azaltmadılar.
