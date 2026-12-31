@@ -357,3 +357,13 @@ Oyuncu "çalıştığın kıyafetleri, yüzleri, her şeyi canlı oyuna aktar" d
 | Botun koncu paçanın altında daraltıldı | Uzak düzeyde bot kumaştan dışarı çıkıyordu | Yakın görüntü |
 
 Denenip geri alınan: ara değerlerin üçgen içinde tutulması ve başta gölge kaydırmasının küçültülmesi; açık noktaları azaltmadılar.
+
+## 27. tur: gerçek silah modelleri (başlangıç: tabanca)
+
+| Karar | Neden | Ölçü |
+|---|---|---|
+| Tabanca, Poly Haven'ın `service_pistol` modeli oldu (CC0, Mateusz Sadek): gövde, sürgü, tetik, horoz ve şarjör ayrı parça, 1024 piksel renk, yüzey ve metal dokusu | Eski model az köşeli çizim modeliydi | 16.650 üçgen (elde), 4.003 (askerin elinde); indirme 0,81 MB |
+| Sürgü her atışta geri gider ve şarjör değiştirirken açık kalır, horoz sürgüyle kurulur | Gerçek tabancanın döngüsü | Kare kare henüz ölçülmedi |
+| Marka ve logo yok; oyun değerleri (13 mermi, hasar, hız) aynı | Görünüş üstünlük sağlamasın | `oyun.js` değişmedi |
+
+**Eksik:** el duruşu eski modelin yüzeyine göre çözülmüştü, yeni yüzeye göre yeniden çözülmedi; ateş anındaki sürgü, namlu alevi ve kovan henüz bakılmadı; diğer sekiz silah ve bıçak eski halinde.
