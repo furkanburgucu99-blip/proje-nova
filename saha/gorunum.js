@@ -1,7 +1,7 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin ve incesi silah2.bin (Quaternius, CC0; yapim/silah.py), askerler insan.js + insan.bin.gz, donanim.js + donanim.bin.gz (MakeHuman, CC0; yapim/insan), inmezse kisi.bin. Oyun kuralı bilmez.
 import { malYukle, silahMal, deriEk, katla, tetikAyir } from './silahmal.js?v=1'; import { bombaModeli, ekran, TUS, UST, BOY } from './bombamodel.js?v=1'; import { gercekYukle, cevre } from './silahgercek.js?v=4'; import { Efekt } from './silahefekt.js?v=4';
 import { Can, KANAL } from './biyo.js?v=2';
-import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=8'; import { asker, askerYukle, askerMal } from './asker.js?v=2'; import { donanimYukle, donAg, donMal, donRenk, SINIF } from './donanim.js?v=5';
+import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=8'; import { asker, askerYukle, askerMal, kolBoya } from './asker.js?v=3'; import { donanimYukle, donAg, donMal, donRenk, SINIF } from './donanim.js?v=5';
 import * as T from './three.module.min.js';
 import { kolYukle, AYAR } from './kol.js?v=3';
 import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=36';
@@ -485,7 +485,7 @@ export class View {
   }
   viewmodel(me, dt, t) {
     for (const k of kollar) if (k) { k.kok.visible = false; if (k.kok.parent !== this.rig) { this.rig.add(k.kok); k.kok.position.set(0, 0, 0); } if (k.parca.knife) k.parca.knife.visible = true; }
-    if (kollar[me.a.w]) return this.kolGoster(me, dt, kollar[me.a.w]);
+    if (kollar[me.a.w]) { const d0 = me.look ? me.look.d : 0; kolBoya(kollar[me.a.w].kol?.material, d0, d0 === 1 || d0 === 2 ? camo(d0).image : null); return this.kolGoster(me, dt, kollar[me.a.w]); }
     this.sag.visible = true;
     const { s, a } = me, w = a.w, g = this.held[w], d = GUN[w], z = s.ads * s.ads * (3 - 2 * s.ads), K = this.k; this.held.forEach((x, i) => { x.visible = i === w; }); { const d0 = me.look ? me.look.d : 0, c = d0 ? kolDesen(d0) : cuff(); if (this.sleeve.map !== c) { this.sleeve.map = c; if (d0) this.sleeve.color.set(0xb4b4b4); else this.sleeve.color.setRGB(...SINIF[0]); } const L = me.look ? me.look.b : 0, eg = L * 16 + me.team; if (body.don && this.elGor !== eg) { this.elGor = eg; donRenk(this.elM[0], L, TEAM[me.team]); } }
     const sp = s.ground && !s.slide ? min(1, Math.hypot(s.v[0], s.v[2]) / 7) : 0, k = 1 - Math.exp(-10 * dt), turn = me.turn || [0, 0]; this.sway[0] = lerp(this.sway[0], clamp(turn[0] * .55, -.05, .05), k); this.sway[1] = lerp(this.sway[1], clamp(turn[1] * .55, -.04, .04), k); this.bob = lerp(this.bob, sp, k);

@@ -48,6 +48,32 @@ function boya(d, desen) {
   return asker.boya[d] = asker.doku(c, true);
 }
 
+// Birinci şahıs kolu: kol dokusunun alt bölümü (v > .46) kol yenidir, üstü eldiven. Yen askerin kumaşıyla aynı boyanır
+const kolHaz = {};
+export function kolBoya(mat, d, desen) {
+  if (!asker || !mat || mat.userData.d === d) return;   // bıçağın kolu ayrı malzemedir
+  const asil = mat.userData.asil ||= mat.map; mat.userData.d = d;
+  mat.map = kolHaz[d] ||= (() => {
+    const im = asil.image, W = im.width, H = im.height, ust = Math.round(H * .46), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+    const k = document.createElement('canvas'); k.width = W; k.height = H; const kg = k.getContext('2d', { willReadFrequently: true });
+    if (d === 0) kg.fillStyle = '#' + KUMAS[0][0].toString(16).padStart(6, '0');
+    else {
+      let kaynak = desen;                                            // 3 (Benekli): modelin kendi deseninden bir parça
+      if (d === 3) { kaynak = document.createElement('canvas'); kaynak.width = kaynak.height = 100; const s = asker.renk.width / 2048; kaynak.getContext('2d').drawImage(asker.renk, 180 * s, 640 * s, 100 * s, 100 * s, 0, 0, 100, 100); }
+      kg.fillStyle = kg.createPattern(kaynak, 'repeat'); const o = d === 3 ? 1.4 : .7; kg.scale(o, o);
+    }
+    kg.fillRect(0, 0, W * 2, H * 2);
+    const a = g.getImageData(0, ust, W, H - ust), b = kg.getImageData(0, ust, W, H - ust).data, p = a.data, lin = x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4, srgb = x => 255 * (x <= .0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - .055);
+    const LIN = new Float32Array(256).map((_, i) => lin(i)), renk = [mat.color.r, mat.color.g, mat.color.b]; let top = 0;
+    for (let i = 0; i < p.length; i += 4) top += p[i] * .3 + p[i + 1] * .55 + p[i + 2] * .15;
+    const orta = top / (p.length / 4);
+    for (let i = 0; i < p.length; i += 4) { const acik = Math.min(1.5, Math.max(.6, (p[i] * .3 + p[i + 1] * .55 + p[i + 2] * .15) / orta)); for (let j = 0; j < 3; j++) p[i + j] = srgb(Math.min(1, LIN[b[i + j]] * acik / renk[j])); }
+    g.putImageData(a, 0, ust);
+    const t = new T.CanvasTexture(c); t.flipY = false; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; t.colorSpace = T.SRGBColorSpace; return t;
+  })();
+}
+
 // Takım: iki üst kolda renkli bant; uzaklaştıkça bütün beden takım rengine döner, kenarında ince ışık
 const isle = renk => m => {
   m.fog = false;
