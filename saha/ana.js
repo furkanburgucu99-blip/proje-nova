@@ -1,12 +1,12 @@
 // Saha: girdi, lobi, ekran göstergeleri ve maçın akışı.
 // Konumlar: herkes kendi bedenini kendi telefonunda yürütür. İsabet: ateş edenin gördüğü geçerlidir, maçı kuran telefon
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
-import * as G from './oyun.js?v=33';
-import { BombaMaci, Plan, KS, BIPLER, asama, basamak, HARF, BOYLAR, siteler, yapar, gizle } from './kurma.js?v=7';
+import * as G from './oyun.js?v=34';
+import { BombaMaci, Plan, KS, BIPLER, asama, basamak, HARF, BOYLAR, siteler, yapar, gizle } from './kurma.js?v=8';
 import { parkur, yildiz, sn, izle, nerede, sar, ac } from './kosu.js?v=3';
-import { View, load as models, LOOKS, tidy } from './gorunum.js?v=47';
+import { View, load as models, LOOKS, tidy } from './gorunum.js?v=48';
 import { Net, newCode, newId } from './ag.js?v=21';
-import * as KON from './hal.js?v=11';
+import * as KON from './hal.js?v=12';
 import * as S from './ses.js?v=19';
 import * as K from './tus.js?v=6';
 import * as AN from './antrenor.js?v=1';
@@ -25,7 +25,7 @@ const ID = await (async () => {
   if (i && L) { let k = false; for (let n = 0; n < 6 && !(k = await al(i)); n++) await new Promise(r => setTimeout(r, 120)); if (k) return i; i = null; }
   if (!i) { sessionStorage.setItem('nova-saha-id', i = newId()); if (L) await al(i); } return i;
 })();
-if (set.dil === 'en') try { CEV = (await import('./en.js?v=13')).cevir; } catch {}
+if (set.dil === 'en') try { CEV = (await import('./en.js?v=14')).cevir; } catch {}
 const dilDugme = q => { const b = btn(set.dil === 'en' ? 'Türkçe' : 'English', () => { set.dil = set.dil === 'en' ? 'tr' : 'en'; keep(); location.reload(); }, q, 'alt'); b.id = 'dil'; b.lang = set.dil === 'en' ? 'tr' : 'en'; return b; };
 const name = () => (set.ad || (get('nova-profil') || {}).name || 'Oyuncu').slice(0, 14), touch = matchMedia('(pointer:coarse)').matches; if (!touch) document.body.classList.add('fare'); if (set.tus && set.tusv !== 2) { const c = set.tus.cokTut; if (c && c[0] === 'ControlLeft' && !Object.values(set.tus).flat().includes('KeyX')) c[0] = 'KeyX'; } set.tusv = 2; K.use(set.tus); K.learn();   // Ctrl tarayıcı kısayollarına karıştığı için varsayılan değil
 const make = (t, x, p, c) => { const e = document.createElement(t); if (x !== undefined) e.textContent = x; if (c) e.className = c; if (p) p.append(e); return e; }, btn = (x, f, p, c) => { const b = make('button', x, p, c); b.onclick = () => { S.wake(); f(); }; return b; };
@@ -504,7 +504,7 @@ function options(box) {
 }
 /** Lisansların istediği adlar; tamamı README ve lisans dosyalarındadır */
 function credits(box) {
-  const a = btn('Ayarlara dön', () => { sub = 'ayar'; page(); }, box, 'geri'); a.id = 'geri'; make('h1', 'Emeği geçenler', box); for (const [h, t] of [['Harita verisi', '© OpenStreetMap katkıcıları (ODbL). Fabrika’nın dış yerleşimi bu veriden esinlenir; içerisi kurgudur.'], ['Kitaplıklar', 'three.js (MIT), nostr-tools (Unlicense).'], ['Kollar ve silahlar', 'Birinci şahıstaki kollar, silahlar ve hareketleri: bumstrum, sketchfab.com/bumstrum (CC BY 4.0, creativecommons.org/licenses/by/4.0). Dokular sıkıştırıldı, renkler açıldı, hareketler oyuna göre kesildi.'], ['Sesler', 'Free Firearm SFX Library (Ben Jaszczak), Kenney, OpenGameArt, Freesound. Hepsi kamu malı (CC0).'], ['Telsiz konuşmaları', 'Yapay ses: Supertonic 3 © 2026 Supertone Inc. (OpenRAIL-M).'], ['Modeller', 'Quaternius, Kenney, MakeHuman, ambientCG (CC0). Hareketler: CMU Graphics Lab Motion Capture Database.'], ['Yüz ve deri', 'Askerlerin yüz biçimi ve deri dokusu: “Infinite, 3D Head Scan”, Lee Perry-Smith, triplegangers.com (CC BY 3.0, creativecommons.org/licenses/by/3.0). Biçimi harmanlandı, dokusu yeniden düzenlendi; karakterler kurgusaldır.'], ['Yazı tipleri', 'Sofia Sans ve Saira Stencil One (SIL Open Font License 1.1).']]) { make('h2', h, box); make('p', t, box); }
+  const a = btn('Ayarlara dön', () => { sub = 'ayar'; page(); }, box, 'geri'); a.id = 'geri'; make('h1', 'Emeği geçenler', box); for (const [h, t] of [['Harita verisi', '© OpenStreetMap katkıcıları (ODbL). Fabrika’nın dış yerleşimi bu veriden esinlenir; içerisi kurgudur.'], ['Kitaplıklar', 'three.js (MIT), nostr-tools (Unlicense).'], ['Hareket verisi', 'Yürüme ve koşu adımları, CMU hareket kaydı arşivinden ölçülerek ayarlandı (mocap.cs.cmu.edu; arşiv NSF EIA-0196217 desteğiyle oluşturuldu).'], ['Kollar ve silahlar', 'Birinci şahıstaki kollar, silahlar ve hareketleri: bumstrum, sketchfab.com/bumstrum (CC BY 4.0, creativecommons.org/licenses/by/4.0). Dokular sıkıştırıldı, renkler açıldı, hareketler oyuna göre kesildi.'], ['Sesler', 'Free Firearm SFX Library (Ben Jaszczak), Kenney, OpenGameArt, Freesound. Hepsi kamu malı (CC0).'], ['Telsiz konuşmaları', 'Yapay ses: Supertonic 3 © 2026 Supertone Inc. (OpenRAIL-M).'], ['Modeller', 'Quaternius, Kenney, MakeHuman, ambientCG (CC0). Hareketler: CMU Graphics Lab Motion Capture Database.'], ['Yüz ve deri', 'Askerlerin yüz biçimi ve deri dokusu: “Infinite, 3D Head Scan”, Lee Perry-Smith, triplegangers.com (CC BY 3.0, creativecommons.org/licenses/by/3.0). Biçimi harmanlandı, dokusu yeniden düzenlendi; karakterler kurgusaldır.'], ['Yazı tipleri', 'Sofia Sans ve Saira Stencil One (SIL Open Font License 1.1).']]) { make('h2', h, box); make('p', t, box); }
 }
 /** Gizlilik: neyin nerede durduğu ve kime göründüğü */
 function privacy(box) {

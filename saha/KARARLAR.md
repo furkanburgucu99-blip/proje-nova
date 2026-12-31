@@ -493,3 +493,20 @@ Eksik: pompalı, makineli, menzilli, ağır, magnum ve bıçak eski modelde; lob
 
 Kabul ölçütleri ve durum: 6 oyun modu ve 5 harita 0 hata (geçti); kare süresi yayındaki sürüme göre %2 içinde (yazılımla çizimde geçti, **gerçek ekran kartında ve telefonda ölçülmedi**).
 Açık kalan: bomba kurma/çözme elleri hâlâ eski el modeli.
+
+## Asker taraması: duruş, hareket, yüz, kumaş
+
+| Bulgu (kare kare bakıldı) | Karar ve dayanağı |
+|---|---|
+| Dururken dizler yaklaşık 47° bükülü (yarım çömelme) | Kalça 0,905 → 0,958 m (modelin dinlenme boyu 0,95), gövde 0,465 → 0,432 m; baş yüksekliği korunur. |
+| Yürüme ve koşu adımı elle uydurulmuş | Ayağın havadaki yolu, burun açısı ve kalçanın inip çıkması CMU hareket kaydından (07_01 yürüyüş; 35_17, 35_20 koşu) alındı. Basışta ayak yine yerde kilitli. |
+| Hızlı koşarken silah nişanda | 5,4–6,3 m/s üstünde silah göğse çapraz iner. Oyunda koşudan sonra silahı doğrultmak zaten süre alıyor; yürüyüş (5 m/s) etkilenmez. |
+| Şarjör değiştirme dışarıdan görünmüyor | Sol el: şarjör yuvası, kemerdeki yedek, geri takma, kurma. Pompalı fişek fişek. |
+| Kaşlar çatık, gözler kısık | Modelin dinlenme hâlindeki kaş çatma ve göz kısma gevşetildi (yan yana denenerek). |
+| Kol kalkınca yaka dişleniyor | Yaka ve tişört omuz/kol kemiklerinden ayrılıp göğse bağlandı. |
+
+Vurulma bölgeleri aynı iskeletten hesaplanır; yürüyüş ayağının bölgesi artık ayakla birlikte döner.
+
+Ölçümler (yeni / önceki yayın): kural testi 97/97; iki oyunculu isabet 260/260 sayıldı (260/260); koşarken görünüp vurulmayan alan %4,2 / %5,1;
+yerde ayak kayması yürüme, koşu, nişan, yana, geri %0 / %0–11, çömelik **%14 / %11 (biraz kötü)**; 6 mod ve 5 harita 0 hata; kare süresi aynı (yazılımla çizim).
+Denenmedi: telefon, gerçek ekran kartı. Yapılmadı: asker ve silah modellerinin kendisi bu turda değiştirilmedi; bomba kurma elleri eski model.
