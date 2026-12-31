@@ -213,7 +213,7 @@ Bakanı kör eder; arkasını dönen kurtulur. İki tane taşırsın.|Blinds who
 Asker|Soldier
 Kamuflaj|Camouflage
 Gözlük|Eyewear
-Kol bandı ve armalar hep takım rengindedir, uzaktan bütün beden takım rengine çalar. Görünüm isabet alanını değiştirmez.|Armbands and patches always show the team colour, and from afar the whole body takes it on. Looks don't change what can be hit.
+Kol bandı hep takım rengindedir, uzaktan bütün beden takım rengine çalar. Görünüm isabet alanını değiştirmez.|Armbands always show the team colour, and from afar the whole body takes it on. Looks don't change what can be hit.
 Test kaydını kopyala|Copy test log
 Kopyalandı|Copied
 Oyun testine katılıyorsan bu yazıyı testi yapana gönder. Adın içinde yoktur.|If you are in a playtest, send this text to whoever runs it. It doesn't contain your name.
@@ -278,6 +278,8 @@ Sol tarafta parmağını sürükleyip yürü, sonuna kadar itince koşarsın. Sa
 İlk maç ipuçlarını yeniden göster|Show the first match tips again
 Gizlilik|Privacy
 Kollar ve silahlar|Arms and weapons
+Asker modeli|Soldier model
+“FSB Operator”, jeandiz (sketchfab.com), CC BY 4.0, creativecommons.org/licenses/by/4.0. Parça katkıları: ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin, Mayess. Silah ve armalar çıkarıldı, iskelet, dokular ve ayrıntı düzeyleri oyuna uyarlandı.|“FSB Operator” by jeandiz (sketchfab.com), CC BY 4.0, creativecommons.org/licenses/by/4.0. Parts shared by ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin, Mayess. Weapon and insignia removed; skeleton, textures and detail levels adapted to the game.
 Hareket verisi|Motion data
 Yürüme ve koşu adımları, CMU hareket kaydı arşivinden ölçülerek ayarlandı (mocap.cs.cmu.edu; arşiv NSF EIA-0196217 desteğiyle oluşturuldu).|Walking and running strides are tuned from measurements of the CMU motion capture database (mocap.cs.cmu.edu; the database was created with funding from NSF EIA-0196217).
 Birinci şahıstaki kollar, silahlar ve hareketleri: bumstrum, sketchfab.com/bumstrum (CC BY 4.0, creativecommons.org/licenses/by/4.0). Dokular sıkıştırıldı, renkler açıldı, hareketler oyuna göre kesildi.|First-person arms, weapons and their animations: bumstrum, sketchfab.com/bumstrum (CC BY 4.0, creativecommons.org/licenses/by/4.0). Textures compressed, colours lifted, animations cut to fit the game.

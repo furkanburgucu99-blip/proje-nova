@@ -1,10 +1,10 @@
 // Saha: girdi, lobi, ekran göstergeleri ve maçın akışı.
 // Konumlar: herkes kendi bedenini kendi telefonunda yürütür. İsabet: ateş edenin gördüğü geçerlidir, maçı kuran telefon
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
-import * as G from './oyun.js?v=35';
+import * as G from './oyun.js?v=36';
 import { BombaMaci, Plan, KS, BIPLER, asama, basamak, HARF, BOYLAR, siteler, yapar, gizle } from './kurma.js?v=9';
 import { parkur, yildiz, sn, izle, nerede, sar, ac } from './kosu.js?v=3';
-import { View, load as models, LOOKS, tidy } from './gorunum.js?v=50';
+import { asker } from './asker.js?v=1'; import { View, load as models, LOOKS, tidy } from './gorunum.js?v=51';
 import { Net, newCode, newId } from './ag.js?v=21';
 import * as KON from './hal.js?v=13';
 import * as S from './ses.js?v=19';
@@ -25,7 +25,7 @@ const ID = await (async () => {
   if (i && L) { let k = false; for (let n = 0; n < 6 && !(k = await al(i)); n++) await new Promise(r => setTimeout(r, 120)); if (k) return i; i = null; }
   if (!i) { sessionStorage.setItem('nova-saha-id', i = newId()); if (L) await al(i); } return i;
 })();
-if (set.dil === 'en') try { CEV = (await import('./en.js?v=14')).cevir; } catch {}
+if (set.dil === 'en') try { CEV = (await import('./en.js?v=15')).cevir; } catch {}
 const dilDugme = q => { const b = btn(set.dil === 'en' ? 'Türkçe' : 'English', () => { set.dil = set.dil === 'en' ? 'tr' : 'en'; keep(); location.reload(); }, q, 'alt'); b.id = 'dil'; b.lang = set.dil === 'en' ? 'tr' : 'en'; return b; };
 const name = () => (set.ad || (get('nova-profil') || {}).name || 'Oyuncu').slice(0, 14), touch = matchMedia('(pointer:coarse)').matches; if (!touch) document.body.classList.add('fare'); if (set.tus && set.tusv !== 2) { const c = set.tus.cokTut; if (c && c[0] === 'ControlLeft' && !Object.values(set.tus).flat().includes('KeyX')) c[0] = 'KeyX'; } set.tusv = 2; K.use(set.tus); K.learn();   // Ctrl tarayıcı kısayollarına karıştığı için varsayılan değil
 const make = (t, x, p, c) => { const e = document.createElement(t); if (x !== undefined) e.textContent = x; if (c) e.className = c; if (p) p.append(e); return e; }, btn = (x, f, p, c) => { const b = make('button', x, p, c); b.onclick = () => { S.wake(); f(); }; return b; };
@@ -328,7 +328,7 @@ let benOy = -1;
 let sayT = 0; function say(t, d = 3) { notice = t; sayT = now() + d; }
 function open(c, h) {
   odaSeri = {}; odaGuc.clear(); oylar.clear(); bekleyen = null; tut = 0; code = c; host = h; status = ''; men.clear(); match = null; phase = 'lobi'; if (h) man({ id: ID, name: name(), team: 0, bot: false, gor: set.gor });
-  net = new Net(c, ID, h, { surum: 21,
+  net = new Net(c, ID, h, { surum: 22,
     open(id, kind) { status = kind; if (!host) { for (const m of men.values()) { m.buf = []; m.off = null; } net.send(id, { k: 'ben', name: name(), gor: set.gor, hz: view.map, taze: phase !== 'mac' ? 1 : 0, tas: phase === 'mac' && kurmada() && kurD ? kurD.tas : null }); } if (phase !== 'mac' || paused) page(); }, close(id) { if (host) { const m = men.get(id), x = match && match.men.get(id); if (phase === 'mac' && m && x) { m.away = now() + 12; x.away = true; say(`${m.name} bağlantısı koptu, bekleniyor`); } else gone(id); } else { status = 'koptu'; if (phase === 'mac') say('Bağlantı koptu, yeniden bağlanıyorum…'); else page(); } }, state(t) { status = t; if (phase !== 'mac') page(); },
     way() { if (phase !== 'mac') page(); }, kind(id, k) { if (!host) status = k; if (phase !== 'mac' || paused) page(); }, old() { stale = true; if (phase !== 'mac') page(); else say('Biriniz eski sürümde: sayfayı yenileyin', 5); },
     hal(id, u) {
@@ -469,7 +469,7 @@ function outfitPage(box) {
     for (const [ad, v] of [['Güç', Math.sqrt(min(1, g.dmg * g.n / 135))], ['Hız', Math.sqrt(g.rate / 850)], ['Menzil', G.menzil(w)], ['Hareket', (g.hiz - .8) / .3]]) { make('span', ad, d); const s = make('s', undefined, d); s.style.setProperty('--v', clamp(v, .06, 1).toFixed(2)); } make('em', g.n > 1 ? `Dibinde ${vur(0)} atış` : vur(0) === vur(1) ? `Gövdeden ${vur(0)} mermi` : `Gövdeden ${vur(0)}, kafadan ${vur(1)} mermi`, b);
     b.onclick = () => { if (set.kit[1 - yuva] === w) set.kit[1 - yuva] = set.kit[yuva]; set.kit[yuva] = w; keep(); tazele(); }; });
   make('h2', 'Bomba', box); pick(BOMB.map((b, i) => [i, b.ad]), set.bomba, k => { set.bomba = k; keep(); }).id = 'bombasec'; make('p', ['Köşedekini çıkarır, siper arkasına geçmez.', 'On saniye görüşü keser; içinden kimse hedef alamaz.', 'Bakanı kör eder; arkasını dönen kurtulur. İki tane taşırsın.'][set.bomba], box, 'ince');
-  for (const [k, t] of [['b', 'Asker'], ['d', 'Kamuflaj'], ['y', 'Gözlük']]) { make('h2', t, box); pick(LOOKS[k].map((x, i) => [i, x]), set.gor[k], v => { set.gor = { ...set.gor, [k]: v }; tell2(); }).id = 'gor-' + k; } make('p', 'Kol bandı ve armalar hep takım rengindedir, uzaktan bütün beden takım rengine çalar. Görünüm isabet alanını değiştirmez.', box, 'ince');
+  for (const [k, t] of [['b', 'Asker'], ['d', 'Kamuflaj'], ['y', 'Gözlük']].filter(x => !asker || x[0] === 'd')) {   /* taranmış askerde yüz ve gözlük modelin içinde */ make('h2', t, box); pick(LOOKS[k].map((x, i) => [i, x]), set.gor[k], v => { set.gor = { ...set.gor, [k]: v }; tell2(); }).id = 'gor-' + k; } make('p', 'Kol bandı hep takım rengindedir, uzaktan bütün beden takım rengine çalar. Görünüm isabet alanını değiştirmez.', box, 'ince');
 }
 function testKaydi(box) { const b = btn('Test kaydını kopyala', () => { const t = olcuMetni(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'Kopyalandı'; }, () => { const a = make('textarea', undefined, box); a.value = t; a.readOnly = true; a.style.width = '100%'; a.select(); }); }, make('div', undefined, box, 'sira'), 'alt'); b.id = 'testkaydi'; make('p', 'Oyun testine katılıyorsan bu yazıyı testi yapana gönder. Adın içinde yoktur.', box, 'ince'); }
 function cardPage(box) {
@@ -504,7 +504,7 @@ function options(box) {
 }
 /** Lisansların istediği adlar; tamamı README ve lisans dosyalarındadır */
 function credits(box) {
-  const a = btn('Ayarlara dön', () => { sub = 'ayar'; page(); }, box, 'geri'); a.id = 'geri'; make('h1', 'Emeği geçenler', box); for (const [h, t] of [['Harita verisi', '© OpenStreetMap katkıcıları (ODbL). Fabrika’nın dış yerleşimi bu veriden esinlenir; içerisi kurgudur.'], ['Kitaplıklar', 'three.js (MIT), nostr-tools (Unlicense).'], ['Hareket verisi', 'Yürüme ve koşu adımları, CMU hareket kaydı arşivinden ölçülerek ayarlandı (mocap.cs.cmu.edu; arşiv NSF EIA-0196217 desteğiyle oluşturuldu).'], ['Kollar ve silahlar', 'Birinci şahıstaki kollar, silahlar ve hareketleri: bumstrum, sketchfab.com/bumstrum (CC BY 4.0, creativecommons.org/licenses/by/4.0). Dokular sıkıştırıldı, renkler açıldı, hareketler oyuna göre kesildi.'], ['Sesler', 'Free Firearm SFX Library (Ben Jaszczak), Kenney, OpenGameArt, Freesound. Hepsi kamu malı (CC0).'], ['Telsiz konuşmaları', 'Yapay ses: Supertonic 3 © 2026 Supertone Inc. (OpenRAIL-M).'], ['Modeller', 'Quaternius, Kenney, MakeHuman, ambientCG (CC0). Hareketler: CMU Graphics Lab Motion Capture Database.'], ['Yüz ve deri', 'Askerlerin yüz biçimi ve deri dokusu: “Infinite, 3D Head Scan”, Lee Perry-Smith, triplegangers.com (CC BY 3.0, creativecommons.org/licenses/by/3.0). Biçimi harmanlandı, dokusu yeniden düzenlendi; karakterler kurgusaldır.'], ['Yazı tipleri', 'Sofia Sans ve Saira Stencil One (SIL Open Font License 1.1).']]) { make('h2', h, box); make('p', t, box); }
+  const a = btn('Ayarlara dön', () => { sub = 'ayar'; page(); }, box, 'geri'); a.id = 'geri'; make('h1', 'Emeği geçenler', box); for (const [h, t] of [['Harita verisi', '© OpenStreetMap katkıcıları (ODbL). Fabrika’nın dış yerleşimi bu veriden esinlenir; içerisi kurgudur.'], ['Kitaplıklar', 'three.js (MIT), nostr-tools (Unlicense).'], ['Asker modeli', '“FSB Operator”, jeandiz (sketchfab.com), CC BY 4.0, creativecommons.org/licenses/by/4.0. Parça katkıları: ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin, Mayess. Silah ve armalar çıkarıldı, iskelet, dokular ve ayrıntı düzeyleri oyuna uyarlandı.'], ['Hareket verisi', 'Yürüme ve koşu adımları, CMU hareket kaydı arşivinden ölçülerek ayarlandı (mocap.cs.cmu.edu; arşiv NSF EIA-0196217 desteğiyle oluşturuldu).'], ['Kollar ve silahlar', 'Birinci şahıstaki kollar, silahlar ve hareketleri: bumstrum, sketchfab.com/bumstrum (CC BY 4.0, creativecommons.org/licenses/by/4.0). Dokular sıkıştırıldı, renkler açıldı, hareketler oyuna göre kesildi.'], ['Sesler', 'Free Firearm SFX Library (Ben Jaszczak), Kenney, OpenGameArt, Freesound. Hepsi kamu malı (CC0).'], ['Telsiz konuşmaları', 'Yapay ses: Supertonic 3 © 2026 Supertone Inc. (OpenRAIL-M).'], ['Modeller', 'Quaternius, Kenney, MakeHuman, ambientCG (CC0). Hareketler: CMU Graphics Lab Motion Capture Database.'], ['Yüz ve deri', 'Askerlerin yüz biçimi ve deri dokusu: “Infinite, 3D Head Scan”, Lee Perry-Smith, triplegangers.com (CC BY 3.0, creativecommons.org/licenses/by/3.0). Biçimi harmanlandı, dokusu yeniden düzenlendi; karakterler kurgusaldır.'], ['Yazı tipleri', 'Sofia Sans ve Saira Stencil One (SIL Open Font License 1.1).']]) { make('h2', h, box); make('p', t, box); }
 }
 /** Gizlilik: neyin nerede durduğu ve kime göründüğü */
 function privacy(box) {

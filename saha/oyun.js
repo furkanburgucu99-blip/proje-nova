@@ -309,14 +309,12 @@ export function bones(s) {
 }
 const lerp3 = (a, b, k) => add(a, sub(b, a), k);
 // bölge: [ad, a, b, yarıçap]
-// Ölçüler çizilen askerin silüetine sayısal olarak oturtuldu (yapim/mekanik/oturt.mjs): görünen yer vurulur, boşluk vurulmaz
+// Ölçüler çizilen askerin silüetine sayısal olarak oturtuldu (yapim/mekanik/oturt.mjs, taranmış asker): görünen yer vurulur, boşluk vurulmaz
 export function shape(s) {
-  const b = bones(s), U = [0, 1, 0], y = (p, h) => [p[0], p[1] + h, p[2]], on = cross(U, b.r), orta = lerp3(b.hip, b.chest, .5), bel = lerp3(b.hip, b.chest, .45), l = [['kafa', y(b.neck, -.01), lerp3(b.neck, b.head, .5), .054], ['kafa', y(b.head, -.056), y(b.head, .004), .117], ['govde', y(add(b.chest, b.tr, -.104), .03), y(add(b.chest, b.tr, .104), .03), .122], ['karin', add(b.hip, b.kr, -.07), add(b.hip, b.kr, .07), .115]];
-  for (const k of [-1, 1]) l.push(['govde', add(orta, b.tr, k * .038), add(b.chest, b.tr, k * .038), .116], ['karin', add(b.hip, b.kr, k * .043), add(bel, b.tr, k * .043), .113]);
-  // sırt çantası: bütün görünüşlerde aynı, görünüş isabeti değiştirmez
-  { const g = add(b.chest, cross(U, b.tr), -.158); for (const k of [-1, 1]) l.push(['govde', y(add(g, b.tr, k * .079), -.206), y(add(g, b.tr, k * .079), -.019), .123]); }
-  b.arms.forEach(([a, k, c], i) => l.push(['kol', a, k, .053], ['kol', k, c, .048], ['kol', c, b.avuc[i], .045]));
-  b.legs.forEach(([a, k, c], i) => { const o = lerp3(a, k, .5), e = b.ayak[i][0]; l.push(['bacak', a, o, .113], ['bacak', o, k, .098], ['bacak', k, c, .087], ['bacak', c, y(add(c, on, .173 * cos(e)), -.03 + .173 * sin(e)), .042]); }); return l;   // ayak bölgesi ayakla birlikte döner
+  const b = bones(s), U = [0, 1, 0], y = (p, h) => [p[0], p[1] + h, p[2]], on = cross(U, b.r), orta = lerp3(b.hip, b.chest, .5), bel = lerp3(b.hip, b.chest, .45), l = [['kafa', y(b.neck, -.01), lerp3(b.neck, b.head, .5), .06], ['kafa', y(b.head, -.055), y(b.head, .005), .121], ['govde', y(add(b.chest, b.tr, -.134), .03), y(add(b.chest, b.tr, .134), .03), .122], ['karin', add(b.hip, b.kr, -.082), add(b.hip, b.kr, .082), .132]];
+  for (const k of [-1, 1]) l.push(['govde', add(orta, b.tr, k * .07), add(b.chest, b.tr, k * .07), .183], ['karin', add(b.hip, b.kr, k * .069), add(bel, b.tr, k * .069), .156]);
+  b.arms.forEach(([a, k, c], i) => l.push(['kol', a, k, .065], ['kol', k, c, .059], ['kol', c, b.avuc[i], .05]));
+  b.legs.forEach(([a, k, c], i) => { const o = lerp3(a, k, .5), e = b.ayak[i][0]; l.push(['bacak', a, o, .114], ['bacak', o, k, .087], ['bacak', k, c, .081], ['bacak', c, y(add(c, on, .116 * cos(e)), -.03 + .116 * sin(e)), .04]); }); return l;   // ayak bölgesi ayakla birlikte döner
 }
 export const PART = { kafa: 4, karin: 1.25, govde: 1, kol: 1, bacak: .75, sirt: 2 };
 function capsule(o, d, a, b, r) {

@@ -1,0 +1,74 @@
+// Saha'nın askeri: jeandiz "FSB Operator" (CC BY 4.0), armasız ve tüfeksiz, oyunun 22 kemikli iskeletinde.
+// Veri yapim/asker.py + yapim/asker.mjs ile üretilir: asker.bin.gz (iki ayrıntı düzeyi) ve doku/asker*.webp.
+import * as T from './three.module.min.js';
+const V = '?v=1';
+export let asker = null;
+
+export async function askerYukle() {
+  if (typeof DecompressionStream !== 'function') throw new Error('gzip yok');
+  const r = await fetch('saha/asker.bin.gz' + V); if (!r.ok) throw new Error('asker.bin.gz');
+  const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const uz = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, uz))); let o = 4 + uz;
+  const al = (Tip, n) => { const a = new Tip(buf, o, n); o += a.byteLength + (-a.byteLength & 3); return a; };
+  const geo = H.lod.map(([n, t]) => {
+    const g = new T.BufferGeometry(), p = al(Int16Array, n * 3), nn = al(Int8Array, n * 4), u = al(Uint16Array, n * 2), b = al(Uint8Array, n * 4), w = al(Uint8Array, n * 4), i = al(Uint16Array, t * 3);
+    g.setAttribute('position', new T.BufferAttribute(Float32Array.from(p, x => x / 10000), 3));
+    g.setAttribute('normal', new T.BufferAttribute(Float32Array.from({ length: n * 3 }, (_, k) => nn[(k / 3 | 0) * 4 + k % 3] / 127), 3));
+    g.setAttribute('uv', new T.BufferAttribute(u, 2, true)); // ağırlık toplamı tam 1 olmalı: eksik kalan pay köşeyi dünyanın sıfır noktasına doğru çeker (haritanın ucunda santimetreler)
+    const a = new Float32Array(n * 4); for (let k = 0; k < n * 4; k += 4) { const top = w[k] + w[k + 1] + w[k + 2] + w[k + 3]; for (let j = 0; j < 4; j++) a[k + j] = w[k + j] / top; }
+    g.setAttribute('skinIndex', new T.BufferAttribute(b, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(a, 4));
+    g.setIndex(new T.BufferAttribute(i, 1)); g.ortak = true; return g;
+  });
+  geo[2] ||= geo[1];
+  const resim = ad => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error(ad)); im.src = `saha/doku/${ad}.webp${V}`; });
+  const [renk, n, orm] = await Promise.all([resim('asker'), resim('asker-n'), resim('asker-orm')]);
+  const doku = (im, srgb) => { const t = new T.Texture(im); t.flipY = false; t.anisotropy = 4; if (srgb) t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; return t; };
+  return asker = { geo, renk, n: doku(n), orm: doku(orm), boya: {}, doku };
+}
+
+// Kamuflaj: üniformanın düz rengi ve yelek rengi. 3 (Benekli) modelin kendi desenidir
+const KUMAS = [[0x46484a, 0x303234], [null, 0x4a5057], [null, 0x6a5940]];
+/** Atlasın üniforma karesi seçilen kamuflaja boyanır; dokunun kendi açık-koyu ayrıntısı korunur */
+function boya(d, desen) {
+  if (asker.boya[d]) return asker.boya[d];
+  const c = document.createElement('canvas'), W = c.width = asker.renk.width, H = c.height = asker.renk.height, g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(asker.renk, 0, 0);
+  if (d < 3) {
+    const K = W / 2, m = document.createElement('canvas'); m.width = m.height = K; const mg = m.getContext('2d', { willReadFrequently: true });
+    mg.drawImage(asker.orm.image, 0, 0, asker.orm.image.width / 2, asker.orm.image.width / 2, 0, 0, K, K); const maske = mg.getImageData(0, 0, K, K).data;
+    if (desen) { mg.fillStyle = mg.createPattern(desen, 'repeat'); mg.fillRect(0, 0, K, K); }
+    const kamu = desen ? mg.getImageData(0, 0, K, K).data : null, img = g.getImageData(0, 0, K, K), p = img.data, renk = x => [x >> 16, x >> 8 & 255, x & 255], duz = renk(KUMAS[d][0] || 0), yelek = renk(KUMAS[d][1]);
+    let top = 0, say = 0; for (let i = 0; i < p.length; i += 4) if (maske[i] < 128) { top += p[i] * .3 + p[i + 1] * .55 + p[i + 2] * .15; say++; }
+    const orta = top / (say || 1);
+    for (let i = 0; i < p.length; i += 4) {
+      const kumas = maske[i] >= 128, l = p[i] * .3 + p[i + 1] * .55 + p[i + 2] * .15, k = kumas ? 1 : Math.min(1.5, Math.max(.5, l / orta));
+      for (let j = 0; j < 3; j++) p[i + j] = (kumas ? kamu ? kamu[i + j] : duz[j] : yelek[j]) * k;
+    }
+    g.putImageData(img, 0, 0);
+  }
+  return asker.boya[d] = asker.doku(c, true);
+}
+
+// Takım: iki üst kolda renkli bant; uzaklaştıkça bütün beden takım rengine döner, kenarında ince ışık
+const isle = renk => m => {
+  m.fog = false;
+  m.onBeforeCompile = s => {
+    s.uniforms.belir = { value: new T.Color(renk) };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vYer;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYer = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 belir; varying vec3 vYer;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+{ vec3 q = vec3( abs( vYer.x ), vYer.y, vYer.z ) - vec3( .194, 1.441, .022 ), y = vec3( .657, -.754, -.009 ); float boy = dot( q, y );
+ if ( boy > .085 && boy < .135 && length( q - y * boy ) < .1 && abs( vYer.x ) > .19 ) diffuseColor.rgb = belir * .8; }`)
+      .replace('#include <opaque_fragment>', `{ float ld = length( vViewPosition ), ken = pow( 1. - clamp( dot( normalize( normal ), normalize( vViewPosition ) ), 0., 1. ), 2. ), uz = smoothstep( 5., 26., ld ), parlak = dot( outgoingLight, vec3( .3, .55, .15 ) );
+ outgoingLight = mix( outgoingLight, belir * ( .04 + parlak * 1.7 ), .62 * smoothstep( 4.5, 12., ld ) ); outgoingLight += belir * ( .012 * smoothstep( 2., 6., ld ) + .095 * uz + ken * ( .01 + .7 * uz ) ); }
+#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'asker';
+  return m;
+};
+
+/** Her asker kendi malzemesini alır (vurulma parlaması ve hayalet saydamlığı kişiye özel); dokular ortaktır */
+export function askerMal(renk, d, desen) {
+  const m = new T.MeshStandardMaterial({ map: boya(d, desen), normalMap: asker.n, normalScale: new T.Vector2(1, -1), roughnessMap: asker.orm, metalnessMap: asker.orm, roughness: 1, metalness: 1 });
+  m.userData.kur = isle(renk);
+  return isle(renk)(m);
+}

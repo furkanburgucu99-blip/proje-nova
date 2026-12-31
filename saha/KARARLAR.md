@@ -546,3 +546,19 @@ Benimsemeden önce: (1) gerçek kurum armaları (FBI, FSB, bayrak) çıkarılaca
 **Fizik: değiştirilmez.** Ölünce verlet bez bebek, mermide enerji ve malzeme zaten var. Rapier (Apache 2.0, paket açılmış 15 MB) bu oyun için yük; karar ölçüme değil kapsama dayanıyor.
 
 **Mekanik: değiştirilmez.** Öğrenilebilir tepme deseni ve hızla artan saçılma var. Eksik olan desen alıştırması (TEKNIK-KAVRAMLAR.md satır 66).
+
+## Taranmış asker (jeandiz "FSB Operator", CC BY 4.0)
+
+Üretim: `yapim/asker.py` (iskelete oturtma, atlas) ve `yapim/asker.mjs` (meshoptimizer, MIT). Silah, gerçek kurum ve bayrak armaları, eldivenler ve gömülü animasyon çıkarıldı; bot etiketi ile dürbündeki yazılar boyandı. 23 MB'lık kaynak yaklaşık 1,3 MB'a indi.
+
+| Karar | Gerekçe | Ölçü |
+|---|---|---|
+| Oyunun 22 kemiği kalır, model ona oturtulur | Duruş, yürüyüş, ölüm ve isabet kodu aynen çalışır | 97 test geçti, ayak kayması değişmedi (çömelik %8) |
+| İsabet bölgeleri yeniden oturtuldu (`oturt.mjs`); sırt çantası bölgesi kaldırıldı | Yeni beden farklı, sırt çantası yok | Boşlukta vurulan: canlıda %26-31, şimdi %9-12. Görülüp vurulamayan: canlıda %3,2-5,1, şimdi %4,4-5,1 |
+| Gövde ve bacak bölgeleri değiştiği için bağlantı sürümü 22 | Eski sayfa odaya giremez | |
+| İki ayrıntı düzeyi (34 bin, 19 bin üçgen) | Daha azı miğferi ve bacağı bozdu, botları sildi (denendi) | 9 askerle yazılım çizicide kare 356 -> 258 ms, çizim çağrısı 150 -> 103, üçgen 543 bin -> 410 bin |
+| Takım: iki üst kolda renk bandı, uzakta takım rengi | Arma yok, okunurluk korunur (NOTLAR §10) | |
+| Kamuflaj seçimi kalır; "Asker" ve "Gözlük" seçimleri gizlenir | Yüz, gözlük ve teçhizat modelin içinde | |
+| Dosya inmezse ya da gzip yoksa eski asker | Zayıf cihaz oyunsuz kalmasın | Denendi: 0 hata. Eski askerde isabet bölgesi artık sırt çantasını kapsamaz |
+
+Varsayım / denenmeyen: gerçek telefon ve ekran kartında kare hızı; parça lisansları yükleyenin beyanı.
