@@ -1,5 +1,5 @@
 // Saha: konum paketleri ve rakibin akıcı oynatılması. Ağdan ve çizimden bağımsızdır, yapim/hal.mjs ile denenir.
-import * as G from './oyun.js?v=36';
+import * as G from './oyun.js?v=37';
 const { clamp, lerp, wrap, min, max, abs, hypot, PI } = G, BOY = 26, DOR = 32767;
 
 /** Bir anlık durum: [zaman, x, y, z, hx, hy, hz, yön, bakış, çömelme, nişan, işaret, silah, adım]. t, gönderimin değil hesabın saatidir */

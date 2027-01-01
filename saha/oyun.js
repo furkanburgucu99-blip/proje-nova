@@ -292,20 +292,33 @@ export function bones(s) {
   const D = GUNS[s.w] && (GUNS[s.w].reload || .55), p = s.dol && !bicak ? s.dolT === undefined ? .15 : (s.dolT / D) % 1 : 0, egim = s.dol && !bicak ? yum(0, .12, p) * (1 - yum(.88, 1, p)) : 0;
   let gaim = tasi ? unit(add(add([aim[0] * (1 - tasi), aim[1] * (1 - tasi), aim[2] * (1 - tasi)], f, .62 * tasi), add([-r[0] * .6, -.5, -r[2] * .6], U, 0), tasi)) : aim;
   gaim = egim ? unit(add(gaim, U, .28 * egim)) : gaim;
-  const gr = tasi ? unit(cross(gaim, U)) : egim ? unit(add(r, U, .45 * egim)) : r, up = cross(gr, gaim), gun = q => add(add(add(grip, gr, q[0]), up, q[1]), gaim, q[2]);
+  let gr = tasi ? unit(cross(gaim, U)) : egim ? unit(add(r, U, .45 * egim)) : r, up = cross(gr, gaim), gun = q => add(add(add(grip, gr, q[0]), up, q[1]), gaim, q[2]);
+  // el hareketleri (görüntü, olaydan beri geçen saniyeyle): bomba atma, bıçak savurma, bombayla uğraşma
+  const H = s.hare, hk = !H ? 0 : H.k === 'kur' ? yum(0, .25, H.t) : yum(0, .07, H.t) * (1 - yum(.34, .58, H.t)), yer = (x, y, z) => add(add(add(chest, r, x), U, y), f, z);
+  const yol = l => { let i = 1; while (i < l.length - 1 && l[i][0] < H.t) i++; const [t0, ...a] = l[i - 1], [t1, ...b] = l[i]; return lerp3(yer(...a), yer(...b), yum(t0, t1, H.t)); };
+  const askida = hk && H.k !== 'bicak';   // atarken ve kurarken silah göğüste askıda, sola aşağı bakar
+  if (askida) { gaim = unit(lerp3(gaim, unit(add(add(add([0, 0, 0], f, .3), r, -.65), U, -.7)), hk)); gr = unit(lerp3(gr, unit(cross(gaim, U)), hk)); up = cross(gr, gaim); }
   const nisanda = add(add(add(chest, aim, kisa ? .4 : bicak ? .3 : .25), r, bicak ? .2 : kisa ? .03 : .085), cross(r, aim), (KAB[s.w] ?? .1) - .03 * (1 - (s.ads || 0)));
   let grip = tasi ? lerp3(nisanda, add(add(add(chest, f, .21), r, .11), U, -.09), tasi) : nisanda;
   if (tasi) grip = add(add(grip, U, sin(2 * s.step) * .018 * tasi), r, cos(s.step) * .022 * tasi);
-  const sag = gun(SAG[s.w] || SAG[0]); let sol = bicak ? add(add(add(chest, aim, .27), r, -.15), up, .03) : gun(SOL[s.w] || SOL[0]);
+  if (askida) grip = lerp3(grip, yer(.0, -.2, .2), hk);
+  let sag = gun(SAG[s.w] || SAG[0]), sol = bicak ? add(add(add(chest, aim, .27), r, -.15), up, .03) : gun(SOL[s.w] || SOL[0]);
   if (s.dol && !bicak) {
     const yerde = gun(SOL[s.w] || SOL[0]), kemer = add(add(add(hip, f, .15), r, -.15), U, .09), nokta = q => q === 's' ? yerde : q === 'k' ? kemer : gun(q);
     if (s.dolT === undefined) sol = gun([-.09, -.13, .03]);
     else if (s.w === 1) { const t = .5 - .5 * cos(2 * PI * p); sol = lerp3(gun([-.02, -.07, .07]), kemer, t); }   // pompalı: fişek fişek
     else { let i = 1; while (SARJOR[i][0] < p) i++; const [t0, a] = SARJOR[i - 1], [t1, b] = SARJOR[i]; sol = lerp3(nokta(a), nokta(b), yum(t0, t1, p)); }
   }
+  if (hk) {
+    if (H.k === 'at') sag = lerp3(sag, yol([[0, .24, .3, -.06], [.13, .19, .22, .42], [.27, .06, -.1, .46], [.6, .14, -.2, .24]]), hk);
+    else if (H.k === 'bicak') { const yeni = lerp3(sag, yol([[0, .36, .12, .24], [.13, .08, .02, .52], [.27, -.22, -.16, .34], [.6, -.1, -.18, .3]]), hk); grip = add(grip, sub(yeni, sag)); sag = yeni; }
+    else { sag = lerp3(sag, yer(.09, -.34 + .03 * max(0, sin(H.t * 11)), .36), hk); sol = lerp3(sol, yer(-.09, -.34 + .03 * max(0, -sin(H.t * 11)), .36), hk); }
+  }
   const arm = (k, to) => { let a = add(add(chest, tr, k * .185), U, k > 0 ? .05 : .035); const d = sub(to, a), l = len(d), M = KOL[0] + KOL[1] - .012; if (l > M) a = add(a, d, (l - M) / l); return [a, two(a, to, KOL[0], KOL[1], add([0, -1, 0], r, k > 0 ? .5 : -.22)), to]; };
   const kollar = [arm(-1, sol), arm(1, sag)], avuc = [bicak ? add(sol, unit(sub(sol, kollar[0][1])), .09) : s.dol ? add(sol, gaim, .09) : kisa ? add(add(sol, gaim, .085), gr, .02) : add(add(sol, gaim, .085), gr, .07), add(grip, gaim, .035)];
-  return { taban: s.ground ? s.p[1] : null, hip, chest, neck, head, legs: [leg(-1), leg(1)], arms: kollar, avuc, grip, aim, gaim, up, r, gr, tr, kr, ayak, dol: !!s.dol && !bicak, egik: kisa || bicak ? .03 : .15 };
+  // silahı bırakan elin avcu ön kolun ucundadır
+  if (askida) for (const i of H.k === 'at' ? [1] : [0, 1]) { const [, dirsek, el] = kollar[i]; avuc[i] = lerp3(avuc[i], add(el, unit(sub(el, dirsek)), .085), hk); }
+  return { taban: s.ground ? s.p[1] : null, hip, chest, neck, head, legs: [leg(-1), leg(1)], arms: kollar, avuc, grip, aim, gaim, up, r, gr, tr, kr, ayak, dol: !!s.dol && !bicak, bos: askida && hk > .35 ? H.k === 'at' ? [false, true] : [true, true] : null, egik: kisa || bicak ? .03 : .15 };
 }
 const lerp3 = (a, b, k) => add(a, sub(b, a), k);
 // bölge: [ad, a, b, yarıçap]
