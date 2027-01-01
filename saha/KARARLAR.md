@@ -588,4 +588,6 @@ Denetimde bulunan eksikler ve seçilen çözüm:
 - **Kadraj.** `AYAR.kaldir`: tüfek yukarı alındı (şarjör görünür), Menzilli aşağıda (görüşü kapatmaz).
 - **Çeşitlilik.** Oyuncu kimliğinden maske rengi, kask rengi, gece görüşü. İsabet bölgesi aynıdır.
 
-Sınır: el hareketleri görüntüdedir; başka bir oyuncunun aralıklı aktarılan askerinde isabet hesabı kolları hareket öncesi yerinde sayabilir (gövde ve kafa değişmez). Gerçek telefonda akıcılık ölçülmedi.
+İsabet: el hareketleri görüntüyle atış hesabının ortak durumuna (`x.s`) yazılır; atan, gördüğü duruşu vurur. Önceki kayıtta bunun tersi yazılmıştı, yanlıştı: gerçek oyunda el 30-38 cm kayarken atış yeni yerde `kol` sayıldı. Ekran dışındaki askerde hareket durumu artık takılı kalmıyor.
+
+Sonradan kapatılanlar: bıçağın kolu da kamuflaja boyanır; Menzilli'de `AYAR.sar` ile şarjörün takılışı görünür (silahı uzaklaştırmak kolların kesik ucunu gösterdiği için denenip bırakıldı); maç sonu ekranı o cihazdaki ortalama ve en yavaş kare hızını yazar. Gerçek telefonda akıcılık henüz ölçülmedi.

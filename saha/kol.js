@@ -13,7 +13,7 @@ export const AYAR = {
   3: { kalca: [.11, -.14, -.36], goz: .2, ates: [0, 5], dolu: [[63, 108]], bos: [[6, 62]], incele: [163, 176] },
   4: { kalca: [.075, -.115, -.42], goz: .34, ates: [0, 8], dolu: [[9, 56]], bos: [[9, 62]], kilit: 9, mekanik: ['slide', 'slidecatch', 'lid'], incele: [160, 186] },
   5: { kalca: [.17, -.14, -.36], goz: .3, vur: [[33, 48], [50, 65]], agir: [66, 84], incele: [100, 116] },
-  7: { kalca: [.12, -.17, -.43], goz: .2, kaldir: -.35, ates: [0, 7], dolu: [[63, 108]], bos: [[8, 62]], incele: [158, 174] },
+  7: { kalca: [.12, -.17, -.43], goz: .2, kaldir: -.35, sar: [-.03, .1, 0, 0, .12, .12], ates: [0, 7], dolu: [[63, 108]], bos: [[8, 62]], incele: [158, 174] },
   8: { kalca: [.11, -.15, -.36], goz: .3, ates: [0, 6], dolu: [[8, 150]], bos: [[8, 150]], incele: [196, 214] },
   9: { kalca: [.075, -.115, -.42], goz: .34, ates: [0, 11], dolu: [[12, 44], [146, 178]], bos: [[12, 44], [146, 178]], incele: [184, 214] }
 };
@@ -71,6 +71,7 @@ export class KolSilah {
       o.frustumCulled = false; o.castShadow = o.receiveShadow = false; this.ag.push(o);
       if (o.material.name === 'kol') { o.material = this.kolMal = kolMal; this.kol = o; }
       else if (o.material.map) { o.material.map.anisotropy = 4; o.material.color.setScalar(1.75); o.material.envMapIntensity = 1.6; }
+      if (o.material.name === 'arms') this.kol = o;   // bıçağın kolu kendi dokusuyla gelir; yeni aynı yerleşimdedir, aynı boyanır
       this.parca[o.name.split('_')[0].toLowerCase()] ||= o;
     });
     this.a = AYAR[w]; this.klip = g.animations[0];
