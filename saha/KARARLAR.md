@@ -576,3 +576,16 @@ Kabul ölçütü (test): hiç karşılanmayan 20 mermide %40'ın altında, tam k
 ## Göz düzeltmesi
 
 Askerin gözleri beyaz görünüyordu: modeldeki saydam kornea kabuğu opak çizilip göz bebeğini örtüyordu. Kabuğun üçgenleri `asker.py`'de çıkarıldı. Aynı denetimde açık kalan eksikler: birinci şahıs kol kumaşı seçilen kamuflaja uymuyor; başkalarının gördüğü askerde bomba atma, bomba kurma ve imha, bıçak sallama hareketi yok; şarjör değiştirirken şarjör silahtan çıkmıyor.
+
+## Açık eksiklerin kapatılması
+
+Denetimde bulunan eksikler ve seçilen çözüm:
+
+- **Kol kumaşı.** Birinci şahıs kol dokusunun yen bölümü, askerin kumaşıyla aynı kaynaktan tarayıcıda boyanır (`kolBoya`). Yeni dosya inmez.
+- **Bomba atma, bıçak savurma, kurma ve imha.** `bones()` içinde `hare` durumu. Olaylar zaten herkese gidiyordu; ağ iletisi değişmedi.
+- **Sekme.** Rakip ateş edince namlu kalkar, silah omza oturur (60 ms'de söner).
+- **Şarjör.** `govde()` şarjör parçalarını ayrı ağda tutar; sol el yuvadan alıp kemere götürür, yenisini getirir.
+- **Kadraj.** `AYAR.kaldir`: tüfek yukarı alındı (şarjör görünür), Menzilli aşağıda (görüşü kapatmaz).
+- **Çeşitlilik.** Oyuncu kimliğinden maske rengi, kask rengi, gece görüşü. İsabet bölgesi aynıdır.
+
+Sınır: el hareketleri görüntüdedir; başka bir oyuncunun aralıklı aktarılan askerinde isabet hesabı kolları hareket öncesi yerinde sayabilir (gövde ve kafa değişmez). Gerçek telefonda akıcılık ölçülmedi.

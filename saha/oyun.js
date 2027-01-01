@@ -294,14 +294,16 @@ export function bones(s) {
   gaim = egim ? unit(add(gaim, U, .28 * egim)) : gaim;
   let gr = tasi ? unit(cross(gaim, U)) : egim ? unit(add(r, U, .45 * egim)) : r, up = cross(gr, gaim), gun = q => add(add(add(grip, gr, q[0]), up, q[1]), gaim, q[2]);
   // el hareketleri (görüntü, olaydan beri geçen saniyeyle): bomba atma, bıçak savurma, bombayla uğraşma
-  const H = s.hare, hk = !H ? 0 : H.k === 'kur' ? yum(0, .25, H.t) : yum(0, .07, H.t) * (1 - yum(.34, .58, H.t)), yer = (x, y, z) => add(add(add(chest, r, x), U, y), f, z);
+  const H = s.hare, tep = H && H.k === 'ates' ? Math.exp(-H.t / .06) : 0, hk = !H || H.k === 'ates' ? 0 : H.k === 'kur' ? yum(0, .25, H.t) : yum(0, .07, H.t) * (1 - yum(.34, .58, H.t)), yer = (x, y, z) => add(add(add(chest, r, x), U, y), f, z);
   const yol = l => { let i = 1; while (i < l.length - 1 && l[i][0] < H.t) i++; const [t0, ...a] = l[i - 1], [t1, ...b] = l[i]; return lerp3(yer(...a), yer(...b), yum(t0, t1, H.t)); };
   const askida = hk && H.k !== 'bicak';   // atarken ve kurarken silah göğüste askıda, sola aşağı bakar
   if (askida) { gaim = unit(lerp3(gaim, unit(add(add(add([0, 0, 0], f, .3), r, -.65), U, -.7)), hk)); gr = unit(lerp3(gr, unit(cross(gaim, U)), hk)); up = cross(gr, gaim); }
+  if (tep > .01) { gaim = unit(add(gaim, U, .09 * tep)); up = cross(gr, gaim); }   // sekme: namlu kalkar, silah omza oturur
   const nisanda = add(add(add(chest, aim, kisa ? .4 : bicak ? .3 : .25), r, bicak ? .2 : kisa ? .03 : .085), cross(r, aim), (KAB[s.w] ?? .1) - .03 * (1 - (s.ads || 0)));
   let grip = tasi ? lerp3(nisanda, add(add(add(chest, f, .21), r, .11), U, -.09), tasi) : nisanda;
   if (tasi) grip = add(add(grip, U, sin(2 * s.step) * .018 * tasi), r, cos(s.step) * .022 * tasi);
   if (askida) grip = lerp3(grip, yer(.0, -.2, .2), hk);
+  if (tep > .01) grip = add(grip, aim, -.045 * tep);
   let sag = gun(SAG[s.w] || SAG[0]), sol = bicak ? add(add(add(chest, aim, .27), r, -.15), up, .03) : gun(SOL[s.w] || SOL[0]);
   if (s.dol && !bicak) {
     const yerde = gun(SOL[s.w] || SOL[0]), kemer = add(add(add(hip, f, .15), r, -.15), U, .09), nokta = q => q === 's' ? yerde : q === 'k' ? kemer : gun(q);

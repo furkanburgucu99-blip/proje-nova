@@ -4,7 +4,7 @@ import { Can, KANAL } from './biyo.js?v=2';
 import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=8'; import { asker, askerYukle, askerMal, kolBoya } from './asker.js?v=4'; import { donanimYukle, donAg, donMal, donRenk, SINIF } from './donanim.js?v=5';
 import * as T from './three.module.min.js';
 import { kolYukle, AYAR } from './kol.js?v=5';
-import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=37';
+import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=38';
 import { elYukle, elDegistir, eldiven, El, elAgi, DURUS } from './el.js?v=4';
 import { bombalar } from './bomba.js?v=1';
 import { Isleme } from './isleme.js?v=1';
@@ -301,7 +301,7 @@ export class View {
   yara(id, k) { const m = this.men.get(id); if (m) m.can.vurul(k); }
   atti(id, k = 'at') { const m = this.men.get(id); if (m) { m.can.zorla(1); m.hare = { k, t: 0 }; } }
   shot(from, ends, w, own, id) {
-    if (w === 5) this.atti(id, 'bicak'); else this.duyar(from, ends, id);
+    if (w === 5) this.atti(id, 'bicak'); else { this.duyar(from, ends, id); const m = this.men.get(id); if (m && (!m.hare || m.hare.k === 'ates')) m.hare = { k: 'ates', t: 0 }; }
     if (w === 5) { for (const e of ends) if (e.n) for (let k = 0; k < 5; k++) this.spark(e.p, [e.n[0] * 2 + (random() - .5) * 3, random() * 2, e.n[2] * 2 + (random() - .5) * 3], .008, 0xffc46b, .2); if (own) this.slash = -(this.slash || 1); return; }
     const o = V(from), sign = random() < .5 ? -1 : 1; if (own) {
       const v = this.kv; this.rollV += sign * [.16, .5, .55, .12, .3, 0, 0, .4, .17, .48][w]; this.zoomV += [9, 48, 50, 7, 20, 0, 0, 34, 9, 40][w]; v.z += [1.25, 3.3, 3.4, 1, 1.7, 0, 0, 2.5, 1.3, 2.7][w]; v.x += [1.9, 6.6, 6, 1.5, 4.6, 0, 0, 4.2, 1.8, 7.2][w] * (.85 + random() * .3); v.y += sign * [.55, 1.4, 1.2, .5, .7, 0, 0, .9, .6, 1.1][w] * random(); v.r += -sign * [1.1, 2.6, 2.4, 1, 1.3, 0, 0, 1.8, 1.2, 2.2][w] * (.5 + random() * .5);
