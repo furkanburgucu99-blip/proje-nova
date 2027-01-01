@@ -7,13 +7,13 @@ import { GLTFLoader } from './GLTFLoader.js';
 export const KARE = 24;
 // kalça duruşu (kamera uzayı, m), ADS'te göz-nişangâh uzaklığı ve animasyon bölümleri (kare aralıkları)
 export const AYAR = {
-  0: { kalca: [.11, -.15, -.36], goz: .2, ates: [0, 7], dolu: [[57, 86], [103, 108]], bos: [[8, 56]], kilit: 24, mekanik: ['bolt'], incele: [164, 177] },
+  0: { kalca: [.11, -.15, -.36], goz: .2, kaldir: 1.6, ates: [0, 7], dolu: [[57, 86], [103, 108]], bos: [[8, 56]], kilit: 24, mekanik: ['bolt'], incele: [164, 177] },
   1: { kalca: [.11, -.15, -.36], goz: .3, ates: [0, 12], kurma: [13, 29], fisek: [34, 54], ilk: [28, 54], son: [54, 76], incele: [128, 144] },
   2: { kalca: [.11, -.15, -.36], goz: .2, ates: [0, 9], kurma: [10, 43], dolu: [[44, 82]], bos: [[44, 82], [90, 120]], incele: [144, 160] },
   3: { kalca: [.11, -.14, -.36], goz: .2, ates: [0, 5], dolu: [[63, 108]], bos: [[6, 62]], incele: [163, 176] },
   4: { kalca: [.075, -.115, -.42], goz: .34, ates: [0, 8], dolu: [[9, 56]], bos: [[9, 62]], kilit: 9, mekanik: ['slide', 'slidecatch', 'lid'], incele: [160, 186] },
   5: { kalca: [.17, -.14, -.36], goz: .3, vur: [[33, 48], [50, 65]], agir: [66, 84], incele: [100, 116] },
-  7: { kalca: [.12, -.17, -.43], goz: .2, ates: [0, 7], dolu: [[63, 108]], bos: [[8, 62]], incele: [158, 174] },
+  7: { kalca: [.12, -.17, -.43], goz: .2, kaldir: -.35, ates: [0, 7], dolu: [[63, 108]], bos: [[8, 62]], incele: [158, 174] },
   8: { kalca: [.11, -.15, -.36], goz: .3, ates: [0, 6], dolu: [[8, 150]], bos: [[8, 150]], incele: [196, 214] },
   9: { kalca: [.075, -.115, -.42], goz: .34, ates: [0, 11], dolu: [[12, 44], [146, 178]], bos: [[12, 44], [146, 178]], incele: [184, 214] }
 };
