@@ -279,8 +279,8 @@ export function bones(s) {
   const ky = slide ? yum(0, .14, .65 - s.slide) : s.ground && s.rest > .55 ? yum(.55, .7, s.rest) : 0;
   // havaya geçiş 0,12 saniyede; yere inişte dizler kırılır (hava, inis, sert: görüntünün tuttuğu süreler, bkz. gorunum.js)
   const hv = s.ground ? 0 : s.hava === undefined ? 1 : yum(0, .12, s.hava), inis = s.ground && s.inis < .3 ? sin(PI * s.inis / .3) * s.sert * (1 - ky) : 0;
-  // gövde atışa yarım dönük: sol omuz önde, dipçik sağ omuzda; kalça bunun yarısı kadar döner
-  const don = (kisa ? .16 : bicak ? .3 : .5) * (1 - .25 * sp);
+  // gövde atışa yan durur: sol omuz önde, dipçik sağ omuzda. Açılar gerçek hareket kaydından (CMU 080_03, 079_96: uzun silahla nişan)
+  const don = (kisa ? .16 : bicak ? .3 : .9) * (1 - .3 * sp);
   // kosu: yürüyüşten koşu adımına; tasi: hızlı koşuda silah göğse çapraz iner (oyunda da koşudan sonra doğrultmak süre alır)
   const kosu = yum(2.2, 3.6, hiz), tasi = s.ground && !slide && !bicak && !s.dol ? yum(5.4, 6.3, hiz) * (1 - (s.ads || 0)) : 0;
   const lat = Math.abs(sd) * (1 - .4 * c), adim = BASIS * (1 - .05 * kosu) * (1 - .3 * c) * (1 - .62 * lat) * min(1, hiz / 2);
@@ -298,7 +298,8 @@ export function bones(s) {
   const hy = lerp(lerp(lerp(G0.y, lerp(.915, .52, c), hv), diz ? diz[H_.E.pel][1] + .02 : 0, cok), .34, ky) - .17 * inis * (1 - .6 * c);
   const bel = unit(lerp3(lerp3([G0.bel[0] * .6, G0.bel[1], G0.bel[2] * (1 - .35 * (s.ads || 0)) + .02], diz ? H_.govdeAl(diz).bel : [0, 1, 0], cok), [0, 1, -.32], ky));
   if (inis) bel[2] += .22 * inis;
-  const tr = unit(add(r, f, Math.tan(omuzDon - don))), kr = unit(add(r, f, Math.tan(kalcaDon - don * .5 * (1 - sp))));
+  if (!kisa && !bicak && !slide) bel[2] += .05 * (1 - sp) * (1 - c);   // nişanda hafif öne eğilir
+  const tr = unit(add(r, f, Math.tan(omuzDon - don))), kr = unit(add(r, f, Math.tan(kalcaDon - don * (kisa || bicak ? .5 : .82) * (1 - sp))));
   const hip = at(aktar, hy, -.03 - .04 * c), jolt = (p, k) => J ? add(p, J.d, J.k * k) : p, yerel = (p, v, k) => add(add(add(p, r, v[0] * k), U, v[1] * k), f, v[2] * k);
   let chest = jolt(yerel(hip, bel, .436), .08), neck = jolt(yerel(chest, unit(add(G0.boyun, [0, 1, 0], .6)), .126), .01), head = jolt(add(yerel(neck, unit(add(G0.bas, [0, 1, 0], 1.2)), .128), look(s.yaw, s.pitch), .02), J && J.kafa ? .12 : -.01);
   // ayaklar: dururken sol ayak önde ve ayak uçları hafif dışa; yürürken topuk basar, burun iter
@@ -365,7 +366,7 @@ export function bones(s) {
     grip = add(grip, oyna); sag = add(sag, oyna); sol = add(sol, oyna); }
   const arm = (k, to) => { let a = add(add(chest, tr, k * .185), U, k > 0 ? .05 : .035); // köprücük: omuz uzanan ele doğru öne gelir
     a = add(a, unit(sub(to, a)), clamp((len(sub(to, a)) - .34) * .16, 0, .032));
-    const d = sub(to, a), l = len(d), M = KOL[0] + KOL[1] - .012; if (l > M) a = add(a, d, (l - M) / l); return [a, two(a, to, KOL[0], KOL[1], add([0, -1, 0], r, k > 0 ? .5 : -.22)), to]; };
+    const d = sub(to, a), l = len(d), M = KOL[0] + KOL[1] - .012; if (l > M) a = add(a, d, (l - M) / l); return [a, two(a, to, KOL[0], KOL[1], add([0, -1, 0], r, k > 0 ? kisa || bicak ? .5 : 1.3 : -.24)), to]; };
   const kollar = [arm(-1, sol), arm(1, sag)], avuc = [bicak ? add(sol, unit(sub(sol, kollar[0][1])), .09) : s.dol ? add(sol, gaim, .09) : kisa ? add(add(sol, gaim, .085), gr, .02) : add(add(sol, gaim, .085), gr, .07), add(grip, gaim, .035)];
   // silahı bırakan elin avcu ön kolun ucundadır
   if (askida) for (const i of H.k === 'at' ? [1] : [0, 1]) { const [, dirsek, el] = kollar[i]; avuc[i] = lerp3(avuc[i], add(el, unit(sub(el, dirsek)), .085), hk); }
@@ -375,10 +376,10 @@ const lerp3 = (a, b, k) => add(a, sub(b, a), k);
 // bölge: [ad, a, b, yarıçap]
 // Ölçüler çizilen askerin silüetine sayısal olarak oturtuldu (yapim/mekanik/oturt.mjs, taranmış asker): görünen yer vurulur, boşluk vurulmaz
 export function shape(s) {
-  const b = bones(s), U = [0, 1, 0], y = (p, h) => [p[0], p[1] + h, p[2]], on = cross(U, b.r), orta = lerp3(b.hip, b.chest, .5), bel = lerp3(b.hip, b.chest, .45), l = [['kafa', y(b.neck, -.01), lerp3(b.neck, b.head, .5), .06], ['kafa', y(b.head, -.055), y(b.head, .005), .121], ['govde', y(add(b.chest, b.tr, -.134), .03), y(add(b.chest, b.tr, .134), .03), .122], ['karin', add(b.hip, b.kr, -.082), add(b.hip, b.kr, .082), .132]];
-  for (const k of [-1, 1]) l.push(['govde', add(orta, b.tr, k * .07), add(b.chest, b.tr, k * .07), .183], ['karin', add(b.hip, b.kr, k * .069), add(bel, b.tr, k * .069), .156]);
-  b.arms.forEach(([a, k, c], i) => l.push(['kol', a, k, .065], ['kol', k, c, .059], ['kol', c, b.avuc[i], .05]));
-  b.legs.forEach(([a, k, c], i) => { const o = lerp3(a, k, .5), e = b.ayak[i][0]; l.push(['bacak', a, o, .114], ['bacak', o, k, .087], ['bacak', k, c, .081], ['bacak', c, y(add(c, on, .116 * cos(e)), -.03 + .116 * sin(e)), .04]); }); return l;   // ayak bölgesi ayakla birlikte döner
+  const b = bones(s), U = [0, 1, 0], y = (p, h) => [p[0], p[1] + h, p[2]], on = cross(U, b.r), orta = lerp3(b.hip, b.chest, .5), bel = lerp3(b.hip, b.chest, .45), l = [['kafa', y(b.neck, -.01), lerp3(b.neck, b.head, .5), .06], ['kafa', y(b.head, -.055), y(b.head, .005), .121], ['govde', y(add(b.chest, b.tr, -.128), .03), y(add(b.chest, b.tr, .128), .03), .122], ['karin', add(b.hip, b.kr, -.082), add(b.hip, b.kr, .082), .132]];
+  for (const k of [-1, 1]) l.push(['govde', add(orta, b.tr, k * .049), add(b.chest, b.tr, k * .049), .192], ['karin', add(b.hip, b.kr, k * .06), add(bel, b.tr, k * .06), .156]);
+  b.arms.forEach(([a, k, c], i) => l.push(['kol', a, k, .066], ['kol', k, c, .06], ['kol', c, b.avuc[i], .058]));
+  b.legs.forEach(([a, k, c], i) => { const o = lerp3(a, k, .5), e = b.ayak[i][0]; l.push(['bacak', a, o, .109], ['bacak', o, k, .087], ['bacak', k, c, .078], ['bacak', c, y(add(c, on, .116 * cos(e)), -.03 + .116 * sin(e)), .045]); }); return l;   // ayak bölgesi ayakla birlikte döner
 }
 export const PART = { kafa: 4, karin: 1.25, govde: 1, kol: 1, bacak: .75, sirt: 2 };
 function capsule(o, d, a, b, r) {

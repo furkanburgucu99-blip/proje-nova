@@ -631,3 +631,11 @@ Klipten gelmeyen: silah tutan kollar (tüfek nişana göre yerleşir, kollar ona
 - **Tüfek tutan kollar:** silah nişana göre yerleşir, kollar ona uzanır (bu kalıyor). Eklenen: köprücük hareketi, yürürken ve nefes alırken silahın oynaması.
 - **Ölüm:** arkadan ve yandan fizik düşüşü (resimle denetlendi), yalnız belirgin biçimde önden vuruşta Death01 klibi. Pakette öne ya da yana düşme klibi yok.
 - **Kalan sınır:** klipler elle düzenlenmiş oyun animasyonu; tüfekli gerçek asker kaydı değil. Gerçek telefonda kare hızı ölçülmedi.
+
+## Tüfek tutuşu gerçek kayıttan
+
+- **Arama:** ticari kullanıma açık, bedava bir tüfekli asker hareket kaydı bulunamadı. Bandai Namco verisi ticari kullanıma kapalı, SFU da öyle; tüfek paketlerinin çoğu ücretli.
+- **Kaynak:** CMU 080_03 ve 079_96 ("shooting a gun"): sol el 0,5 m önde, iki el arası 0,45-0,6 m, yani iki elle uzun silah tutuşu. Kayıttaki kişinin asker olup olmadığı ve elinde ne tuttuğu bilinmiyor.
+- **Ölçü (kayıt / eski / yeni):** omuz dönüşü 59-70° / 31° / 53°; kalça 48-54° / 14° / 42°; tetik dirseği dışa 54-90° / 25° / 53°; destek dirseği -9..4° / -6° / -8°.
+- **İsabet bölgesi** yeni duruşa oturtuldu. Görünüp vurulamayan / boş olup vurulan (%): canlıdaki 5,5 / 9,2; duruş dönünce 6,2 / 10,3; oturtunca 6,0 / 9,8.
+- Tabanca boyu silahlarda ve bıçakta duruş değişmedi.
