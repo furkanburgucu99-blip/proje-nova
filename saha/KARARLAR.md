@@ -653,3 +653,11 @@ Sorun (kare kare ve ölçümle): koşarken kalça 12,6 cm inip kalkıyor, depard
 | Bağlantı sürümü 23 | İsabet bölgesi duruşla birlikte değişti, eski sayfa odaya giremez | Görünüp vurulamayan %6,0, boş olup vurulan %9,7 (önce 6,0 / 9,8) |
 
 Testler: üç duruş ölçütü ve "basan ayak yerden kesilmez" (`yapim/test.mjs`). Sınır: yana 5 m/sn koşuda ayak yerde çok kısa kalır (%12), adım sıçramalıdır; gerçek insan yana bu hızda koşamaz. Gerçek hareket kaydıyla yan yana karşılaştırma bu turda yapılmadı (kayıtlar depoda yok); oranlar yayınlanmış koşu ölçümlerinden.
+
+## Eller: bomba atma ve bıçak (kullanıcı geri bildirimi)
+
+Yakın çekimde görülen: bomba atan kol dümdüz geriye geriliyor; bıçak elden ~10 cm ötede duruyor; boş el yüzün önünde.
+
+Nedenler: el yolu klipten göğse göre alınıyordu, klipteki gövde dönüşü hesaba katılmıyordu; bıçağın yönü kola değil nişana bağlıydı; askerin bıçağı birinci şahıs pozundan kayık kopyalanıyordu.
+
+Karar: atış ve savurma el yolu `bones()` içinde saniye saniye yazıldı (atışta dirsek kutbu dışarı); bıçağın ekseni ön kolu izler; kopyalanan bıçak modeli `bicakDuzelt` ile kabzaya oturtulur; bıçakta iki el göğsün altında hazır duruşta. Ölçü: üç el testi (`yapim/test.mjs`). Sınır: atılan bomba elde çizilmiyor (önceden de yoktu); el yolları gerçek hareket kaydı değil.

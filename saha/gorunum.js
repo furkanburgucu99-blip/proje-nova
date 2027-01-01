@@ -41,6 +41,22 @@ const GUN = [
   { muzzle: [0, .084, -.7], sight: .15, fore: [0, .03, -.36], hand: [0, -.09, -.19], eject: [.02, .08, -.12] },
   { muzzle: [0, .056, -.255], sight: .086, fore: [-.018, -.02, .02], hand: [0, -.07, .016], eject: [.02, .07, -.06] }
 ], AIMZ = [-.13, -.3, -.2, -.17, -.33, -.4, , -.2, -.13, -.35], HIP = [[.15, -.19, -.46], [.145, -.185, -.42], [.145, -.19, -.44], [.165, -.215, -.55], [.14, -.175, -.4], [.14, -.175, -.4], , [.145, -.19, -.45], [.155, -.185, -.47], [.14, -.17, -.42]], GEO = w => w > 6 ? w + 2 : w;   // dosyada 6-8 bombalar
+/** Birinci şahıs bıçağı hareketli pozunda (yana yatık, kayık) kopyalanır. Askerin eli kabzası başlangıçta, ucu −z'de duran bıçağa göre kuruludur:
+ *  uzun ekseni bulunup −z'ye, enli yönü y'ye çevrilir; kabzanın ucu eski modelinkiyle aynı yere (z = .068) gelir */
+function bicakDuzelt(ag) {
+  const l = []; for (const a of ag) { const p = a.geo.attributes.position; for (let i = 0; i < p.count; i++) l.push(new T.Vector3().fromBufferAttribute(p, i)); }
+  const orta = l.reduce((t, v) => t.add(v), new T.Vector3()).divideScalar(l.length), q = l.map(v => v.clone().sub(orta));
+  const eksen = dik => { let u = new T.Vector3(.6, .5, .62); for (let n = 0; n < 40; n++) { const y = new T.Vector3(); for (const v of q) y.addScaledVector(v, v.dot(u)); if (dik) y.addScaledVector(dik, -y.dot(dik)); u = y.normalize(); } return u; };
+  const boy = eksen(), en = eksen(boy);
+  // kabza namludan kalındır: eksene uzaklığı büyük olan uç kabzadır
+  const kalin = yon => { let t = 0, n = 0, uc = 0; for (const v of q) uc = Math.max(uc, v.dot(boy) * yon); for (const v of q) { const z = v.dot(boy) * yon; if (z > uc * .55) { t += v.clone().addScaledVector(boy, -v.dot(boy)).length(); n++; } } return t / (n || 1); };
+  if (kalin(1) < kalin(-1)) boy.negate();   // boy: kabzaya doğru
+  let ust = 0, alt = 0; for (const v of q) { const y = v.dot(en); ust = Math.max(ust, y); alt = Math.max(alt, -y); } if (alt > ust) en.negate();
+  const yan = en.clone().cross(boy), M = new T.Matrix4().makeBasis(yan, en, boy).transpose(); let dip = -9, x0 = 0, y0 = 0, n = 0;
+  for (const v of q) { v.applyMatrix4(M); dip = Math.max(dip, v.z); } for (const v of q) if (v.z > dip - .09) { x0 += v.x; y0 += v.y; n++; }
+  M.premultiply(new T.Matrix4().makeTranslation(-x0 / n, -y0 / n, .068 - dip)).multiply(new T.Matrix4().makeTranslation(-orta.x, -orta.y, -orta.z));
+  return ag.map(a => ({ ...a, geo: a.geo.clone().applyMatrix4(M) }));
+}
 const govdeler = [];   // askerin elindeki silah: birinci şahıs modelinin sabit kopyası
 const kollar = [];   // birinci şahıs kol+silah; inmeyen silah eski elle çizilir
 const silahMallari = []; let gunGeo = null, gunFine = null, gunMat = null, body = null;
@@ -57,7 +73,9 @@ export async function load(guns, man) {
   for (const [w, x] of Object.entries(await gercek)) { silahMallari.push(...x.mallar); gunGeo[GEO(+w)] = x.uzak; if (gunFine !== gunGeo) gunFine[GEO(+w)] = x.yakin; }
   await yeniKol;
   // askerin silahı da aynı model: namlu ekseni eski tutuşa oturur, tetik tutan elin hemen önünde kalır
-  for (const w in kollar) { const k = kollar[w]; if (!k || govdeler[w]) continue; const namlu = w === '5' ? 0 : GUN[w].muzzle[1] - k.agiz[1], yer = [0, namlu || .02, -.035]; govdeler[w] = { yer, ag: k.govde() }; if (w !== '5') GUN[w].muzzle = [0, k.agiz[1] + yer[1], k.agiz[2] + yer[2]]; }
+  for (const w in kollar) { const k = kollar[w]; if (!k || govdeler[w]) continue;
+    if (w === '5') { govdeler[w] = { yer: [0, 0, 0], ag: bicakDuzelt(k.govde()) }; continue; }
+    const namlu = GUN[w].muzzle[1] - k.agiz[1], yer = [0, namlu || .02, -.035]; govdeler[w] = { yer, ag: k.govde() }; GUN[w].muzzle = [0, k.agiz[1] + yer[1], k.agiz[2] + yer[2]]; }
   await taranmis;
   // askerler: yapim/kisi.py'nin yazdığı üniforma (kemikli), dört yüz ve dört teçhizat. Bayrak: 1 takım rengi, 2 kumaş
   if (Array.isArray(m)) { const { H, el, yen } = m[1], K = H.kemik; elDegistir(el, yen); body = { geo: m[0].giysi, bas: true, don: true, names: K, rest: Object.fromEntries(K.map((k, i) => [k, H.yer[i]])), inv: K.map((k, i) => new T.Matrix4().makeTranslation(-H.yer[i][0], -H.yer[i][1], -H.yer[i][2])) }; return; }
