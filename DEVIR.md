@@ -4,16 +4,10 @@ Yeni oturuma: önce bunu, sonra `saha/KARARLAR.md` dosyasının son bölümlerin
 
 ## Durum
 
-- **Yayında:** `main` = `b5f970c`. Saha: https://furkanburgucu99-blip.github.io/proje-nova/saha.html
-- Bu dalda (`claude/cekirdek`) yayından fazlası yalnız bu not ve `saha/yapim/goruntu/` betikleri.
+- **Yayında:** koşu, eller, yana koşu, düşüş, nişan açısında gövde ve dirsek, bıçağın kına gidişi (`a46f94d` içeriği, bağlantı sürümü 23). Saha: https://furkanburgucu99-blip.github.io/proje-nova/saha.html
 - Gönderilmemiş ya da kaydedilmemiş kod yok.
-- Son yayın doğrulaması: canlı dosyalar birebir aynı, canlıda hata yok, 98 test geçti, dört tür hatasız.
-
-## Son değişiklik (yayında DEĞİL, bu dalda): koşu, eller ve son duruş taraması
-
-Kullanıcı "sekerek koşuyor, bilekler çapraz" dedi. Düzeltme ve ölçüler `saha/KARARLAR.md` son bölümde. Kullanıcı görüp "yayınla" derse aşağıdaki yayın sırasının 3-5. adımları (sürüm numaraları artırıldı, bağlantı sürümü 23).
-
-Ardından (yine yayında değil): yana koşuda kalça gidişe döner (`donus()`), düşen asker bacaklarının üstüne katlanmaz. Ayrıntı `saha/KARARLAR.md` son bölümde. Hareket telefonda canlı görülmedi. Yayında sürüm parametreleri `main`'e göre zaten artmış durumda.
+- Yayın öncesi: 120 test geçti, ayak kayması %0, dört tür hatasız.
+- Kullanıcı bilgisayarda bakacak; geri bildirim bekleniyor. Ayrıntı `saha/KARARLAR.md` son bölümlerde.
 
 ## Son yapılan: asker hareketleri
 
