@@ -687,4 +687,12 @@ Testler: `yapim/test.mjs` "geçiş:" ve "el:" satırları.
 
 Önceki notta yazan "kaymanın başında bacaklar geniş açılıyor" yanlıştı: deneme karesi oyunda olamayacak bir durumla kurulmuştu (çömelik ve 7 m/sn). Oyun adımlarıyla alınan karelerde açılma yok.
 
-Kalan bilinen iki küçük nokta: pompalıda sağ bilek açısı sayıca büyük (~90°) ama görüntüde doğal, dirseği açmak daha kötü duruyor; bıçak atış başında elden kınına bir karede geçer.
+## Nişan açısında gövde, dirsek, bıçak (kullanıcı: "yukarı aşağı ve sola duruşlarda sıkıntı var")
+
+| Konu | Karar |
+|---|---|
+| Yukarı/aşağı nişanda kafa ve yüz bozuk | Göğüs, omuz ve baş açının %60'ı kadar belden eğilir; dik açıda uzun silah öne açılır |
+| Sola koşarken dirsek yana açık | Sağ dirsek aşağıda (dik aşağı bakarken kademeli açılır). Yana iten eski ayarlar kaldırıldı |
+| Bilek ölçüsü | 80° sınırı uydurmaydı (kabza vektörüne göre, gerçek bilek bükülmesi değil) ve dirseği bozdu. Test 95°, pompalıda 115°; ölçüt görüntü |
+| Bıçak atarken/kurarken ışınlanıyor | El bıçağı kına götürüp bırakır, atışta dönüp alır (bıçaklıda hareket 0,78 sn) |
+
