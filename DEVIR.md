@@ -9,6 +9,10 @@ Yeni oturuma: önce bunu, sonra `saha/KARARLAR.md` dosyasının son bölümlerin
 - Gönderilmemiş ya da kaydedilmemiş kod yok.
 - Son yayın doğrulaması: canlı dosyalar birebir aynı, canlıda hata yok, 98 test geçti, dört tür hatasız.
 
+## Son değişiklik (yayında DEĞİL, bu dalda): koşu ve yürüyüş duruşu
+
+Kullanıcı "sekerek koşuyor, bilekler çapraz" dedi. Düzeltme ve ölçüler `saha/KARARLAR.md` son bölümde. Kullanıcı görüp "yayınla" derse aşağıdaki yayın sırasının 3-5. adımları (sürüm numaraları artırıldı, bağlantı sürümü 23).
+
 ## Son yapılan: asker hareketleri
 
 - Klipler `saha/klip.js` (Quaternius Universal Animation Library 1-2, CC0); `python3 -I saha/yapim/klip.py ual1.glb ual2.glb > klip.js` ile üretilir. Paketler opengameart.org'dan indirildi.

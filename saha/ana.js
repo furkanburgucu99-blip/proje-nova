@@ -1,12 +1,12 @@
 // Saha: girdi, lobi, ekran göstergeleri ve maçın akışı.
 // Konumlar: herkes kendi bedenini kendi telefonunda yürütür. İsabet: ateş edenin gördüğü geçerlidir, maçı kuran telefon
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
-import * as G from './oyun.js?v=41';
-import { BombaMaci, Plan, KS, BIPLER, asama, basamak, HARF, BOYLAR, siteler, yapar, gizle } from './kurma.js?v=10';
+import * as G from './oyun.js?v=42';
+import { BombaMaci, Plan, KS, BIPLER, asama, basamak, HARF, BOYLAR, siteler, yapar, gizle } from './kurma.js?v=11';
 import { parkur, yildiz, sn, izle, nerede, sar, ac } from './kosu.js?v=3';
-import { asker } from './asker.js?v=5'; import { View, load as models, LOOKS, tidy } from './gorunum.js?v=63';
+import { asker } from './asker.js?v=5'; import { View, load as models, LOOKS, tidy } from './gorunum.js?v=64';
 import { Net, newCode, newId } from './ag.js?v=21';
-import * as KON from './hal.js?v=15';
+import * as KON from './hal.js?v=16';
 import * as S from './ses.js?v=19';
 import * as K from './tus.js?v=6';
 import * as AN from './antrenor.js?v=1';
@@ -329,7 +329,7 @@ let benOy = -1;
 let sayT = 0; function say(t, d = 3) { notice = t; sayT = now() + d; }
 function open(c, h) {
   odaSeri = {}; odaGuc.clear(); oylar.clear(); bekleyen = null; tut = 0; code = c; host = h; status = ''; men.clear(); match = null; phase = 'lobi'; if (h) man({ id: ID, name: name(), team: 0, bot: false, gor: set.gor });
-  net = new Net(c, ID, h, { surum: 22,
+  net = new Net(c, ID, h, { surum: 23,
     open(id, kind) { status = kind; if (!host) { for (const m of men.values()) { m.buf = []; m.off = null; } net.send(id, { k: 'ben', name: name(), gor: set.gor, hz: view.map, taze: phase !== 'mac' ? 1 : 0, tas: phase === 'mac' && kurmada() && kurD ? kurD.tas : null }); } if (phase !== 'mac' || paused) page(); }, close(id) { if (host) { const m = men.get(id), x = match && match.men.get(id); if (phase === 'mac' && m && x) { m.away = now() + 12; x.away = true; say(`${m.name} bağlantısı koptu, bekleniyor`); } else gone(id); } else { status = 'koptu'; if (phase === 'mac') say('Bağlantı koptu, yeniden bağlanıyorum…'); else page(); } }, state(t) { status = t; if (phase !== 'mac') page(); },
     way() { if (phase !== 'mac') page(); }, kind(id, k) { if (!host) status = k; if (phase !== 'mac' || paused) page(); }, old() { stale = true; if (phase !== 'mac') page(); else say('Biriniz eski sürümde: sayfayı yenileyin', 5); },
     hal(id, u) {

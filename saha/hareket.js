@@ -22,17 +22,17 @@ export const govdeAl = p => ({ x: p[E.pel][0], y: p[E.pel][1], z: p[E.pel][2], b
   omuz: atan2(p[E.shR][2] - p[E.shL][2], p[E.shR][0] - p[E.shL][0]), kalca: atan2(p[E.hipR][2] - p[E.hipL][2], p[E.hipR][0] - p[E.hipL][0]), yatis: atan2(p[E.hipR][1] - p[E.hipL][1], p[E.hipR][0] - p[E.hipL][0]) });
 
 // yürüyüş döngüleri: sol ayağın yerde kaldığı pay (klibin bilek yüksekliğinden), ortalama kalça ve gövde
-const DONGU = { yuru: ['Walk_Loop', 19 / 32, .9], kos: ['Jog_Fwd_Loop', 7 / 32, .5], depar: ['Sprint_Loop', 11 / 32, .6], comel: ['Crouch_Fwd_Loop', 14 / 32, .8] };
+const DONGU = { yuru: ['Walk_Loop', 19 / 32], kos: ['Jog_Fwd_Loop', 7 / 32], depar: ['Sprint_Loop', 11 / 32], comel: ['Crouch_Fwd_Loop', 14 / 32] };
 for (const k in DONGU) {
-  const [ad, beta, sal] = DONGU[k], n = KLIP[ad].length, ileri = u => { const p = al(ad, u, true); return p[E.footL][2] - p[E.pel][2]; }, z0 = ileri(0), z1 = ileri(beta), ort = [0, 1, 2].map(() => 0);
+  const [ad, beta] = DONGU[k], n = KLIP[ad].length, ileri = u => { const p = al(ad, u, true); return p[E.footL][2] - p[E.pel][2]; }, z0 = ileri(0), z1 = ileri(beta), ort = [0, 1, 2].map(() => 0);
   let y = 0, omuz = 0, kalca = 0; for (let i = 0; i < n; i++) { const g = govdeAl(al(ad, i / n, true)); y += g.y / n; omuz += g.omuz / n; kalca += g.kalca / n; }
-  DONGU[k] = { ad, beta, sal, orta: (z0 + z1) / 2, yari: (z0 - z1) / 2, y, omuz, kalca };
+  DONGU[k] = { ad, beta, orta: (z0 + z1) / 2, yari: (z0 - z1) / 2, y, omuz, kalca };
 }
 
-/** döngünün evredeki gövdesi; kalçanın inip kalkması klibinkinden küçük tutulur (gerçek koşuda ~10 cm) */
+/** döngünün evredeki gövdesi. Kalçanın yüksekliği döngü ortalamasıdır: inip kalkma oyunun kendi basışına kilitlenir (oyun.js bones) */
 export function govde(k, evre) {
   const d = DONGU[k], g = govdeAl(al(d.ad, evre, true));
-  g.y = d.y + (g.y - d.y) * d.sal; g.omuz -= d.omuz; g.kalca -= d.kalca; return g;
+  g.y = d.y; g.omuz -= d.omuz; g.kalca -= d.kalca; return g;
 }
 
 /** sol ayak: basışta z 0..1 yere değişten kalkışa, savruluşta kalkıştan değişe. [ileri (basış yarısına oranla), bileğin yerdeki hâlinden yüksekliği, burun açısı]

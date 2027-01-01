@@ -639,3 +639,17 @@ Klipten gelmeyen: silah tutan kollar (tüfek nişana göre yerleşir, kollar ona
 - **Ölçü (kayıt / eski / yeni):** omuz dönüşü 59-70° / 31° / 53°; kalça 48-54° / 14° / 42°; tetik dirseği dışa 54-90° / 25° / 53°; destek dirseği -9..4° / -6° / -8°.
 - **İsabet bölgesi** yeni duruşa oturtuldu. Görünüp vurulamayan / boş olup vurulan (%): canlıdaki 5,5 / 9,2; duruş dönünce 6,2 / 10,3; oturtunca 6,0 / 9,8.
 - Tabanca boyu silahlarda ve bıçakta duruş değişmedi.
+
+## Koşu: sekme ve çapraz bilek (kullanıcı geri bildirimi)
+
+Sorun (kare kare ve ölçümle): koşarken kalça 12,6 cm inip kalkıyor, deparda en alçak an basışla uyuşmuyor; ileri giderken bilekler 14 cm, çaprazda 7 cm arayla geçiyor; yavaş ve nişanlı yürüyüşte basan ayak bacağın yetişemeyeceği yere uzanıp havada kalıyor.
+
+| Karar | Gerekçe | Ölçü |
+|---|---|---|
+| İnip kalkma klipten değil oyunun kendi basışından: koşuda basış ortasında en alçak | Klibin evresi oyunun basışıyla uyuşmuyordu; koşucu ölçümlerinde kütle merkezi 6-8 cm oynar, silahlı askerde daha az | Kalça oynaması 12,6 -> en çok 5,4 cm |
+| Yerde kalma payı hıza göre (`basis`), basış yolu en çok ~0,44 m, yavaşta adım kısa | Uzun basışta ayak yere değemiyordu | Yavaş %50, nişanlı %36, koşu %25, depar %20, çömelik %50 |
+| İleri giderken ayaklar 21 cm arayla, yana ve çaprazda daha açık | Çizmeler birbirine giriyordu | Hiçbir yönde 16 cm'nin altı yok |
+| Silahla giderken kalça 3 cm alçak, ayak kalkışı küçük; bıçakta geriye giden el omza kalkmaz | Sekme ve savruk görünüş | Kare denetimi |
+| Bağlantı sürümü 23 | İsabet bölgesi duruşla birlikte değişti, eski sayfa odaya giremez | Görünüp vurulamayan %6,0, boş olup vurulan %9,7 (önce 6,0 / 9,8) |
+
+Testler: üç duruş ölçütü ve "basan ayak yerden kesilmez" (`yapim/test.mjs`). Sınır: yana 5 m/sn koşuda ayak yerde çok kısa kalır (%12), adım sıçramalıdır; gerçek insan yana bu hızda koşamaz. Gerçek hareket kaydıyla yan yana karşılaştırma bu turda yapılmadı (kayıtlar depoda yok); oranlar yayınlanmış koşu ölçümlerinden.
