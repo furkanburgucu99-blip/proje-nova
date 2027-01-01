@@ -239,7 +239,7 @@ export function basis(v, low, yan) {
 /** Kalçanın ve bacakların nişandan gidiş yönüne döndüğü açı (rad, sağa artı). Hızlı yana giden insan kalçasını çevirip koşar, gövdesi hedefte kalır:
  *  sağa 70°'ye, sola 57°'ye kadar gidişi izler (silahlı omuz zaten sağa dönük durur, bel daha çok burulmasın); geri giderken ters yana döner (geri geri koşar). Yönün sürekli fonksiyonudur, açı değişirken bacak atlamaz */
 export function donus(s) {
-  const a = Math.atan2(s.v[0] * cos(s.yaw) - s.v[2] * sin(s.yaw), -s.v[0] * sin(s.yaw) - s.v[2] * cos(s.yaw)), A = Math.abs(a), M = a < 0 ? 1 : 1.22, d = A <= M ? A : A <= 1.745 ? M : A <= 2.356 ? lerp(M, -(PI - 2.356), yum(1.745, 2.356, A)) : -(PI - A);
+  const a = Math.atan2(s.v[0] * cos(s.yaw) - s.v[2] * sin(s.yaw), -s.v[0] * sin(s.yaw) - s.v[2] * cos(s.yaw)), A = Math.abs(a), M = a < 0 ? .88 : 1.22, d = A <= M ? A : A <= 1.745 ? M : A <= 2.356 ? lerp(M, -(PI - 2.356), yum(1.745, 2.356, A)) : -(PI - A);
   return Math.sign(a) * d * yum(1.5, 3.5, hypot(s.v[0], s.v[2]));
 }
 /** bacakların kendi yönüne göre yana gidiş payı: 0 ileri ya da geri, 1 tam yana */
@@ -276,7 +276,7 @@ export const eye = s => [s.p[0], s.p[1] + lerp(1.63, 1.1, s.low), s.p[2]];
 // ---- Beden ---- çizilen iskelet ile isabet bölgeleri aynı eklemlerden çıkar; gördüğün yere ateş edersin
 const two = (a, c, l1, l2, pole) => { const d = sub(c, a), D = clamp(len(d), .05, l1 + l2 - .002), u = unit(d), x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = sqrt(max(0, l1 * l1 - x * x)), k = unit(add(pole, u, -dot(pole, u))); return add(add(a, u, x), k, h); };
 /** Bileklerin kabzaya göre yeri: sağa, yukarı, ileri (m); yapim/el/yaz.py hesaplar. Kol 0,53 m'dir, bilek bunu aşmaz */
-const SAG = [[.026, .002, -.101], [.043, .054, -.112], [.027, .013, -.092], [.03, -.025, -.076], [.015, -.009, -.094], [.015, .043, -.091], [0, 0, 0], [.033, .021, -.058], [.019, -.019, -.098], [.03, -.045, -.09]], SOL = [[-.088, .093, .251], [-.068, -.035, .276], [-.065, .005, .265], [-.076, .027, .201], [-.083, .03, -.048], [0, 0, 0], [0, 0, 0], [-.058, .017, .304], [-.069, .027, .261], [-.062, -.024, -.06]];
+const SAG = [[.026, .002, -.101], [.043, .054, -.112], [.027, .013, -.092], [.03, -.025, -.076], [.015, -.009, -.094], [.015, .043, -.091], [0, 0, 0], [.033, .021, -.058], [.019, -.019, -.098], [.03, -.045, -.09]], SOL = [[-.091, .072, .28], [-.068, -.035, .276], [-.065, .005, .265], [-.076, .027, .201], [-.083, .03, -.048], [0, 0, 0], [0, 0, 0], [-.058, .017, .304], [-.069, .027, .261], [-.062, -.024, -.06]];
 /** Kabzanın göğüs üstündeki yüksekliği: nişangâh göz hizasına gelir */
 const KAB = [.095, .15, .135, .07, .13, .08, .1, .12, .095, .155];
 const OMUZ = { 0: [.02, .02, .04], 1: [.02, 0, 0], 2: [.04, .04, .04], 3: [.04, 0, .02], 7: [.02, .02, .02], 8: [.02, .02, .02] };
@@ -314,7 +314,7 @@ export function bones(s) {
     for (const [k, w] of W) { const g = H_.govde(k, evre); for (const a of ['y', 'x', 'omuz', 'kalca', 'yatis']) t[a] += g[a] * w; for (const a of ['bel', 'boyun', 'bas']) t[a] = add(t[a], g[a], w); }
     t.y += .03 * (1 - c) + .11 * c + yaylan; for (const a of ['y', 'x', 'omuz', 'kalca', 'yatis']) G0[a] = lerp(G0[a], t[a], git0); for (const a of ['bel', 'boyun', 'bas']) G0[a] = lerp3(G0[a], t[a], git0); }
   // silah tutan omuz ve kalça serbest koşudakinden az döner
-  const tut = (bicak ? .8 : .4) * (1 - .6 * (s.ads || 0)), omuzDon = G0.omuz * tut, kalcaDon = G0.kalca * .55, yatis = G0.yatis * .6, aktar = G0.x;
+  const tut = (bicak ? .8 : .4) * (1 - .6 * (s.ads || 0)), omuzDon = G0.omuz * tut * (1 - min(1, max(0, -don_) / .6)), kalcaDon = G0.kalca * .55, yatis = G0.yatis * .6, aktar = G0.x;
   // kurma ve imha: diz çöker (Fixing_Kneeling)
   const cok = H && (H.k === 'kur' || H.k === 'imha') && s.ground ? yum(0, .3, H.t) : 0, diz = cok ? H_.al('Fixing_Kneeling', H.t < .9 ? H.t / .9 * .25 : .25 + .5 * (1 - Math.abs(1 - ((H.t - .9) * .44) % 2))) : null;   // ileri geri: başa atlamaz
   const hy = lerp(lerp(lerp(G0.y, lerp(.915, .52, c), hv), diz ? diz[H_.E.pel][1] + .02 : 0, cok), .34, ky) - .17 * inis * (1 - .6 * c) - .03 * git0 * (1 - c) * (1 - yum(5, 6.5, hiz));   // silahla giderken dizler hafif kırık
@@ -322,7 +322,7 @@ export function bones(s) {
   if (inis) bel[2] += .22 * inis;
   if (!kisa && !bicak && !slide) bel[2] += .05 * (1 - sp) * (1 - c);   // nişanda hafif öne eğilir
   // kalça döndükçe yan duruş payı silinir; göğüs yan duruşunu korur (sola yürürken dönerse destek eli el kundağına 14 cm yetişemiyordu)
-  const eksen = p => [cos(s.yaw - p), 0, -sin(s.yaw - p)], tr = eksen(don - omuzDon + .3 * max(0, don_) + .22 * min(0, don_)), kr = eksen((don * (kisa || bicak ? .5 : .82) * (1 - sp) - kalcaDon) * (1 - min(1, Math.abs(don_) / .8)) + don_);
+  const eksen = p => [cos(s.yaw - p), 0, -sin(s.yaw - p)], tr = eksen(don - omuzDon + .3 * max(0, don_) + .46 * min(0, don_)), kr = eksen((don * (kisa || bicak ? .5 : .82) * (1 - sp) - kalcaDon) * (1 - min(1, Math.abs(don_) / .8)) + don_);
   const hip = at(aktar, hy, -.03 - .04 * c), jolt = (p, k) => J ? add(p, J.d, J.k * k) : p, yerel = (p, v, k) => add(add(add(p, r, v[0] * k), U, v[1] * k), f, v[2] * k);
   let chest = jolt(add(add(add(hip, r, bel[0] * .436), U, bel[1] * .436), fl, bel[2] * .436), .08), neck = jolt(yerel(chest, unit(add(G0.boyun, [0, 1, 0], .6)), .126), .01), head = jolt(add(yerel(neck, unit(add(G0.bas, [0, 1, 0], 1.2)), .128), look(s.yaw, s.pitch), .02), J && J.kafa ? .12 : -.01);
   // yukarı ve aşağı nişanda göğüs, omuz ve baş silahla birlikte belden eğilir (açının yarısından çoğu); yoksa silah kafanın içinden geçer, boyun kırılır
@@ -350,7 +350,7 @@ export function bones(s) {
     if (diz) { const p = diz[k < 0 ? H_.E.footL : H_.E.footR]; foot = lerp3(foot, at(p[0], max(.075, p[1]), p[2]), cok); burun = lerp(burun, k > 0 ? -.9 : 0, cok); }
     if (ky) { foot = lerp3(foot, k > 0 ? at(.13, .075, .72) : at(-.10, .10, -.30), ky); burun = lerp(burun, k > 0 ? .45 : -1.35, ky); }
     if (ky < 1) { const dx = foot[0] - a[0], dz = foot[2] - a[2], h = sqrt(max(.04, .799 - dx * dx - dz * dz)); if (a[1] - foot[1] > h) foot[1] = a[1] - h; }   // bacak uzayamaz: yetişmeyen ayağın topuğu kalkar
-    { const d = sub(foot, a), l = len(d); if (l > .89) foot = add(a, d, .89 / l); }   // bacak boyundan uzağa basılmaz (kayışın başında hız adımı aşar)
+    { const d = sub(foot, a), l = len(d); if (l > .89) foot = add(a, d, .89 / l); else if (l < .27) foot = add(a, d, .27 / l); }   // bacak boyundan uzağa basılmaz (kayışın başında hız adımı aşar)
     ayak.push([burun, -k * (.16 * (1 - .65 * git) + .16 * dur * (k > 0 ? 1 : .3))]); let kutup = add(fl, rl, k * lerp(.3, .07, git)); if (ky && k < 0) kutup = lerp3(kutup, sub([a[0] + f[0] * .28 - r[0] * .1, s.p[1] + .085, a[2] + f[2] * .28 - r[2] * .1], a), ky);   // kayarken alttaki diz yere yatar
     const diz2 = two(a, foot, .443, .452, kutup);
     return [a, diz2, foot];
@@ -368,7 +368,8 @@ export function bones(s) {
   if (askida) { gaim = unit(lerp3(gaim, unit(add(add(add([0, 0, 0], f, .3), r, -.65), U, -.7)), hk)); gr = unit(lerp3(gr, unit(cross(gaim, U)), hk)); up = cross(gr, gaim); }
   if (tep > .01) { gaim = unit(add(gaim, U, .09 * tep)); up = cross(gr, gaim); }   // sekme: namlu kalkar, silah omza oturur
   // OMUZ: dipçik omuz ve yelekten dışarıda kalsın diye silah başına kaydırma (sağa, yukarı, ileri; m). Ölçüm: yapim/goruntu/denet.cjs OPT=1
-  const om = OMUZ[s.w] || [0, 0, 0], nisanda = add(add(add(chest, aim, (kisa ? .4 : bicak ? .3 : .25) + om[2]), r, (bicak ? .2 : kisa ? .03 : .085) + om[0]), cross(r, aim), (KAB[s.w] ?? .1) - .03 * (1 - (s.ads || 0)) + om[1]);
+  // uzun silah çömelirken, yukarı bakarken, sola ve geri giderken yeleğe giriyordu: bu duruşlarda biraz daha dışarı alınır
+  const dis = kisa || bicak || s.w === 1 || s.w === 3 ? 0 : min(1, c + (s.w === 2 ? yum(.55, 1.2, s.pitch) : yum(.3, 1, s.pitch)) + (s.w === 8 || s.w === 0 ? 1 : .7) * min(1, max(0, -don_) / .8) + (s.w === 2 ? 0 : max(0, -fwL) * min(1, hiz / 3))), om = (OMUZ[s.w] || [0, 0, 0]).map((v, i) => v + [.028, 0, .02][i] * dis), nisanda = add(add(add(chest, aim, (kisa ? .4 : bicak ? .3 : .25) + om[2]), r, (bicak ? .2 : kisa ? .03 : .085) + om[0]), cross(r, aim), (KAB[s.w] ?? .1) - .03 * (1 - (s.ads || 0)) + om[1]);
   const dik = kisa ? max(0, aim[1]) : 0;   // yukarı nişanda tabanca yüzün önüne uzanır
   let grip0 = add(add(nisanda, f, .24 * dik), U, .1 * dik);
   // dik nişanda uzun silah yüzün içinden geçmez: öne (yukarı bakarken biraz da aşağı) açılır
@@ -426,6 +427,25 @@ export function bones(s) {
   return { taban: s.ground ? s.p[1] : null, hip, chest, neck, head, legs: [leg(-1), leg(1)], arms: kollar, avuc, grip, aim, gaim, up, r, gr, tr, kr, lr: rl, ayak, dol: !!s.dol && !bicak, p, bos: (tasir ? !kin.elde : askida && hk > .35) ? H.k === 'at' ? [false, true] : [true, true] : null, egik: kisa || bicak ? .03 : .15 };
 }
 const lerp3 = (a, b, k) => add(a, sub(b, a), k);
+/** Görüntüde geçiş: duruş bir karede sıçrarsa (silah değişti, çömelip kalktı, yön ters döndü) bütün eklemler birlikte eski yerinden yenisine akar.
+ *  m: o askerin belleği. Kemik boyları korunur, el silahla birlikte gider. Vuruş hesabı bunu kullanmaz */
+export function akit(m, b, s, w, dt) {
+  const noktalar = [b.hip, b.chest, b.neck, b.head, ...b.legs.flat(), ...b.arms.flat(), b.grip, ...b.avuc], yonler = [b.gaim, b.up, b.gr];
+  const ham = noktalar.map(p => sub(p, s.p)).concat(yonler.map(p => p.slice())), n = noktalar.length, k = max(1, dt * 60);
+  let g = m.gec; if (!g || abs(wrap(s.yaw - g.yaw)) > .5) g = m.gec = { ham, fark: ham.map(() => [0, 0, 0]), yaw: s.yaw };
+  // ayak ve diz koşarken karede 14 cm yol alır; gövde ve kol 8 cm'yi, silah yönü 15°'yi ancak sıçrayarak aşar
+  const ayak = i => i >= 4 && i < 10, sicradi = ham.some((p, i) => len(sub(p, g.ham[i])) > (i >= n ? .26 : ayak(i) ? .15 : .085) * k) || w !== g.w && g.w !== undefined;
+  if (sicradi) g.fark = g.fark.map((f, i) => add(f, sub(g.ham[i], ham[i])));
+  const sonum = 1 - Math.exp(-dt / .06);
+  g.fark = g.fark.map((f, i) => { const l = len(f); if (l < .003) return [0, 0, 0]; const azal = min(l * sonum, (i >= n ? .2 : .07) * k); return add([0, 0, 0], f, (l - azal) / l); });
+  g.ham = ham; g.yaw = s.yaw; g.w = w;
+  if (!g.fark.some(f => f[0] || f[1] || f[2])) return b;
+  const yeni = noktalar.map((p, i) => add(p, g.fark[i])), [kalca, gogus, boyun, bas] = yeni;
+  const bacaklar = [4, 7].map(i => { const a = yeni[i], c = yeni[i + 2], d = sub(c, a), l = len(d), ayak_ = l > .89 ? add(a, d, .89 / l) : c; return [a, two(a, ayak_, .443, .452, sub(yeni[i + 1], lerp3(a, ayak_, .5))), ayak_]; });
+  const kollar = [10, 13].map(i => { let a = yeni[i]; const c = yeni[i + 2], d = sub(c, a), l = len(d), M = KOL[0] + KOL[1] - .012; if (l > M) a = add(a, d, (l - M) / l); return [a, two(a, c, KOL[0], KOL[1], sub(yeni[i + 1], lerp3(a, c, .5))), c]; });
+  const ileri = unit(add(b.gaim, g.fark[n])), ust0 = add(b.up, g.fark[n + 1]), ust = unit(add(ust0, ileri, -dot(ust0, ileri)));
+  return { ...b, hip: kalca, chest: gogus, neck: boyun, head: bas, legs: bacaklar, arms: kollar, grip: yeni[16], avuc: [yeni[17], yeni[18]], gaim: ileri, up: ust, gr: cross(ileri, ust) };
+}
 // bölge: [ad, a, b, yarıçap]
 // Ölçüler çizilen askerin silüetine sayısal olarak oturtuldu (yapim/mekanik/oturt.mjs, taranmış asker): görünen yer vurulur, boşluk vurulmaz
 export function shape(s) {

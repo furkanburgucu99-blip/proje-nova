@@ -8,7 +8,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const SEC = (process.env.SEC || '').split(',').filter(Boolean);   // SEC=w0_dur,w0_nisan yalnız bu kareler
 const OUT = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'poz/denet', CEK = process.argv.includes('--cek');
-const SINIR = { 'silah>govde': 2, 'silah>kafa': 1, 'silah>kol': 2, 'eldiven>govde': 2, 'yen-tasar': .7, 'bilek-bosluk': 1 };
+const SINIR = { 'namlu-ucu': 4, 'silah>govde': 2, 'silah>kafa': 1, 'silah>kol': 2, 'eldiven>govde': 2, 'yen-tasar': .7, 'bilek-bosluk': 1 };
 
 const DURUM = [['dur', {}], ['nisan', { ads: 1 }], ['cok', { low: 1 }], ['kos', { v: [0, 0, -5], step: 1.3 }], ['geri', { v: [0, 0, 4], step: 2.2 }], ['sag', { v: [5, 0, 0], step: 1 }], ['sol', { v: [-5, 0, 0], step: 2.6 }],
   ['yukari', { pitch: .6 }], ['tepe', { pitch: 1.2 }], ['asagi', { pitch: -.6 }], ['dip', { pitch: -1.2 }], ['zipla', { hava: .25 }]];
@@ -33,7 +33,7 @@ function olc(ad) {
     const sinif = i => { let j = 0, en = wg.getX(i); [wg.getY(i), wg.getZ(i), wg.getW(i)].forEach((x, k) => { if (x > en) { en = x; j = k + 1; } }); const k = [b.getX(i), b.getY(i), b.getZ(i), b.getW(i)][j]; return k <= 3 || k === 6 || k === 14 ? 'g' : k <= 5 ? 'k' : k >= 7 && k <= 9 ? 'L' : k >= 15 && k <= 17 ? 'R' : 'b'; };
     T.forEach((t, n) => { const s = [0, 1, 2].map(j => sinif(I[n * 3 + j])), c = s[0] === s[1] || s[0] === s[2] ? s[0] : s[1]; if (c === 'g') govde.push(t); else if (c === 'k') kafa.push(t); else if (c === 'L') kol[0].push(t); else if (c === 'R') kol[1].push(t); });
   }
-  const agac = o => { const l = []; o.traverse(x => { if (x.isMesh && x.visible && x.geometry.attributes.position) l.push(...dunya(x)); }); return l; };
+  const agac = o => { const l = []; o.traverse(x => { if (x.isMesh && x.visible && x.layers.mask & 1 && x.geometry.attributes.position) l.push(...dunya(x)); });   /* 0. katmanı kapalı ağ (eski basit silah) kameraya çizilmez: ölçülmez */ return l; };
   const silah = B.guns.find(x => x?.visible), S = silah ? agac(silah) : [], el = B.fists.map(f => f.visible ? dunya(f) : []);
 
   const cikar = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], nokta = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], boy = a => Math.hypot(a[0], a[1], a[2]);
@@ -75,6 +75,14 @@ function olc(ad) {
     for (const p of yen) { if (boyunca(p) < bas + .012 || yaricap(p) > .09) continue; if (!p.some((x, j) => x < a[j] || x > b[j]) && Math.abs(sarim(p, el[i])) >= .5) continue; const d = uzak(p, el[i]) * 100; if (d > .3) { tasar.p.push(p); tasar.say++; if (d > tasar.cm) tasar.cm = +d.toFixed(1); } }
   });
   sonuc['yen-tasar'] = tasar; sonuc['bilek-bosluk'] = bosluk;
+  // kol inceliği: üst kol ve ön kol boyunca her kesitte eksenden yüzeye uzaklık sekiz dilimde ölçülür; en ince dilim (cm). yassılık: en ince / en kalın
+  { let ince = 99, yassi = 100; for (const [s, i] of [['L', 0], ['R', 1]]) { const P = ornek(kol[i], .008), J = ['kol' + s, 'on' + s, 'el' + s].map(kemik);
+      for (const [a, b, l] of [[J[0], J[1], [.35, .55, .75, 1]], [J[1], J[2], [.2, .4, .6]]]) { const u = cikar(b, a), L = boy(u), n = u.map(x => x / L), x = Math.abs(n[1]) < .9 ? [0, 1, 0] : [1, 0, 0], e1 = [n[1] * x[2] - n[2] * x[1], n[2] * x[0] - n[0] * x[2], n[0] * x[1] - n[1] * x[0]].map((v, _, q) => v / Math.hypot(...q)), e2 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
+        for (const t of l) { const dil = Array(8).fill(0); for (const p of P) { const d = cikar(p, a), h = nokta(d, n); if (Math.abs(h - t * L) > .012) continue; const y = nokta(d, e1), z = nokta(d, e2), r = Math.hypot(y, z); if (r > .095) continue; const k = (Math.atan2(z, y) + Math.PI) / (Math.PI / 4) | 0; dil[k % 8] = Math.max(dil[k % 8], r); }
+          const dolu = dil.filter(v => v > 0); if (dolu.length < 6) continue; ince = Math.min(ince, Math.min(...dolu) * 100); yassi = Math.min(yassi, 100 * Math.min(...dolu) / Math.max(...dolu)); } } }
+    sonuc['kol-en-ince'] = { cm: +ince.toFixed(1), say: 0, p: [] }; sonuc['kol-yassilik%'] = { cm: Math.round(yassi), say: 0, p: [] }; }
+  // namlu ateşi: atışın çıktığı nokta silahın ucunda mı
+  { const w = B.guns.findIndex(x => x?.visible); let uz = 0; if (w >= 0 && w !== 5 && S.length) { const m = B.muzzle(w), g = SONB.gaim, uc = Math.max(...S.flat().map(p => nokta(p, g))); uz = Math.abs(nokta(m, g) - uc) * 100; } sonuc['namlu-ucu'] = { cm: +uz.toFixed(1), say: 0, p: [] }; }
   for (const s of Object.values(sonuc)) if (s.p.length) { s.orta = [0, 1, 2].map(k => s.p.reduce((t, p) => t + p[k], 0) / s.p.length); s.p = s.p.filter((_, i) => i % Math.ceil(s.p.length / 300) === 0); }
   return sonuc;
 }
@@ -83,7 +91,7 @@ function olc(ad) {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 700, height: 700 } });
   p.on('pageerror', e => console.log('HATA', e.message));
   await p.addInitScript(() => { window.TEST = 1; localStorage.setItem('nova-saha', JSON.stringify({ boy: 1, harita: 0, ders: 99, ipucu: 9, bot: 0, kalite: 'yuksek' })); });
-  await p.goto('http://localhost:8123/saha.html'); await p.waitForFunction('window.SAHA'); await p.click('#basla');
+  await p.goto(`http://localhost:${process.env.PORT || 8123}/saha.html`); await p.waitForFunction('window.SAHA'); await p.click('#basla');
   await p.waitForFunction(() => SAHA.phase == 'mac' && SAHA.match.t > .5, null, { timeout: 60000 });
   await p.addStyleTag({ content: '#hud,#tus{display:none!important}' });
   await p.evaluate(() => {
@@ -105,9 +113,9 @@ function olc(ad) {
   await kare(KARELER[0]); await p.waitForTimeout(1500);
   if (process.env.OPT) {   // OPT=1: her silah için silahı en az kaydırıp girmeyi en aza indiren değeri arar
     const L = []; for (const r of [0, .02, .04, .06]) for (const u of [-.02, 0, .02, .04]) for (const f of [0, .02, .04, .06, .08]) L.push([r, u, f]);
-    await p.evaluate(L => { window.OPT = L; window.UZAK = 1; }, L);
-    const silah = {}; for (const k of KARELER) { await kare(k); const d = await p.evaluate(olc, k.ad); const t = silah[k.a.w] ||= L.map(() => 0); d.forEach((x, i) => t[i] = Math.max(t[i], x)); }
-    for (const [w, t] of Object.entries(silah)) { const puan = i => Math.max(0, t[i] - 1.5) * 10 + Math.hypot(...L[i]) * 100; const i = L.map((_, i) => i).sort((a, b) => puan(a) - puan(b))[0]; console.log(`silah ${w}: kaydırmadan ${t[L.findIndex(x => !x[0] && !x[1] && !x[2])]} cm -> sağ ${L[i][0] * 100} yukarı ${L[i][1] * 100} ileri ${L[i][2] * 100} cm ile ${t[i]} cm`); }
+    await p.evaluate(([L, u]) => { window.OPT = L; window.UZAK = u; }, [L, !process.env.YAKIN ? 1 : 0]);
+    const silah = {}; for (const k of KARELER) { await kare(k); const d = await p.evaluate(olc, k.ad); const t = silah[process.env.GRUP ? k.ad.split('_')[1] : k.a.w] ||= L.map(() => 0); d.forEach((x, i) => t[i] = Math.max(t[i], x)); }
+    for (const [w, t] of Object.entries(silah)) { const puan = i => Math.max(0, t[i] - 1.5) * 10 + Math.hypot(...L[i]) * 100; const i = L.map((_, i) => i).sort((a, b) => puan(a) - puan(b))[0]; console.log(`${process.env.GRUP ? 'duruş' : 'silah'} ${w}: kaydırmadan ${t[L.findIndex(x => !x[0] && !x[1] && !x[2])]} cm -> sağ ${L[i][0] * 100} yukarı ${L[i][1] * 100} ileri ${L[i][2] * 100} cm ile ${t[i]} cm`); }
     await b.close(); return;
   }
   if (process.env.PROFIL) await p.evaluate(() => { window.PROFIL = 1; });

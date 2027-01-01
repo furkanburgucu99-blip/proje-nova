@@ -724,3 +724,16 @@ Kural (kullanıcı): görünüş kusurları ekran görüntüsüyle değil, 3B he
 - Sola giderken destek eli el kundağına 4–14 cm yetişemiyordu, eldiven silaha sabit olduğu için bilek kopuyordu. Göğüs yan duruşunu daha çok korur; en çok 3,2 cm kaldı (Keskin, Menzilli). Denenip bırakılanlar: eli geri kaydırmak (bilek koptu), göğüse burulma sınırı (silah 8,6 cm gövdeye girdi), kalçaya sınır (yana koşu testi bozuldu).
 - Ağır (silah 8): demir nişan yerine açık nokta nişangâhı. Merkez 1° dairede kapalı %16 → %0, 3° üst yarıda %9.
 - Açık kalan: Pompalı, Tabanca, Magnum demir nişanı 0,5° dairenin %64–77'sini kapatıyor.
+
+## Açık nişangâhlar, geçişler, ölüm ve duruşlar (hepsi ölçümle)
+
+Liste: `saha/KABUL.md`. Araçlar: `yapim/hareket-denet.mjs` (33 bin kare, eklem ve geçiş), `yapim/olum-denet.mjs` (288 düşüş), `yapim/goruntu/denet.cjs`, `nisan.cjs`.
+
+- Pompalı, Tabanca, Magnum'a açık nişangâh: 0,5° dairede kapalı %64–77 → %0.
+- Geçişler (`oyun.js` `akit`): duruş bir karede sıçrarsa bütün eklemler birlikte akar, kemik boyu korunur. Sıçrama 115 → 24 cm, kol uzaması 16 → 0 cm.
+- Sola yürürken bel 99° → 69,7° (omuz salınımı söner, kalça 50°'ye kadar döner).
+- Eldiven bileğe bağlı: atarken, savururken, diz çökerken kolla gider.
+- Ölümde el omza yapışmaz (dirsek 180° → 146°).
+- Uzun silahlar çömelirken, yukarı bakarken, sola ve geri giderken biraz dışarı alınır.
+
+Doğru ölçümle (denetim önce görünmeyen eski silah ağını da sayıyordu) önceki turdan bu yana: silah gövdeye 40 → 7 kare (7,4 → 4,4 cm), kafaya 25 → 5 (3,4 → 1,2 cm), kola 11 → 1, yen taşması 99 → 3 kare, bilek boşluğu 0 → 4 kare (2,8 cm; yen kısaldı).

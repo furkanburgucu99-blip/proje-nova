@@ -6,6 +6,8 @@ import { GLTFLoader } from './GLTFLoader.js';
 
 export const KARE = 24;
 // kalça duruşu (kamera uzayı, m), ADS'te göz-nişangâh uzaklığı ve animasyon bölümleri (kare aralıkları)
+/** Dürbünsüz silahlarda açık nişangâhın yeri: parça, z (m), nişan hattının en az yükselmesi (m), ölçek */
+const DEMIR = { 1: { parca: 'base', z: -.03, kaldir: .02 }, 4: { parca: 'slide', z: .05, kaldir: .018, olcek: .9 }, 8: { parca: 'lid', z: -.103, kaldir: .028 }, 9: { parca: 'base', z: -.02, kaldir: .018, olcek: .9 } };
 export const AYAR = {
   0: { kalca: [.11, -.15, -.36], goz: .2, kaldir: 1.6, ates: [0, 7], dolu: [[57, 86], [103, 108]], bos: [[8, 56]], kilit: 24, mekanik: ['bolt'], incele: [164, 177] },
   1: { kalca: [.11, -.15, -.36], goz: .3, ates: [0, 12], kurma: [13, 29], fisek: [34, 54], ilk: [28, 54], son: [54, 76], incele: [128, 144] },
@@ -84,18 +86,20 @@ export class KolSilah {
     this.ornekle(0); this.noktalar();
     this.once = this.izler.map(z => z.o[z.p].clone());
     this.sakli = [];
-    if (w === 0 || w === 3 || w === 8) this.refleks();
+    if (w === 0 || w === 3 || w === 8 || DEMIR[w]) this.refleks();
   }
 
   // Açık refleks nişangâh: ince çerçeveli geniş cam. Sanatçının kapalı tüp dürbünü rakibi kapatıyordu
   refleks() {
-    const P = this.parca, demir = this.w === 8;   // ağır makinelide dürbün yok: arka halka ile arpacık üst üste binip rakibi kapatıyordu
-    if (demir ? !P.lid : !P.scope || !P.lens || !P.base) return;
+    const P = this.parca, demir = DEMIR[this.w];   // dürbünsüz silah: demir nişan rakibi kapattığı için üstüne açık nişangâh takılır
+    if (demir ? !P[demir.parca] || !P.base : !P.scope || !P.lens || !P.base) return;
     this.kok.updateMatrixWorld(true);
-    const kutu = new T.Box3(), v = new T.Vector3(), ayak = demir ? P.lid : P.scope, p = ayak.geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) { ayak.getVertexPosition(i, v).applyMatrix4(ayak.matrixWorld); kutu.expandByPoint(this.kok.worldToLocal(v)); }
-    if (demir) this.nisan = [0, this.nisan[1] + .028, this.nisan[2]]; else P.scope.visible = P.lens.visible = false;
-    const G = .046, Y = .034, K = .0024, ray = demir ? kutu.max.y - .002 : kutu.min.y, n = this.nisan, z = (kutu.min.z + kutu.max.z) / 2;
+    const kutu = new T.Box3(), v = new T.Vector3(), ayak = demir ? P[demir.parca] : P.scope, p = ayak.geometry.attributes.position; let ust = -1;
+    for (let i = 0; i < p.count; i++) { ayak.getVertexPosition(i, v).applyMatrix4(ayak.matrixWorld); this.kok.worldToLocal(v); kutu.expandByPoint(v);
+      if (demir && Math.abs(v.x) < .015 && Math.abs(v.z - demir.z) < .025) ust = Math.max(ust, v.y); }   // oturacağı yerde gövdenin üstü
+    const o = demir?.olcek ?? 1, G = .046 * o, Y = .034 * o, K = .0024 * o, ray = demir ? ust - .002 : kutu.min.y, z = demir ? demir.z : (kutu.min.z + kutu.max.z) / 2;
+    if (demir) this.nisan = [0, Math.max(this.nisan[1] + demir.kaldir, ray + .01 + K + Y / 2), this.nisan[2]]; else P.scope.visible = P.lens.visible = false;
+    const n = this.nisan;
     const metal = new T.MeshStandardMaterial({ color: 0x2a2c30, metalness: .65, roughness: .38 }), koyu = new T.MeshStandardMaterial({ color: 0x0c0d0e, metalness: .3, roughness: .7 });
     const yuvar = (yol, w, h, r) => { yol.moveTo(-w / 2 + r, -h / 2); yol.lineTo(w / 2 - r, -h / 2); yol.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); yol.lineTo(w / 2, h / 2 - r); yol.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); yol.lineTo(-w / 2 + r, h / 2); yol.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); yol.lineTo(-w / 2, -h / 2 + r); yol.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return yol; };
     const sekil = yuvar(new T.Shape(), G + 2 * K, Y + 2 * K, .009); sekil.holes.push(yuvar(new T.Path(), G, Y, .0075));
@@ -107,7 +111,7 @@ export class KolSilah {
     ek(new T.BoxGeometry(.008, .004, .006), koyu, n[0], alt + .0025, z + .036);             // nokta yayıcı
     for (const zz of [z, z + .03]) ek(new T.CylinderGeometry(.0042, .0042, .03, 10).rotateZ(Math.PI / 2), koyu, n[0], ray + .006, zz);   // ray sıkma vidaları
     const cam = this.cam = ek(new T.PlaneGeometry(G + .001, Y + .001), noktaMal(), n[0], n[1], z); cam.renderOrder = 4;
-    this.kok.add(g); const kemik = P.base.isSkinnedMesh ? P.base.skeleton.bones[P.base.geometry.attributes.skinIndex.getX(0)] : P.base.parent; this.kok.updateMatrixWorld(true); kemik.attach(g); this.ag.push(...g.children);
+    this.kok.add(g); const tasiyan = demir?.parca === 'slide' ? P.slide : P.base, kemik = tasiyan.isSkinnedMesh ? tasiyan.skeleton.bones[tasiyan.geometry.attributes.skinIndex.getX(0)] : tasiyan.parent; this.kok.updateMatrixWorld(true); kemik.attach(g); this.ag.push(...g.children);
   }
 
   /** Askerin elindeki ve lobideki silah: kare 0'daki modelin kolsuz, sabit kopyası (malzeme başına tek ağ) */
