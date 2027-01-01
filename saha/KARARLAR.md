@@ -598,3 +598,13 @@ Sonradan kapatılanlar: bıçağın kolu da kamuflaja boyanır; Menzilli'de `AYA
 Ölçü: yere basan ayağın kayması ileri yürüyüşte %3, koşuda %7, yana ve geri %15-16 (`yapim/ayak.mjs`; ölçü savruluşun yere yakın uçlarını da sayar). Sınır: yana ve geri koşu için ayrı hareket kaydı kullanılmadı.
 
 **Telefonda kasma.** Neden: telefon bilgisayarla aynı "yüksek kalite" ayarıyla açılıyordu; 5'e 5'te bir karede 530 bin üçgen ve her karede gölge. Telefonda artık (bir kez, ayarlardan geri açılabilir) düz aydınlatma, gölgesiz, 1,35 nokta sınırı, hafif asker; askere 4 bin üçgenlik uzak düzey eklendi (`yapim/asker-uzak.mjs`). Aynı sahnede üçgen 105-133 bin. Gerçek telefonda kare hızı henüz ölçülmedi: maç sonu ekranındaki akıcılık satırı okunmalı.
+
+## Yana, çömelik, zıplama ve koşu düzeltmesi
+
+Sorun (oyunda kare kare görüldü): yana giderken bacaklar çaprazlanıyor; çömelik yürüyüşte diz yere sürünüyor; havada ayaklar donmuş koşu evresinde; koşuda basış kısa.
+
+Ölçüm (CMU kayıtları, bacak .895 m'ye ölçekli): yana yürüyüş (69_42) ayak aralığı .15–.64 m, ayak kalkışı .04–.08 m; sinsi yürüyüş (17_03, 17_04) gövde 28–32° eğik, kalça .82 m.
+
+Karar: yana adım kısa ve ayaklar ayrık; çömelik yürürken kalça .63 m (varsayım: göz hizası 1.1 m'de kalsın diye kayıttan daha alçak), gövde öne eğik; havada bacak duruşu dikey hızdan; koşuda basış uzatıldı, kalça 3 cm indirildi.
+
+Sınır: üst gövde ve kollar nişan duruşundan geliyor, kayıttan değil. Yana adımda ayak kayması %13 (önce %16).
