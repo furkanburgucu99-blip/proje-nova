@@ -48,6 +48,7 @@ Kurallar: maç içinde, doğuş beklerken ve ölüm ekranında reklam yok. Zorla
 | İnsan bedeni ve eller | MakeHuman | CC0 | evet |
 | Askerlerin yüz biçimi ve derisi | “Infinite, 3D Head Scan”, Lee Perry-Smith, triplegangers.com | CC BY 3.0 | evet; ad ve değişiklik notu oyunda (Ayarlar, Emeği geçenler) kalmalı |
 | Yürüyüş hareketi (varsa) | CMU Mocap | serbest kullanım, veri olarak satılamaz | evet |
+| Gövde, koşu, çömelme, zıplama, atma, savurma, kurma ve ölüm hareketleri (klip.js) | Quaternius Universal Animation Library 1 ve 2 (opengameart.org) | CC0 | hayır (kayıt için) |
 | Fabrika yerleşimi | OpenStreetMap | ODbL | evet, ad yazmak şart: Ayarlar → Emeği geçenler |
 | Yazı tipleri | Sofia Sans, Saira Stencil One | OFL 1.1 | evet |
 | three.js / nostr-tools | GitHub | MIT / Unlicense | evet |

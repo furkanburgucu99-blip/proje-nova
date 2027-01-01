@@ -608,3 +608,15 @@ Sorun (oyunda kare kare görüldü): yana giderken bacaklar çaprazlanıyor; ç�
 Karar: yana adım kısa ve ayaklar ayrık; çömelik yürürken kalça .63 m (varsayım: göz hizası 1.1 m'de kalsın diye kayıttan daha alçak), gövde öne eğik; havada bacak duruşu dikey hızdan; koşuda basış uzatıldı, kalça 3 cm indirildi.
 
 Sınır: üst gövde ve kollar nişan duruşundan geliyor, kayıttan değil. Yana adımda ayak kayması %13 (önce %16).
+
+## Bütün hareketler kliplerden
+
+İstek: üst gövde dahil her eklem insan gibi.
+
+Kaynak: Quaternius Universal Animation Library 1-2 (CC0, yapımcının OpenGameArt sayfası). yapim/klip.py 18 eklemin konumunu klip.js'e yazar; hareket.js oyunun ölçülerine çevirir.
+
+Klipten gelen: ileri yürüme/koşu/depar/çömelik yürüyüşte ayak yolu, kalça, omurga, omuz ve kalça dönüşü, baş; durma ve nefes; zıplama; bomba atma; bıçak savurma; bıçakla koşarken boş kol; kurma/imha (diz çökme); önden vurulunca geriye düşme.
+
+Klipten gelmeyen: silah tutan kollar (tüfek nişana göre yerleşir, kollar ona uzanır), geri ve yana adım (CMU ölçüleri), şarjör değiştirme, kayma, öteki yönlerden ölüm (fizik). Paketteki klipler elle düzenlenmiş animasyondur; gerçek tüfekli asker kaydı değildir.
+
+Ölçüm: 98 test geçti; dört oyun türü hatasız; duruş hesabı asker başına ~8 µs; ayak kayması ileri %0, geri %5, yana %15, çömelik %16.
