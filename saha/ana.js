@@ -4,7 +4,7 @@
 import * as G from './oyun.js?v=37';
 import { BombaMaci, Plan, KS, BIPLER, asama, basamak, HARF, BOYLAR, siteler, yapar, gizle } from './kurma.js?v=9';
 import { parkur, yildiz, sn, izle, nerede, sar, ac } from './kosu.js?v=3';
-import { asker } from './asker.js?v=3'; import { View, load as models, LOOKS, tidy } from './gorunum.js?v=56';
+import { asker } from './asker.js?v=4'; import { View, load as models, LOOKS, tidy } from './gorunum.js?v=57';
 import { Net, newCode, newId } from './ag.js?v=21';
 import * as KON from './hal.js?v=13';
 import * as S from './ses.js?v=19';

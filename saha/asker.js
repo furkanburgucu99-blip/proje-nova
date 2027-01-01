@@ -75,13 +75,23 @@ export function kolBoya(mat, d, desen) {
 }
 
 // Takım: iki üst kolda renkli bant; uzaklaştıkça bütün beden takım rengine döner, kenarında ince ışık
-const isle = renk => m => {
+// Aynı model, farklı kişi: oyuncunun kimliğinden maske ve kask rengi, gece görüşü var ya da yok. Atlas kareleri: yapim/asker.py YER
+const MASKE = [null, [1.5, 1.75, .9], [3.4, 2.6, 1.6], [2.4, 2.45, 2.6]], KASK = [null, [1.9, 1.5, .95], [.34, .35, .38]];
+export function kisiTipi(id) { let t = 2166136261; for (const c of String(id)) t = Math.imul(t ^ c.charCodeAt(0), 16777619) >>> 0; t ^= t >>> 13; return { maske: t % 4, kask: (t >>> 3) % 3, gece: (t >>> 6) % 3 !== 0 }; }
+
+const isle = (renk, tip) => m => {
   m.fog = false;
   m.onBeforeCompile = s => {
     s.uniforms.belir = { value: new T.Color(renk) };
+    const ton = x => new T.Vector4(...(x || [1, 1, 1]), x ? 1 : 0);
+    s.uniforms.maskeTon = { value: ton(MASKE[tip.maske]) }; s.uniforms.kaskTon = { value: ton(KASK[tip.kask]) }; s.uniforms.gece = { value: tip.gece ? 1 : 0 };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vYer;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYer = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 belir; varying vec3 vYer;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 belir; uniform vec4 maskeTon, kaskTon; uniform float gece; varying vec3 vYer;')
       .replace('#include <color_fragment>', `#include <color_fragment>
+{ vec2 u = vMapUv; float orta = step( .3333, u.y ) * step( u.y, .6667 ), ld = dot( diffuseColor.rgb, vec3( .3, .55, .15 ) );
+ if ( u.x > .75 && orta > .5 && gece < .5 ) discard;
+ if ( u.x > .75 && u.y < .3333 && kaskTon.a > .5 ) diffuseColor.rgb = ld * kaskTon.rgb;
+ if ( u.x > .5 && u.x < .75 && orta > .5 && maskeTon.a > .5 ) diffuseColor.rgb = ld * maskeTon.rgb; }
 { vec3 q = vec3( abs( vYer.x ), vYer.y, vYer.z ) - vec3( .194, 1.441, .022 ), y = vec3( .657, -.754, -.009 ); float boy = dot( q, y );
  if ( boy > .085 && boy < .135 && length( q - y * boy ) < .1 && abs( vYer.x ) > .19 ) diffuseColor.rgb = belir * .8; }`)
       .replace('#include <opaque_fragment>', `{ float ld = length( vViewPosition ), ken = pow( 1. - clamp( dot( normalize( normal ), normalize( vViewPosition ) ), 0., 1. ), 2. ), uz = smoothstep( 5., 26., ld ), parlak = dot( outgoingLight, vec3( .3, .55, .15 ) );
@@ -93,8 +103,9 @@ const isle = renk => m => {
 };
 
 /** Her asker kendi malzemesini alır (vurulma parlaması ve hayalet saydamlığı kişiye özel); dokular ortaktır */
-export function askerMal(renk, d, desen) {
+export function askerMal(renk, d, desen, id = '') {
+  const tip = kisiTipi(id);
   const m = new T.MeshStandardMaterial({ map: boya(d, desen), normalMap: asker.n, normalScale: new T.Vector2(1, -1), roughnessMap: asker.orm, metalnessMap: asker.orm, roughness: 1, metalness: 1 });
-  m.userData.kur = isle(renk);
-  return isle(renk)(m);
+  m.userData.kur = isle(renk, tip);
+  return isle(renk, tip)(m);
 }
