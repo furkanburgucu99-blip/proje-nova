@@ -620,3 +620,14 @@ Klipten gelen: ileri yürüme/koşu/depar/çömelik yürüyüşte ayak yolu, kal
 Klipten gelmeyen: silah tutan kollar (tüfek nişana göre yerleşir, kollar ona uzanır), geri ve yana adım (CMU ölçüleri), şarjör değiştirme, kayma, öteki yönlerden ölüm (fizik). Paketteki klipler elle düzenlenmiş animasyondur; gerçek tüfekli asker kaydı değildir.
 
 Ölçüm: 98 test geçti; dört oyun türü hatasız; duruş hesabı asker başına ~8 µs; ayak kayması ileri %0, geri %5, yana %15, çömelik %16.
+
+## Kalan hareket eksikleri
+
+- **Ayak kayması:** önceki %5-16 ölçümü yanlıştı; havada ileri giden ayağın yere yakın kısmı da sayılıyordu. Yalnız basış evresi sayılınca altı yürüyüşte de %0 (yapim/ayak.mjs).
+- **Geri ve yana adım:** önce ayağın ucu değer, sonra topuk iner.
+- **Zıplama ve iniş:** havaya geçiş 0,12 sn; inişte 0,3 sn diz kırma (en çok 17 cm). Süreleri görüntü tutar (s.hava, s.inis, s.sert); bomba atma hareketi gibi isabet hesabı aynı durumu görür.
+- **Yerde kayma:** giriş 0,14 sn, çıkış 0,15 sn yumuşak. Paketteki Slide_Loop'ta asker yatıyor, silah tutmaya uymadığı için bacak duruşu oyunun kendisinin.
+- **Şarjör:** baş ve boyun silaha eğilir. Pakette tüfek şarjör klibi yok.
+- **Tüfek tutan kollar:** silah nişana göre yerleşir, kollar ona uzanır (bu kalıyor). Eklenen: köprücük hareketi, yürürken ve nefes alırken silahın oynaması.
+- **Ölüm:** arkadan ve yandan fizik düşüşü (resimle denetlendi), yalnız belirgin biçimde önden vuruşta Death01 klibi. Pakette öne ya da yana düşme klibi yok.
+- **Kalan sınır:** klipler elle düzenlenmiş oyun animasyonu; tüfekli gerçek asker kaydı değil. Gerçek telefonda kare hızı ölçülmedi.
