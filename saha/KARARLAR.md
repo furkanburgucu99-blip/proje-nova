@@ -661,3 +661,20 @@ Yakın çekimde görülen: bomba atan kol dümdüz geriye geriliyor; bıçak eld
 Nedenler: el yolu klipten göğse göre alınıyordu, klipteki gövde dönüşü hesaba katılmıyordu; bıçağın yönü kola değil nişana bağlıydı; askerin bıçağı birinci şahıs pozundan kayık kopyalanıyordu.
 
 Karar: atış ve savurma el yolu `bones()` içinde saniye saniye yazıldı (atışta dirsek kutbu dışarı); bıçağın ekseni ön kolu izler; kopyalanan bıçak modeli `bicakDuzelt` ile kabzaya oturtulur; bıçakta iki el göğsün altında hazır duruşta. Ölçü: üç el testi (`yapim/test.mjs`). Sınır: atılan bomba elde çizilmiyor (önceden de yoktu); el yolları gerçek hareket kaydı değil.
+
+## Son tarama: geçişler ve uç durumlar
+
+Nasıl bakıldı: 9 silah × 30 durum eklem eklem sayıyla tarandı; her silah ve hareket büyük boyda iki açıdan, şüpheliler dört açıdan çizilip tek tek incelendi; ölüm, birinci şahıs, şarjör, bıçak, bomba ayrıca.
+
+| Bulgu | Düzeltme |
+|---|---|
+| Kayışın ilk karelerinde baldır 56 cm'e uzuyor | Ayak bacak boyundan uzağa basamaz |
+| Bıçakla hızlanırken / zıplarken kol bir karede 34 cm fırlıyor | Kol sallama klipleri ağırlıkla karışır, zıplama geçişi .18 sn |
+| Kurmada omuz yerinden çıkıyor, uzun süren kurmada hareket başa atlıyor | El kol boyuyla sınırlı, döngü ileri geri |
+| Kurarken ve atarken beldeki bıçak gövdenin içinde | Bıçak kalçanın dışında |
+| Yukarı nişanda tabanca yüzün içinden geçiyor | Tabanca yukarı bakarken öne uzanır |
+
+Testler: `yapim/test.mjs` "geçiş:" ve "el:" satırları.
+
+Bilinen sınırlar: yana koşu sıçramalı (yukarıda); kaymanın ilk 0,05 saniyesinde bacaklar geniş açılır; arkadan vurulan asker dizlerinin üstüne çöküp bacakları gövdesinin altında kalır (düşme fiziği değişmedi).
+

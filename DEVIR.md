@@ -9,7 +9,7 @@ Yeni oturuma: önce bunu, sonra `saha/KARARLAR.md` dosyasının son bölümlerin
 - Gönderilmemiş ya da kaydedilmemiş kod yok.
 - Son yayın doğrulaması: canlı dosyalar birebir aynı, canlıda hata yok, 98 test geçti, dört tür hatasız.
 
-## Son değişiklik (yayında DEĞİL, bu dalda): koşu ve yürüyüş duruşu
+## Son değişiklik (yayında DEĞİL, bu dalda): koşu, eller ve son duruş taraması
 
 Kullanıcı "sekerek koşuyor, bilekler çapraz" dedi. Düzeltme ve ölçüler `saha/KARARLAR.md` son bölümde. Kullanıcı görüp "yayınla" derse aşağıdaki yayın sırasının 3-5. adımları (sürüm numaraları artırıldı, bağlantı sürümü 23).
 
