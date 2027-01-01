@@ -32,3 +32,4 @@ uz.writeUInt32LE(h.length + bos);
 fs.writeFileSync(kok + 'asker.bin.gz', zlib.gzipSync(Buffer.concat([uz, h, Buffer.alloc(bos, ' '), ...parcalar]), { level: 9 }));
 for (const [a, b] of [['renk', 'asker'], ['n', 'asker-n'], ['orm', 'asker-orm']]) fs.copyFileSync(`${ara}/${a}.webp`, `${kok}doku/${b}.webp`);
 console.log(baslik.lod, fs.statSync(kok + 'asker.bin.gz').size);
+// Ardından uzak düzey: node saha/yapim/asker-uzak.mjs

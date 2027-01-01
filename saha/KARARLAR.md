@@ -591,3 +591,10 @@ Denetimde bulunan eksikler ve seçilen çözüm:
 İsabet: el hareketleri görüntüyle atış hesabının ortak durumuna (`x.s`) yazılır; atan, gördüğü duruşu vurur. Önceki kayıtta bunun tersi yazılmıştı, yanlıştı: gerçek oyunda el 30-38 cm kayarken atış yeni yerde `kol` sayıldı. Ekran dışındaki askerde hareket durumu artık takılı kalmıyor.
 
 Sonradan kapatılanlar: bıçağın kolu da kamuflaja boyanır; Menzilli'de `AYAR.sar` ile şarjörün takılışı görünür (silahı uzaklaştırmak kolların kesik ucunu gösterdiği için denenip bırakıldı); maç sonu ekranı o cihazdaki ortalama ve en yavaş kare hızını yazar. Gerçek telefonda akıcılık henüz ölçülmedi.
+
+## Koşu hareketi ve telefonda kasma
+
+**Koşu insan gibi değildi.** Ölçüm (CMU hareket kaydı 07_01, 09_02, 09_05, 35_22): 3,6 m/sn koşan insan saniyede 2,7 adım atar, adımı 1,35 m, ayak zamanın %31'inde yerdedir. Oyundaki asker 7 m/sn'de saniyede 4,7 adım atıyordu. Düzeltilenler, hepsi kayıtlardaki değerlerle: adım boyu hızla uzar (`adimHizi`); savruluşta topuk geride ve yukarıda toplanıp sonra öne uzanır (`ILERI`, `KALDIR`); ayaklar koşarken 14 cm aralıkla basar; kalça ve omuz ters yönde döner, kalça yana yatar ve basan ayağın üstüne kayar; kalçanın en alçak anı basışın ortasıdır.
+Ölçü: yere basan ayağın kayması ileri yürüyüşte %3, koşuda %7, yana ve geri %15-16 (`yapim/ayak.mjs`; ölçü savruluşun yere yakın uçlarını da sayar). Sınır: yana ve geri koşu için ayrı hareket kaydı kullanılmadı.
+
+**Telefonda kasma.** Neden: telefon bilgisayarla aynı "yüksek kalite" ayarıyla açılıyordu; 5'e 5'te bir karede 530 bin üçgen ve her karede gölge. Telefonda artık (bir kez, ayarlardan geri açılabilir) düz aydınlatma, gölgesiz, 1,35 nokta sınırı, hafif asker; askere 4 bin üçgenlik uzak düzey eklendi (`yapim/asker-uzak.mjs`). Aynı sahnede üçgen 105-133 bin. Gerçek telefonda kare hızı henüz ölçülmedi: maç sonu ekranındaki akıcılık satırı okunmalı.

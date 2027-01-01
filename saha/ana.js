@@ -1,12 +1,12 @@
 // Saha: girdi, lobi, ekran göstergeleri ve maçın akışı.
 // Konumlar: herkes kendi bedenini kendi telefonunda yürütür. İsabet: ateş edenin gördüğü geçerlidir, maçı kuran telefon
 // kuralları (can, hız sınırı, skor) uygular ve botları oynatır.
-import * as G from './oyun.js?v=38';
+import * as G from './oyun.js?v=39';
 import { BombaMaci, Plan, KS, BIPLER, asama, basamak, HARF, BOYLAR, siteler, yapar, gizle } from './kurma.js?v=9';
 import { parkur, yildiz, sn, izle, nerede, sar, ac } from './kosu.js?v=3';
-import { asker } from './asker.js?v=4'; import { View, load as models, LOOKS, tidy } from './gorunum.js?v=61';
+import { asker } from './asker.js?v=5'; import { View, load as models, LOOKS, tidy } from './gorunum.js?v=62';
 import { Net, newCode, newId } from './ag.js?v=21';
-import * as KON from './hal.js?v=13';
+import * as KON from './hal.js?v=14';
 import * as S from './ses.js?v=19';
 import * as K from './tus.js?v=6';
 import * as AN from './antrenor.js?v=1';
@@ -27,7 +27,7 @@ const ID = await (async () => {
 })();
 if (set.dil === 'en') try { CEV = (await import('./en.js?v=16')).cevir; } catch {}
 const dilDugme = q => { const b = btn(set.dil === 'en' ? 'Türkçe' : 'English', () => { set.dil = set.dil === 'en' ? 'tr' : 'en'; keep(); location.reload(); }, q, 'alt'); b.id = 'dil'; b.lang = set.dil === 'en' ? 'tr' : 'en'; return b; };
-const name = () => (set.ad || (get('nova-profil') || {}).name || 'Oyuncu').slice(0, 14), touch = matchMedia('(pointer:coarse)').matches; if (!touch) document.body.classList.add('fare'); if (set.tus && set.tusv !== 2) { const c = set.tus.cokTut; if (c && c[0] === 'ControlLeft' && !Object.values(set.tus).flat().includes('KeyX')) c[0] = 'KeyX'; } set.tusv = 2; K.use(set.tus); K.learn();   // Ctrl tarayıcı kısayollarına karıştığı için varsayılan değil
+const name = () => (set.ad || (get('nova-profil') || {}).name || 'Oyuncu').slice(0, 14), touch = matchMedia('(pointer:coarse)').matches; if (touch && !set.tel) { set.tel = 1; set.kalite = 'dusuk'; keep(); }   /* eski kayıtlar bilgisayarla aynı ağır ayarla açılıyordu: bir kez hafife alınır, ayarlardan geri açılabilir */ if (!touch) document.body.classList.add('fare'); if (set.tus && set.tusv !== 2) { const c = set.tus.cokTut; if (c && c[0] === 'ControlLeft' && !Object.values(set.tus).flat().includes('KeyX')) c[0] = 'KeyX'; } set.tusv = 2; K.use(set.tus); K.learn();   // Ctrl tarayıcı kısayollarına karıştığı için varsayılan değil
 const make = (t, x, p, c) => { const e = document.createElement(t); if (x !== undefined) e.textContent = x; if (c) e.className = c; if (p) p.append(e); return e; }, btn = (x, f, p, c) => { const b = make('button', x, p, c); b.onclick = () => { S.wake(); f(); }; return b; };
 
 let view, W = 0, H = 0, rot = false, net = null, host = true, code = '', status = '', phase = 'lobi', match = null, score = [0, 0], left = 0, size = set.boy, tur = set.tur, help = false, last = null, paused = false, notice = '';
@@ -43,7 +43,8 @@ const man = r => { let m = men.get(r.id); if (!m) men.set(r.id, m = { id: r.id, 
 
 // ---- Ekran ---- telefon dik tutuluyorsa bütün oyun yan çevrilir
 // Çözünürlük ekranın toplam noktasına göre sınırlanır; kademe yükseldikçe düşer
-let grade = 0, still = true; const level = () => set.kalite === 'yuksek' ? grade : max(3, grade), ratio = () => min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (W * H))) * [1, 1, .82, .66, .52, .39][level()];
+let grade = 0, still = true; // Telefonda "yüksek kalite" kapalıyken hafif çizim: düz aydınlatma ve gölgesiz (4. kademe), hafif asker; çözünürlük 1,35 noktada sınırlı
+const hafif = () => touch && set.kalite !== 'yuksek', level = () => set.kalite === 'yuksek' ? grade : max(touch ? 4 : 3, grade), ratio = () => hafif() ? min(devicePixelRatio || 1, 1.35, Math.sqrt(2.6e6 / (W * H))) * (level() > 4 ? .8 : 1) : min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (W * H))) * [1, 1, .82, .66, .52, .39][level()];
 function lighter(n) { grade = min(5, grade + n); view.level(level()); fit(); }
 // Menüde büyütülen sayfa maça büyük girerse iki parmakla küçültülebilsin
 const buyuk = () => !!window.visualViewport && visualViewport.scale > 1.02; if (window.visualViewport) visualViewport.addEventListener('resize', () => $('app').classList.toggle('buyuk', buyuk()));
@@ -495,7 +496,7 @@ function options(box) {
   if (touch) { c('Nişan yardımı', 'yardim'); c('Otomatik ateş', 'oto'); { const l = make('label', 'Telefonu çevirerek nişan al', box, 'ay'), i = make('input', undefined, l); i.type = 'checkbox'; i.checked = set.jiro; i.onchange = () => { ret = ''; gyro(i.checked); }; } if (ret) make('p', ret, box); if (set.jiro) s('Çevirme hassasiyeti', 'jhiz', .3, 3); s('Düğme boyu', 'dugme', .75, 1.35, layout, oran); btn('Düğmeleri yerleştir', () => edit(true), make('div', undefined, box, 'sira'), 'alt').id = 'yerbtn'; }
   else { c('Koşmayı aç/kapat yap', 'kosT', () => { inp.run = false; }); c('Nişanı aç/kapat yap', 'nisT', () => { inp.ads = false; }); c('Ham fare girişi (ivmesiz)', 'ham'); btn('Tuşları değiştir', () => { sub = 'tus'; bindNote = ''; page(); $('panel').scrollTop = 0; }, make('div', undefined, box, 'sira'), 'alt').id = 'tusac'; }
   h('Nişangâh'); { const q = picker(box); q(CROSS.map(([a], i) => [i, a]), set.nrenk, k => { set.nrenk = k; keep(); cross(); }).id = 'nrenk'; q(['Küçük', 'Orta', 'Büyük'].map((a, i) => [i, a]), set.nboy, k => { set.nboy = k; keep(); cross(); }).id = 'nboy'; }
-  h('Görüntü'); s('Görüş açısı', 'fov', 50, 78, null, derece); if (!touch || document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) c('Maçta tam ekran', 'tam', v => { if (!v && full()) unfull(); }); c('Yüksek görüntü kalitesi', 'kalite', () => { grade = 0; view.level(level()); fit(); if (phase === 'lobi') hazirlik(); else base = 0; });
+  h('Görüntü'); s('Görüş açısı', 'fov', 50, 78, null, derece); if (!touch || document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) c('Maçta tam ekran', 'tam', v => { if (!v && full()) unfull(); }); c('Yüksek görüntü kalitesi', 'kalite', () => { grade = 0; view.hafif = hafif(); view.level(level()); fit(); if (phase === 'lobi') hazirlik(); else base = 0; });
   h('Ses'); s('Ses', 'ses', 0, 1, () => S.volume(set.ses), oran); s('Gerilim müziği', 'muzik', 0, 1, () => S.music(set.muzik), oran); c('Kulaklıkla 3B ses', 'kulak', v => S.ear3(v)); no('Rakibin önünde mi arkanda mı olduğu sesinden ayırt edilir. Hoparlörde kapalı kalsın.'); c('Telsiz sesleri', 'telsiz', v => S.telsizAc(v)); no('Bomba modunda takımının telsizi önemli anları söyler. Konuşma yapay sestir.');
   h('Rahatlık ve erişilebilirlik'); s('Gösterge boyu', 'gost', .8, touch ? 1.3 : 1.5, fit, oran); s('Kamera sarsıntısı', 'sars', 0, 1, null, oran); c('Sesleri göster', 'sesgor'); no('Yakındaki rakip adımı ve atışı nişangâhın çevresinde yönüyle belirir. Sesi kapalı oynayanlar ve duymayanlar için.'); if (touch && navigator.vibrate) c('Titreşim', 'titre'); c('Flaşı yumuşat (beyaz yerine karartır)', 'yumusak'); c('Kan efekti', 'kan', v => { view.gore = v; });
   h('Nasıl oynanır');
@@ -801,7 +802,7 @@ let padT = -9; const padWas = []; function poll(dt) {
 }
 
 // ---- Açılış ----
-if (!uygun(set.harita)) set.harita = max(ozelH(set.tur), uygun(set.harita0) ? set.harita0 : 0); G.pickMap(set.harita); try { await models('saha/silah.bin?v=3', 'saha/kisi.bin?v=3'); view = new View($('cv')); view.gore = set.kan; view.level(level()); } catch (e) { if (e.message.includes('.bin')) { $('ic').lastElementChild.textContent = 'Dosyalar inmedi. Bağlantını denetleyip sayfayı yenile.'; throw e; } $('ic').lastElementChild.textContent = 'Bu tarayıcı 3B çizimi desteklemiyor.'; throw e; }
+if (!uygun(set.harita)) set.harita = max(ozelH(set.tur), uygun(set.harita0) ? set.harita0 : 0); G.pickMap(set.harita); try { await models('saha/silah.bin?v=3', 'saha/kisi.bin?v=3'); view = new View($('cv')); view.gore = set.kan; view.hafif = hafif(); view.level(level()); } catch (e) { if (e.message.includes('.bin')) { $('ic').lastElementChild.textContent = 'Dosyalar inmedi. Bağlantını denetleyip sayfayı yenile.'; throw e; } $('ic').lastElementChild.textContent = 'Bu tarayıcı 3B çizimi desteklemiyor.'; throw e; }
 S.baglan(G); S.volume(set.ses); S.music(set.muzik); S.telsizAc(set.telsiz); S.ear3(set.kulak); S.load('saha/ses.bin?v=3').catch(() => {}); fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); man({ id: ID, name: name(), team: 0, bot: false, gor: set.gor });
 if (location.hash.startsWith('#kosu=')) { davet = ac(location.hash.slice(6), GENEL); history.replaceState(null, '', location.pathname + location.search); if (davet) { if (davet.h !== G.MAP) { set.harita = davet.h; G.pickMap(davet.h); land(davet.h); } sub = 'kosu'; } } const c0 = location.hash.slice(1).toUpperCase(), mineCode = sessionStorage.getItem('nova-saha-oda'); if (/^[A-Z2-9]{10}$/.test(c0)) { open(c0, false); if (mineCode === c0) net.hurry = true; } addEventListener('hashchange', () => location.reload()); setInterval(() => { if (net && host) sessionStorage.setItem('nova-saha-oda', code); elYaz(); }, 1000); addEventListener('pagehide', () => { elYaz(); if (net) net.stop(); }); addEventListener('pageshow', e => e.persisted && location.reload());
 { const p = $('ic').lastElementChild, yaz = x => { if (p.isConnected) p.textContent = `Yükleniyor… %${Math.round(x * 100)}`; }; yaz(.3); if (!touch) S.kur(); await hazirlik(yaz); await hudProva(); if (phase === 'lobi') page(); requestAnimationFrame(frame); }

@@ -1,7 +1,7 @@
 // Saha'nın askeri: jeandiz "FSB Operator" (CC BY 4.0), armasız ve tüfeksiz, oyunun 22 kemikli iskeletinde.
-// Veri yapim/asker.py + yapim/asker.mjs ile üretilir: asker.bin.gz (iki ayrıntı düzeyi) ve doku/asker*.webp.
+// Veri yapim/asker.py + yapim/asker.mjs ile üretilir: asker.bin.gz (iki ayrıntı düzeyi; üçüncüsünü yapim/asker-uzak.mjs ekler) ve doku/asker*.webp.
 import * as T from './three.module.min.js';
-const V = '?v=2';
+const V = '?v=3';
 export let asker = null;
 
 export async function askerYukle() {

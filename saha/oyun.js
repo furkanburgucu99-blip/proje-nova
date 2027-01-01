@@ -224,8 +224,8 @@ function hits(x, y, z, h) { let k = null; for (const q of SOLID) if (x + BODY.r 
 export const fresh = (x, z, yaw) => ({ p: [x, 0, z], v: [0, 0, 0], yaw, pitch: 0, low: 0, ground: true, air: 0, want: 0, slide: 0, rest: 0, step: 0, ads: 0, dip: 0, tag: 0, vur: null });
 /** Vurulan yavaşlar: ani fren ve kısa süren ağırlık */
 export function stagger(s, k = 1) { s.tag = max(s.tag, k); s.v[0] *= 1 - .45 * k; s.v[2] *= 1 - .45 * k; }
-/** Metre başına adım evresi (rad): yavaşken adım kısalır ve sıklaşır, koşuda uzar */
-export const adimHizi = v => 2.1 + clamp(5 - v, 0, 2.5) * .7;
+/** Metre başına adım evresi (rad). Adım boyu hızla uzar; insan kaydından ölçüldü (CMU 07_01 yürüyüş 1,5 m/sn: 0,75 m; 09_02 koşu 3,6 m/sn: 1,36 m). 7 m/sn'de saniyede 3,2 adım */
+export const adimHizi = v => PI / clamp(.45 + .25 * v, .7, 2.2);
 const BASIS = .42;   // yere basan ayağın gövdeye göre öne ve arkaya uzandığı yol (m)
 /** Bir oyuncuyu dt kadar ilerletir. q: { x, z (−1..1, yerel), sprint, jump, low, ads, hiz (silahın ağırlığı) } */
 export function move(s, q, dt) {
@@ -264,7 +264,9 @@ const SAG = [[.026, .002, -.101], [.043, .054, -.112], [.027, .013, -.092], [.03
 const KAB = [.095, .15, .135, .07, .13, .08, .1, .12, .095, .155];
 export const KOL = [.262, .27], yum = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 // Adımın havadaki yarısı, gerçek hareket kaydından (CMU 07_01 yürüyüş, 35_17 ve 35_20 koşu; bacak boyuna oranlı). Basışta ayak yerde kilitli kalır.
-const KALDIR = [[.01, .05, .12, .2, .225, .165, .085, .03, 0], [.02, .09, .16, .24, .31, .34, .27, .15, .02]];   // bileğin yerden yüksekliği
+const KALDIR = [[.01, .05, .12, .2, .225, .165, .085, .03, 0], [.08, .2, .355, .455, .47, .405, .29, .17, .11, .07, 0]];   // bileğin yerden yüksekliği (koşu: CMU 09_02 ve 35_22; topuk kalçaya doğru toplanır)
+// savruluşta ayağın öne-arkaya yolu (-1 kalkış, 1 iniş). Doğrusal değildir: ayak önce geride kalır, sonra iniş noktasını geçip geri gelir. CMU 07_01 (yürüyüş), 09_02 ve 35_22 (koşu)
+const ILERI = [[-1, -.93, -.75, -.49, -.2, .14, .54, .94, 1.18, 1.14, 1], [-1, -1.24, -1.3, -1.06, -.66, -.26, .11, .57, 1.08, 1.27, 1]];
 const BURUN = [[.5, .84, 1.34, 1.5, 1.35, 1.08, .66, .2, 0], [.3, .6, .98, 1.06, 1.01, 1.0, 1.2, .9, 0]];   // burun aşağı açı (rad)
 const tablo = (t, z) => { const x = clamp(z, 0, 1) * (t.length - 1), i = min(t.length - 2, floor(x)); return lerp(t[i], t[i + 1], x - i); };
 // Şarjör değiştiren sol el: kabza eksenlerinde [sağa, yukarı, ileri]; 'k' kemerdeki yedek şarjör
@@ -273,19 +275,21 @@ export function bones(s) {
   const f = [-sin(s.yaw), 0, -cos(s.yaw)], r = [cos(s.yaw), 0, -sin(s.yaw)], U = [0, 1, 0], c = s.low, J = s.vur && s.vur.k > .02 ? s.vur : null, at = (x, y, z) => [s.p[0] + r[0] * x + f[0] * z, s.p[1] + y, s.p[2] + r[2] * x + f[2] * z];
   const sp = s.ground ? min(1, hypot(s.v[0], s.v[2]) / 6) : 0, fw = (s.v[0] * f[0] + s.v[2] * f[2]) / (hypot(s.v[0], s.v[2]) || 1), sd = (s.v[0] * r[0] + s.v[2] * r[2]) / (hypot(s.v[0], s.v[2]) || 1), hiz = hypot(s.v[0], s.v[2]), slide = s.slide > 0 ? 1 : 0, kisa = kisaMi(s.w), bicak = s.w === 5;
   // gövde atışa yarım dönük: sol omuz önde, dipçik sağ omuzda; kalça bunun yarısı kadar döner
-  const don = (kisa ? .16 : bicak ? .3 : .5) * (1 - .25 * sp), tr = unit(add(r, f, -Math.tan(don))), kr = unit(add(r, f, -Math.tan(don * .5 * (1 - sp))));
+  const git0 = s.ground && !slide ? min(1, hiz / 2) * (1 - c) : 0, dalga = (a, fa, b, fb) => git0 * lerp(a * cos(s.step + fa), b * cos(s.step + fb), yum(2.2, 3.6, hiz));
+  const kalcaDon = dalga(.1, -3.07, .096, -.35), omuzDon = dalga(.08, -.1, .11, .5) * (1 - (s.ads || 0)), yatis = dalga(.09, .73, .085, 1.57), aktar = dalga(.028, .96, .016, 1.57);
+  const don = (kisa ? .16 : bicak ? .3 : .5) * (1 - .25 * sp), tr = unit(add(r, f, Math.tan(omuzDon - don))), kr = unit(add(r, f, Math.tan(kalcaDon - don * .5 * (1 - sp))));
   // kosu: yürüyüşten koşu adımına; tasi: hızlı koşuda silah göğse çapraz iner (oyunda da koşudan sonra doğrultmak süre alır)
   const kosu = yum(2.2, 3.6, hiz), tasi = s.ground && !slide && !bicak && !s.dol ? yum(5.4, 6.3, hiz) * (1 - (s.ads || 0)) : 0;
   // kalça: yürürken basışın ortasında en yüksek, koşarken en alçak
-  const bob = lerp(.025 * cos(2 * (s.step - .38)), .042 * cos(2 * (s.step - 1.26)), kosu) * min(1, hiz / 2) * (s.ground ? 1 : 0) * (1 - .5 * c), hy = lerp(lerp(.958, .915, sp), .38, c) - bob, lean = .045 + .115 * c + .07 * sp + .07 * tasi - .25 * slide, hip = at(0, hy, -.03 - .04 * c), jolt = (p, k) => J ? add(p, J.d, J.k * k) : p, cy = lerp(.432, .44, c), chest = jolt(at(0, hy + cy, lean), .08), neck = jolt(at(.004, hy + cy + lerp(.123, .13, c), lean + .025), .09), head = jolt(add(at(kisa || bicak ? .006 : .026, hy + cy + lerp(.248, .275, c), lean + .06), look(s.yaw, s.pitch), .02), J && J.kafa ? .19 : .07);
+  const orta = clamp(2 * BASIS * (1 - .17 * kosu) * (1 - .3 * c) * min(1, hiz / 2) * adimHizi(hiz), .3, 5) / 2, bob = lerp(-.022 * cos(2 * (s.step - orta)), .045 * cos(2 * (s.step - orta)), kosu) * min(1, hiz / 2) * (s.ground ? 1 : 0) * (1 - .5 * c), hy = lerp(lerp(.958, .915, sp), .38, c) - bob, lean = .045 + .115 * c + .07 * sp + .07 * tasi - .25 * slide, hip = at(aktar, hy, -.03 - .04 * c), jolt = (p, k) => J ? add(p, J.d, J.k * k) : p, cy = lerp(.432, .44, c), chest = jolt(at(aktar * .5, hy + cy, lean), .08), neck = jolt(at(.004 + aktar * .3, hy + cy + lerp(.123, .13, c), lean + .025), .09), head = jolt(add(at(kisa || bicak ? .006 : .026, hy + cy + lerp(.248, .275, c), lean + .06), look(s.yaw, s.pitch), .02), J && J.kafa ? .19 : .07);
   // ayaklar: dururken sol ayak önde ve ayak uçları hafif dışa; yürürken topuk basar, burun iter
   const ayak = [], leg = k => {
     // Basış: ayak yere değdiği yerde kalır, gövde üstünden geçer (geriye hızı gövdenin hızına eşittir). Savruluş: ayak havadan öne gelir. Adım sesi değdiği andadır
-    const ph = s.step + (k > 0 ? PI : 0), u = ph - 2 * PI * floor(ph / (2 * PI)), yol = s.ground ? BASIS * (1 - .3 * c) * min(1, hiz / 2) : 0, bas = clamp(2 * yol * adimHizi(hiz), .3, 5), yerde = u < bas, z = yerde ? u / bas : (u - bas) / (2 * PI - bas);
-    const w = yol * (yerde ? 1 - 2 * z : -cos(PI * z)), up = yerde ? 0 : lerp(lerp(tablo(KALDIR[0], z), tablo(KALDIR[1], z), kosu) * .895, sin(PI * z) * .22, c) * min(1, hiz / 1.2), air = s.ground ? 0 : 1, a = add(add(hip, kr, k * .105), U, -.015), dur = (1 - sp) * (1 - c), git = min(1, hiz / 2), ite = git * (1 - .6 * c) * (yerde ? yum(.55, 1, z) : 1 - yum(0, .3, z)), top = git * (1 - c) * (yerde ? 1 - yum(0, .18, z) : yum(.55, 1, z)) * .8;
-    const foot = slide ? k > 0 ? at(.13, .075, .72) : at(-.10, .10, -.30) : at(k * (.105 + .035 * dur) + sd * w + k * .025, .075 + up + ite * .075 * (yerde ? 1 : 0) + air * (k > 0 ? .22 : .1) + (k > 0 ? .05 * c * (1 - git) : 0), fw * w + (k > 0 ? -.15 : .13) * dur + c * (k > 0 ? -.3 : .22) * (1 - .85 * git) + air * (k > 0 ? -.15 : .1));
+    const ph = s.step + (k > 0 ? PI : 0), u = ph - 2 * PI * floor(ph / (2 * PI)), yol = s.ground ? BASIS * (1 - .17 * kosu) * (1 - .3 * c) * min(1, hiz / 2) : 0, bas = clamp(2 * yol * adimHizi(hiz), .3, 5), yerde = u < bas, z = yerde ? u / bas : (u - bas) / (2 * PI - bas);
+    const ileri = yerde ? 0 : lerp(-cos(PI * z), lerp(tablo(ILERI[0], z), tablo(ILERI[1], z), kosu), max(0, fw) * (1 - c)), w = yol * (yerde ? 1 - 2 * z : ileri), up = yerde ? 0 : lerp(lerp(tablo(KALDIR[0], z), tablo(KALDIR[1], z), kosu * max(0, fw)) * .895, sin(PI * z) * .22, c) * min(1, hiz / 1.2) + (yerde ? 0 : .035 * min(1, 4 * sin(PI * z))) * min(1, hiz / 1.2), air = s.ground ? 0 : 1, a = add(add(hip, kr, k * .105), U, -.015 + k * yatis * .105), dur = (1 - sp) * (1 - c), git = min(1, hiz / 2), ite = git * (1 - .6 * c) * (yerde ? yum(.55, 1, z) : 1 - yum(0, .3, z)), top = git * (1 - c) * (yerde ? 1 - yum(0, .18, z) : yum(.55, 1, z)) * .8;
+    const foot = slide ? k > 0 ? at(.13, .075, .72) : at(-.10, .10, -.30) : at(k * lerp(.13 + .035 * dur, .07, git * abs(fw)) + sd * w, .075 + up + ite * .075 * (yerde ? 1 : 0) + air * (k > 0 ? .22 : .1) + (k > 0 ? .05 * c * (1 - git) : 0), fw * w + (k > 0 ? -.15 : .13) * dur + c * (k > 0 ? -.3 : .22) * (1 - .85 * git) + air * (k > 0 ? -.15 : .1));
     if (!slide) { const dx = foot[0] - a[0], dz = foot[2] - a[2], h = sqrt(max(.04, .799 - dx * dx - dz * dz)); if (a[1] - foot[1] > h) foot[1] = a[1] - h; }   // bacak uzayamaz: yetişmeyen ayağın topuğu kalkar
-    ayak.push([slide ? k > 0 ? .45 : -1.35 : (fw < -.3 ? 0 : yerde ? -ite * .75 + top * .35 : -lerp(tablo(BURUN[0], z), tablo(BURUN[1], z), kosu) * git * (1 - .7 * c) + top * .35) - air * .4 - (k > 0 ? .75 * c * (1 - min(1, hiz / 2)) : 0), -k * (.16 + .16 * dur * (k > 0 ? 1 : .3))]); return [a, slide && k < 0 ? [a[0] + f[0] * .28 - r[0] * .10, s.p[1] + .085, a[2] + f[2] * .28 - r[2] * .10] : two(a, foot, .443, .452, add(f, r, k * .3)), foot];
+    ayak.push([slide ? k > 0 ? .45 : -1.35 : (fw < -.3 ? 0 : yerde ? -ite * .75 + top * .35 : -lerp(tablo(BURUN[0], z), tablo(BURUN[1], z), kosu) * git * (1 - .7 * c) + top * .35) - air * .4 - (k > 0 ? .75 * c * (1 - min(1, hiz / 2)) : 0), -k * (.16 * (1 - .65 * git) + .16 * dur * (k > 0 ? 1 : .3))]); return [a, slide && k < 0 ? [a[0] + f[0] * .28 - r[0] * .10, s.p[1] + .085, a[2] + f[2] * .28 - r[2] * .10] : two(a, foot, .443, .452, add(f, r, k * lerp(.3, .07, git))), foot];
   };
   const aim = look(s.yaw, s.pitch);
   // silahın ekseni: nişan yönü; hızlı koşuda sola aşağı; şarjör değiştirirken namlu hafif kalkar ve silah yan yatar
