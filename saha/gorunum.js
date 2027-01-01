@@ -3,13 +3,13 @@ import { malYukle, silahMal, deriEk, katla, tetikAyir } from './silahmal.js?v=1'
 import { Can, KANAL } from './biyo.js?v=2';
 import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=8'; import { asker, askerYukle, askerMal, kolBoya } from './asker.js?v=7'; import { donanimYukle, donAg, donMal, donRenk, SINIF } from './donanim.js?v=5';
 import * as T from './three.module.min.js';
-import { kolYukle, AYAR } from './kol.js?v=8';
-import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=42';
+import { kolYukle, AYAR } from './kol.js?v=9';
+import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap } from './oyun.js?v=43';
 import { elYukle, elDegistir, eldiven, El, elAgi, DURUS } from './el.js?v=4';
 import { bombalar } from './bomba.js?v=1';
 import { al, E } from './hareket.js?v=2';
 import { Isleme } from './isleme.js?v=1';
-import { level, sky as dome, load as world, lights, LIGHT, hava, ayrinti } from './sahne.js?v=34';
+import { level, sky as dome, load as world, lights, LIGHT, hava, ayrinti } from './sahne.js?v=35';
 vec.lerp = (a, b, k) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * k); const V = a => new T.Vector3(a[0], a[1], a[2]), UP = new T.Vector3(0, 1, 0);
 // yeşil yok: yaprakta ve fabrika duvarında kaybolur
 export const TEAM = [0xff6a14, 0x3f9bf0, 0xff5fae, 0xb06cf5, 0xf2d13c, 0x25d0c0, 0x74b83a, 0x9fb0bd, 0xb8713a, 0x6d74f0];
@@ -164,7 +164,8 @@ class Soldier {
     const tr = !free && b.tr || b.r, up = vec.sub(b.chest, b.hip), R0 = body.rest, Q = this.basis(up, tr), Qk = free ? Q : this.basis(up, b.kr), hip = V(b.hip), fit = vec.len(up) / .44, off = k => V([R0[k][0], (R0[k][1] - .95) * fit, R0[k][2]]).applyQuaternion(Q).add(hip); for (const k of ['kalca', 'bel', 'sirt', 'gogus', 'omuzL', 'omuzR']) this.set(k, k[0] === 'o' ? off(k).add(V([0, .011 * this.nef + .022 * this.irk, 0])) : off(k), k === 'kalca' ? Qk : k === 'bel' ? Q.clone().slerp(Qk, .5) : Q, k === 'gogus' ? 1 + .038 * this.nef : k === 'sirt' ? 1 + .024 * this.nef : 1);
     const hu = free ? vec.sub(b.head, b.neck) : vec.add(vec.cross(b.r, b.aim), b.r, b.egik), qh = this.basis(hu, b.r); this.set('boyun', off('boyun'), Q.clone().slerp(qh, .5)); const hp = V(b.head).addScaledVector(V(vec.unit(hu)), -.065).addScaledVector(V([0, 0, 1]).applyQuaternion(qh), .02); hp.y += .004 * this.nef - .014 * this.irk; this.set('bas', hp, qh);
     const limb = (n, a, c, to, ata = Q) => { const d = V(R0[to]).sub(V(R0[n])).normalize().applyQuaternion(ata), q = new T.Quaternion().setFromUnitVectors(d, V(c).sub(V(a)).normalize()).multiply(ata); this.set(n, V(a), q); return q; };
-    b.arms.forEach(([a, k, c], i) => { const s = i ? 'R' : 'L'; const ust = limb('kol' + s, a, k, 'on' + s), q = limb('on' + s, k, c, 'el' + s, ust);   // ön kol üst kola göre döner: dirsekte burulma olmaz  this.set('el' + s, V(c), q, .01); if (this.bands[i]) { this.span(this.bands[i], vec.lerp(a, k, .4), vec.lerp(a, k, .6)); this.bands[i].scale.set(1, 1, 1); }
+    b.arms.forEach(([a, k, c], i) => { const s = i ? 'R' : 'L'; const ust = limb('kol' + s, a, k, 'on' + s), q = limb('on' + s, k, c, 'el' + s, ust);   // ön kol üst kola göre döner: dirsekte burulma olmaz
+      this.set('el' + s, V(c), q, .01); if (this.bands[i]) { this.span(this.bands[i], vec.lerp(a, k, .4), vec.lerp(a, k, .6)); this.bands[i].scale.set(1, 1, 1); }
       // silahı tutan el silahın ekseninde, boş el ön kolun ucunda durur
       const e = this.fists[i], bos = free || !i && w === 5 || !!b.bos?.[i], ad = bos ? 'bos' : !i && b.dol ? '7kav' : w + (i ? 'sag' : 'sol'), d = bos ? null : vec.sub(k, b.grip); e.geometry = elAgi(!!i, ad, !!this.uz, bos ? null : [vec.dot(d, b.gr || b.r), vec.dot(d, b.up), -vec.dot(d, b.gaim || b.aim)]); if (bos) { e.position.copy(V(c)); e.quaternion.copy(q); } else { this.frame(e, b.grip, b.up, b.gr || b.r); if (ad === '7kav') { const p = DURUS(ad).p; e.position.copy(V(c)).sub(p.clone().applyQuaternion(e.quaternion)); } } });
     b.legs.forEach(([a, k, c], i) => { const s = i ? 'R' : 'L'; limb('but' + s, a, k, 'kaval' + s); const q = limb('kaval' + s, k, c, 'ayak' + s), f = free ? q : this.basis([0, 1, 0], b.lr || b.r); if (!free) f.multiply(new T.Quaternion().setFromEuler(new T.Euler(-b.ayak[i][0], b.ayak[i][1], 0, 'YXZ'))); this.set('ayak' + s, V(c), f); const pq = free ? f : f.clone().multiply(new T.Quaternion().setFromAxisAngle(V([1, 0, 0]), -max(0, -b.ayak[i][0]) * .8)); this.set('parmak' + s, V(vec.sub(R0['parmak' + s], R0['ayak' + s])).applyQuaternion(f).add(V(c)), pq); });

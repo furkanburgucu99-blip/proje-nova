@@ -27,6 +27,8 @@ Yeni oturuma: önce bunu, sonra `saha/KARARLAR.md` dosyasının son bölümlerin
 
 ## Çalışma kuralları
 
+- **Ölçmeden hüküm yok (kullanıcı kuralı, her zaman):** görünüş ve hareket kusurları ekran görüntüsüne bakarak değil, 3B hesap ve kodla test edilir (`saha/yapim/goruntu/denet.cjs`, `test.mjs`, `ayak.mjs`). Rapora yalnız ölçülen sayı yazılır; ölçülmeyen şeye "ölçülmedi" denir.
+
 - Kullanıcıyla Türkçe, sade dil.
 - Yayınlamak (`main`'e göndermek) yalnız kullanıcı isteyince. Para harcama, veri silme, oyunun ana fikrini değiştirme için de sor.
 - Önce yedek/commit, sonra onay beklemeden ilerle. Ölçmeden "çalışıyor" deme; kanıtsız olana "varsayım" de; kararları `KARARLAR.md`'ye yaz.

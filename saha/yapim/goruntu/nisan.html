@@ -1,0 +1,15 @@
+<script type="module">
+// nisan.cjs açar: her silahta nişandaki gözden ışın atıp görüşün ne kadarının silahla kapandığını ölçer
+import * as T from '../../three.module.min.js'; import { kolYukle, AYAR } from '../../kol.js?v=9';
+const out = {};
+for (const w of [0, 1, 3, 4, 8, 9]) {   // 2 (Keskin) ve 7 (Menzilli) nişanda dürbün ekranına geçer, silah çizilmez
+  const k = await kolYukle('../../../saha/', w, 1); k.kare(0); k.kok.updateMatrixWorld(true);
+  const n = k.nisan, goz = new T.Vector3(n[0], n[1], n[2] + AYAR[w].goz), R = new T.Raycaster(), ag = k.ag.filter(m => m.visible && m !== k.cam);
+  for (const m of ag) if (m.isSkinnedMesh) { m.computeBoundingSphere(); m.computeBoundingBox(); }
+  const carp = (x, y) => { R.set(goz, new T.Vector3(Math.tan(x * Math.PI / 180), Math.tan(y * Math.PI / 180), -1).normalize()); return R.intersectObjects(ag, false).length > 0; };
+  // r derecelik dairede kapalı yüzde; üst yarı ayrıca (rakibin gövdesi ve kafası orada)
+  const daire = (r, ust) => { let top = 0, kapali = 0; for (let x = -r; x <= r + 1e-9; x += r / 12) for (let y = ust ? 0 : -r; y <= r + 1e-9; y += r / 12) { if (x * x + y * y > r * r) continue; top++; if (carp(x, y)) kapali++; } return Math.round(100 * kapali / top); };
+  out[w] = { yarim: daire(.5), bir: daire(1), ust: daire(3, true), uc: daire(3) };
+}
+window.out = out;
+</script>

@@ -705,3 +705,22 @@ Testler: `yapim/test.mjs` "geçiş:" ve "el:" satırları.
 - Birinci şahıs bıçakta ağır saplama 84. karede bitiyordu; 83-84 sonraki hareketin başı (el açık, sap elin içinden). Artık 82.
 - Dört kamuflaj, beş silah, yukarı/aşağı nişan görüntüyle bakıldı. Ölen askerin kolu ayrıca görüntülenmedi; telefonda görülmedi.
 - Asker dosyası yeniden üretilirse (`yapim/asker.py`) bu onarım yüklemede yine çalışır.
+
+## Silah omza giriyordu, yen eldivenden taşıyordu, Ağır nişangâhı kapatıyordu (ölçümle)
+
+Kural (kullanıcı): görünüş kusurları ekran görüntüsüyle değil, 3B hesapla ölçülür. Araçlar: `yapim/goruntu/denet.cjs` (108 kare, iç içe geçme), `yapim/goruntu/nisan.cjs` (nişanda görüşün kapalı yüzdesi).
+
+| ölçü (108 kare) | önce: sorunlu kare / en kötü | sonra |
+|---|---|---|
+| silah gövdeye | 59 / 8,0 cm | 31 / 4,7 cm |
+| silah kafaya | 33 / 3,7 cm | 12 / 2,3 cm |
+| silah kola | 11 / 2,5 cm | 1 / 2,5 cm |
+| yen eldivenden taşıyor | 99 / 4,3 cm | 2 / 3,2 cm |
+| eldiven gövdeye | 3 / 3,8 cm | 1 / 3,8 cm |
+| bilekte boşluk | 0 / 0 cm | 5 / 2,8 cm (yeni kusur: yen kısaldı) |
+
+- Silah başına omuz kaydırması `OMUZ` (oyun.js): `OPT=1` ile arandı.
+- Yen ucu eldiven manşetinin içinde biter (asker.js `KESIT`).
+- Sola giderken destek eli el kundağına 4–14 cm yetişemiyordu, eldiven silaha sabit olduğu için bilek kopuyordu. Göğüs yan duruşunu daha çok korur; en çok 3,2 cm kaldı (Keskin, Menzilli). Denenip bırakılanlar: eli geri kaydırmak (bilek koptu), göğüse burulma sınırı (silah 8,6 cm gövdeye girdi), kalçaya sınır (yana koşu testi bozuldu).
+- Ağır (silah 8): demir nişan yerine açık nokta nişangâhı. Merkez 1° dairede kapalı %16 → %0, 3° üst yarıda %9.
+- Açık kalan: Pompalı, Tabanca, Magnum demir nişanı 0,5° dairenin %64–77'sini kapatıyor.

@@ -84,17 +84,18 @@ export class KolSilah {
     this.ornekle(0); this.noktalar();
     this.once = this.izler.map(z => z.o[z.p].clone());
     this.sakli = [];
-    if (w === 0 || w === 3) this.refleks();
+    if (w === 0 || w === 3 || w === 8) this.refleks();
   }
 
   // Açık refleks nişangâh: ince çerçeveli geniş cam. Sanatçının kapalı tüp dürbünü rakibi kapatıyordu
   refleks() {
-    const P = this.parca; if (!P.scope || !P.lens || !P.base) return;
+    const P = this.parca, demir = this.w === 8;   // ağır makinelide dürbün yok: arka halka ile arpacık üst üste binip rakibi kapatıyordu
+    if (demir ? !P.lid : !P.scope || !P.lens || !P.base) return;
     this.kok.updateMatrixWorld(true);
-    const kutu = new T.Box3(), v = new T.Vector3(), p = P.scope.geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) { P.scope.getVertexPosition(i, v).applyMatrix4(P.scope.matrixWorld); kutu.expandByPoint(this.kok.worldToLocal(v)); }
-    P.scope.visible = P.lens.visible = false;
-    const G = .046, Y = .034, K = .0024, ray = kutu.min.y, n = this.nisan, z = (kutu.min.z + kutu.max.z) / 2;
+    const kutu = new T.Box3(), v = new T.Vector3(), ayak = demir ? P.lid : P.scope, p = ayak.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) { ayak.getVertexPosition(i, v).applyMatrix4(ayak.matrixWorld); kutu.expandByPoint(this.kok.worldToLocal(v)); }
+    if (demir) this.nisan = [0, this.nisan[1] + .028, this.nisan[2]]; else P.scope.visible = P.lens.visible = false;
+    const G = .046, Y = .034, K = .0024, ray = demir ? kutu.max.y - .002 : kutu.min.y, n = this.nisan, z = (kutu.min.z + kutu.max.z) / 2;
     const metal = new T.MeshStandardMaterial({ color: 0x2a2c30, metalness: .65, roughness: .38 }), koyu = new T.MeshStandardMaterial({ color: 0x0c0d0e, metalness: .3, roughness: .7 });
     const yuvar = (yol, w, h, r) => { yol.moveTo(-w / 2 + r, -h / 2); yol.lineTo(w / 2 - r, -h / 2); yol.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); yol.lineTo(w / 2, h / 2 - r); yol.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); yol.lineTo(-w / 2 + r, h / 2); yol.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); yol.lineTo(-w / 2, -h / 2 + r); yol.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return yol; };
     const sekil = yuvar(new T.Shape(), G + 2 * K, Y + 2 * K, .009); sekil.holes.push(yuvar(new T.Path(), G, Y, .0075));
