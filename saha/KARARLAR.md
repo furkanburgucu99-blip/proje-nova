@@ -696,3 +696,12 @@ Testler: `yapim/test.mjs` "geçiş:" ve "el:" satırları.
 | Bilek ölçüsü | 80° sınırı uydurmaydı (kabza vektörüne göre, gerçek bilek bükülmesi değil) ve dirseği bozdu. Test 95°, pompalıda 115°; ölçüt görüntü |
 | Bıçak atarken/kurarken ışınlanıyor | El bıçağı kına götürüp bırakır, atışta dönüp alır (bıçaklıda hareket 0,78 sn) |
 
+
+## Kol yeni yassılaşıyordu (kullanıcının ekran kaydı)
+
+- Sorun: nişan alan askerin ön kolu şerit gibi inceliyor, kamuflajı geriliyordu.
+- Kök neden: modelin kol yeni kol başına yaklaşık 120 üçgen, ön kolun ortasında hiç köşe yok; ön kol ayrıca üst koldan bağımsız döndürülüyordu (dirsekte burulma).
+- Karar: omuz başı modelden kalır, kolun kalanı yüklenirken sık halkalı yenle değiştirilir (`asker.js` `yen`). Koltuk altını kapatan eski üçgenler tutulur, kol köşeleri yenin içine çekilir. Ön kol üst kola göre döner (`gorunum.js` `limb`).
+- Birinci şahıs bıçakta ağır saplama 84. karede bitiyordu; 83-84 sonraki hareketin başı (el açık, sap elin içinden). Artık 82.
+- Dört kamuflaj, beş silah, yukarı/aşağı nişan görüntüyle bakıldı. Ölen askerin kolu ayrıca görüntülenmedi; telefonda görülmedi.
+- Asker dosyası yeniden üretilirse (`yapim/asker.py`) bu onarım yüklemede yine çalışır.

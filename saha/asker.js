@@ -4,6 +4,50 @@ import * as T from './three.module.min.js';
 const V = '?v=3';
 export let asker = null;
 
+// Modelin kol yeni çok seyrek (kol başına ~120 üçgen, ön kolun ortasında hiç köşe yok): dirsek bükülünce yassı bir şeride dönüp
+// kamuflajı geriliyordu. Omuz kalır, kolun geri kalanı sık halkalı bir yenle değiştirilir. Eklem yerleri oyunun iskeletinden (yapim/insan/iskelet.json).
+const KOLLAR = [{ omuz: 6, kol: 7, on: 8, el: 9, x: 1 }, { omuz: 14, kol: 15, on: 16, el: 17, x: -1 }];
+const EKLEM = [[.1938, 1.4411, .0221], [.3658, 1.2438, .0198], [.5027, 1.1136, .213]];
+// [kol boyunca yer (0 omuz, 1 dirsek, 2 bilek), yarıçap]
+const KESIT = [[.06, .054], [.2, .065], [.34, .064], [.48, .059], [.62, .056], [.74, .055], [.84, .053], [.92, .052], [1, .052], [1.08, .053], [1.17, .055], [1.3, .054], [1.44, .05], [1.58, .046], [1.72, .041], [1.84, .036], [1.9, .039], [1.97, .036]];
+const DOKU_KARE = [30, 655, 85, 80];   // atlasta düz üniforma kumaşı (piksel): aynalanarak döşenir, ek yeri görünmez
+export function yen(g, dilim) {
+  const P = g.attributes.position.array, N = g.attributes.normal.array, U = g.attributes.uv, B = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, I = g.index.array, yeni = Float32Array.from(P);
+  const kolda = new Float32Array(P.length / 3);   // 0: kol değil; yoksa omuzdan dirseğe doğru yer
+  for (let v = 0; v < kolda.length; v++) for (const k of KOLLAR) {
+    let w = 0; for (let j = 0; j < 4; j++) { const b = B[v * 4 + j]; if (b === k.kol || b === k.on || b === k.el) w += W[v * 4 + j]; }
+    if (w <= .5) continue;
+    const a = new T.Vector3(EKLEM[0][0] * k.x, EKLEM[0][1], EKLEM[0][2]), u = new T.Vector3(EKLEM[1][0] * k.x, EKLEM[1][1], EKLEM[1][2]).sub(a), t = new T.Vector3(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]).sub(a).dot(u) / u.lengthSq();
+    if (t <= .2) continue;                                      // omuz başı yeleğin altında kalır
+    kolda[v] = t;
+    u.normalize(); const p = new T.Vector3(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]), boy = p.clone().sub(a).dot(u), c = a.clone().addScaledVector(u, boy), d = p.sub(c);
+    // gövdeye bağlı kalan üçgenler koltuk altını kapatır: kol köşesi omuza doğru, yeni yenin içine çekilir (dışarı sivri uç taşmaz)
+    c.addScaledVector(u, Math.min(0, .3 * .262 - boy)); yeni.set(c.add(d.clampLength(0, .05)).toArray(), v * 3);
+  }
+  const pos = Array.from(yeni), nor = Array.from(N), uv = Array.from({ length: P.length / 3 * 2 }, (_, i) => i % 2 ? U.getY(i >> 1) : U.getX(i >> 1)), bi = Array.from(B), bw = Array.from(W), idx = [];
+  for (let i = 0; i < I.length; i += 3) { const q = [kolda[I[i]], kolda[I[i + 1]], kolda[I[i + 2]]]; if (!q.every(t => t > 0)) idx.push(I[i], I[i + 1], I[i + 2]); }
+  const ayna = x => { const y = x % 2; return y < 1 ? y : 2 - y; }, [dx, dy, dw, dh] = DOKU_KARE;
+  for (const k of KOLLAR) {
+    const J = EKLEM.map(e => new T.Vector3(e[0] * k.x, e[1], e[2])), d1 = J[1].clone().sub(J[0]), d2 = J[2].clone().sub(J[1]), l1 = d1.length(), l2 = d2.length(); d1.normalize(); d2.normalize();
+    const ilk = pos.length / 3, yan = new T.Vector3(0, 0, -1);
+    KESIT.forEach(([t, r], n) => {
+      const ust = t <= 1, c = ust ? J[0].clone().lerp(J[1], t) : J[1].clone().lerp(J[2], t - 1);
+      const m = Math.min(1, Math.max(0, .5 + (t - 1) / .36)), yon = d1.clone().lerp(d2, m).normalize();   // halka düzlemi dirsekte yavaşça döner
+      yan.addScaledVector(yon, -yan.dot(yon)).normalize(); const dik = yon.clone().cross(yan);
+      const boy = t <= 1 ? t * l1 : l1 + (t - 1) * l2, omuzPay = Math.max(0, .5 - (t - .06) / .3 * .5);
+      for (let s = 0; s <= dilim; s++) {
+        const a = s / dilim * Math.PI * 2, kat = 1 + .035 * Math.sin(a * 3 + t * 11) * Math.sin(t * 17), nv = yan.clone().multiplyScalar(Math.cos(a)).addScaledVector(dik, Math.sin(a)), q = c.clone().addScaledVector(nv, r * kat);
+        pos.push(q.x, q.y, q.z); nor.push(nv.x, nv.y, nv.z); uv.push((dx + dw * ayna(s / dilim * 2)) / 2048, (dy + dh * ayna(boy / .16)) / 1536);
+        if (omuzPay > 0) { bi.push(k.kol, k.omuz, 0, 0); bw.push(1 - omuzPay, omuzPay, 0, 0); } else { bi.push(k.kol, k.on, 0, 0); bw.push(1 - m, m, 0, 0); }
+      }
+      if (n) for (let s = 0; s < dilim; s++) { const a = ilk + (n - 1) * (dilim + 1) + s, b = a + dilim + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+    });
+  }
+  const h = new T.BufferGeometry();
+  for (const [ad, A, n] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['skinWeight', bw, 4]]) h.setAttribute(ad, new T.BufferAttribute(Float32Array.from(A), n));
+  h.setAttribute('skinIndex', new T.BufferAttribute(Uint8Array.from(bi), 4)); h.setIndex(new T.BufferAttribute((pos.length / 3 > 65535 ? Uint32Array : Uint16Array).from(idx), 1)); h.ortak = true; return h;
+}
+
 export async function askerYukle() {
   if (typeof DecompressionStream !== 'function') throw new Error('gzip yok');
   const r = await fetch('saha/asker.bin.gz' + V); if (!r.ok) throw new Error('asker.bin.gz');
@@ -20,6 +64,7 @@ export async function askerYukle() {
     g.setIndex(new T.BufferAttribute(i, 1)); g.ortak = true; return g;
   });
   geo[2] ||= geo[1];
+  [16, 12, 8].forEach((dilim, i) => { if (i < 2 || geo[2] !== geo[1]) geo[i] = yen(geo[i], dilim); });
   const resim = ad => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error(ad)); im.src = `saha/doku/${ad}.webp${V}`; });
   const [renk, n, orm] = await Promise.all([resim('asker'), resim('asker-n'), resim('asker-orm')]);
   const doku = (im, srgb) => { const t = new T.Texture(im); t.flipY = false; t.anisotropy = 4; if (srgb) t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; return t; };
