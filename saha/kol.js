@@ -116,9 +116,10 @@ export class KolSilah {
       const g = m.geometry, n = g.attributes.position.count, p = new Float32Array(n * 3), uv = new Float32Array(n * 2), M = ters.clone().multiply(m.matrixWorld);
       for (let i = 0; i < n; i++) { m.getVertexPosition(i, v).applyMatrix4(M).toArray(p, i * 3); if (g.attributes.uv) { uv[i * 2] = g.attributes.uv.getX(i); uv[i * 2 + 1] = g.attributes.uv.getY(i); } }
       const y = new T.BufferGeometry(); y.setAttribute('position', new T.BufferAttribute(p, 3)); y.setAttribute('uv', new T.BufferAttribute(uv, 2)); y.setIndex(g.index ? Array.from(g.index.array) : [...Array(n).keys()]); y.computeVertexNormals();
-      let l = grup.get(m.material); if (!l) grup.set(m.material, l = []); l.push(y);
+      const sarjor = /^(clip|mag)_/.test(m.name), ad = m.material.uuid + sarjor;   // şarjör ayrı kalır: askerin elinde silahtan çıkar
+      let l = grup.get(ad); if (!l) grup.set(ad, l = Object.assign([], { mal: m.material, sarjor })); l.push(y);
     }
-    return [...grup].map(([mal, l]) => { const geo = mergeGeometries(l); geo.ortak = true; return { geo, mal }; });
+    return [...grup.values()].map(l => { const geo = mergeGeometries(l); geo.ortak = true; return { geo, mal: l.mal, sarjor: l.sarjor }; });
   }
 
   // ---- Kol ters kinematiği: omuz doğal yerine alınır, bilek istenen yere gider. Değişen her şey sonraki karede geri alınır ----

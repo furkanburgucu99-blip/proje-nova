@@ -318,7 +318,7 @@ export function bones(s) {
   const kollar = [arm(-1, sol), arm(1, sag)], avuc = [bicak ? add(sol, unit(sub(sol, kollar[0][1])), .09) : s.dol ? add(sol, gaim, .09) : kisa ? add(add(sol, gaim, .085), gr, .02) : add(add(sol, gaim, .085), gr, .07), add(grip, gaim, .035)];
   // silahı bırakan elin avcu ön kolun ucundadır
   if (askida) for (const i of H.k === 'at' ? [1] : [0, 1]) { const [, dirsek, el] = kollar[i]; avuc[i] = lerp3(avuc[i], add(el, unit(sub(el, dirsek)), .085), hk); }
-  return { taban: s.ground ? s.p[1] : null, hip, chest, neck, head, legs: [leg(-1), leg(1)], arms: kollar, avuc, grip, aim, gaim, up, r, gr, tr, kr, ayak, dol: !!s.dol && !bicak, bos: askida && hk > .35 ? H.k === 'at' ? [false, true] : [true, true] : null, egik: kisa || bicak ? .03 : .15 };
+  return { taban: s.ground ? s.p[1] : null, hip, chest, neck, head, legs: [leg(-1), leg(1)], arms: kollar, avuc, grip, aim, gaim, up, r, gr, tr, kr, ayak, dol: !!s.dol && !bicak, p, bos: askida && hk > .35 ? H.k === 'at' ? [false, true] : [true, true] : null, egik: kisa || bicak ? .03 : .15 };
 }
 const lerp3 = (a, b, k) => add(a, sub(b, a), k);
 // bölge: [ad, a, b, yarıçap]
