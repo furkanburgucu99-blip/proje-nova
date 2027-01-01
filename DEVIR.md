@@ -13,6 +13,8 @@ Yeni oturuma: önce bunu, sonra `saha/KARARLAR.md` dosyasının son bölümlerin
 
 Kullanıcı "sekerek koşuyor, bilekler çapraz" dedi. Düzeltme ve ölçüler `saha/KARARLAR.md` son bölümde. Kullanıcı görüp "yayınla" derse aşağıdaki yayın sırasının 3-5. adımları (sürüm numaraları artırıldı, bağlantı sürümü 23).
 
+Ardından (yine yayında değil): yana koşuda kalça gidişe döner (`donus()`), düşen asker bacaklarının üstüne katlanmaz. Ayrıntı `saha/KARARLAR.md` son bölümde. Hareket telefonda canlı görülmedi. Yayında sürüm parametreleri `main`'e göre zaten artmış durumda.
+
 ## Son yapılan: asker hareketleri
 
 - Klipler `saha/klip.js` (Quaternius Universal Animation Library 1-2, CC0); `python3 -I saha/yapim/klip.py ual1.glb ual2.glb > klip.js` ile üretilir. Paketler opengameart.org'dan indirildi.

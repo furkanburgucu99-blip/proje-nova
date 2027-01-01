@@ -676,5 +676,15 @@ Nasıl bakıldı: 9 silah × 30 durum eklem eklem sayıyla tarandı; her silah v
 
 Testler: `yapim/test.mjs` "geçiş:" ve "el:" satırları.
 
-Bilinen sınırlar: yana koşu sıçramalı (yukarıda); kaymanın ilk 0,05 saniyesinde bacaklar geniş açılır; arkadan vurulan asker dizlerinin üstüne çöküp bacakları gövdesinin altında kalır (düşme fiziği değişmedi).
+## Yana koşu, ölüm ve bel (kullanıcı: "düzelmeyen tek detay kalmasın")
 
+| Konu | Karar | Ölçü |
+|---|---|---|
+| Yana koşu sıçramalı | Kalça ve bacaklar gidiş yönüne döner (sağa 70°, sola 57°), geri giderken ters yana; gövde ve silah nişanda kalır (`donus()`). Yalnız hızlı gidişte, 1,5-3,5 m/sn arasında devreye girer | Ayağın yerde kalma payı %11 → %24; yön her açıda sürekli |
+| Bel aşırı burulma | Sola koşarken omuzlar biraz açılır, burulma en çok 70° | test |
+| Destek kolu yetişemiyor | Omuz uzamaz, el kundakta geriye kayar | taramada omuz bulgusu kalmadı |
+| Düşen asker bacaklarının üstüne katlanıyor, bilekler çaprazlanıyor | Kalça-ayak en az 65 cm, dizler ve ayaklar arası en az 20 cm (`Fall`) | 8 düşüş durumu × 24 deneme: katlanan 0 |
+
+Önceki notta yazan "kaymanın başında bacaklar geniş açılıyor" yanlıştı: deneme karesi oyunda olamayacak bir durumla kurulmuştu (çömelik ve 7 m/sn). Oyun adımlarıyla alınan karelerde açılma yok.
+
+Kalan bilinen iki küçük nokta: pompalıda sağ bilek açısı sayıca büyük (~90°) ama görüntüde doğal, dirseği açmak daha kötü duruyor; bıçak atış başında elden kınına bir karede geçer.
