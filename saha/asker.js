@@ -127,7 +127,7 @@ export function kolBoya(mat, d, desen) {
 // Aynı model, farklı kişi: oyuncunun kimliğinden maske ve kask rengi, gece görüşü var ya da yok. Atlas kareleri: yapim/asker.py YER
 const MASKE = [null, [1.5, 1.75, .9], [3.4, 2.6, 1.6], [2.4, 2.45, 2.6]], KASK = [null, [1.9, 1.5, .95], [.34, .35, .38]];
 // tek yüz modeli: ten ve göz rengi kişiden kişiye değişir
-const TEN = [[.92, .93, .94], [.74, .73, .72], [.44, .42, .41], [1.08, 1.08, 1.08], [.6, .57, .55]], GOZ = [[.95, .5, .22], [.42, .24, .13], [.75, .62, .25], [.4, .68, 1.05], [.48, .72, .45]];
+const TEN = [[.92, .93, .94], [.74, .73, .72], [.28, .27, .27], [1.08, 1.08, 1.08], [.6, .57, .55]], GOZ = [[.95, .5, .22], [.42, .24, .13], [.75, .62, .25], [.4, .68, 1.05], [.48, .72, .45]];
 export function kisiTipi(id) { let t = 2166136261; for (const c of String(id)) t = Math.imul(t ^ c.charCodeAt(0), 16777619) >>> 0; t = (t ^ (t >>> 13)) >>> 0; return { maske: t % 4, kask: (t >>> 3) % 3, gece: (t >>> 6) % 3 !== 0, ten: (t >>> 9) % 5, goz: (t >>> 13) % 5 }; }
 
 const isle = (renk, tip) => m => {
