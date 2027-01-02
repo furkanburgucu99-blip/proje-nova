@@ -2,7 +2,7 @@
 //   node saha/yapim/hareket-denet.mjs            özet tablo
 //   node saha/yapim/hareket-denet.mjs -v         sınırı aşan ilk örnekler
 import { readFileSync } from 'node:fs';
-const G = await import('../oyun.js?v=44'), V = process.argv.includes('-v');
+const G = await import('../oyun.js?v=45'), V = process.argv.includes('-v');
 const ek = (a, b) => a.map((x, i) => x + b[i]), cik = (a, b) => a.map((x, i) => x - b[i]), ic = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], boy = a => Math.hypot(...a), birim = a => a.map(x => x / (boy(a) || 1));
 const aci = (a, b) => Math.acos(Math.max(-1, Math.min(1, ic(birim(a), birim(b))))) * 180 / Math.PI;
 /** iki doğru parçasının en yakın uzaklığı */
@@ -14,6 +14,12 @@ const dondur = (v, [x, y, z, w]) => { const t = [2 * (y * v[2] - z * v[1]), 2 * 
 /** i: 0 sol, 1 sağ. Boş ya da serbest elde (bıçağın sol eli, şarjör, atış) eldiven bileği izler: ölçülmez */
 function el(b, s, i) {
   if (b.bos?.[i] || !i && (s.w === 5 || b.dol)) return null; const d = H.durus[s.w + (i ? 'sag' : 'sol')]; if (!d) return null;
+  const t = G.tutus(s.w, i);
+  if (t) {   // silah modelinin kendi eli (gorunum.js): 6 cm'den çok ayrılınca serbest eldivene geçilir
+    const yer = ek(b.grip, [0, 1, 2].map(k => b.gr[k] * t.p[0] + b.up[k] * t.p[1] + b.gaim[k] * t.p[2])), eksen = [0, 1, 2].map(k => b.gr[k] * t.a[0] + b.up[k] * t.a[1] + b.gaim[k] * t.a[2]);
+    const kopuk = boy(cik(yer, b.arms[i][2])) * 100;
+    return { kirik: aci(eksen, cik(b.arms[i][2], b.arms[i][1])) * (1 - Math.min(1, Math.max(0, kopuk - 3) / 15)), kopuk };
+  }
   const ay = i ? -1 : 1, yerel = v => [ic(v, b.gr), ic(v, b.up), -ic(v, b.gaim)], dirsek = yerel(cik(b.arms[i][1], b.grip)); dirsek[0] *= ay;
   const kirik = aci(dondur(H.eksen, d.q), cik(d.p, dirsek)), yer = ek(b.grip, [0, 1, 2].map(k => b.gr[k] * d.p[0] * ay + b.up[k] * d.p[1] - b.gaim[k] * d.p[2]));
   // gorunum.js: el silahtan 3 cm'den çok ayrılınca eldiven ön kolun yönüne döner (18 cm'de tamamen)

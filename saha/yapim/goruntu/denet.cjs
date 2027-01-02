@@ -2,7 +2,7 @@
 // Depo kökünde `python3 -m http.server 8123`, sonra: node saha/yapim/goruntu/denet.cjs [çıktı_klasörü] [--cek]
 //   silah>govde / silah>kafa / silah>kol : silahın ne kadar içeri girdiği (cm)
 //   eldiven>govde                        : elin yeleğe ya da kafaya girmesi
-//   yen-tasar                            : kol yeninin eldivenin üstünden dışarı taşması
+//   yen-tasar                            : kol yeninin bileği geçip elin dışına taşması
 //   bilek-bosluk                         : eldivenle yen arasındaki açıklık
 // --cek: sınırı aşan her sorunun en kötü örneklerine yakın çekim yapar, giren noktalar pembe işaretlenir.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
@@ -80,7 +80,7 @@ function olc(ad) {
     const bas = Math.min(...yakin.map(boyunca)), yen = ornek(kol[i].filter(t => t.some(p => boyunca(p) > L - .17)), .012), son = Math.max(...yen.map(boyunca));
     const acik = (bas - son) * 100; if (acik > bosluk.cm) bosluk = { cm: +acik.toFixed(1), say: 1, p: [c] };
     const [a, b] = kutu(el[i]);
-    for (const p of yen) { if (boyunca(p) < bas + .012 || yaricap(p) > .09) continue; if (!p.some((x, j) => x < a[j] || x > b[j]) && Math.abs(sarim(p, el[i])) >= .5) continue; const d = uzak(p, el[i]) * 100; if (d > .3) { tasar.p.push(p); tasar.say++; if (d > tasar.cm) tasar.cm = +d.toFixed(1); } }
+    for (const p of yen) { if (boyunca(p) < L + .005 || yaricap(p) > .09) continue;   /* yen eldiven manşetinin üstüne gelir; kusur, bileği geçip avuca taşmasıdır */ if (!p.some((x, j) => x < a[j] || x > b[j]) && Math.abs(sarim(p, el[i])) >= .5) continue; const d = uzak(p, el[i]) * 100; if (d > .3) { tasar.p.push(p); tasar.say++; if (d > tasar.cm) tasar.cm = +d.toFixed(1); } }
   });
   sonuc['yen-tasar'] = tasar; sonuc['bilek-bosluk'] = bosluk;
   // kol inceliği: üst kol ve ön kol boyunca her kesitte eksenden yüzeye uzaklık sekiz dilimde ölçülür; en ince dilim (cm). yassılık: en ince / en kalın

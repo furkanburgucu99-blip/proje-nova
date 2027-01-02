@@ -128,6 +128,27 @@ export class KolSilah {
     return [...grup.values()].map(l => { const geo = mergeGeometries(l); geo.ortak = true; return { geo, mal: l.mal, sarjor: l.sarjor }; });
   }
 
+  /** Askerin silahı tutan elleri: govde() ile aynı karede (0), aynı uzayda. Animatörün tuttuğu el silahla birlikte gider.
+   *  bilek: el bileği; dirsek: bilekten dirseğe birim yön. Silahtan uzakta duran el (tabancada boştaki sol) verilmez */
+  eller() {
+    this.kare(0); this.kok.updateMatrixWorld(true); const m = this.kol, out = {}; if (!m?.isSkinnedMesh) return out;
+    const ters = this.kok.matrixWorld.clone().invert(), M = ters.clone().multiply(m.matrixWorld), g = m.geometry, n = g.attributes.position.count, v = new T.Vector3();
+    const yer = ad => { const o = this.kemik[ad]; return o.getWorldPosition(new T.Vector3()).applyMatrix4(ters); };
+    const ad = b => { while (b && !/^[LR]_/.test(b.name)) b = b.parent; return b ? b.name.replace(/_\d+$/, '') : ''; }, kemik = m.skeleton.bones.map(ad);
+    const P = Array.from({ length: n }, (_, i) => m.getVertexPosition(i, new T.Vector3()).applyMatrix4(M)), S = g.attributes.skinIndex, W = g.attributes.skinWeight;
+    for (const [yan, h] of [['sol', 'L'], ['sag', 'R']]) {
+      const bilek = yer(h + '_wrist'), dirsek = yer(h + '_elbow').sub(bilek).normalize(); if (bilek.length() > .3) continue;
+      const al = P.map((p, i) => { let en = 0, k = ''; for (let j = 0; j < 4; j++) { const w = W.getComponent(i, j); if (w > en) { en = w; k = kemik[S.getComponent(i, j)]; } }
+        if (k[0] !== h) return false; return !/_(arm|elbow)$/.test(k) || v.copy(p).sub(bilek).dot(dirsek) < .045; });   // el ve manşet; kolun gerisi askerin yeninde kalır
+      const no = new Int32Array(n).fill(-1), pos = [], uv = [], idx = [], I = g.index.array;
+      for (let i = 0; i < I.length; i += 3) { if (!al[I[i]] || !al[I[i + 1]] || !al[I[i + 2]]) continue;
+        for (let j = 0; j < 3; j++) { const a = I[i + j]; if (no[a] < 0) { no[a] = pos.length / 3; pos.push(P[a].x, P[a].y, P[a].z); uv.push(g.attributes.uv.getX(a), g.attributes.uv.getY(a)); } idx.push(no[a]); } }
+      const y = new T.BufferGeometry(); y.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); y.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); y.setIndex(idx); y.computeVertexNormals(); y.ortak = true;
+      out[yan] = { geo: y, mal: m.material, bilek, dirsek };
+    }
+    return out;
+  }
+
   // ---- Kol ters kinematiği: omuz doğal yerine alınır, bilek istenen yere gider. Değişen her şey sonraki karede geri alınır ----
   geri() { for (const [o, p, q] of this.sakli) { o.position.copy(p); o.quaternion.copy(q); } this.sakli.length = 0; }
   sakla(o) { this.sakli.push([o, o.position.clone(), o.quaternion.clone()]); }

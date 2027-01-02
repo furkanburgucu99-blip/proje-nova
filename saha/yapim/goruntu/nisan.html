@@ -1,6 +1,6 @@
 <script type="module">
 // nisan.cjs açar: her silahta nişandaki gözden ışın atıp görüşün ne kadarının silahla kapandığını ölçer
-import * as T from '../../three.module.min.js'; import { kolYukle, AYAR } from '../../kol.js?v=10';
+import * as T from '../../three.module.min.js'; import { kolYukle, AYAR } from '../../kol.js?v=11';
 const out = {};
 for (const w of [0, 1, 3, 4, 8, 9]) {   // 2 (Keskin) ve 7 (Menzilli) nişanda dürbün ekranına geçer, silah çizilmez
   const k = await kolYukle('../../../saha/', w, 1); k.kare(0); k.kok.updateMatrixWorld(true);

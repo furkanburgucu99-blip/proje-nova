@@ -754,3 +754,10 @@ Doğru ölçümle (denetim önce görünmeyen eski silah ağını da sayıyordu)
 - Bıçakla sağa yürürken sol ön kol yeleğe 2,9 cm giriyordu: dirsek dışarı alındı (0).
 - **Sıçrama, diz:** akışta kol, bacak ve gövdeye ayrı kare sınırı; düzleşen kolun dirseği kare başına en çok 9 cm döner; bacak çok katlanmaz.
 - **Ölüm:** kemikler son adımda boyuna döner. "Yatmayan" 6 ölü sandığın üstünde yatıyordu; denetim artık altındaki zemine göre ölçer.
+
+## Görsel + ölçümlü tarama (yüz, eller, duruş)
+- Silahı tutan eller artık silah modelinin kendi elleridir (kol.js `eller()`): çözülmüş eldiven pozları 3 numaralı silahta ve makinelilerde silahı sarmıyordu. El silahtan 6 cm'den çok ayrılınca serbest eldivene geçilir. Bıçak ve keskin nişancının sağ eli eldiven kalır; tabancanın destek eli toplu tabancanınkinden alınır.
+- Atış duruşu: gövde 12° öne eğik (önce 4–7°). Tabanca 20 cm ileride tutulur (.40 → .56): dirsek 95–100° yerine 47–61° bükük.
+- Yüz: kızıl göz bebeği kahveye çevrildi, kar maskesinin dişe benzeyen dikişi yumuşatıldı. Yen ucu kapatıldı, manşetin içi görünmüyor.
+- Ders: 124 test, çizim sırasında patlayan bir hatayı (`elDeri`) görmedi; ekran görüntüsü gördü. İki yöntem birlikte kullanılır.
+

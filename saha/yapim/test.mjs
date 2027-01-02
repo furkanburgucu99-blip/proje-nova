@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 // Saha: kural testleri. node saha/yapim/test.mjs   (tarayıcı gerekmez, birkaç saniye sürer; hata varsa çıkış kodu 1)
-import assert from 'node:assert/strict'; import * as G from '../oyun.js?v=44'; import * as K from '../kosu.js?v=2';
+import assert from 'node:assert/strict'; import * as G from '../oyun.js?v=45'; import * as K from '../kosu.js?v=2';
 let n = 0, kotu = 0; const dene = (ad, f) => { try { f(); n++; } catch (e) { kotu++; console.log('OLMADI', ad, '|', e.message.split('\n')[0]); } finally { G.kural(0); G.pickMap(0); } };
 const mac = (tur = 'takim', kural = 0, boy = 1) => { G.kural(kural); const olay = [], m = new G.Match(boy, e => olay.push(e), tur); m.join('a', 'a', 0); m.join('b', 'b', 1); for (const x of m.men.values()) { m.spawn(x); x.safe = 0; } return { m, olay, a: m.men.get('a'), b: m.men.get('b') }; };
 for (let h = 0; h < G.MAPS.length; h++) {
@@ -30,7 +30,7 @@ dene('dengeli takım: en yakın güç, eşit kalabalık, en az yer değişimi', 
 dene('ses duvarın arkasından açıklığa yönelir', () => { G.pickMap(0); const g = G.nav(); let n = 0, iyi = 0; for (let i = 0; i < g.ok.length && n < 40; i += 37) for (let j = 11; j < g.ok.length && n < 40; j += 53) { const [x, z] = G.spot(g.ok[i]), [u, w] = G.spot(g.ok[j]), a = [x, 1.6, z]; if (Math.hypot(x - u, z - w) > 16 || G.sees(a, [u, 1, w])) continue; n++; const y = G.dolas(a, [u, .1, w], n * 10); if (y && G.sees(a, y.p) && y.d >= Math.hypot(x - u, z - w) - 1.5) iyi++; } assert(iyi >= n * .85, `${iyi}/${n}`); });
 
 // ---- Bomba modu ----
-const { BombaMaci, Plan, KS, yapar, alanda, gizle } = await import('../kurma.js?v=12');
+const { BombaMaci, Plan, KS, yapar, alanda, gizle } = await import('../kurma.js?v=13');
 const tur = (boy = 3, kisi = boy) => { const olay = [], m = new BombaMaci(boy, e => olay.push(e)); for (let i = 0; i < kisi * 2; i++) m.join('k' + i, 'k' + i, i % 2, false); m.tick(0); return { m, olay, k: i => m.men.get('k' + i), git: sn => { for (let i = 0; i < sn * 60; i++) m.tick(1 / 60); }, son: () => olay.filter(e => e.e === 'kur').at(-1) }; };
 const site = i => { const [x, z, y = 0] = G.MAPS[G.MAP].site[i]; return [x, y, z]; }, vur = (m, a, b) => m.hit(a, b, 2, 'kafa', 448), tasi = t => t.m.men.get(t.m.tas), kur = (t, i = 0) => { t.git(KS.hazir + .1); const c = tasi(t); c.p = site(i); t.m.kullan(c.id, 1); t.git(KS.kur + .1); return c; };
 for (let h = 0; h < G.MAPS.length; h++) dene(G.MAPS[h].ad + ': iki bomba alanı açık, ayrı ve iki taraftan ulaşılır', () => { G.pickMap(h); const l = [0, 1].map(site); assert(Math.hypot(l[0][0] - l[1][0], l[0][2] - l[1][2]) > 20); const g = G.nav(), yol = (a, b) => { let d = 0, e = a; const r = G.route([a[0], 0, a[1]], b); assert(r.length); for (const q of r) { d += Math.hypot(q[0] - e[0], q[1] - e[1]); e = q; } return d; }, ort = (t, p) => G.SPAWNS[t].reduce((n, s) => n + yol(s, p), 0) / G.SPAWNS[t].length; for (const p of l) { const s = ort(0, p), d = ort(1, p); assert(s > d + 3, `saldıran ${s.toFixed(0)} savunan ${d.toFixed(0)}`); let n = 0, o = 0; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) if (Math.hypot(a, b) <= 3) { n++; const c = G.kare(p[0] + a, p[2] + b); if (g.ok.includes(c) && Math.abs(g.y[c] - p[1]) < .1) o++; } assert(o / n > .6, `açıklık ${(o / n).toFixed(2)}`); } });
@@ -118,7 +118,7 @@ dene('el: sola giderken destek eli eldivenden kopmaz (bilek silaha göre 4 cm\'d
 
 // ---- Kol yeni (asker.js) ve birinci şahıs bıçak ----
 {
-  const { yen } = await import('../asker.js?v=7'), { gunzipSync } = await import('node:zlib'), T = await import('../three.module.min.js');
+  const { yen } = await import('../asker.js?v=8'), { gunzipSync } = await import('node:zlib'), T = await import('../three.module.min.js');
   const ham = gunzipSync(readFileSync(new URL('../asker.bin.gz', import.meta.url))), buf = ham.buffer.slice(ham.byteOffset, ham.byteOffset + ham.length), uz4 = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, uz4)));
   let o = 4 + uz4; const al = (Tip, adet) => { const a = new Tip(buf, o, adet); o += a.byteLength + (-a.byteLength & 3); return a; }, [nk, nu] = H.lod[0], g = new T.BufferGeometry();
   const p = al(Int16Array, nk * 3), nn = al(Int8Array, nk * 4), u = al(Uint16Array, nk * 2), b = al(Uint8Array, nk * 4), w = al(Uint8Array, nk * 4), I = al(Uint16Array, nu * 3);

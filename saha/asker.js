@@ -9,7 +9,7 @@ export let asker = null;
 const KOLLAR = [{ omuz: 6, kol: 7, on: 8, el: 9, x: 1 }, { omuz: 14, kol: 15, on: 16, el: 17, x: -1 }];
 const EKLEM = [[.1938, 1.4411, .0221], [.3658, 1.2438, .0198], [.5027, 1.1136, .213]];
 // [kol boyunca yer (0 omuz, 1 dirsek, 2 bilek), yarıçap]
-const KESIT = [[.06, .054], [.2, .065], [.34, .064], [.48, .059], [.62, .056], [.74, .055], [.84, .053], [.92, .052], [1, .052], [1.08, .053], [1.17, .055], [1.3, .054], [1.44, .048], [1.56, .042], [1.66, .035], [1.74, .028], [1.81, .022]];   // uç, eldiven manşetinin (ölçülen: bilekten 5 cm geride, yarıçap 2,6-3 cm) içinde biter
+const KESIT = [[.06, .054], [.2, .065], [.34, .064], [.48, .059], [.62, .056], [.74, .055], [.84, .053], [.92, .052], [1, .052], [1.08, .053], [1.17, .055], [1.3, .054], [1.44, .048], [1.56, .043], [1.66, .039], [1.76, .036], [1.86, .034], [1.93, .029]];   // uç eldiven manşetinin içinde biter (manşet ağzı: bilekten 3,5 cm geride, yarıçap 3,3-3,7 cm) ve kapalıdır
 const DOKU_KARE = [30, 655, 85, 80];   // atlasta düz üniforma kumaşı (piksel): aynalanarak döşenir, ek yeri görünmez
 export function yen(g, dilim) {
   const P = g.attributes.position.array, N = g.attributes.normal.array, U = g.attributes.uv, B = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, I = g.index.array, yeni = Float32Array.from(P);
@@ -41,6 +41,10 @@ export function yen(g, dilim) {
         if (omuzPay > 0) { bi.push(k.kol, k.omuz, 0, 0); bw.push(1 - omuzPay, omuzPay, 0, 0); } else { bi.push(k.kol, k.on, 0, 0); bw.push(1 - m, m, 0, 0); }
       }
       if (n) for (let s = 0; s < dilim; s++) { const a = ilk + (n - 1) * (dilim + 1) + s, b = a + dilim + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+      if (n === KESIT.length - 1) {   // yen ucu kapaktır: manşetin içinden arkası görünmez
+        const orta = pos.length / 3, son = orta - dilim - 1; pos.push(c.x, c.y, c.z); nor.push(yon.x, yon.y, yon.z); uv.push((dx + dw / 2) / 2048, (dy + dh / 2) / 1536); bi.push(k.kol, k.on, 0, 0); bw.push(1 - m, m, 0, 0);
+        for (let s = 0; s < dilim; s++) idx.push(son + s, son + s + 1, orta);
+      }
     });
   }
   const h = new T.BufferGeometry();
@@ -137,8 +141,12 @@ const isle = (renk, tip) => m => {
  if ( u.x > .75 && orta > .5 && gece < .5 ) discard;
  if ( u.x > .75 && u.y < .3333 && kaskTon.a > .5 ) diffuseColor.rgb = ld * kaskTon.rgb;
  if ( u.x > .5 && u.x < .75 && orta > .5 && maskeTon.a > .5 ) diffuseColor.rgb = ld * maskeTon.rgb; }
+if ( vMapUv.x > .75 && vMapUv.y > .6667 ) diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.r * vec3( .95, .50, .22 ), smoothstep( 2.5, 5., diffuseColor.r / max( diffuseColor.g, .001 ) ) ); /* atlasın göz bebeği kızıldı: doğal koyu kahve */
 { vec3 q = vec3( abs( vYer.x ), vYer.y, vYer.z ) - vec3( .194, 1.441, .022 ), y = vec3( .657, -.754, -.009 ); float boy = dot( q, y );
  if ( boy > .085 && boy < .135 && length( q - y * boy ) < .1 && abs( vYer.x ) > .19 ) diffuseColor.rgb = belir * .8; }`)
+      // kar maskesinin göz açıklığındaki dikiş kabartması diş gibi görünüyordu: dörtte bire iner
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+if ( vMapUv.x > .5 && vMapUv.x < .75 && vMapUv.y > .3333 && vMapUv.y < .6667 ) normal = normalize( mix( nonPerturbedNormal, normal, .25 ) );`)
       .replace('#include <opaque_fragment>', `{ float ld = length( vViewPosition ), ken = pow( 1. - clamp( dot( normalize( normal ), normalize( vViewPosition ) ), 0., 1. ), 2. ), uz = smoothstep( 5., 26., ld ), parlak = dot( outgoingLight, vec3( .3, .55, .15 ) );
  outgoingLight = mix( outgoingLight, belir * ( .04 + parlak * 1.7 ), .62 * smoothstep( 4.5, 12., ld ) ); outgoingLight += belir * ( .012 * smoothstep( 2., 6., ld ) + .095 * uz + ken * ( .01 + .7 * uz ) ); }
 #include <opaque_fragment>`);
