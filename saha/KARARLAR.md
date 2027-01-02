@@ -771,3 +771,6 @@ Doğru ölçümle (denetim önce görünmeyen eski silah ağını da sayıyordu)
 - Keskin nişancının sağ eli de artık silah modelinin kendi elidir: eldiven (`el.bin`) kabzayı kavramıyor, parmaklar açık duruyordu.
 - Kayarken yere yatan diz döşemenin içine giriyordu (yaklaşık 7 cm); artık yerin üstünde kalacak kadar öne döner. Ayağın ileri uzanışı gövdenin inişinden uzun sürer.
 - Bacağın yumuşak uzama sınırı 0,87 m'dir: daha aşağısı ayağı yerde kaydırıyor.
+- Çizilen beden, ivmesi 13 m/sn² ile sınırlı bir hızı izler (`gorunur`): fizik yönü 0,1 saniyede çevirdiği için ayak bir karede yarım metre sıçrıyordu. Oynanış ve isabet hesabı gerçek hızla kalır.
+- Bıçak kını ileri eğiktir ve kına uzanırken dirsek geride kalır: bilek 40°'yi aşmaz. Kınlama 0,18 sn (atışta 0,12 sn) sürer.
+- Geçiş harmanında bilek 38°'yi aşarsa dirsek yalnız aşan kadar, kare kare döner.

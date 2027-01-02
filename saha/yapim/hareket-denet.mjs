@@ -89,7 +89,7 @@ for (const w of [0, 1, 2, 3, 4, 5, 7, 8, 9]) for (const [ad, sure, girdi] of SEN
     G.move(s, { x: q.x || 0, z: q.z || 0, sprint: !!q.sprint, low: !!q.low, ads: !!q.ads }, dt); s.p[0] = 14; s.p[2] = 10;
     if (s.ground) { if (hava > .15) { inis = 0; sert = Math.min(1, hava / .55); } hava = 0; inis += dt; } else hava += dt;
     dolT = q.dol ? dolT + dt : 0; Object.assign(s, { hava, inis, sert, soluk: t, dol: !!q.dol, dolT: q.dol ? dolT : undefined, hare: q.hare || undefined });
-    const b = G.akit(m, G.bones(s), s, s.w, dt); if (i < 6) { once = uclar(b, s); continue; } kare++;
+    const b = G.gorunur(m, s, s.w, dt); if (i < 6) { once = uclar(b, s); continue; } kare++;
     // silah değiştirme, atış ve savurma bilerek hızlıdır: sıçrama sınırı o senaryolarda iki katı
     for (const [a, sinir, br, f] of OLCU) { const v = f(b, s, once), lim = a.startsWith('ani') && /bomba|bıçak|değiştir|kay/.test(ad) ? sinir * 2 : sinir, x = sonuc[a];
       if (v > x.en) { x.en = v; x.yer = `silah ${s.w} · ${ad} · ${t.toFixed(2)} sn`; } if (v > lim) { x.say++; const d = (dok[`${a} | ${ad}`] ||= { say: 0, en: 0 }); d.say++; if (v > d.en) { d.en = v; let ek_ = ''; if (a.startsWith('ani')) { const ayak = a.includes('ayak'), l = uclar(b, s).map((p, i) => ayak === i >= 7 ? boy(cik(p, once[i])) : 0); ek_ = ' ' + ADLAR[l.indexOf(Math.max(...l))]; } d.yer = `silah ${s.w} t=${t.toFixed(2)}${ek_}`; } if (V && x.say <= 3) console.log(a, v.toFixed(1), `silah ${s.w} · ${ad} · ${t.toFixed(2)} sn`); } }
