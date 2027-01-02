@@ -1,5 +1,5 @@
 // Saha: bomba kurma modu. Turların kuralı (BombaMaci, yalnız kuranda çalışır) ve botların tur planı (Plan). Görüntüden bağımsızdır
-import * as G from './oyun.js?v=43';
+import * as G from './oyun.js?v=44';
 const { hypot, min, max, floor, random, abs } = Math, { sees, route, nav, spot, yon } = G;
 
 /** Süreler (saniye), alanın yarıçapı, imha uzaklığı. devre: taraflar bu kadar turdan sonra değişir */

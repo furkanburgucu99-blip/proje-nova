@@ -737,3 +737,11 @@ Liste: `saha/KABUL.md`. Araçlar: `yapim/hareket-denet.mjs` (33 bin kare, eklem 
 - Uzun silahlar çömelirken, yukarı bakarken, sola ve geri giderken biraz dışarı alınır.
 
 Doğru ölçümle (denetim önce görünmeyen eski silah ağını da sayıyordu) önceki turdan bu yana: silah gövdeye 40 → 7 kare (7,4 → 4,4 cm), kafaya 25 → 5 (3,4 → 1,2 cm), kola 11 → 1, yen taşması 99 → 3 kare, bilek boşluğu 0 → 4 kare (2,8 cm; yen kısaldı).
+
+## Eldiven pozları, yen, kırpma (ölçümle)
+
+- **Bilek:** eldiven pozlarında el ön kolun geldiği yöne göre çözülmemişti. `yapim/el/coz.py` `BILEK` tablosu elin kabzadaki açısını tarayarak seçilen dönüşü tutar (tetik parmağı yerinde, el tetiğin çevresinde döner). 80°'yi aşan kare: sağ 7.023 → 3.502, sol 6.018 → 845. Kalanı kabzayı bırakmadan çevrilemiyor.
+- **Yen:** `el.js` yeni, ilk kurulan askerin dirsek yönüyle bir kez pişirip herkese veriyordu. Yön artık anahtarda. Bilek boşluğu 2,8 → 0,4 cm.
+- **Boş el:** bıçaklıyken dik yukarıda yeleğe 3,8 cm giriyordu, dışarı alındı.
+- **Kırpma:** süren kırpma baştan başlayıp kapağı bir karede açıyordu.
+- Eldivenleri yeniden üretmek: `pip install bpy numpy scipy pillow`, MakeHuman `base.obj`, `default.mhskel`, `default_weights.mhw` ve `targets/macrodetails` → `kay/`; `yapim/el/*.py` ve `yapim/kisi/kisi.py` aynı klasörde; `SAHA=.../saha python coz.py && python yaz.py cik`; `el.bin` → `saha/`, dokular → `saha/doku/`, yazılan bilek yerleri → `oyun.js` `SAG`/`SOL`.

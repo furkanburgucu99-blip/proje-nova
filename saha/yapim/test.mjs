@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 // Saha: kural testleri. node saha/yapim/test.mjs   (tarayıcı gerekmez, birkaç saniye sürer; hata varsa çıkış kodu 1)
-import assert from 'node:assert/strict'; import * as G from '../oyun.js?v=43'; import * as K from '../kosu.js?v=2';
+import assert from 'node:assert/strict'; import * as G from '../oyun.js?v=44'; import * as K from '../kosu.js?v=2';
 let n = 0, kotu = 0; const dene = (ad, f) => { try { f(); n++; } catch (e) { kotu++; console.log('OLMADI', ad, '|', e.message.split('\n')[0]); } finally { G.kural(0); G.pickMap(0); } };
 const mac = (tur = 'takim', kural = 0, boy = 1) => { G.kural(kural); const olay = [], m = new G.Match(boy, e => olay.push(e), tur); m.join('a', 'a', 0); m.join('b', 'b', 1); for (const x of m.men.values()) { m.spawn(x); x.safe = 0; } return { m, olay, a: m.men.get('a'), b: m.men.get('b') }; };
 for (let h = 0; h < G.MAPS.length; h++) {
@@ -73,7 +73,7 @@ dene('tepme alıştırması: ters çekilmezse mermiler gövdeden kaçar, tam kar
   const sik = karsi => { const a = G.arm(); a.w = 0; const s = G.fresh(0, 0, 0), l = []; let ilk = null; for (let i = 0; i < 200 && l.length < 20; i++) { const r = G.trigger(a, s, { fire: true }, 1 / 60); if (r) { const d = G.look(s.yaw, s.pitch); ilk ||= d; l.push(d); } if (karsi) { s.pitch = 0; s.yaw = 0; } } return G.drillNote(ilk, l); };
   const bos = sik(false), tam = sik(true); assert.strictEqual(bos.n, 20); assert(bos.yuzde < 40, `boş ${bos.yuzde}`); assert.strictEqual(tam.yuzde, 100); });
 // ---- Bedenin tepkileri (biyo.js) ----
-{ const { Can, bebekCapi } = await import('../biyo.js?v=1'), yeni = (z = 3) => new Can(z), dur = o => ({ p: [0, 0, 0], v: [0, 0, 0], ground: true, low: 0, ads: 0, slide: 0, dol: false, ...o }), git = (c, sn, s = dur(), hp = 100, can = true, hz = 60, L = 120) => { for (let i = 0; i < sn * hz; i++) c.adim(1 / hz, s, hp, can, L); return c; };
+{ const { Can, bebekCapi } = await import('../biyo.js?v=3'), yeni = (z = 3) => new Can(z), dur = o => ({ p: [0, 0, 0], v: [0, 0, 0], ground: true, low: 0, ads: 0, slide: 0, dol: false, ...o }), git = (c, sn, s = dur(), hp = 100, can = true, hz = 60, L = 120) => { for (let i = 0; i < sn * hz; i++) c.adim(1 / hz, s, hp, can, L); return c; };
   dene('beden: koşu nabzı, soluğu, kızarmayı artırır; durunca toparlar', () => { const c = git(yeni(), 20), n0 = c.nabiz, s0 = c.solHiz; assert(n0 > 55 && n0 < 80); git(c, 40, dur({ v: [6.5, 0, 0] })); const n1 = c.nabiz; assert(n1 > n0 + 50 && c.solHiz > s0 + 14 && c.kizar > .3, `${n0} ${n1} ${c.solHiz} ${c.kizar}`); git(c, 60); assert(c.nabiz < n1 - 20); });
   dene('beden: patlamada göz 0,1 saniyede kapanır, yarım saniyede açılır', () => { const c = git(yeni(), 3); c.kirpS = 1e9; c.irkil(1); git(c, .1); assert(c.yuz[0] > .95 && c.yuz[1] > .95); git(c, .5); assert(c.yuz[1] < .3); });
   dene('beden: vurulunca yüz 0,1 saniyede acıyı gösterir, üç saniyede geçer; az canda solar', () => { const c = git(yeni(), 3); c.vurul(1); git(c, .1, dur(), 30); assert(c.yuz[3] > .7 && c.yuz[6] > .7); git(c, 3, dur(), 30); assert(c.yuz[6] < .2 && c.solgun > .15); });

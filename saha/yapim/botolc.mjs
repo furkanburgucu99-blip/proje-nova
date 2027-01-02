@@ -1,6 +1,6 @@
 // Bot davranışı ölçümü: node saha/yapim/botolc.mjs <harita 0-3> <saniye> [oyun.js yolu]   Tarayıcı gerekmez.
 // 1) duyma: arkası dönükken ateş edilince dönme süresi  2) 2v2 botlar: iki yönden gelme, durağanlık  3) acemi gibi oynayan bota karşı sertlik
-const [, , H = 0, S = 18, F = '../oyun.js?v=43'] = process.argv; const G = await import(F); G.pickMap(+H); const { nav, spot, eye, clear, sees } = G, dt = 1 / 60;
+const [, , H = 0, S = 18, F = '../oyun.js?v=44'] = process.argv; const G = await import(F); G.pickMap(+H); const { nav, spot, eye, clear, sees } = G, dt = 1 / 60;
 let sira = 12345; Math.random = () => { sira = (sira * 1664525 + 1013904223) >>> 0; return sira / 4294967296; };   // aynı tohum, karşılaştırılabilir sonuç
 const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }, med = l => { l = [...l].sort((a, b) => a - b); return l.length ? l[l.length >> 1] : NaN; }, yz = (a, b) => b ? Math.round(100 * a / b) : 0;
 const g = nav(), yer = () => { for (; ;) { const i = g.ok[Math.random() * g.ok.length | 0]; if (g.y[i] < .1 && g.link[i].length > 5) return spot(i); } };

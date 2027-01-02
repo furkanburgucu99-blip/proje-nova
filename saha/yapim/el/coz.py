@@ -22,9 +22,15 @@ SAG={0:dict(F=(.12,.1,-1),T=(0,1,.25),c=(.018,.0,.004),te=(.006,.030,-.055)),
  7:dict(F=(.12,-.1,-1),T=(0,1,.1),c=(.02,.004,-.006),te=(.006,.018,-.074)),
  8:dict(F=(.12,.1,-1),T=(0,1,.25),c=(.018,.0,.004),te=(.006,.028,-.060)),
  9:dict(F=(.12,.08,-1),T=(0,1,.2),c=(.018,-.024,.010),te=(.005,.006,-.047),ust=-.018)}
-SOLZ={0:-.292,1:-.31,2:-.325,3:-.228,7:-.315,8:-.30}
+SOLZ={0:-.292,1:-.31,2:-.28,3:-.228,7:-.315,8:-.30}
+# bilek: el, kabzayı bırakmadan ön kolun geldiği yöne çevrilir. (yunuslama, sapma, yuvarlanma) derece, silah eksenlerinde.
+# Açılar tarandı: tetik ve parmak teması bozulmadan, gerçek dirsek yönüyle aradaki açı en küçük olan seçildi.
+BILEK={(0,'sag'):(22, 0, 0), (0,'sol'):(35, 0, 55), (1,'sag'):(25, 0, -20), (1,'sol'):(15, 0, 30), (2,'sag'):(45, 24, 0), (2,'sol'):(45, 0, 30), (3,'sag'):(32, 24, 0), (4,'sol'):(35, 0, 40), (7,'sag'):(32, 24, 0), (7,'sol'):(30, 15, 20), (8,'sag'):(22, 24, 0), (8,'sol'):(25, 0, 20), (9,'sag'):(45, 24, 0), (9,'sol'):(25, -15, 35)}
+def cevir(p,y,z):
+    (a,b,c),(x,w_,t)=np.cos(np.radians([p,y,z])),np.sin(np.radians([p,y,z]))
+    return A([[c,-t,0],[t,c,0],[0,0,1]])@A([[b,0,w_],[0,1,0],[-w_,0,b]])@A([[1,0,0],[0,a,-x],[0,x,a]])
 def is_(a):
-    w,el=a
+    w,el=a;DN=cevir(*BILEK.get((w,el),(0,0,0)))
     try:
         if el=='kav':   # sol el: şarjör (0) ya da bomba (6,7,8) tutar
             if w==0:
@@ -33,20 +39,23 @@ def is_(a):
                 q=S[w][0];V1,T1=q[0],q[1];al=Alan(V1,T1,(-.1,-.1,-.1),(.1,.1,.1));c=(V1.min(0)+V1.max(0))/2;r=coz(al,dik((.25,.2,-1),(.05,1,.15)),A((V1[:,0].min()-.004,c[1]-.012,c[2]+.01)),don=.4)
             return a,r
         if el=='sag':
-            d=SAG[w];V1,T1=ag(w);al=Alan(V1,T1,(-.07,-.12,-.13),(.09,.13,.10));m=lambda p:A(p,float)*[-1,1,1]
+            d=dict(SAG[w]);d['F']=DN@d['F'];d['T']=DN@d['T']
+            if d['te'] is not None:d['c']=A(d['te'])+DN@(A(d['c'])-d['te'])   # tetik parmağı yerinde kalsın: el tetiğin çevresinde döner
+            V1,T1=ag(w);al=Alan(V1,T1,(-.07,-.12,-.13),(.09,.13,.10));m=lambda p:A(p,float)*[-1,1,1]
             r=coz(al,dik(m(d['F']),m(d['T'])),m(d['c']),tetik=None if d['te'] is None else m(d['te']),ayna=True,ust=d.get('ust'))
         else:
+            don_=lambda F,T:dik(DN@A(F,float),DN@A(T,float))
             V1,T1=ag(w)
             if w in SOLZ:
                 z=SOLZ[w]
                 if w in(0,8):   # kundağın iki yarısı arasındaki boşluk dolu sayılır
                     k=(V1[:,2]>-.44)&(V1[:,2]<-.24)&(V1[:,1]>.03);mn,mx=V1[k].min(0),V1[k].max(0);X,Y=min(abs(mn[0]),mx[0],.024),(mn[1]+.012,mx[1]-.008);q=A([[i,j,l] for i in(-X,X) for j in Y for l in(-.42,-.25)]);f=[(0,1,3),(0,3,2),(4,6,7),(4,7,5),(0,4,5),(0,5,1),(2,3,7),(2,7,6),(0,2,6),(0,6,4),(1,5,7),(1,7,3)];T1=np.concatenate([T1,A(f)+len(V1)]);V1=np.concatenate([V1,q])
                 al=Alan(V1,T1,(-.09,-.09,z-.12),(.09,.14,z+.12));B=BVHTree.FromPolygons([tuple(map(float,a)) for a in V1],[tuple(map(int,f)) for f in T1]);y=min(h[0].y for h in (B.ray_cast(Vector((.0,-.3,z+q)),Vector((0,1,0))) for q in(-.03,-.015,0,.015,.03)) if h[0])
-                if w==0: r=coz(al,dik((.8,-.45,-.25),(.1,.2,-1)),A((-.028,.048,z)),don=.3)   # C tutuşu: avuç yanda, başparmak üstten ileri
-                else: r=coz(al,dik((.75,.25,-.72),(-.55,.35,-1)),A((-.004,y-.002,z)),don=.3)
+                if w==0: r=coz(al,don_((.8,-.45,-.25),(.1,.2,-1)),A((-.028,.048,z)),don=.3)   # C tutuşu: avuç yanda, başparmak üstten ileri
+                else: r=coz(al,don_((.75,.25,-.72),(-.55,.35,-1)),A((-.004,y-.002,z)),don=.3)
             else:
                 g=SAGR[w];M,P=fk(g['L'],g['R'],g['t']);q=deri(M,P)*[-1,1,1];V2=np.concatenate([V1,q]);T2=np.concatenate([T1,T[:,::-1]+len(V1)]);al=Alan(V2,T2,(-.10,-.13,-.12),(.07,.12,.09));d=SAG[w]
-                r=coz(al,dik((.4,-.5,-.8),(.08,.5,-1)) if w==4 else dik((.35,-.35,-1),(.1,1,-.25)),A((-.022,d['c'][1]-.012,-.012)),don=.3,w_av=.6)
+                r=coz(al,don_((.4,-.5,-.8),(.08,.5,-1)) if w==4 else don_((.35,-.35,-1),(.1,1,-.25)),A((-.022,d['c'][1]-.012,-.012)),don=.3,w_av=.6)
         return a,r
     except Exception as e:
         import traceback;traceback.print_exc();return a,None

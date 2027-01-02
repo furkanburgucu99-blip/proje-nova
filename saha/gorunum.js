@@ -1,11 +1,11 @@
 // Saha: çizim. Çatışma alanı sahne.js'te; silahlar silah.bin ve incesi silah2.bin (Quaternius, CC0; yapim/silah.py), askerler insan.js + insan.bin.gz, donanim.js + donanim.bin.gz (MakeHuman, CC0; yapim/insan), inmezse kisi.bin. Oyun kuralı bilmez.
 import { malYukle, silahMal, deriEk, katla, tetikAyir } from './silahmal.js?v=1'; import { bombaModeli, ekran, TUS, UST, BOY } from './bombamodel.js?v=1'; import { gercekYukle, cevre } from './silahgercek.js?v=4'; import { Efekt } from './silahefekt.js?v=4';
-import { Can, KANAL } from './biyo.js?v=2';
+import { Can, KANAL } from './biyo.js?v=3';
 import { insanYukle, basMal, basAg, kivrim, gozluk, telsizGolge } from './insan.js?v=8'; import { asker, askerYukle, askerMal, kolBoya } from './asker.js?v=7'; import { donanimYukle, donAg, donMal, donRenk, SINIF } from './donanim.js?v=5';
 import * as T from './three.module.min.js';
 import { kolYukle, AYAR } from './kol.js?v=10';
-import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap, akit } from './oyun.js?v=43';
-import { elYukle, elDegistir, eldiven, El, elAgi, DURUS } from './el.js?v=4';
+import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap, akit } from './oyun.js?v=44';
+import { elYukle, elDegistir, eldiven, El, elAgi, DURUS } from './el.js?v=5';
 import { bombalar } from './bomba.js?v=1';
 import { al, E } from './hareket.js?v=2';
 import { Isleme } from './isleme.js?v=1';
@@ -63,7 +63,7 @@ const silahMallari = []; let gunGeo = null, gunFine = null, gunMat = null, body 
 /** Silah ve beden dosyalarını indirir; görüntü kurulmadan önce çağrılır */
 export async function load(guns, man) {
   const yeniKol = typeof DecompressionStream === 'function' ? Promise.all(Object.keys(AYAR).map(async w => { try { kollar[w] ||= await kolYukle('saha/', +w, 1); } catch (e) { console.warn('kol inmedi', w, e); } })) : null;
-  const al = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.arrayBuffer(); }, yeni = Promise.all([insanYukle(), donanimYukle()]).catch(() => null), taranmis = askerYukle().catch(e => console.warn('asker inmedi', e)), gercek = gercekYukle(), [a, m, , , , ince] = await Promise.all([al(guns), yeni.then(y => y || al(man)), world(), elYukle('saha/', 4), dokular(), al(guns.replace('silah.', 'silah2.')).catch(() => null)]), open = b => { const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); let p = 4 + n; return [h, (A, c) => { const r = new A(b, p, c); p += r.byteLength + (-r.byteLength & 3); return r; }]; };
+  const al = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.arrayBuffer(); }, yeni = Promise.all([insanYukle(), donanimYukle()]).catch(() => null), taranmis = askerYukle().catch(e => console.warn('asker inmedi', e)), gercek = gercekYukle(), [a, m, , , , ince] = await Promise.all([al(guns), yeni.then(y => y || al(man)), world(), elYukle('saha/', 5), dokular(), al(guns.replace('silah.', 'silah2.')).catch(() => null)]), open = b => { const n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); let p = 4 + n; return [h, (A, c) => { const r = new A(b, p, c); p += r.byteLength + (-r.byteLength & 3); return r; }]; };
   let AO = null, ap = 0; try { [AO] = await Promise.all([al('saha/silah2-ao.bin?v=1').then(b => new Uint8Array(b)), malYukle()]); } catch (e) { AO = null; ince || 0; }
   const c = new T.Color(), silahlar = (d, ayri) => { const [H, cut] = open(d); return H.map((g, no) => { const l = g.parca.map(q => {
     if (!q) return null; const [n, t] = q, P = Float32Array.from(cut(Int16Array, n * 3), x => x / 20000), N = Float32Array.from(cut(Int8Array, n * 3), x => x / 127), M = cut(Uint8Array, n), I = cut(Uint16Array, t * 3), uv = new Float32Array(n * 2), col = new Float32Array(n * 3);

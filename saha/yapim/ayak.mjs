@@ -1,6 +1,6 @@
 // Ayak kayması: node saha/yapim/ayak.mjs [oyun.js yolu]. Basış evresindeki ayağın yerde kayma hızı, gövde hızının yüzdesi olarak.
 // Basış evresi adım sayacından hesaplanır (oyun.js ile aynı formül); yere yakın savrulan ayak kayma sayılmaz.
-const G = await import(process.argv[2] || '../oyun.js?v=43'); G.pickMap(0); const dt = 1 / 120;
+const G = await import(process.argv[2] || '../oyun.js?v=44'); G.pickMap(0); const dt = 1 / 120;
 for (const [ad, q, v] of [['yürüyüş', { x: 0, z: 1 }, 5], ['koşu', { x: 0, z: 1, sprint: true }, 7], ['nişanlı', { x: 0, z: 1, ads: true }, 3.2], ['çömelik', { x: 0, z: 1, low: true }, 2.5], ['yana', { x: 1, z: 0 }, 5], ['geri', { x: 0, z: -1 }, 5]]) {
   const s = G.fresh(0, 60, 0); s.p[1] = 0; s.low = q.low ? 1 : 0; s.ads = q.ads ? 1 : 0; const y = [-Math.sin(s.yaw), -Math.cos(s.yaw)]; s.v = [q.x * v, 0, -q.z * v]; let yan = 0, st = 0, e = 0, on = null, kay = 0, sure = 0, say = 0, uz = 0;
   for (let t = 0; t < 4; t += dt) { s.p[0] += s.v[0] * dt; s.p[2] += s.v[2] * dt; yan = G.yanPay(s), st = G.adimHizi(v, s.low, yan), e = s.step; s.step += v * dt * st; if (Math.floor(s.step / Math.PI) !== Math.floor(e / Math.PI)) say++; const b = G.bones(s), f = b.legs.map(l => l[2]); for (const [a, k, c] of b.legs) uz = Math.max(uz, Math.hypot(c[0] - k[0], c[1] - k[1], c[2] - k[2])); if (on) f.forEach((p, i) => { const u = (s.step + i * Math.PI) % (2 * Math.PI), du = v * dt * st, bas = G.basis(v, s.low, yan).bas; if (u < bas && u >= du) { kay += Math.hypot(p[0] - on[i][0], p[2] - on[i][2]); sure += dt; } }); on = f; }

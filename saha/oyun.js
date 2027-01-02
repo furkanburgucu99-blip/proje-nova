@@ -276,7 +276,7 @@ export const eye = s => [s.p[0], s.p[1] + lerp(1.63, 1.1, s.low), s.p[2]];
 // ---- Beden ---- çizilen iskelet ile isabet bölgeleri aynı eklemlerden çıkar; gördüğün yere ateş edersin
 const two = (a, c, l1, l2, pole) => { const d = sub(c, a), D = clamp(len(d), .05, l1 + l2 - .002), u = unit(d), x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), h = sqrt(max(0, l1 * l1 - x * x)), k = unit(add(pole, u, -dot(pole, u))); return add(add(a, u, x), k, h); };
 /** Bileklerin kabzaya göre yeri: sağa, yukarı, ileri (m); yapim/el/yaz.py hesaplar. Kol 0,53 m'dir, bilek bunu aşmaz */
-const SAG = [[.026, .002, -.101], [.043, .054, -.112], [.027, .013, -.092], [.03, -.025, -.076], [.015, -.009, -.094], [.015, .043, -.091], [0, 0, 0], [.033, .021, -.058], [.019, -.019, -.098], [.03, -.045, -.09]], SOL = [[-.091, .072, .28], [-.068, -.035, .276], [-.065, .005, .265], [-.076, .027, .201], [-.083, .03, -.048], [0, 0, 0], [0, 0, 0], [-.058, .017, .304], [-.069, .027, .261], [-.062, -.024, -.06]];
+const SAG = [[.022, -.027, -.102], [.052, .019, -.123], [.031, -.073, -.099], [.035, -.068, -.058], [.015, -.009, -.094], [.015, .043, -.091], [0, 0, 0], [.049, -.025, -.042], [.048, -.019, -.057], [.057, -.078, -.048]], SOL = [[-.071, .03, .23], [-.027, -.059, .266], [-.024, -.042, .257], [-.076, .027, .201], [-.056, -.059, -.054], [0, 0, 0], [0, 0, 0], [-.051, -.011, .245], [-.039, -.009, .263], [-.07, -.083, -.053]];
 /** Kabzanın göğüs üstündeki yüksekliği: nişangâh göz hizasına gelir */
 const KAB = [.095, .15, .135, .07, .13, .08, .1, .12, .095, .155];
 const OMUZ = { 0: [.02, .02, .04], 1: [.02, 0, 0], 2: [.04, .04, .04], 3: [.04, 0, .02], 7: [.02, .02, .02], 8: [.02, .02, .02] };
@@ -369,7 +369,7 @@ export function bones(s) {
   if (tep > .01) { gaim = unit(add(gaim, U, .09 * tep)); up = cross(gr, gaim); }   // sekme: namlu kalkar, silah omza oturur
   // OMUZ: dipçik omuz ve yelekten dışarıda kalsın diye silah başına kaydırma (sağa, yukarı, ileri; m). Ölçüm: yapim/goruntu/denet.cjs OPT=1
   // uzun silah çömelirken, yukarı bakarken, sola ve geri giderken yeleğe giriyordu: bu duruşlarda biraz daha dışarı alınır
-  const dis = kisa || bicak || s.w === 1 || s.w === 3 ? 0 : min(1, c + (s.w === 2 ? yum(.55, 1.2, s.pitch) : yum(.3, 1, s.pitch)) + (s.w === 8 || s.w === 0 ? 1 : .7) * min(1, max(0, -don_) / .8) + (s.w === 2 ? 0 : max(0, -fwL) * min(1, hiz / 3))), om = (OMUZ[s.w] || [0, 0, 0]).map((v, i) => v + [.028, 0, .02][i] * dis), nisanda = add(add(add(chest, aim, (kisa ? .4 : bicak ? .3 : .25) + om[2]), r, (bicak ? .2 : kisa ? .03 : .085) + om[0]), cross(r, aim), (KAB[s.w] ?? .1) - .03 * (1 - (s.ads || 0)) + om[1]);
+  const dis = kisa || bicak || s.w === 1 || s.w === 3 ? 0 : min(1, c + (s.w === 2 ? yum(.55, 1.2, s.pitch) : yum(.3, 1, s.pitch)) + (s.w === 8 || s.w === 0 ? 1 : .7) * min(1, max(0, -don_) / .8) + (s.w === 2 ? 0 : max(0, -fwL) * min(1, hiz / 3))), om = (OMUZ[s.w] || [0, 0, 0]).map((v, i) => v + (s.w === 2 ? [.028, 0, .02] : [.035, 0, .045])[i] * dis), nisanda = add(add(add(chest, aim, (kisa ? .4 : bicak ? .3 : .25) + om[2]), r, (bicak ? .2 : kisa ? .03 : .085) + om[0]), cross(r, aim), (KAB[s.w] ?? .1) - .03 * (1 - (s.ads || 0)) + om[1]);
   const dik = kisa ? max(0, aim[1]) : 0;   // yukarı nişanda tabanca yüzün önüne uzanır
   let grip0 = add(add(nisanda, f, .24 * dik), U, .1 * dik);
   // dik nişanda uzun silah yüzün içinden geçmez: öne (yukarı bakarken biraz da aşağı) açılır
@@ -381,7 +381,7 @@ export function bones(s) {
   if (askida) grip = lerp3(grip, yer(.0, -.2, .2), hk);
   if (tep > .01) grip = add(grip, aim, -.045 * tep);
   // bıçakta hazır duruş: bıçak eli belden yukarıda önde, boş el göğsün önünde korumada
-  let sag = bicak ? yer(.24, -.17, .27) : gun(SAG[s.w] || SAG[0]), sol = bicak ? yer(-.12, -.13, .23) : gun(SOL[s.w] || SOL[0]);
+  let sag = bicak ? yer(.24, -.17, .27) : gun(SAG[s.w] || SAG[0]), sol = bicak ? yer(-.12 - .06 * yum(.6, 1.2, s.pitch), -.13, .23 + .06 * yum(.6, 1.2, s.pitch)) : gun(SOL[s.w] || SOL[0]);
   const elde = (p, e) => { const d = sub(p[e], p[H_.E.ch]); return yerel(chest, d, 1); };
   if (salla) { let el = [0, 0, 0], top = 0; for (const [ad, w] of W) if (ad !== 'comel') { el = add(el, elde(H_.al(ad === 'depar' ? 'Sprint_Loop' : ad === 'kos' ? 'Jog_Fwd_Loop' : 'Walk_Loop', evre, true), H_.E.hL), w); top += w; }
     if (top) sol = lerp3(sol, add([0, 0, 0], el, 1 / top), salla);
