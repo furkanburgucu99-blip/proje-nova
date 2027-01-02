@@ -19,8 +19,9 @@ Kural: bir satır ancak ölçülen sayısı sınırın altındaysa "geçti" say�
 | silah | nişanda rakip görünür | goruntu/nisan.cjs | geçti (1° dairede %0) |
 | kıyafet | el yeleğe ya da kafaya girmez | goruntu/denet.cjs | geçti (en çok 1,4 cm) |
 | silah | namlu ateşi namlunun ucunda | goruntu/denet.cjs | geçti (0 cm) |
-| kıyafet | yürürken bacak, kol, yelek iç içe geçmez (ağ düzeyinde, hareket hâlinde) | yok | ölçülmedi |
+| kıyafet | yürürken ön kol yeleğe, bacak bacağa girmez (hareketin 8 anı) | `HAREKET=1 goruntu/denet.cjs` | bacak geçti (0 / 144); ön kol 1 kare 2,9 cm (bıçak, sağa) |
 | yüz | kırpma sıklığı ve süresi, kapak sıçramaz, kaslar sınırda | yuz-denet.mjs | geçti (dakikada 10-27, 0,13 sn, sıçrama 0,30) ; ifadenin güzelliği gözle bakılır |
-| efekt | namlu alevi, duman, kovan, mermi izi, kan | yok | ölçülmedi |
+| efekt | namlu alevi namlu ucunda, kovan silahtan çıkar | goruntu/efekt.cjs | geçti (alev 0 cm boyda, en çok 2,9 cm yanda ve namlu yüzünün içinde; kovan 1,4 cm) |
+| efekt | duman, mermi izi, kan, patlamanın görünüşü | yok | ölçülemez, gözle bakılır |
 | fizik | mermi düşüşü, sekme, bomba, çarpışma | test.mjs (kısmen) | ayrıca taranmadı |
 | başarım | telefonda kare hızı ve görünüş | kullanıcı cihazı | ölçülmedi |

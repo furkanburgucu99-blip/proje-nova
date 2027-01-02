@@ -13,7 +13,10 @@ const SINIR = { 'namlu-ucu': 4, 'silah>govde': 2, 'silah>kafa': 1, 'silah>kol': 
 const DURUM = [['dur', {}], ['nisan', { ads: 1 }], ['cok', { low: 1 }], ['kos', { v: [0, 0, -5], step: 1.3 }], ['geri', { v: [0, 0, 4], step: 2.2 }], ['sag', { v: [5, 0, 0], step: 1 }], ['sol', { v: [-5, 0, 0], step: 2.6 }],
   ['yukari', { pitch: .6 }], ['tepe', { pitch: 1.2 }], ['asagi', { pitch: -.6 }], ['dip', { pitch: -1.2 }], ['zipla', { hava: .25 }]];
 const KARELER = [];
-for (const w of [0, 1, 2, 3, 7, 8, 4, 9, 5]) for (const [ad, a] of DURUM) if (!SEC.length || SEC.includes(`w${w}_${ad}`)) KARELER.push({ ad: `w${w}_${ad}`, a: { x: 0, yaw: 0, w, v: [0, 0, 0], ...a } });
+// HAREKET=1: yürüyüş döngüsünün sekiz anında kıyafetin kendi içine girmesi (ön kol yeleğe, bacak bacağa)
+const HAREKET = !!process.env.HAREKET;
+if (HAREKET) { DURUM.length = 0; for (const [ad, a] of [['yuru', { v: [0, 0, -2] }], ['kos', { v: [0, 0, -5] }], ['geri', { v: [0, 0, 3] }], ['sag', { v: [4, 0, 0] }], ['sol', { v: [-4, 0, 0] }], ['comyuru', { v: [0, 0, -1.5], low: 1 }]]) for (let i = 0; i < 8; i++) DURUM.push([ad + i, { ...a, step: i * Math.PI / 4 }]); Object.keys(SINIR).forEach(k => delete SINIR[k]); Object.assign(SINIR, { 'onkol>govde': 2, 'bacak>bacak': 2 }); }
+for (const w of (HAREKET ? [0, 4, 5] : [0, 1, 2, 3, 7, 8, 4, 9, 5])) for (const [ad, a] of DURUM) if (!SEC.length || SEC.includes(`w${w}_${ad}`)) KARELER.push({ ad: `w${w}_${ad}`, a: { x: 0, yaw: 0, w, v: [0, 0, 0], ...a } });
 
 // ---- sayfada çalışan ölçüm ----
 function olc(ad) {
@@ -27,11 +30,14 @@ function olc(ad) {
     return T;
   };
   // gövde üçgenleri köşelerin ağır kemiğine göre ayrılır
-  const govde = [], kafa = [], kol = [[], []];
+  const govde = [], kafa = [], kol = [[], []], onkol = [[], []], bacak = [[], []], baldir = [[], []];
   {
     const g = B.mesh.geometry, b = g.attributes.skinIndex, wg = g.attributes.skinWeight, I = g.index.array, T = dunya(B.mesh);
+    const kemikNo = i => { let j = 0, en = wg.getX(i); [wg.getY(i), wg.getZ(i), wg.getW(i)].forEach((x, k) => { if (x > en) { en = x; j = k + 1; } }); return [b.getX(i), b.getY(i), b.getZ(i), b.getW(i)][j]; };
     const sinif = i => { let j = 0, en = wg.getX(i); [wg.getY(i), wg.getZ(i), wg.getW(i)].forEach((x, k) => { if (x > en) { en = x; j = k + 1; } }); const k = [b.getX(i), b.getY(i), b.getZ(i), b.getW(i)][j]; return k <= 3 || k === 6 || k === 14 ? 'g' : k <= 5 ? 'k' : k >= 7 && k <= 9 ? 'L' : k >= 15 && k <= 17 ? 'R' : 'b'; };
-    T.forEach((t, n) => { const s = [0, 1, 2].map(j => sinif(I[n * 3 + j])), c = s[0] === s[1] || s[0] === s[2] ? s[0] : s[1]; if (c === 'g') govde.push(t); else if (c === 'k') kafa.push(t); else if (c === 'L') kol[0].push(t); else if (c === 'R') kol[1].push(t); });
+    T.forEach((t, n) => { const s = [0, 1, 2].map(j => sinif(I[n * 3 + j])), c = s[0] === s[1] || s[0] === s[2] ? s[0] : s[1]; if (c === 'g') govde.push(t); else if (c === 'k') kafa.push(t); else if (c === 'L') kol[0].push(t); else if (c === 'R') kol[1].push(t);
+      // ayrı listeler: ön kol ve bacaklar (kemik sırası: sol 6-13, sağ 14-21)
+      const kk = [0, 1, 2].map(j => kemikNo(I[n * 3 + j])).sort((a, b) => a - b)[1]; if (kk === 8 || kk === 16) onkol[kk > 8 ? 1 : 0].push(t); for (const i of [0, 1]) { const o = i * 8; if (kk >= 10 + o && kk <= 13 + o) bacak[i].push(t); if (kk >= 11 + o && kk <= 13 + o) baldir[i].push(t); } });
   }
   const agac = o => { const l = []; o.traverse(x => { if (x.isMesh && x.visible && x.layers.mask & 1 && x.geometry.attributes.position) l.push(...dunya(x)); });   /* 0. katmanı kapalı ağ (eski basit silah) kameraya çizilmez: ölçülmez */ return l; };
   const silah = B.guns.find(x => x?.visible), S = silah ? agac(silah) : [], el = B.fists.map(f => f.visible ? dunya(f) : []);
@@ -57,6 +63,8 @@ function olc(ad) {
     return OPT.map(([r, u, f]) => icinde(A.map(p => ekle(ekle(ekle(p, b.gr, r), b.up, u), b.gaim, f)), T).cm);
   }
   const S1 = ornek(S, .02), E = el.map(t => ornek(t, .015)), sonuc = {};
+  if (ad.match(/_(yuru|kos|geri|sag|sol|comyuru)\d$/)) { const O = onkol.map(t => ornek(t, .02)), K = baldir.map(t => ornek(t, .02));
+    sonuc['onkol>govde'] = [0, 1].map(i => icinde(O[i], govde)).sort((a, b) => b.cm - a.cm)[0]; sonuc['bacak>bacak'] = [0, 1].map(i => icinde(K[i], bacak[1 - i])).sort((a, b) => b.cm - a.cm)[0]; return sonuc; }
   sonuc['silah>govde'] = icinde(S1, govde);
   sonuc['silah>kafa'] = icinde(S1, kafa);
   sonuc['silah>kol'] = [0, 1].map(i => icinde(S1, kol[i])).sort((a, b) => b.cm - a.cm)[0];

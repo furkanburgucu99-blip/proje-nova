@@ -200,7 +200,7 @@ export class KolSilah {
     if (!govde) return;   // yalnız kol (bomba atışı)
     this.agiz = this.merkez(P.silencer || P.muzzlebreak || govde, new T.Vector3(), -1).toArray();
     const namlu = this.agiz; if (!P.silencer && !P.muzzlebreak && P.base) namlu[0] = 0;
-    const pk = P.lid || P.bolt || govde; this.pencere = this.merkez(pk, v).toArray(); this.pencere[0] += .02;
+    const pk = P.lid || P.bolt || govde; this.pencere = this.merkez(pk, v).toArray(); this.pencere[0] = Math.max(this.pencere[0] + .02, .02);   // kovan silahın sağ yanından çıkar, içinden değil
     if (P.lens) { this.nisan = this.merkez(P.lens).toArray(); return; }
     // demir nişangâh: gövdenin (tabancada sürgünün) eksene yakın en yüksek noktası
     let y = -1; const z = []; this.kok.updateMatrixWorld(true);

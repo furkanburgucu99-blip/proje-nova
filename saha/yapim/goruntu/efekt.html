@@ -1,0 +1,13 @@
+<script type="module">
+// efekt.cjs açar: her silahta namlu alevinin noktası namlunun ucuna, kovanın çıktığı nokta silahın gövdesine ne kadar uzak (cm)
+import * as T from '../../three.module.min.js'; import { kolYukle } from '../../kol.js?v=10';
+const out = {};
+for (const w of [0, 1, 2, 3, 4, 7, 8, 9]) {
+  const k = await kolYukle('../../../saha/', w, 1); k.kare(0); k.kok.updateMatrixWorld(true);
+  const P = k.parca, v = new T.Vector3(), L = [], U = [];
+  for (const m of [P.base, P.slide, P.bolt, P.lid, P.silencer, P.muzzlebreak, P.barrel, P.mag, P.scope].filter(Boolean)) { const n = m.geometry.attributes.position.count, q = []; for (let i = 0; i < n; i++) { m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld); k.kok.worldToLocal(v); L.push(v.toArray()); q.push(v.clone()); } const I = m.geometry.index?.array, N = I ? I.length : n; for (let i = 0; i < N; i += 3) U.push(new T.Triangle(q[I ? I[i] : i], q[I ? I[i + 1] : i + 1], q[I ? I[i + 2] : i + 2])); }
+  const on = Math.min(...L.map(p => p[2])), uc = L.filter(p => p[2] < on + .006), orta = [0, 1].map(j => (Math.min(...uc.map(p => p[j])) + Math.max(...uc.map(p => p[j]))) / 2), a = k.agiz, c = k.pencere;
+  out[w] = { boyda: +((a[2] - on) * 100).toFixed(1), yanda: +(Math.hypot(a[0] - orta[0], a[1] - orta[1]) * 100).toFixed(1), kovan: +(Math.min(...U.map(t => t.closestPointToPoint(new T.Vector3(...c), v).distanceTo(new T.Vector3(...c)))) * 100).toFixed(1), pencereZ: +((c[2] - on) * 100).toFixed(0), boy: +((Math.max(...L.map(p => p[2])) - on) * 100).toFixed(0) };
+}
+window.out = out;
+</script>
