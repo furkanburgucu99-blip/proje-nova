@@ -12,7 +12,7 @@ const parca = (a, b, c, d) => { let en = 9; for (let i = 0; i <= 12; i++) { cons
 const ham = readFileSync(new URL('../el.bin', import.meta.url)), H = JSON.parse(ham.subarray(4, 4 + ham.readUInt32LE(0)).toString());
 const dondur = (v, [x, y, z, w]) => { const t = [2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])]; return [v[0] + w * t[0] + y * t[2] - z * t[1], v[1] + w * t[1] + z * t[0] - x * t[2], v[2] + w * t[2] + x * t[1] - y * t[0]]; };
 // silah modelinin kendi eli için doğal ön kol: bilekten dirseğe [sağ el, sol el] (sağ, yukarı, ileri), birinci şahıs modelinden ölçüldü
-const DOGAL = { 0: [[.199, -.164, -.966], [-.558, -.658, -.506]], 1: [[.688, -.225, -.69], [-.511, -.596, -.619]], 2: [[.139, -.188, -.972], [-.474, -.636, -.609]], 3: [[.556, -.126, -.822], [-.508, -.513, -.693]], 4: [[.484, -.223, -.847], [-.555, -.222, -.802]], 7: [[.553, -.146, -.82], [-.473, -.407, -.782]], 8: [[.55, -.161, -.82], [-.462, -.454, -.762]], 9: [[.385, -.183, -.905], [-.555, -.222, -.802]] };
+const DOGAL = { 0: [[.199, -.164, -.966], [-.558, -.658, -.506]], 1: [[.688, -.225, -.69], [-.511, -.596, -.619]], 2: [[.607, -.165, -.778], [-.474, -.636, -.609]], 3: [[.556, -.126, -.822], [-.508, -.513, -.693]], 4: [[.484, -.223, -.847], [-.555, -.222, -.802]], 7: [[.553, -.146, -.82], [-.473, -.407, -.782]], 8: [[.55, -.161, -.82], [-.462, -.454, -.762]], 9: [[.385, -.183, -.905], [-.555, -.222, -.802]] };
 /** i: 0 sol, 1 sağ. Boş ya da serbest elde (bıçağın sol eli, şarjör, atış) eldiven bileği izler: ölçülmez */
 function el(b, s, i) {
   if (b.bos?.[i] || !i && (s.w === 5 || b.dol)) return null; const d = H.durus[s.w + (i ? 'sag' : 'sol')]; if (!d) return null;

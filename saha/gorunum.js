@@ -75,7 +75,7 @@ export async function load(guns, man) {
   // askerin silahı da aynı model: namlu ekseni eski tutuşa oturur, tetik tutan elin hemen önünde kalır
   for (const w in kollar) { const k = kollar[w]; if (!k || govdeler[w]) continue;
     if (w === '5') { govdeler[w] = { yer: [0, 0, 0], ag: bicakDuzelt(k.govde()) }; continue; }
-    const namlu = GUN[w].muzzle[1] - k.agiz[1], yer = [0, namlu || .02, -.035]; govdeler[w] = { yer, ag: k.govde(), eller: k.eller() }; if (w === '2') delete govdeler[w].eller.sag;   /* keskin nişancının sağ eli eldivendir (oyun.js EKSEN) */ for (const e of Object.values(govdeler[w].eller)) { e.geo.translate(...yer); e.bilek.add(V(yer)); } GUN[w].muzzle = [0, k.agiz[1] + yer[1], k.agiz[2] + yer[2]]; }
+    const namlu = GUN[w].muzzle[1] - k.agiz[1], yer = [0, namlu || .02, -.035]; govdeler[w] = { yer, ag: k.govde(), eller: k.eller() }; for (const e of Object.values(govdeler[w].eller)) { e.geo.translate(...yer); e.bilek.add(V(yer)); } GUN[w].muzzle = [0, k.agiz[1] + yer[1], k.agiz[2] + yer[2]]; }
   // modelin tabancasında sol el boşta durur: destek eli toplu tabancanınkinden alınır, sağ ele göre aynı yere konur (oyun.js SOL)
   { const a = govdeler[4]?.eller, b = govdeler[9]?.eller; if (a?.sag && b?.sag && b.sol) { const d = a.sag.bilek.clone().sub(b.sag.bilek); a.sol = { ...b.sol, geo: b.sol.geo.clone().translate(d.x, d.y, d.z), bilek: b.sol.bilek.clone().add(d) }; a.sol.geo.ortak = true; } }
   await taranmis;

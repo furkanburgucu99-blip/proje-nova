@@ -768,3 +768,6 @@ Doğru ölçümle (denetim önce görünmeyen eski silah ağını da sayıyordu)
 - Silah tutuşu (üçüncü şahıs): ön kolun hedefi eldivenin birinci şahıs modelinde çizildiği yöndür; sapma en çok 32°, sağ üst kol düşeyden en çok yaklaşık 55°; koşarken silah göğse, bilekler rahat kalacak biçimde alınır. Dipçik omuz çukurundadır (eklemden en çok 8 cm yukarıda), baş dipçiğe eğilir. İkisi de testle korunur.
 
 - Ajian-Motion (MIT) incelendi: silah hareketi yok, veri alınmadı. İki ölçü fikri `hareket-denet.mjs`'e yeniden yazıldı: tek karelik sıçrama (beş karelik yoldan sapma) ve dururken ağırlık merkezi. Bunlar savrulan ayağın donup fırlamasını yakaladı: klipteki geriye savruluş iki yerde sert kırpılıyordu, yumuşatma da hızlı ayağı "sıçrama" sanıp bütün gövdeyi donduruyordu.
+- Keskin nişancının sağ eli de artık silah modelinin kendi elidir: eldiven (`el.bin`) kabzayı kavramıyor, parmaklar açık duruyordu.
+- Kayarken yere yatan diz döşemenin içine giriyordu (yaklaşık 7 cm); artık yerin üstünde kalacak kadar öne döner. Ayağın ileri uzanışı gövdenin inişinden uzun sürer.
+- Bacağın yumuşak uzama sınırı 0,87 m'dir: daha aşağısı ayağı yerde kaydırıyor.
