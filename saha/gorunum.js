@@ -211,9 +211,14 @@ class Fall {
   klibe(p, f, r, low) { this.klip = { p: p.slice(), f, r, ilk: this.all.map(q => q.slice()), u0: low > .5 ? .3 : .02 }; }
   surKlip() {
     const k = this.klip, u = Math.min(1, k.u0 + this.t * .55), P = al('Death01', u), w = Math.min(1, this.t / .22);
-    const E_ = E, dunya = v => [k.p[0] + k.r[0] * v[0] + k.f[0] * v[2], k.p[1] + Math.max(.07, v[1]), k.p[2] + k.r[2] * v[0] + k.f[2] * v[2]];
+    const E_ = E, dunya = v => [k.p[0] + k.r[0] * v[0] + k.f[0] * v[2], k.p[1] + Math.max(.07, Math.min(v[1], Math.max(.08, P[E_.pel][1]) + .3)), k.p[2] + k.r[2] * v[0] + k.f[2] * v[2]];
     const b = this.b, hedef = [P[E_.pel], P[E_.ch], P[E_.nk], P[E_.hd], P[E_.shL], P[E_.elL], P[E_.hL], P[E_.shR], P[E_.elR], P[E_.hR], P[E_.hipL], P[E_.kneeL], P[E_.footL], P[E_.hipR], P[E_.kneeR], P[E_.footR]];
     this.all.forEach((q, i) => { const h = dunya(hedef[i]); for (let n = 0; n < 3; n++) q[n] = k.ilk[i][n] + (h[n] - k.ilk[i][n]) * w; });
+    // klipte kollar iki yana cetvel gibi açılır: eller gövdeye biraz toplanır, dirsek kırık kalır
+    const c = Math.min(1, this.t * 1.4) * .3;
+    for (const [o, d, e] of b.arms) { const l1 = vec.len(vec.sub(d, o)), l2 = vec.len(vec.sub(e, d)), h = [0, 1, 2].map(i => e[i] + (b.hip[i] - e[i]) * c), v = vec.sub(h, o), D = Math.max(.05, Math.min(l1 + l2 - .002, vec.len(v))), u = vec.unit(v), x = (l1 * l1 - l2 * l2 + D * D) / (2 * D), y = Math.sqrt(Math.max(0, l1 * l1 - x * x));
+      let p = vec.sub(d, o); const n = p[0] * u[0] + p[1] * u[1] + p[2] * u[2]; p = vec.unit([p[0] - u[0] * n, p[1] - u[1] * n - .02, p[2] - u[2] * n]);
+      for (let i = 0; i < 3; i++) { d[i] = o[i] + u[i] * x + p[i] * y; e[i] = o[i] + u[i] * D; } d[1] = Math.max(.05, d[1]); e[1] = Math.max(.05, e[1]); }
     b.r = vec.unit(vec.sub(b.arms[1][0], b.arms[0][0]));
   }
   step(dt) {
@@ -221,10 +226,12 @@ class Fall {
     for (let n = 0; n < 5; n++) { for (const [a, b, l, s] of this.bond) { const d = vec.sub(b, a), e = vec.len(d) || .001, k = (e - l) / e * .5 * s; for (let i = 0; i < 3; i++) { a[i] += d[i] * k; b[i] -= d[i] * k; } }
       for (const [a, , c] of this.b.legs) { const d = vec.sub(c, a), e = vec.len(d) || .001; if (e < .65) { const k = (.65 - e) / e * .35; for (let i = 0; i < 3; i++) { c[i] += d[i] * k; a[i] -= d[i] * k * .3; } } }   // diz tam katlanıp bacak gövdenin altında kalmaz
       for (const [a, , c] of this.b.arms) { const d = vec.sub(c, a), e = vec.len(d) || .001; if (e < .2) { const k = (.2 - e) / e * .5; for (let i = 0; i < 3; i++) { c[i] += d[i] * k; a[i] -= d[i] * k * .3; } } }   // el omza yapışmaz: dirsek en çok 140° kapanır
+      for (const [o, , c] of this.b.arms) { let d = vec.sub(c, o), e = vec.len(d) || .001; if (e > .495) { const k = (e - .495) / e * .12; for (let i = 0; i < 3; i++) c[i] -= d[i] * k; }   // gevşek kolun dirseği hafif kırık kalır
+        d = vec.sub(c, this.b.hip); e = vec.len(d) || .001; if (e > .58) { const k = (e - .58) / e * .04; for (let i = 0; i < 3; i++) c[i] -= d[i] * k; } }   // kollar iki yana dümdüz açık kalmaz
       { const [sol, sag] = this.b.legs, sag_ = vec.unit([this.b.r[0], 0, this.b.r[2]]); for (const j of [1, 2]) { const ara = (sag[j][0] - sol[j][0]) * sag_[0] + (sag[j][2] - sol[j][2]) * sag_[2]; if (ara < .2) { const k = (.2 - ara) * .25; for (const i of [0, 2]) { sag[j][i] += sag_[i] * k; sol[j][i] -= sag_[i] * k; } } } }   // dizler ve bilekler çaprazlanmaz
       all.forEach((p, i) => { const r = i === 3 ? .13 : i < 3 ? .14 : .07; for (const q of BOXES) { if (p[0] + r <= q.a[0] || p[0] - r >= q.b[0] || p[1] + r <= q.a[1] || p[1] - r >= q.b[1] || p[2] + r <= q.a[2] || p[2] - r >= q.b[2]) continue; const w = [q.b[1] + r - p[1], p[0] + r - q.a[0], q.b[0] + r - p[0], p[2] + r - q.a[2], q.b[2] + r - p[2]], m = Math.min(...w), k = w.indexOf(m); if (k === 0) { p[1] += m; old[i][0] = lerp(old[i][0], p[0], .35); old[i][2] = lerp(old[i][2], p[2], .35); } else if (k < 3) p[0] += k === 1 ? -m : m; else p[2] += k === 3 ? -m : m; } }); }
     // son söz kemiklerin: alt sınır ve kutu kuralları uzattıysa kol ve bacak boyuna geri döner
-    for (let n = 0; n < 4; n++) for (const [a, b, l] of this.bond) if (this.kemikler.has(a) && this.kemikler.has(b)) { const d = vec.sub(b, a), e = vec.len(d) || .001, k = (e - l) / e * .5; for (let i = 0; i < 3; i++) { a[i] += d[i] * k; b[i] -= d[i] * k; } }
+    for (let n = 0; n < 8; n++) for (const [a, b, l] of this.bond) if (this.kemikler.has(a) && this.kemikler.has(b)) { const d = vec.sub(b, a), e = vec.len(d) || .001, k = (e - l) / e * .5; for (let i = 0; i < 3; i++) { a[i] += d[i] * k; b[i] -= d[i] * k; } }
     this.b.r = vec.unit(vec.sub(this.b.arms[1][0], this.b.arms[0][0]));
   }
 }
