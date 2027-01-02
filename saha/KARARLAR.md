@@ -765,4 +765,5 @@ Doğru ölçümle (denetim önce görünmeyen eski silah ağını da sayıyordu)
 - Katılık: karakterler birbirini iter (`ayril`; en az yol yan yana .66 m, yüz yüze .98 m). Çizimde görünüp kutusu olmayan yüzeyler (çalı, servi, ağaç tacı, eğimli çatı) ölçümle bulunup `dolgu.js`'e yazıldı (`yapim/goruntu/gecis.cjs`); yalnız yürüyeni durdurur, mermi ve bot görüşü değişmez.
 - Askerin eldiveni: birinci şahıs modelinin manşeti kaldırıldı, yen bileğe kadar iner.
 - Dijital nişangâh: uzun silahta holografik gövde, tabanca ve magnumda sürgüye oturan mini; ayakların arası açık, ağır makinelide üst kapakla kalkar. Keskin ve menzillide kendi dürbünü kalır, bıçakta yok.
+- Silah tutuşu (üçüncü şahıs): ön kolun hedefi eldivenin birinci şahıs modelinde çizildiği yöndür; sapma en çok 32°, sağ üst kol düşeyden en çok 63°. Dipçik omuz çukurundadır (eklemden en çok 8 cm yukarıda), baş dipçiğe eğilir. İkisi de testle korunur.
 

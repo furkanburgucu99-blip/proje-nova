@@ -2,7 +2,7 @@
 //   node saha/yapim/hareket-denet.mjs            özet tablo
 //   node saha/yapim/hareket-denet.mjs -v         sınırı aşan ilk örnekler
 import { readFileSync } from 'node:fs';
-const G = await import('../oyun.js?v=46'), V = process.argv.includes('-v');
+const G = await import('../oyun.js?v=47'), V = process.argv.includes('-v');
 const ek = (a, b) => a.map((x, i) => x + b[i]), cik = (a, b) => a.map((x, i) => x - b[i]), ic = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], boy = a => Math.hypot(...a), birim = a => a.map(x => x / (boy(a) || 1));
 const aci = (a, b) => Math.acos(Math.max(-1, Math.min(1, ic(birim(a), birim(b))))) * 180 / Math.PI;
 /** iki doğru parçasının en yakın uzaklığı */
