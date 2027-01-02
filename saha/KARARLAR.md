@@ -745,3 +745,12 @@ Doğru ölçümle (denetim önce görünmeyen eski silah ağını da sayıyordu)
 - **Boş el:** bıçaklıyken dik yukarıda yeleğe 3,8 cm giriyordu, dışarı alındı.
 - **Kırpma:** süren kırpma baştan başlayıp kapağı bir karede açıyordu.
 - Eldivenleri yeniden üretmek: `pip install bpy numpy scipy pillow`, MakeHuman `base.obj`, `default.mhskel`, `default_weights.mhw` ve `targets/macrodetails` → `kay/`; `yapim/el/*.py` ve `yapim/kisi/kisi.py` aynı klasörde; `SAHA=.../saha python coz.py && python yaz.py cik`; `el.bin` → `saha/`, dokular → `saha/doku/`, yazılan bilek yerleri → `oyun.js` `SAG`/`SOL`.
+
+## Açık maddelerin kapatılması (ölçümle)
+
+- **Bilek:** dirsek, omuz-bilek ekseni çevresinde her silahın rahat yönüne döner (`oyun.js` `dirsekCevir`, `BILEK`; el yerinden oynamaz). Pompalının sağ eli yeniden çözüldü (`coz.py` `KAY`; karşılığında avuçta 8 mm boşluk). 80° üstü kare: sağ 3.502 → 0, sol 845 → 0.
+- **Yeni eldiven pozu üretilirse** `oyun.js` `BILEK` tablosu `el.bin`'den yeniden hesaplanmalı; `hareket-denet.mjs` bozulursa ilk buraya bakılır.
+- **Silah yeleğe:** sola yürürken, koşarken ve tepeye bakarken silah başına küçük kaydırma (`SOLA`, `TEPE`, `KOS`). 108 duruşta sorunlu kare: gövde 5 → 1, kafa 4 → 1, kol 2 → 0. Kalan pompalı sola yürüyüşü: daha çok kaydırınca destek eli eldivenden kopuyor (4 cm sınırı).
+- Bıçakla sağa yürürken sol ön kol yeleğe 2,9 cm giriyordu: dirsek dışarı alındı (0).
+- **Sıçrama, diz:** akışta kol, bacak ve gövdeye ayrı kare sınırı; düzleşen kolun dirseği kare başına en çok 9 cm döner; bacak çok katlanmaz.
+- **Ölüm:** kemikler son adımda boyuna döner. "Yatmayan" 6 ölü sandığın üstünde yatıyordu; denetim artık altındaki zemine göre ölçer.

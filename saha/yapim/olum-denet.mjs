@@ -21,7 +21,9 @@ for (const w of [0, 4, 5]) for (const [ad, durum] of [['dur', {}], ['çömelik',
   let once = null, hareket = 0;
   for (let i = 0; i < 180; i++) { f.step(1 / 60); if (i < 2) continue; OLCU.forEach(([, sinir, , g], n) => { const v = g(f.b, b0), x = sonuc[n]; x.n++; if (v > x.en) { x.en = v; x.yer = `silah ${w} ${ad} yön ${y * 45}° güç ${guc} t=${(i / 60).toFixed(2)}`; } if (v > sinir) x.say++; });
     const p = [f.b.hip, f.b.head, ...f.b.arms.map(a => a[2]), ...f.b.legs.map(l => l[2])].map(p => p.slice()); if (i > 160 && once) hareket = Math.max(hareket, ...p.map((x, k) => boy(cik(x, once[k])))); once = p; }
-  if (f.b.head[1] > .6 || f.b.hip[1] > .6) son.yatmıyor++; if (hareket > .01) son.titriyor++;
+  // sandığın üstüne düşen sandıkta yatar: yükseklik altındaki zemine göre ölçülür
+  const zemin = p => Math.max(0, ...G.BOXES.filter(q => p[0] > q.a[0] - .15 && p[0] < q.b[0] + .15 && p[2] > q.a[2] - .15 && p[2] < q.b[2] + .15 && q.b[1] < p[1]).map(q => q.b[1]));
+  if ([f.b.head, f.b.hip].some(p => p[1] - zemin(p) > .6)) son.yatmıyor++; if (hareket > .01) son.titriyor++;
 }
 console.log(`${adet} düşüş`); console.log('ölçü                          sınır   sorunlu kare %   en kötü');
 OLCU.forEach(([a, sinir, br], n) => { const x = sonuc[n]; console.log(a.padEnd(28), String(sinir + br).padStart(6), (100 * x.say / x.n).toFixed(1).padStart(10), `   ${x.en.toFixed(1)}${br}  ${x.say ? x.yer : ''}`); });

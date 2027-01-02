@@ -25,7 +25,9 @@ SAG={0:dict(F=(.12,.1,-1),T=(0,1,.25),c=(.018,.0,.004),te=(.006,.030,-.055)),
 SOLZ={0:-.292,1:-.31,2:-.28,3:-.228,7:-.315,8:-.30}
 # bilek: el, kabzayı bırakmadan ön kolun geldiği yöne çevrilir. (yunuslama, sapma, yuvarlanma) derece, silah eksenlerinde.
 # Açılar tarandı: tetik ve parmak teması bozulmadan, gerçek dirsek yönüyle aradaki açı en küçük olan seçildi.
-BILEK={(0,'sag'):(22, 0, 0), (0,'sol'):(35, 0, 55), (1,'sag'):(25, 0, -20), (1,'sol'):(15, 0, 30), (2,'sag'):(45, 24, 0), (2,'sol'):(45, 0, 30), (3,'sag'):(32, 24, 0), (4,'sol'):(35, 0, 40), (7,'sag'):(32, 24, 0), (7,'sol'):(30, 15, 20), (8,'sag'):(22, 24, 0), (8,'sol'):(25, 0, 20), (9,'sag'):(45, 24, 0), (9,'sol'):(25, -15, 35)}
+BILEK={(0,'sag'):(22, 0, 0), (0,'sol'):(35, 0, 55), (1,'sag'):(12, 26, -57), (1,'sol'):(15, 0, 30), (2,'sag'):(45, 24, 0), (2,'sol'):(45, 0, 30), (3,'sag'):(32, 24, 0), (4,'sol'):(35, 0, 40), (7,'sag'):(32, 24, 0), (7,'sol'):(30, 15, 20), (8,'sag'):(22, 24, 0), (8,'sol'):(25, 0, 20), (9,'sag'):(45, 24, 0), (9,'sol'):(25, -15, 35)}
+# pompalının dipçik boynunda avuç yeri de arandı (silah eksenlerinde kayma, m): bilek için avuçta 9 mm boşluk kabul edildi
+KAY={(1,'sag'):(-.004,.018,.015)}
 def cevir(p,y,z):
     (a,b,c),(x,w_,t)=np.cos(np.radians([p,y,z])),np.sin(np.radians([p,y,z]))
     return A([[c,-t,0],[t,c,0],[0,0,1]])@A([[b,0,w_],[0,1,0],[-w_,0,b]])@A([[1,0,0],[0,a,-x],[0,x,a]])
@@ -40,7 +42,7 @@ def is_(a):
             return a,r
         if el=='sag':
             d=dict(SAG[w]);d['F']=DN@d['F'];d['T']=DN@d['T']
-            if d['te'] is not None:d['c']=A(d['te'])+DN@(A(d['c'])-d['te'])   # tetik parmağı yerinde kalsın: el tetiğin çevresinde döner
+            if d['te'] is not None:d['c']=A(d['te'])+DN@(A(d['c'])-d['te'])+A(KAY.get((w,el),(0,0,0)))   # tetik parmağı yerinde kalsın: el tetiğin çevresinde döner
             V1,T1=ag(w);al=Alan(V1,T1,(-.07,-.12,-.13),(.09,.13,.10));m=lambda p:A(p,float)*[-1,1,1]
             r=coz(al,dik(m(d['F']),m(d['T'])),m(d['c']),tetik=None if d['te'] is None else m(d['te']),ayna=True,ust=d.get('ust'))
         else:

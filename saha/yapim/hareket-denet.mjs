@@ -16,7 +16,9 @@ function el(b, s, i) {
   if (b.bos?.[i] || !i && (s.w === 5 || b.dol)) return null; const d = H.durus[s.w + (i ? 'sag' : 'sol')]; if (!d) return null;
   const ay = i ? -1 : 1, yerel = v => [ic(v, b.gr), ic(v, b.up), -ic(v, b.gaim)], dirsek = yerel(cik(b.arms[i][1], b.grip)); dirsek[0] *= ay;
   const kirik = aci(dondur(H.eksen, d.q), cik(d.p, dirsek)), yer = ek(b.grip, [0, 1, 2].map(k => b.gr[k] * d.p[0] * ay + b.up[k] * d.p[1] - b.gaim[k] * d.p[2]));
-  return { kirik, kopuk: boy(cik(yer, b.arms[i][2])) * 100 };
+  // gorunum.js: el silahtan 3 cm'den çok ayrılınca eldiven ön kolun yönüne döner (18 cm'de tamamen)
+  const kopuk = boy(cik(yer, b.arms[i][2])) * 100;
+  return { kirik: kirik * (1 - Math.min(1, Math.max(0, kopuk - 3) / 15)), kopuk };
 }
 
 // ---- ölçüler: [ad, sınır, birim, değer(b, s, once) ] (büyük olan kötü) ----
