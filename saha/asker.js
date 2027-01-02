@@ -126,7 +126,9 @@ export function kolBoya(mat, d, desen) {
 // Takım: iki üst kolda renkli bant; uzaklaştıkça bütün beden takım rengine döner, kenarında ince ışık
 // Aynı model, farklı kişi: oyuncunun kimliğinden maske ve kask rengi, gece görüşü var ya da yok. Atlas kareleri: yapim/asker.py YER
 const MASKE = [null, [1.5, 1.75, .9], [3.4, 2.6, 1.6], [2.4, 2.45, 2.6]], KASK = [null, [1.9, 1.5, .95], [.34, .35, .38]];
-export function kisiTipi(id) { let t = 2166136261; for (const c of String(id)) t = Math.imul(t ^ c.charCodeAt(0), 16777619) >>> 0; t ^= t >>> 13; return { maske: t % 4, kask: (t >>> 3) % 3, gece: (t >>> 6) % 3 !== 0 }; }
+// tek yüz modeli: ten ve göz rengi kişiden kişiye değişir
+const TEN = [[.92, .93, .94], [.74, .73, .72], [.44, .42, .41], [1.08, 1.08, 1.08], [.6, .57, .55]], GOZ = [[.95, .5, .22], [.42, .24, .13], [.75, .62, .25], [.4, .68, 1.05], [.48, .72, .45]];
+export function kisiTipi(id) { let t = 2166136261; for (const c of String(id)) t = Math.imul(t ^ c.charCodeAt(0), 16777619) >>> 0; t = (t ^ (t >>> 13)) >>> 0; return { maske: t % 4, kask: (t >>> 3) % 3, gece: (t >>> 6) % 3 !== 0, ten: (t >>> 9) % 5, goz: (t >>> 13) % 5 }; }
 
 const isle = (renk, tip) => m => {
   m.fog = false;
@@ -134,14 +136,16 @@ const isle = (renk, tip) => m => {
     s.uniforms.belir = { value: new T.Color(renk) };
     const ton = x => new T.Vector4(...(x || [1, 1, 1]), x ? 1 : 0);
     s.uniforms.maskeTon = { value: ton(MASKE[tip.maske]) }; s.uniforms.kaskTon = { value: ton(KASK[tip.kask]) }; s.uniforms.gece = { value: tip.gece ? 1 : 0 };
+    s.uniforms.tenTon = { value: new T.Vector3(...TEN[tip.ten]) }; s.uniforms.gozTon = { value: new T.Vector3(...GOZ[tip.goz]) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vYer;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYer = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 belir; uniform vec4 maskeTon, kaskTon; uniform float gece; varying vec3 vYer;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 belir; uniform vec4 maskeTon, kaskTon; uniform float gece; uniform vec3 tenTon, gozTon; varying vec3 vYer;')
       .replace('#include <color_fragment>', `#include <color_fragment>
 { vec2 u = vMapUv; float orta = step( .3333, u.y ) * step( u.y, .6667 ), ld = dot( diffuseColor.rgb, vec3( .3, .55, .15 ) );
  if ( u.x > .75 && orta > .5 && gece < .5 ) discard;
  if ( u.x > .75 && u.y < .3333 && kaskTon.a > .5 ) diffuseColor.rgb = ld * kaskTon.rgb;
  if ( u.x > .5 && u.x < .75 && orta > .5 && maskeTon.a > .5 ) diffuseColor.rgb = ld * maskeTon.rgb; }
-if ( vMapUv.x > .75 && vMapUv.y > .6667 ) diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.r * vec3( .95, .50, .22 ), smoothstep( 2.5, 5., diffuseColor.r / max( diffuseColor.g, .001 ) ) ); /* atlasın göz bebeği kızıldı: doğal koyu kahve */
+if ( vMapUv.x > .75 && vMapUv.y > .6667 ) diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.r * gozTon, smoothstep( 2.5, 5., diffuseColor.r / max( diffuseColor.g, .001 ) ) ); /* atlasın göz bebeği kızıldı: kişinin göz rengi */
+if ( vMapUv.x > .5 && vMapUv.x < .75 && vMapUv.y > .6667 ) diffuseColor.rgb *= mix( vec3( 1. ), tenTon, smoothstep( 1.15, 1.45, diffuseColor.r / max( diffuseColor.b, .001 ) ) ); /* yalnız ten: beyaz ve gri bölgeler aynen kalır */
 { vec3 q = vec3( abs( vYer.x ), vYer.y, vYer.z ) - vec3( .194, 1.441, .022 ), y = vec3( .657, -.754, -.009 ); float boy = dot( q, y );
  if ( boy > .085 && boy < .135 && length( q - y * boy ) < .1 && abs( vYer.x ) > .19 ) diffuseColor.rgb = belir * .8; }`)
       // kar maskesinin göz açıklığındaki dikiş kabartması diş gibi görünüyordu: dörtte bire iner
