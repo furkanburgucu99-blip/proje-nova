@@ -1,6 +1,6 @@
 // Saha: ışık haritasının yerleşimi. Çizim de hesaplayıcı da (yapim/isik.mjs) aynı yerleşimi kullanır.
 // yüz: { q: kutu, o: köşe, u, v: kenar yönleri (metre), n, w, h: boy, x, y: haritadaki yeri }
-import { BOXES, HALF, MAPS, MAP } from './oyun.js?v=45';
+import { BOXES, HALF, MAPS, MAP } from './oyun.js?v=46';
 export const SIZE = 2048;
 export let FACES = [];
 /** Seçili haritanın yüzlerini yerleştirir; harita değişince yeniden çağrılır */

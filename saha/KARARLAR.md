@@ -762,4 +762,7 @@ Doğru ölçümle (denetim önce görünmeyen eski silah ağını da sayıyordu)
 - Ders: 124 test, çizim sırasında patlayan bir hatayı (`elDeri`) görmedi; ekran görüntüsü gördü. İki yöntem birlikte kullanılır.
 - İkinci tur: ölü kollar iki yana düz açılmaz (8/144 dümdüz, 18 açık → 0), devrilirken ayak kalçanın .3 m üstünü geçmez. Ten, göz rengi ve maske kişiden kişiye (maske numarası eksiye düşüyordu). Gece görüşü gündüz alna kaldırılı. Atarken/kurarken tüfek askıda, tabanca kılıfta.
 - İsabet bölgeleri yeni bedene oturtuldu (`oyun.js` `shape`): boşa isabet %10,7 → %8,7, görünen yerden ıskalama %5,6 → %6,2.
+- Katılık: karakterler birbirini iter (`ayril`; en az yol yan yana .66 m, yüz yüze .98 m). Çizimde görünüp kutusu olmayan yüzeyler (çalı, servi, ağaç tacı, eğimli çatı) ölçümle bulunup `dolgu.js`'e yazıldı (`yapim/goruntu/gecis.cjs`); yalnız yürüyeni durdurur, mermi ve bot görüşü değişmez.
+- Askerin eldiveni: birinci şahıs modelinin manşeti kaldırıldı, yen bileğe kadar iner.
+- Dijital nişangâh: uzun silahta holografik gövde, tabanca ve magnumda sürgüye oturan mini; ayakların arası açık, ağır makinelide üst kapakla kalkar. Keskin ve menzillide kendi dürbünü kalır, bıçakta yok.
 

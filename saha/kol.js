@@ -7,7 +7,7 @@ import { GLTFLoader } from './GLTFLoader.js';
 export const KARE = 24;
 // kalça duruşu (kamera uzayı, m), ADS'te göz-nişangâh uzaklığı ve animasyon bölümleri (kare aralıkları)
 /** Dürbünsüz silahlarda açık nişangâhın yeri: parça, z (m), nişan hattının en az yükselmesi (m), ölçek */
-const DEMIR = { 1: { parca: 'base', z: -.03, kaldir: .02 }, 4: { parca: 'slide', z: .05, kaldir: .018, olcek: .9 }, 8: { parca: 'lid', z: -.103, kaldir: .028 }, 9: { parca: 'base', z: -.02, kaldir: .018, olcek: .9 } };
+const DEMIR = { 1: { parca: 'base', z: -.03, kaldir: .02 }, 4: { parca: 'slide', z: .045, kaldir: .018, mini: true }, 8: { parca: 'lid', z: -.103, kaldir: .027 }, 9: { parca: 'base', z: -.02, kaldir: .018, mini: true } };
 export const AYAR = {
   0: { kalca: [.11, -.15, -.36], goz: .2, kaldir: 1.6, ates: [0, 7], dolu: [[57, 86], [103, 108]], bos: [[8, 56]], kilit: 24, mekanik: ['bolt'], incele: [164, 177] },
   1: { kalca: [.11, -.15, -.36], goz: .3, ates: [0, 12], kurma: [13, 29], fisek: [34, 54], ilk: [28, 54], son: [54, 76], incele: [128, 144] },
@@ -89,29 +89,43 @@ export class KolSilah {
     if (w === 0 || w === 3 || w === 8 || DEMIR[w]) this.refleks();
   }
 
-  // Açık refleks nişangâh: ince çerçeveli geniş cam. Sanatçının kapalı tüp dürbünü rakibi kapatıyordu
+  // Dijital nişangâh, gerçek cihazların biçimiyle: uzun silahta raya sıkılan gövde, pil yuvası ve kulaklıklı açık pencere
+  // (holografik); tabanca ve magnumda sürgüye oturan mini refleks. Cihaz nişan hattının altında kalır, karşıdan yalnız ince çerçeve görünür
   refleks() {
     const P = this.parca, demir = DEMIR[this.w];   // dürbünsüz silah: demir nişan rakibi kapattığı için üstüne açık nişangâh takılır
     if (demir ? !P[demir.parca] || !P.base : !P.scope || !P.lens || !P.base) return;
     this.kok.updateMatrixWorld(true);
-    const kutu = new T.Box3(), v = new T.Vector3(), ayak = demir ? P[demir.parca] : P.scope, p = ayak.geometry.attributes.position; let ust = -1;
+    const kutu = new T.Box3(), v = new T.Vector3(), ayak = demir ? P[demir.parca] : P.scope, p = ayak.geometry.attributes.position, mini = !!demir?.mini; let ust = -1;
     for (let i = 0; i < p.count; i++) { ayak.getVertexPosition(i, v).applyMatrix4(ayak.matrixWorld); this.kok.worldToLocal(v); kutu.expandByPoint(v);
       if (demir && Math.abs(v.x) < .015 && Math.abs(v.z - demir.z) < .025) ust = Math.max(ust, v.y); }   // oturacağı yerde gövdenin üstü
-    const o = demir?.olcek ?? 1, G = .046 * o, Y = .034 * o, K = .0024 * o, ray = demir ? ust - .002 : kutu.min.y, z = demir ? demir.z : (kutu.min.z + kutu.max.z) / 2;
-    if (demir) this.nisan = [0, Math.max(this.nisan[1] + demir.kaldir, ray + .01 + K + Y / 2), this.nisan[2]]; else P.scope.visible = P.lens.visible = false;
-    const n = this.nisan;
-    const metal = new T.MeshStandardMaterial({ color: 0x2a2c30, metalness: .65, roughness: .38 }), koyu = new T.MeshStandardMaterial({ color: 0x0c0d0e, metalness: .3, roughness: .7 });
+    const G = mini ? .038 : .046, Y = mini ? .034 : .037, K = mini ? .0018 : .0023, ray = demir ? ust - .0015 : kutu.min.y, z = demir ? demir.z : (kutu.min.z + kutu.max.z) / 2;
+    if (demir) this.nisan = [0, Math.max(this.nisan[1] + demir.kaldir, ray + .007 + K + Y / 2), this.nisan[2]]; else P.scope.visible = P.lens.visible = false;
+    const n = this.nisan, alt = n[1] - Y / 2;   // pencerenin alt kenarı
+    const metal = new T.MeshStandardMaterial({ color: 0x24262a, metalness: .6, roughness: .45 }), koyu = new T.MeshStandardMaterial({ color: 0x0c0d0e, metalness: .3, roughness: .7 });
     const yuvar = (yol, w, h, r) => { yol.moveTo(-w / 2 + r, -h / 2); yol.lineTo(w / 2 - r, -h / 2); yol.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); yol.lineTo(w / 2, h / 2 - r); yol.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); yol.lineTo(-w / 2 + r, h / 2); yol.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); yol.lineTo(-w / 2, -h / 2 + r); yol.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return yol; };
-    const sekil = yuvar(new T.Shape(), G + 2 * K, Y + 2 * K, .009); sekil.holes.push(yuvar(new T.Path(), G, Y, .0075));
     const g = new T.Group(), ek = (geo, mal, x, y, zz) => { const m = new T.Mesh(geo, mal); m.position.set(x, y, zz); m.frustumCulled = false; g.add(m); return m; };
-    ek(new T.ExtrudeGeometry(sekil, { depth: .008, bevelEnabled: true, bevelSize: .0006, bevelThickness: .0006, bevelSegments: 1, curveSegments: 6 }), metal, n[0], n[1], z - .004);
-    const alt = n[1] - Y / 2 - K, h = Math.max(.008, alt - ray);
-    ek(new T.BoxGeometry(.034, .007, .052), metal, n[0], alt - .0025, z + .016);            // yayıcı yatağı
-    ek(new T.BoxGeometry(.022, h, .04), metal, n[0], ray + h / 2 - .001, z + .012);         // ayak
-    ek(new T.BoxGeometry(.008, .004, .006), koyu, n[0], alt + .0025, z + .036);             // nokta yayıcı
-    for (const zz of [z, z + .03]) ek(new T.CylinderGeometry(.0042, .0042, .03, 10).rotateZ(Math.PI / 2), koyu, n[0], ray + .006, zz);   // ray sıkma vidaları
-    const cam = this.cam = ek(new T.PlaneGeometry(G + .001, Y + .001), noktaMal(), n[0], n[1], z); cam.renderOrder = 4;
-    this.kok.add(g); const tasiyan = demir?.parca === 'slide' ? P.slide : P.base, kemik = tasiyan.isSkinnedMesh ? tasiyan.skeleton.bones[tasiyan.geometry.attributes.skinIndex.getX(0)] : tasiyan.parent; this.kok.updateMatrixWorld(true); kemik.attach(g); this.ag.push(...g.children);
+    const kutuEk = (w, y0, y1, boy, zz, mal = metal) => ek(new T.BoxGeometry(w, Math.max(.002, y1 - y0), boy), mal, n[0], (y0 + y1) / 2, zz);
+    // yandan görünüşü verilen (z, y) duvarı: pencerenin iki kulağı
+    const duvar = (nokta, x, kalin) => { const s = new T.Shape(); nokta.forEach(([a, b], i) => i ? s.lineTo(a, b) : s.moveTo(a, b)); const e = new T.ExtrudeGeometry(s, { depth: kalin, bevelEnabled: false }); e.rotateY(-Math.PI / 2); return ek(e, metal, n[0] + x + kalin / 2, 0, 0); };
+    const sekil = yuvar(new T.Shape(), G + 2 * K, Y + 2 * K, mini ? .006 : .007); sekil.holes.push(yuvar(new T.Path(), G, Y, mini ? .0045 : .0055));
+    const on = mini ? z - .017 : z - .03;   // cam gövdenin ön ucunda
+    ek(new T.ExtrudeGeometry(sekil, { depth: .005, bevelEnabled: true, bevelSize: .0005, bevelThickness: .0005, bevelSegments: 1, curveSegments: 6 }), metal, n[0], n[1], on - .0025);
+    if (mini) {
+      kutuEk(G + 2 * K, ray, ray + .004, .046, z + .004);                                           // sürgüye oturan taban
+      for (const k of [-1, 1]) ek(new T.BoxGeometry(.0026, Math.max(.002, alt - K - ray - .003), .022), metal, n[0] + k * (G / 2 + K / 2), (ray + .003 + alt - K) / 2, on + .01);   // pencere ayakları: altı açık, görüş kapanmaz
+      for (const k of [-1, 1]) duvar([[on, alt - K], [on, alt + Y * .75], [on + .024, alt - K]], k * (G / 2 + K / 2), K);
+      kutuEk(.007, ray + .004, ray + .007, .006, z + .022, koyu);                                   // yayıcı
+    } else {
+      kutuEk(.031, ray, ray + .007, .07, z);                                                        // ray kelepçesi
+      for (const k of [-1, 1]) ek(new T.BoxGeometry(.0045, Math.max(.002, alt - K - ray - .005), .036), metal, n[0] + k * (G / 2 + K / 2), (ray + .005 + alt - K) / 2, on + .018);   // pencereyi taşıyan iskelet ayaklar: arası açık
+      kutuEk(.03, ray + .006, ray + .011, .022, z + .044);                                           // pil yuvası
+      for (const k of [-1, 1]) duvar([[on, alt - K], [on, alt + Y + K * .6], [on + .014, alt + Y + K * .6], [on + .044, alt - K]], k * (G / 2 + K / 2), K);
+      for (const zz of [-.018, .022]) ek(new T.CylinderGeometry(.0036, .0036, .037, 10).rotateZ(Math.PI / 2), koyu, n[0], ray + .0035, z + zz);   // ray sıkma vidaları
+      ek(new T.CylinderGeometry(.005, .005, .004, 12).rotateZ(Math.PI / 2), koyu, n[0] + .018, ray + .012, z + .02);   // ayar düğmesi
+    }
+    const cam = this.cam = ek(new T.PlaneGeometry(G + .001, Y + .001), noktaMal(), n[0], n[1], on); cam.renderOrder = 4;
+    // sürgüdeki sürgüyle, üst kapaktaki kapakla birlikte hareket eder
+    this.kok.add(g); const tasiyan = demir?.parca === 'slide' ? P.slide : demir?.parca === 'lid' ? P.lid : P.base, kemik = tasiyan.isSkinnedMesh ? tasiyan.skeleton.bones[tasiyan.geometry.attributes.skinIndex.getX(0)] : tasiyan.parent; this.kok.updateMatrixWorld(true); kemik.attach(g); this.ag.push(...g.children);
   }
 
   /** Askerin elindeki ve lobideki silah: kare 0'daki modelin kolsuz, sabit kopyası (malzeme başına tek ağ) */
@@ -139,7 +153,9 @@ export class KolSilah {
     for (const [yan, h] of [['sol', 'L'], ['sag', 'R']]) {
       const bilek = yer(h + '_wrist'), dirsek = yer(h + '_elbow').sub(bilek).normalize(); if (bilek.length() > .3) continue;
       const al = P.map((p, i) => { let en = 0, k = ''; for (let j = 0; j < 4; j++) { const w = W.getComponent(i, j); if (w > en) { en = w; k = kemik[S.getComponent(i, j)]; } }
-        if (k[0] !== h) return false; return !/_(arm|elbow)$/.test(k) || v.copy(p).sub(bilek).dot(dirsek) < .045; });   // el ve manşet; kolun gerisi askerin yeninde kalır
+        return k[0] === h && v.copy(p).sub(bilek).dot(dirsek) < .026; });   // yalnız eldiven: manşet ve kol askerin kendi yenidir
+      // bileğin gerisinde kalan 2,5 cm yenin içine girer: yen ağzından (yarıçap 4 cm) taşmayacak kadar daraltılır, arada boşluk kalmaz
+      for (let i = 0; i < n; i++) if (al[i]) { v.copy(P[i]).sub(bilek); const t = v.dot(dirsek); if (t <= -.004) continue; v.addScaledVector(dirsek, -t); const r = v.length(); if (r > .031) P[i].addScaledVector(v, .031 / r - 1); }
       const no = new Int32Array(n).fill(-1), pos = [], uv = [], idx = [], I = g.index.array;
       for (let i = 0; i < I.length; i += 3) { if (!al[I[i]] || !al[I[i + 1]] || !al[I[i + 2]]) continue;
         for (let j = 0; j < 3; j++) { const a = I[i + j]; if (no[a] < 0) { no[a] = pos.length / 3; pos.push(P[a].x, P[a].y, P[a].z); uv.push(g.attributes.uv.getX(a), g.attributes.uv.getY(a)); } idx.push(no[a]); } }

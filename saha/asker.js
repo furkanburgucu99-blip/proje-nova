@@ -9,7 +9,7 @@ export let asker = null;
 const KOLLAR = [{ omuz: 6, kol: 7, on: 8, el: 9, x: 1 }, { omuz: 14, kol: 15, on: 16, el: 17, x: -1 }];
 const EKLEM = [[.1938, 1.4411, .0221], [.3658, 1.2438, .0198], [.5027, 1.1136, .213]];
 // [kol boyunca yer (0 omuz, 1 dirsek, 2 bilek), yarıçap]
-const KESIT = [[.06, .054], [.2, .065], [.34, .064], [.48, .059], [.62, .056], [.74, .055], [.84, .053], [.92, .052], [1, .052], [1.08, .053], [1.17, .055], [1.3, .054], [1.44, .048], [1.56, .043], [1.66, .039], [1.76, .036], [1.86, .034], [1.93, .029]];   // uç eldiven manşetinin içinde biter (manşet ağzı: bilekten 3,5 cm geride, yarıçap 3,3-3,7 cm) ve kapalıdır
+const KESIT = [[.06, .054], [.2, .065], [.34, .064], [.48, .059], [.62, .056], [.74, .055], [.84, .053], [.92, .052], [1, .052], [1.08, .053], [1.17, .055], [1.3, .054], [1.44, .047], [1.56, .0415], [1.66, .037], [1.78, .0355], [1.9, .0345], [1.935, .037], [2, .0365], [2.014, .033]];   // yen bileğe kadar iner, ağzı eldivenin bileğine (yarıçap 3,3 cm) kapanır ve kapalıdır
 const DOKU_KARE = [30, 655, 85, 80];   // atlasta düz üniforma kumaşı (piksel): aynalanarak döşenir, ek yeri görünmez
 export function yen(g, dilim) {
   const P = g.attributes.position.array, N = g.attributes.normal.array, U = g.attributes.uv, B = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, I = g.index.array, yeni = Float32Array.from(P);

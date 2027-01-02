@@ -1,6 +1,6 @@
 <script type="module">
 // efekt.cjs açar: her silahta namlu alevinin noktası namlunun ucuna, kovanın çıktığı nokta silahın gövdesine ne kadar uzak (cm)
-import * as T from '../../three.module.min.js'; import { kolYukle } from '../../kol.js?v=11';
+import * as T from '../../three.module.min.js'; import { kolYukle } from '../../kol.js?v=12';
 const out = {};
 for (const w of [0, 1, 2, 3, 4, 7, 8, 9]) {
   const k = await kolYukle('../../../saha/', w, 1); k.kare(0); k.kok.updateMatrixWorld(true);
