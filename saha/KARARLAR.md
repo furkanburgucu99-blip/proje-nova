@@ -760,4 +760,6 @@ Doğru ölçümle (denetim önce görünmeyen eski silah ağını da sayıyordu)
 - Atış duruşu: gövde 12° öne eğik (önce 4–7°). Tabanca 20 cm ileride tutulur (.40 → .56): dirsek 95–100° yerine 47–61° bükük.
 - Yüz: kızıl göz bebeği kahveye çevrildi, kar maskesinin dişe benzeyen dikişi yumuşatıldı. Yen ucu kapatıldı, manşetin içi görünmüyor.
 - Ders: 124 test, çizim sırasında patlayan bir hatayı (`elDeri`) görmedi; ekran görüntüsü gördü. İki yöntem birlikte kullanılır.
+- İkinci tur: ölü kollar iki yana düz açılmaz (8/144 dümdüz, 18 açık → 0), devrilirken ayak kalçanın .3 m üstünü geçmez. Ten, göz rengi ve maske kişiden kişiye (maske numarası eksiye düşüyordu). Gece görüşü gündüz alna kaldırılı. Atarken/kurarken tüfek askıda, tabanca kılıfta.
+- İsabet bölgeleri yeni bedene oturtuldu (`oyun.js` `shape`): boşa isabet %10,7 → %8,7, görünen yerden ıskalama %5,6 → %6,2.
 
