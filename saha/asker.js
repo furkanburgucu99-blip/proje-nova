@@ -137,7 +137,12 @@ const isle = (renk, tip) => m => {
     const ton = x => new T.Vector4(...(x || [1, 1, 1]), x ? 1 : 0);
     s.uniforms.maskeTon = { value: ton(MASKE[tip.maske]) }; s.uniforms.kaskTon = { value: ton(KASK[tip.kask]) }; s.uniforms.gece = { value: tip.gece ? 1 : 0 };
     s.uniforms.tenTon = { value: new T.Vector3(...TEN[tip.ten]) }; s.uniforms.gozTon = { value: new T.Vector3(...GOZ[tip.goz]) };
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vYer;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYer = position;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vYer;').replace('#include <begin_vertex>', `#include <begin_vertex>
+vYer = position;
+/* gündüz: gece görüş dürbünü menteşesinden miğferin alnına kaldırılır, gözler açık kalır */
+if ( uv.x > .75 && uv.y > .3333 && uv.y < .6667 ) { vec2 q = transformed.yz - vec2( 1.787, .15 ); transformed.yz = vec2( 1.75, .104 ) + vec2( q.x * .17 + q.y * .985, q.y * .17 - q.x * .985 ); }`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+if ( uv.x > .75 && uv.y > .3333 && uv.y < .6667 ) objectNormal.yz = vec2( objectNormal.y * .17 + objectNormal.z * .985, objectNormal.z * .17 - objectNormal.y * .985 );`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 belir; uniform vec4 maskeTon, kaskTon; uniform float gece; uniform vec3 tenTon, gozTon; varying vec3 vYer;')
       .replace('#include <color_fragment>', `#include <color_fragment>
 { vec2 u = vMapUv; float orta = step( .3333, u.y ) * step( u.y, .6667 ), ld = dot( diffuseColor.rgb, vec3( .3, .55, .15 ) );
