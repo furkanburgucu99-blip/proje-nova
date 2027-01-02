@@ -42,7 +42,8 @@ export function ayak(k, yerde, z) {
   const kalk = a => min(.11, max(0, -a) * .11);
   if (yerde) { const a = oku(z * d.beta)[2]; return [1 - 2 * z, kalk(a), a]; }
   const [n, y, a] = oku(d.beta + z * (1 - d.beta)), [, y0, a0] = oku(d.beta), [, y1, a1] = oku(0);
-  return [max(-1.25, min(1.35, n)), max(0, y * .9 + lerp(kalk(a0) - y0 * .9, kalk(a1) - y1 * .9, z)) + .03 * min(1, 5 * z, 5 * (1 - z)), a];
+  // geriye savruluş sınırda donmasın: sert kırpma yerine yumuşak sıkıştırma (ayak klipteki gibi hep hareket eder)
+  return [n < -1 ? -1 - .6 * Math.tanh((-1 - n) / .7) : min(1.35, n), max(0, y * .9 + lerp(kalk(a0) - y0 * .9, kalk(a1) - y1 * .9, z)) + .03 * min(1, 5 * z, 5 * (1 - z)), a];
 }
 
 /** koşma hızına göre döngü ağırlıkları: yürüyüş, koşu, depar, çömelik */

@@ -7,7 +7,7 @@ import { kolYukle, AYAR } from './kol.js?v=12';
 import { BOXES, bones, eye, look, vec, lerp, clamp, min, max, PI, sin, cos, random, HALF, ray, ZONES, ZONE, SMOKE, BLAST, MAP, pickMap, akit } from './oyun.js?v=47';
 import { elYukle, elDegistir, eldiven, El, elAgi, DURUS } from './el.js?v=5';
 import { bombalar } from './bomba.js?v=1';
-import { al, E } from './hareket.js?v=2';
+import { al, E } from './hareket.js?v=3';
 import { Isleme } from './isleme.js?v=1';
 import { level, sky as dome, load as world, lights, LIGHT, hava, ayrinti } from './sahne.js?v=38';
 vec.lerp = (a, b, k) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * k); const V = a => new T.Vector3(a[0], a[1], a[2]), UP = new T.Vector3(0, 1, 0);
